@@ -91,13 +91,13 @@ export class Ambiente {
     if (U.uReal.value) {
       const altura = alturaDelSol(h, amanece, anochece, THREE.MathUtils.lerp(luz.declinacion[de], luz.declinacion[llega], va)), l = luz.colores; let j = l.findIndex((x) => x.altura > altura); if (j < 0) j = l.length; const p = l[Math.max(0, j - 1)], q = l[Math.min(l.length - 1, j)], f = p === q ? 0 : (altura - p.altura) / (q.altura - p.altura);
       if (dia) color.copy(new THREE.Color(p.sol).lerp(new THREE.Color(q.sol), f)).multiply(this.base.sol);
-      bajo = sube(altura, -9, -1) * (1 - sube(altura, 6, 26)); const gris = (this.tinte.r + this.tinte.g + this.tinte.b) / 3; this.tinte.lerp(new THREE.Color(gris * 1.05, gris * 1.03, gris * 1.02), 0.8 * (1 - this.noche * 0.7)); this.bruma = bajo * luz.bruma * (h < 12 ? 1 : 0.55);
+      bajo = sube(altura, -9, -1) * (1 - sube(altura, 5, 20)); const gris = (this.tinte.r + this.tinte.g + this.tinte.b) / 3; this.tinte.lerp(new THREE.Color(gris * 1.05, gris * 1.03, gris * 1.02), 0.8 * (1 - this.noche * 0.7)); this.bruma = bajo * luz.bruma * (h < 12 ? 1 : 0.55);
     }
     this.sol.color.copy(color); this.sol.intensity = this.base.fuerzaSol * fuerza * this.directa;
     // En los gráficos altos lo que queda en sombra recibe luz de cielo, apenas más fría.
     this.cielo.color.copy(this.base.cielo); if (U.uReal.value) this.cielo.color.multiply(FRIO).lerp(new THREE.Color(this.base.cielo.r * 0.66, this.base.cielo.g * 0.84, this.base.cielo.b * 1.22), bajo * 0.8);
     // Lo que se apaga de luz directa vuelve como luz pareja: sin sombras, pero no más oscuro.
-    this.cielo.intensity = this.base.fuerzaCielo * num(a.cielo, b.cielo) + this.base.fuerzaSol * fuerza * (1 - this.directa) * luz.relevo.pareja; this.cielo.intensity *= 1 + 0.22 * bajo;
+    this.cielo.intensity = this.base.fuerzaCielo * num(a.cielo, b.cielo) + this.base.fuerzaSol * fuerza * (1 - this.directa) * luz.relevo.pareja; if (U.uReal.value) this.cielo.intensity *= 1.1 + 0.4 * bajo;
     U.uSol.value.copy(color).multiplyScalar(Math.min(1, fuerza) * this.directa); U.uDirSol.value.copy(this.dir);
     return nueva;
   }

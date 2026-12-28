@@ -48,15 +48,20 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 >
 > Los árboles se tienen que caer de forma realista al suelo, cuando cae al suelo cortan esa madera y esa madera se usa para leña o construcción. Cuando haya aserraderos esa madera va primero ahí y se asserran.
 
+## Pedido F: la gente
+
+> Generación de personajes 3D hiperrealistas (aldeanos y trabajadores) integrados estrictamente con la dirección artística, texturas y físicas del juego existente: proporciones humanas realistas con rostros muy básicos, limpios y uniformes (sin rasgos exagerados ni diferencias faciales marcadas), piel con shaders PBR y subsurface scattering sutil, y cabello/vello con respuesta a la iluminación solar dinámica y clima del entorno. Vestimenta y calzado modulares creados y equipados dinámicamente dentro del propio juego (sin ropa predefinida fija en el modelo base), con telas, cuero y costuras de alta resolución consistentes con el nivel de detalle del resto de assets, integrando simulación física realista (ropa, capas, herramientas colgadas y cabello reaccionando al viento, gravedad e inercia del movimiento). Aplicar ensuciamiento progresivo coherente con el terreno (barro, polvo o humedad en botas y bajos según la superficie y lluvia), compatibilidad total con rigging, movimientos y animaciones fieles al ritmo, escala y estilo de simulación del juego (caminar, cargar peso, talar, construir, descansar con IK en pies), y optimización mediante LODs e instancing sin perder fidelidad visual respecto al juego ya creado.
+
 ---
 
 ## Al empezar la etapa 3b
 
 - [ ] **Del A, los movimientos:** arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno. Junto con los codos y rodillas ya previstos.
+- [ ] **Del F, el cuerpo:** proporciones reales, cara simple y pareja, piel, pelo y un esqueleto con codos, rodillas y pies. Va con los movimientos: por separado habría que armar el esqueleto dos veces. La ropa que ya llevan pasa a ser piezas sueltas sobre el cuerpo, que siempre tiene algo puesto. Menos detalle de lejos.
 - [ ] **Del A, los gestos sociales:** saludarse al cruzarse, pausas junto al fuego, mirar una obra.
 - [ ] **Del A, las necesidades:** sumar el frío y el refugio al orden que ya existe (comer, dormir, trabajar).
 
-**Cómo entenderlo:** los gestos sociales son solo para mirar. No cambian el trabajo ni la salud, y no agregan ánimo ni relaciones, que están fuera del juego.
+**Cómo entenderlo:** una simulación física de la tela por persona no es posible con 50 aldeanos en el iPhone. Ropa, pelo y herramientas colgadas se mueven con una cuenta barata que responde al viento y al paso; se ve parecido. Los gestos sociales son solo para mirar. No cambian el trabajo ni la salud, y no agregan ánimo ni relaciones, que están fuera del juego.
 
 **Hay que decidir:** "roles dinámicos" choca con una regla del proyecto: el juego nunca reasigna aldeanos solo.
 - *Dejar la regla (recomendada).* Dentro de su trabajo, cada uno decide solo cuándo comer, abrigarse, descansar y qué ir a buscar. Se gana peso en cada decisión de quién hace qué; se pierde comodidad con mucha gente. No complica.
@@ -83,11 +88,14 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 - [ ] **Del E:** arbustos nuevos que nacen de las bayas caídas.
 - [ ] **De los modelos botánicos:** las cuatro bayas ya se ven distintas, pero son un solo alimento. Proponer si pasan a ser cuatro, con temporada y duración propias.
 
+- [ ] **Del F, la ropa:** lo que se fabrica en el taller se ve puesto, pieza por pieza: tela, cuero, calzado y herramientas colgadas. Ver en `IDEAS.md` cómo empiezan vestidos los fundadores.
+- [ ] **Del F, la suciedad:** barro, polvo y humedad en botas y bajos, según el suelo y la lluvia.
+
 **Hay que decidir:** si el clima es solo para mirar o cambia algo (cultivos, fuego al aire libre, ritmo de trabajo). Recomendada: que afecte cultivos y fuego, con aviso previo.
 
 ## Al empezar la etapa 6
 
-- [ ] **De los modelos fieles a la realidad:** la gente, que sigue siendo de formas simples al lado de árboles y edificios detallados. Cara, manos y ropa, junto con niños y ancianos.
+- [ ] **Del F, las edades:** niños y ancianos con el mismo cuerpo y ropa por piezas, en su medida.
 
 ## Al empezar la etapa 9
 

@@ -5,7 +5,7 @@
   "latitud": 45,
   "declinacion": [8, 22, -6, -20],
   "alturaMinima": 18,
-  "bruma": 0.05,
+  "bruma": 0.018,
   "colores": [
     { "altura": -6, "sol": "#7f97d8" }, { "altura": 0, "sol": "#ff9a55" }, { "altura": 6, "sol": "#ffb878" }, { "altura": 16, "sol": "#ffdcae" }, { "altura": 34, "sol": "#fff5e6" }, { "altura": 50, "sol": "#ffffff" }
   ],
