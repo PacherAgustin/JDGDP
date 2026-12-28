@@ -24,26 +24,18 @@ export class Edificios {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, (base ?? this.mapa.altura(x, z)) + y, z), new THREE.Quaternion().setFromEuler(rot), typeof escala === 'number' ? new THREE.Vector3(escala, escala, escala) : escala);
     const l = this.piezas.get(g); if (l) l.push(m); else this.piezas.set(g, [m]);
   }
-  /** Un manchón de tierra pisada que sigue la forma del suelo. */
-  private piso(cx: number, cz: number, ancho: number, fondo: number, color: string) {
-    const g = new THREE.CircleGeometry(1, 22).rotateX(-Math.PI / 2), az = new Azar(9), p = g.getAttribute('position'), c = new THREE.Color(color), col: number[] = [];
-    for (let i = 0; i < p.count; i++) { const k = i ? az.entre(0.86, 1.08) : 1, x = cx + (p.getX(i) * k * ancho) / 2, z = cz + (p.getZ(i) * k * fondo) / 2; p.setXYZ(i, x, this.mapa.altura(x, z) + 0.05, z); col.push(c.r, c.g, c.b); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.renderOrder = -1; this.quietos.add(m);
-  }
   /** Devuelve si hubo que rehacer algo, para renovar también las sombras. */
   rehacer(a: Aldea): boolean {
     const firma = JSON.stringify([a.edificios, a.acopio]); if (firma === this.firma) return false; this.firma = firma;
-    for (const o of this.quietos.children) { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) o.geometry.dispose(); }
+    for (const o of this.quietos.children) (o as THREE.InstancedMesh).dispose();
     this.quietos.clear(); this.piezas.clear(); this.fuego.visible = false;
     for (const e of a.edificios) if (e.clave === 'acopio') this.acopio(a, e); else this.fogata(e);
-    a.edificios.slice(0, PISOS).forEach((e, i) => U.uPisos.value[i].set(e.este + e.ancho / 2, e.sur + e.alto / 2, Math.max(e.ancho, e.alto) * (e.ancho > 1 ? 0.62 : 1.15)));
+    a.edificios.slice(0, PISOS).forEach((e, i) => { U.uPisos.value[i].set(e.este + e.ancho / 2, e.sur + e.alto / 2, e.ancho / 2 + 0.75, e.alto / 2 + 0.75); U.uQuemado.value[i] = e.clave === 'fogata' && e.terminado ? 1 : 0; });
     for (const [g, l] of this.piezas) { const m = new THREE.InstancedMesh(g, this.mat, l.length); l.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = -1; soloSombra(m); this.quietos.add(m); }
     return true;
   }
   private acopio(a: Aldea, e: Edificio) {
-    const cx = e.este + e.ancho / 2, cz = e.sur + e.alto / 2, az = new Azar(3), E = (x = 0, y = 0, z = 0) => new THREE.Euler(x, y, z);
-    this.piso(cx, cz, e.ancho * 1.5, e.alto * 1.7, '#8a6440');
+    const cx = e.este + e.ancho / 2, az = new Azar(3), E = (x = 0, y = 0, z = 0) => new THREE.Euler(x, y, z);
     // La cara trasera (norte) tiene una baranda; el frente queda abierto.
     for (const x of [0.1, e.ancho / 2, e.ancho - 0.1]) this.poner(POSTE, e.este + x, e.sur + 0.08, 0, E(0, x), 1);
     for (const x of [0.1, e.ancho - 0.1]) this.poner(POSTE, e.este + x, e.sur + e.alto - 0.15, 0, E(0, x), new THREE.Vector3(1, 0.55, 1));
@@ -59,7 +51,6 @@ export class Edificios {
   }
   private fogata(e: Edificio) {
     const t = tipoEdificio(e.clave), cx = e.este + 0.5, cz = e.sur + 0.5, y0 = this.mapa.altura(cx, cz), E = (x = 0, y = 0, z = 0) => new THREE.Euler(x, y, z);
-    this.piso(cx, cz, 2.5, 2.5, e.terminado ? '#4d3a2c' : '#8a6440');
     const piedras = Math.round((10 * (e.puesto.piedra ?? 0)) / t.costo.piedra), palos = e.puesto.madera ?? 0;
     for (let i = 0; i < piedras; i++) { const g = (i / 10) * 6.283, r = 0.66 + (1 - e.avance) * 0.25 * ((i * 7) % 3); this.poner(CANTO, cx + Math.cos(g) * r, cz + Math.sin(g) * r, 0.08, E(i, i * 2), 1.15); }
     for (let i = 0; i < palos; i++) {

@@ -41,7 +41,7 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = suelo; vMundo = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSuelo; varying vec3 vMundo;
-      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca;
+      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca, uQuemado[6]; uniform vec4 uPisos[6];
       float gGuijarro, gNieve; ${RUIDO}`)
       .replace('#include <map_fragment>', `
       vec2 p = vMundo.xz; float orilla = vSuelo.x, bosque = vSuelo.y;
@@ -65,7 +65,14 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
       col = mix(col, barro, 0.75*smoothstep(3.6, 1.2, orilla + (n-0.5)*3.0));
       col = mix(col, tg*0.92, gGuijarro);
       col *= mix(1.0, 0.5, smoothstep(0.75, 0.05, orilla)); // piedra mojada
-      gNieve = uNieve * smoothstep(0.5, 1.5, orilla + (n-0.5)*0.8) * smoothstep(0.08, 0.42, 0.62 - mb*0.2 + (n-0.5)*0.75 + (f-0.5)*0.35);
+      // Tierra pisada alrededor de los edificios, con el borde irregular. Bajo la fogata queda negra.
+      float pisada = 0.0, quemada = 0.0;
+      for (int i = 0; i < 6; i++) {
+        float q = length((p - uPisos[i].xy) / max(uPisos[i].zw, vec2(0.001)));
+        pisada = max(pisada, smoothstep(1.0, 0.82, q + (n-0.5)*0.22 + (f-0.5)*0.24)); quemada = max(quemada, uQuemado[i]*smoothstep(1.1, 0.55, q + (f-0.5)*0.3));
+      }
+      col = mix(col, mix(vec3(0.165,0.082,0.036), vec3(0.030,0.018,0.012), quemada)*(0.65+lb*3.0), pisada*0.95);
+      gNieve = uNieve * (1.0 - pisada*0.95) * smoothstep(0.5, 1.5, orilla + (n-0.5)*0.8) * smoothstep(0.08, 0.42, 0.62 - mb*0.2 + (n-0.5)*0.75 + (f-0.5)*0.35);
       col = mix(col, vec3(0.80,0.84,0.90)*(0.93+0.1*f), gNieve*0.95);
       diffuseColor.rgb = col * mix(vec3(0.42,0.45,0.5), vec3(1.0), vSuelo.z);`)
       .replace('#include <normal_fragment_maps>', `
@@ -115,7 +122,7 @@ export function crearPasto() {
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform vec3 uPisos[6]; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
+        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform vec4 uPisos[6]; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
         uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <begin_vertex>', `
@@ -127,7 +134,7 @@ export function crearPasto() {
         float tam = step(mata.w, hay*(0.45+hierba)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
         ${detalle ? 'tam *= smoothstep(46.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
         tam *= 1.0 - 0.45*uNieve;
-        for (int i = 0; i < 6; i++) tam *= smoothstep(uPisos[i].z*0.8, uPisos[i].z*1.05 + 0.001, length(lugar - uPisos[i].xy));
+        for (int i = 0; i < 6; i++) tam *= smoothstep(0.72, 0.98, length((lugar - uPisos[i].xy) / max(uPisos[i].zw, vec2(0.001))));
         float c = cos(mata.z), s = sin(mata.z);
         vec3 transformed = vec3(position.x*c - position.z*s, position.y*uAlto*tam, position.x*s + position.z*c);
         transformed.xz *= min(1.0, tam*1.6);
