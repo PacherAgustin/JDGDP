@@ -1,7 +1,7 @@
 {
   "nota": "Medidas en metros. Cada etapa se hace pieza por pieza: 'piezas' son los pasos y 'costo', lo que se gasta en total; cada paso que gasta pone una sola pieza a la vista. 'paredes': círculos que no se atraviesan, mirando al sur: x, z y radio.",
   "colocar": { "aire": 0.35, "agua": 0.5, "desnivel": 0.8, "adelante": 0.75, "devuelve": 0.5 },
-  "fuego": { "lenaMaxima": 12, "alcance": 3, "alcanceTecho": 6, "calienta": 45, "gastoMinimo": 0.45, "gastoPleno": 1, "frioPleno": 10 },
+  "fuego": { "lenaMaxima": 12, "alcance": 3, "alcanceTecho": 6, "gastoMinimo": 0.45, "gastoPleno": 1, "frioPleno": 10 },
   "tipos": [
     { "clave": "fogata", "nombre": "Fogata", "icono": "fogata", "ancho": 1.4, "alto": 1.4, "fuego": true, "alTerminar": { "lena": 3 }, "paredes": [[0, 0, 0.5]], "detalle": "Calienta y seca. Arde hasta que se queda sin ramas.",
       "etapas": [

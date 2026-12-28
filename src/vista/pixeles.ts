@@ -30,7 +30,7 @@ export class Pixeles {
   readonly destino = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   private oclusion = new Oclusion(); private fina = false;
   private u = { tOclusion: { value: this.oclusion.destino.texture }, uOclusion: { value: 0 }, tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) },
-    uAire: { value: new THREE.Vector4() }, uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uReal: U.uReal, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
+    uAire: { value: new THREE.Vector4() }, uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uMal: { value: new THREE.Vector3() }, uReal: U.uReal, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
   /** En 0 muestra los colores sin pasar por la paleta; sirve para armarla (herramientas/preparar-paleta.py). */
   set conPaleta(v: boolean) { this.u.uPaleta.value = v ? 1 : 0; }
   private escena = new THREE.Scene(); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -38,11 +38,17 @@ export class Pixeles {
     const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: /* glsl */ `varying vec2 vUv; precision highp sampler3D;
-        uniform sampler2D tColor, tFondo, tOclusion; uniform float uOclusion; uniform sampler3D tTabla; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche, uReal; uniform vec4 uAire; uniform mat4 uInversa; uniform vec4 uFuegos[4];
+        uniform sampler2D tColor, tFondo, tOclusion; uniform float uOclusion; uniform sampler3D tTabla; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche, uReal; uniform vec3 uMal; uniform vec4 uAire; uniform mat4 uInversa; uniform vec4 uFuegos[4];
         float fondo(ivec2 p){ return texelFetch(tFondo, clamp(p, ivec2(0), ivec2(uTam)-1), 0).r*uRango; }
         void main(){
           ivec2 p = clamp(ivec2(floor(vUv*uTam + uCorre)), ivec2(0), ivec2(uTam)-1);
           vec3 c = uReal > 0.5 ? texture2D(tColor, vUv + uCorre/uTam).rgb : texelFetch(tColor, p, 0).rgb;
+          // Vista nublada: la imagen se junta con la de al lado, que se corre despacio, y se cierran los bordes. Solo trabaja si se siente mal.
+          if (uMal.x > 0.01) {
+            vec2 d = vec2(uMal.y, uMal.z)*uMal.x*0.006, r = vec2(uTam.y/uTam.x, 1.0)*0.0028*uMal.x, v = vUv + uCorre/uTam;
+            vec3 o = texture2D(tColor, v + d).rgb + texture2D(tColor, v - d).rgb + texture2D(tColor, v + r).rgb + texture2D(tColor, v - r).rgb + texture2D(tColor, v + vec2(r.x, -r.y)).rgb + texture2D(tColor, v + vec2(-r.x, r.y)).rgb;
+            c = mix(c, o/6.0, min(0.9, uMal.x*1.3)); c *= 1.0 - uMal.x*0.55*smoothstep(0.35, 0.85, length(vUv - 0.5)*1.25);
+          }
           if (uReal < 0.5) { float salto = max(max(fondo(p+ivec2(1,0)), fondo(p-ivec2(1,0))), max(fondo(p+ivec2(0,1)), fondo(p-ivec2(0,1)))) - fondo(p); c *= mix(1.0, uContorno, smoothstep(0.9, 1.5, salto)); } // contorno: lo que tapa a algo que está más atrás
           if (uOclusion > 0.0) {
             // Se promedian los vecinos que están a la misma profundidad. Oscurece menos donde ya da el sol, y deja la sombra un poco fría.
@@ -82,6 +88,7 @@ export class Pixeles {
     const l = fuegos.length > FUEGOS ? [...fuegos].sort((a, b) => a.distanceToSquared(cerca) - b.distanceToSquared(cerca)) : fuegos;
     this.u.uFuegos.value.forEach((v, i) => { const f = l[i]; if (f) v.set(f.x, f.y + 0.6, f.z, vaiven); else v.w = 0; });
   }
+  /** Cuánto se le nubla la vista, de 0 a 1. */ nublar(cuanto: number, reloj: number) { this.u.uMal.value.set(cuanto, Math.sin(reloj * 0.9), 0.4 * Math.sin(reloj * 0.63)); }
   /** Se apaga un momento al medir. */ set contacto(si: boolean) { this.apagada = !si; this.u.uOclusion.value = this.fina && si ? 1 : 0; }
   private apagada = false;
   dibujar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, corre: THREE.Vector2) {

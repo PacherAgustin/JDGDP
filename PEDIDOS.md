@@ -137,7 +137,32 @@ Sumados mientras se hacía la etapa:
 - [x] Lo que se llevaba al morir queda tirado ahí y se puede ir a buscar.
 - [x] Mojarse da frío, y el fuego seca.
 
-Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone.
+Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se traba.
+
+### El metabolismo (pedido el 28/12/2026, después de probar la S1b)
+
+> Sistema realista e interconectado de supervivencia y metabolismo para personajes, escalado dinámicamente a la duración del ciclo día/noche y vinculado a la actividad física, la ropa y el clima:
+>
+> - **Escalado temporal coherente:** ajustar todas las tasas de consumo, recuperación y degeneración de estadísticas según la duración real del día/noche del juego, evitando tanto el microgestión artificial (morir de hambre en minutos) como estados estáticos irrelevantes.
+> - **Salud:** reflejar daño físico real (golpes, caídas, cortes, quemaduras), infecciones, hipotermia/golpe de calor, inanición, deshidratación severa y venenos. Regeneración lenta únicamente si el personaje está descansado, bien alimentado, hidratado y a temperatura estable (acelerada al dormir o con cuidados médicos).
+> - **Hambre y sed:** variar su consumo según el gasto calórico de la acción actual (correr, talar, construir, cargar peso o caminar en pendientes/arbustos consumen más que estar quieto o dormir). La sed debe dispararse con calor intenso, sol directo o esfuerzo físico; el hambre debe aumentar ligeramente con el frío extremo (termogénesis). Incluir penalizaciones progresivas por déficit (menor estamina, lentitud, visión borrosa o pérdida gradual de salud en estados críticos).
+> - **Temperatura corporal (frío/calor):** calcularla combinando temperatura ambiente (hora del día, estación, sol directo vs. sombra), viento, humedad/lluvia/vadeo en agua, proximidad a fuentes de calor (fogatas, interiores) y el aislamiento térmico de la ropa modular equipada. El frío excesivo genera temblores, rigidez y mayor consumo de energía; el calor excesivo genera sudoración, deshidratación rápida y agotamiento.
+> - **Cansancio y energía (estamina):** distinguir entre energía a corto plazo (recuperable al detenerse o respirar) y fatiga acumulada a lo largo de la jornada (recuperable únicamente durmiendo o descansando en refugios). El esfuerzo sostenido, cargar peso, atravesar agua/arbustos, la mala nutrición, el frío/calor y llevar demasiada ropa pesada reducen la capacidad máxima temporal de energía.
+> - **Envenenamiento y enfermedades:** activar mediante fuentes realistas (bayas/setas tóxicas, agua contaminada, comida en mal estado, mordeduras o heridas sin tratar) con tiempos de incubación e intensidad variable. Provocar síntomas coherentes (mareos, náuseas, pérdida gradual de salud/hidratación, fatiga o fiebre) que requieran tiempo, hidratación, reposo o antídotos/remedios naturales para revertirse.
+> - **Feedback visual y mecánico integrado:** reflejar cada estado de forma sutil y diegética en el personaje (respiración agitada, vaho en frío, sudor, temblores, postura encorvada, paso lento o cojera) además de indicadores claros en la interfaz, sin perder el rendimiento ni la fidelidad realista del juego.
+
+**Cómo entenderlo:** se reparte por etapas. El cálculo está en `src/sim/cuerpo.ts` y los números en `supervivencia.json`; lo que falta se suma ahí, por `Entorno`, sin hacerlo de nuevo.
+
+- [x] Todo por hora de juego: si cambia lo que dura el día, cambia solo.
+- [x] Hambre y sed según el esfuerzo, el peso, la subida, las plantas, el agua, el calor y el frío.
+- [x] Frío y calor según la hora, la estación, el sol o la sombra, la ropa mojada, el fuego, el techo y el movimiento. Golpe de calor.
+- [x] El aire del momento aparte del cansancio del día, que solo se va descansando.
+- [x] El agua sucia tarda en hacer efecto y no pega siempre igual. Da náusea, cansancio y mareo.
+- [x] La salud vuelve sola solo con el cuerpo bien, y más rápido durmiendo.
+- [x] Se nota en el cuerpo: respiración, vaho, sudor, temblor, encorvado, paso lento y vista borrosa.
+- [ ] Ropa que abriga y pesa, comida en mal estado, bayas y hongos tóxicos: S3.
+- [ ] Viento, lluvia, caídas, cortes, quemaduras, infecciones, fiebre, cojera y remedios: S6.
+- [ ] Mordeduras: S7.
 
 ## Etapa S2: cuerpo y movimientos
 
@@ -161,6 +186,7 @@ Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone.
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
 - [ ] **Pesca** con caña.
 - [ ] **Árboles:** caen al suelo de forma creíble, y ahí se corta la madera, que sirve para leña o para construir.
+- [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
 - [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
 
 **Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
@@ -200,6 +226,7 @@ El sol y sus colores ya están. Falta el clima.
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia.
 - [ ] Heridas y cómo curarlas.
+- [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
 
 **Hay que decidir:** cuánto afecta la lluvia al fuego al aire libre y a la madera guardada en el suelo. Recomendada: que lo haga, con aviso previo.
 
@@ -207,6 +234,7 @@ El sol y sus colores ya están. Falta el clima.
 
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
+- [ ] Mordeduras que lastiman y pueden infectarse (pedido del metabolismo, textual en la S1b).
 
 **Hay que decidir:** cómo es la pelea o la forma de evitarla.
 - [ ] Los animales pasan por piedras chicas y arbustos, vadean, nadan y hacen ondas igual que el personaje (`Mundo.maleza`, `src/vista/roce.ts` y `src/vista/estela.ts`; pedido textual en la S1a).

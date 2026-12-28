@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Accion, Juego, Persona, Sexo } from '../sim/juego';
 import { material } from '../sim/cosas';
+import { seNota, type SeNota } from '../sim/cuerpo';
 import { TICKS } from '../sim/reloj';
 import { U } from './ambiente';
 import { armar, caja, formaDe, HACHA } from './piezas';
@@ -40,7 +41,7 @@ const CUERPOS: Record<Sexo, Record<string, THREE.BufferGeometry>> = {
 };
 /** Ángulos en radianes. Brazo: hombro hacia adelante y codo. */
 interface Brazo { hombro: number; codo: number }
-interface Pose { /** De 0 a 1: cuánto nada, y dentro de eso cuánto avanza estirado en vez de quedarse flotando. */ nado?: number; estira?: number; brazada?: number; pasos: Pasos; inclina: number; gira: number; ladea: number; respira: number; brazos: [Brazo, Brazo]; /** Metros que baja la cadera, y cuánto está acostado, de 0 a 1. */ baja?: number; tumba?: number }
+interface Pose { /** De 0 a 1: cuánto nada, y dentro de eso cuánto avanza estirado en vez de quedarse flotando. */ nado?: number; estira?: number; brazada?: number; pasos: Pasos; inclina: number; gira: number; ladea: number; respira: number; brazos: [Brazo, Brazo]; /** Metros que baja la cadera, y cuánto está acostado, de 0 a 1. */ baja?: number; tumba?: number; /** Cuánto cruza los brazos contra el pecho, de 0 a 1. */ abraza?: number }
 /** Una postura de trabajo: lo que se inclina, lo que baja la cadera, cuánto gira el torso y los dos brazos (hombro y codo). */
 interface Gesto { inclina: number; baja: number; gira: number; izq: [number, number]; der: [number, number] }
 const PI2 = Math.PI * 2, suave = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
@@ -81,7 +82,7 @@ export class Personaje {
   /** Lo que se suaviza entre cuadros: cuánto está en el agua y cuánto se tumba hacia adentro de la curva. */
   private agua = 0; private ladea = 0; private traba = 0; private nado = 0; private estira = 0; private brazada = 0; private antesPies = [true, true];
   /** Hasta dónde se mojó la ropa, contando desde los pies, y cuánto le queda; y hace cuánto que salió. */ private mojado = { alto: 0, queda: 0, afuera: 99 };
-  /** Lo que el cuerpo le hace al agua en este cuadro: ver `estela.ts`. */ readonly enAgua: EnAgua = { lugar: this.lugar, hondo: 0, nado: 0, ve: 0, vs: 0, golpes: [], moja: 0 };
+  /** Lo que el cuerpo le hace al agua en este cuadro: ver `estela.ts`. */ readonly enAgua: EnAgua = { lugar: this.lugar, hondo: 0, nado: 0, ve: 0, vs: 0, golpes: [], moja: 0, suda: 0 };
   /** Los pies de quien se juega, y los de cada cuerpo al elegir. */ readonly pasos: Pasos; private parados: Pasos[] = []; private altura: (e: number, s: number) => number;
   constructor(private suelo: Terreno, r: Recursos) {
     this.altura = suelo.altura; this.pasos = new Pasos(suelo);
@@ -103,16 +104,23 @@ export class Personaje {
   private llevar(que: string): THREE.Mesh { let m = this.enLaMano.get(que); if (!m) { m = new THREE.Mesh(formaDe(que).carga, this.matMano); m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; this.enLaMano.set(que, m); this.grupo.add(m); } return m; }
   /** Durante la carga, todo lo que puede llevar tiene que dibujarse una vez. */
   muestra(si: boolean, x = 0, z = 0) { for (const m of this.enLaMano.values()) { m.visible = si; m.matrix.makeTranslation(x, 1, z); } }
+  /** Lo que se le nota de cómo está, suavizado, y por dónde va la respiración. */ nota: SeNota = { agitado: 0, tiembla: 0, encorva: 0, mareo: 0, nubla: 0, suda: 0, vaho: 0 }; pulmon = 0; private rodillas = 0; readonly boca = new THREE.Vector3();
   /** De pie, caminando, corriendo o cruzando el agua. Las piernas salen de dónde pisa cada pie (`pasos.ts`), y el resto del cuerpo las acompaña. */
   private postura(p: Pasos, reloj: number, ladea = 0): Pose {
-    const { anda, corre, tijera: s } = p, mezcla = THREE.MathUtils.lerp, respira = Math.sin(reloj * 1.7);
+    const { anda, corre, tijera: s } = p, mezcla = THREE.MathUtils.lerp, mio = p === this.pasos, N = this.nota, agita = mio ? N.agitado : 0, respira = Math.sin(mio ? this.pulmon : reloj * 1.7);
     // Con agua o plantas a la cintura, los brazos van más altos y abiertos.
     const alza = p === this.pasos ? this.traba * 0.45 : 0, brazo = (lado: number): Brazo => ({ hombro: lado * s * mezcla(0.42, 0.72, corre) - corre * 0.12 + alza, codo: mezcla(0.16 + respira * 0.015, mezcla(0.34, 1.5, corre) + lado * s * mezcla(0.14, 0.22, corre), anda) + alza * 1.3 });
-    const base: Pose = { pasos: p, inclina: 0.04 * anda + 0.17 * corre + this.traba * 0.2 * anda, nado: this.nado, estira: this.estira, brazada: this.brazada, gira: -s * mezcla(0.09, 0.17, corre), ladea, respira: (1 - anda) * (0.004 + respira * 0.004), brazos: [brazo(-1), brazo(1)] };
+    const base: Pose = { pasos: p, inclina: 0.04 * anda + 0.17 * corre + this.traba * 0.2 * anda, nado: this.nado, estira: this.estira, brazada: this.brazada, gira: -s * mezcla(0.09, 0.17, corre), ladea, respira: (1 - anda) * (0.004 + respira * 0.004) + agita * respira * 0.012, brazos: [brazo(-1), brazo(1)] };
     if (p !== this.pasos) return base; base.tumba = this.tumba; const lerp = THREE.MathUtils.lerp;
+    // Se le nota en el cuerpo: sin aire, el pecho sube y baja, y parado se apoya en las rodillas; con frío se abraza y tiembla; débil, va encorvado; mareado, se bambolea.
+    if (this.nado < 0.5 && !this.tumba) {
+      const t = N.tiembla, tirita = t * (0.6 + 0.4 * Math.sin(reloj * 1.3)) * Math.sin(reloj * 41), r = this.rodillas, frio = t * (1 - 0.6 * corre) * (this.pesoGesto > 0.1 ? 0.2 : 0.9);
+      base.inclina += 0.3 * N.encorva + agita * respira * 0.035 + 0.12 * t + 0.42 * r; base.gira += tirita * 0.035; base.ladea += Math.sin(reloj * 1.15) * 0.07 * N.mareo + tirita * 0.008; base.baja = 0.02 * N.encorva + 0.05 * r; base.abraza = frio;
+      base.brazos.forEach((b, i) => { b.hombro = lerp(lerp(b.hombro, 0.5, frio), 0.62, r) + tirita * (i ? 0.03 : -0.03); b.codo = lerp(lerp(b.codo, 1.75, frio), 0.3, r); });
+    }
     // Con algo pesado en la mano, ese brazo va más doblado.
     if (this.lleva && !this.nado) { const b = base.brazos[1], k = 0.55 * (1 - 0.4 * corre); b.hombro = lerp(b.hombro, 0.35, k); b.codo = lerp(b.codo, 0.95, k); }
-    const g = this.gesto, w = this.pesoGesto; if (g && w > 0.002) { base.inclina = lerp(base.inclina, g.inclina, w); base.gira = lerp(base.gira, g.gira, w); base.baja = g.baja * w * (1 - 0.7 * anda); [g.izq, g.der].forEach(([h, c], i) => { const b = base.brazos[i]; b.hombro = lerp(b.hombro, h, w); b.codo = lerp(b.codo, c, w); }); }
+    const g = this.gesto, w = this.pesoGesto; if (g && w > 0.002) { base.inclina = lerp(base.inclina, g.inclina, w); base.gira = lerp(base.gira, g.gira, w); base.baja = Math.max(base.baja ?? 0, g.baja * w * (1 - 0.7 * anda)); [g.izq, g.der].forEach(([h, c], i) => { const b = base.brazos[i]; b.hombro = lerp(b.hombro, h, w); b.codo = lerp(b.codo, c, w); }); }
     return base;
   }
   /** Lee qué está haciendo y acomoda de a poco el cuerpo. "alto": a qué altura está trabajando. */
@@ -128,6 +136,8 @@ export class Personaje {
     const e = p.antesEste + (p.este - p.antesEste) * parte, s = p.antesSur + (p.sur - p.antesSur) * parte, y = this.altura(e, s), mira = p.antesMira + (p.mira - p.antesMira) * parte;
     const va = (de: number, a: number, cuanto: number) => de + (a - de) * (1 - Math.exp(-dt * cuanto)), ve = (p.este - p.antesEste) * TICKS, vs = (p.sur - p.antesSur) * TICKS, hondo = Math.max(0, -y);
     this.agua = va(this.agua, Math.min(1, hondo / 0.8), 6); this.traba = va(this.traba, Math.max(this.agua, 0.8 * (this.suelo.maleza?.(e, s) ?? 0)), 8);
+    const quiere = seNota(j.cuerpo, j.tick, j.carga), en = j.modo === 'paseo' ? 0 : 1; for (const k of Object.keys(quiere) as (keyof SeNota)[]) this.nota[k] = va(this.nota[k], quiere[k] * en, 2.5);
+    this.pulmon += dt * (1.7 + 6.3 * this.nota.agitado); this.rodillas = va(this.rodillas, en && j.cuerpo.jadea && !j.accion && Math.hypot(ve, vs) < 0.3 && !p.nada ? 1 : 0, 3); this.enAgua.suda = j.duerme ? 0 : this.nota.suda;
     this.pasos.actualizar(dt, e, s, ve, vs, mira, this.traba); this.nadar(p, dt, y, ve, vs);
     let vira = p.mira - p.antesMira; vira -= Math.round(vira / (2 * Math.PI)) * 2 * Math.PI; this.ladea += ((apunta ? 0 : THREE.MathUtils.clamp(-vira * TICKS * this.pasos.rapidez * 0.006, -0.22, 0.22)) - this.ladea) * (1 - Math.exp(-dt * 9));
     this.empezar(); this.poner(p.sexo, e, y, s, mira, this.postura(this.pasos, reloj, this.ladea)); this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); this.mojar(dt, hondo, j.cuerpo.mojado); this.terminar();
@@ -177,12 +187,13 @@ export class Personaje {
     pieza('torso', T, 0, 0, 0); 
     // La falda se abre con la zancada: la rodilla la empuja y asoma por debajo.
     if (c === 'mujer') { const abre = Math.max(0, ...pasos.pies.map((x) => Math.abs((x.tobillo.x - cadera.x) * Math.sin(mira) + (x.tobillo.z - cadera.z) * Math.cos(mira)))), vuela = 1 + 0.16 * anda + Math.min(0.24, abre * 0.45); meter('falda', new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(L(-0.2 * anda, acuesta * 0.95, nado), -gira * 0.8 * frente * camina, p.ladea * 0.5 + cae, 'YXZ')).scale(new THREE.Vector3(1 + 0.05 * anda, 1 - 0.14 * anda, vuela)).setPosition(0, alto, atras).premultiply(B)); }
-    pieza('cabeza', T, 0, 0.6, 0.01, L(-inclina * 0.7, -acuesta * 0.72, nado), -gira * frente * camina, -p.ladea * 0.5 + cae * 0.6);
+    const cara = pieza('cabeza', T, 0, 0.6, 0.01, L(-inclina * 0.7, -acuesta * 0.72, nado), -gira * frente * camina, -p.ladea * 0.5 + cae * 0.6);
+    this.boca.set(0, 0.09, 0.15).applyMatrix4(cara);
     const [nh, na, nc] = cuadroDe(BRAZOS_NADO, W), [pa, pl, ps] = cuadroDe(PIERNAS_NADO, W), brazos = 0.35 + 0.65 * Math.abs(frente), dentro = parado, H = new THREE.Vector3(), A = new THREE.Vector3(), K = new THREE.Vector3(), dobla = new THREE.Vector3(), ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3(), sinGiro = q.clone().invert(), qp = new THREE.Quaternion();
     /** Un tramo de la pierna, de una articulación a la otra, con la rodilla mirando hacia "dobla". */
     const tramo = (k: string, de: THREE.Vector3, a: THREE.Vector3) => { ey.subVectors(de, a).normalize(); ex.crossVectors(ey, dobla).normalize(); ez.crossVectors(ex, ey); meter(k, new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(de).premultiply(B)); };
     [-1, 1].forEach((lado, i) => {
-      const b = p.brazos[i], hombro = pieza('brazo', T, lado * (c === 'mujer' ? 0.215 : 0.265), 0.52, 0, -L(b.hombro * brazos, L(0.95 + 0.25 * onda, nh, estira), nado), 0, lado * L(0.1, L(0.5 + 0.35 * Math.cos(W * 2 * Math.PI), na, estira), nado)); pieza('antebrazo', hombro, 0, -BRAZO, 0, -L(b.codo, L(0.7, nc, estira), nado), 0, -lado * 0.12); if (lado > 0) this.mano.copy(this.ultima);
+      const b = p.brazos[i], hombro = pieza('brazo', T, lado * (c === 'mujer' ? 0.215 : 0.265), 0.52, 0, -L(b.hombro * brazos, L(0.95 + 0.25 * onda, nh, estira), nado), 0, lado * L(0.1, L(0.5 + 0.35 * Math.cos(W * 2 * Math.PI), na, estira), nado)); pieza('antebrazo', hombro, 0, -BRAZO, 0, -L(b.codo, L(0.7, nc, estira), nado), 0, -lado * (0.12 + 1.05 * (p.abraza ?? 0))); if (lado > 0) this.mano.copy(this.ultima);
       // La pierna se arma entre la cadera y el pie, que ya está puesto: la rodilla se dobla lo que haga falta.
       const pie = pasos.pies[i], vira = -gira * 0.8 * frente * camina; H.set(lado * ANCHO_CADERA * Math.cos(vira), alto - 0.015 + lado * cae * ANCHO_CADERA, atras - lado * ANCHO_CADERA * Math.sin(vira)); A.copy(pie.tobillo).setY(pie.tobillo.y + 0.015).applyMatrix4(dentro);
       // Flotando en el lugar, pedalea despacio; avanzando, patada de pecho.

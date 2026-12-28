@@ -1,12 +1,14 @@
 {
   "segundosPorHora": 60,
+  "comodo": 14,
+  "pierdePorGrado": 0.7,
   "horaInicial": 7,
   "diasPorEstacion": 7,
   "plena": { "desde": 2.5, "hasta": 4 },
   "estaciones": [
-    {"nombre": "Primavera", "frio": {"dia": 0, "noche": 3}, "conserva": 1, "amanece": 6.5, "anochece": 20},
-    {"nombre": "Verano", "frio": {"dia": 0, "noche": 0}, "conserva": 0.9, "amanece": 5.5, "anochece": 21},
-    {"nombre": "Otoño", "frio": {"dia": 0, "noche": 7}, "conserva": 1.2, "amanece": 7, "anochece": 19},
-    {"nombre": "Invierno", "frio": {"dia": 9, "noche": 15}, "conserva": 3, "amanece": 8, "anochece": 18}
+    {"nombre": "Primavera", "grados": {"dia": 21, "noche": 9.5, "sol": 5}, "conserva": 1, "amanece": 6.5, "anochece": 20},
+    {"nombre": "Verano", "grados": {"dia": 32, "noche": 16, "sol": 8}, "conserva": 0.9, "amanece": 5.5, "anochece": 21},
+    {"nombre": "Otoño", "grados": {"dia": 17, "noche": 4, "sol": 4}, "conserva": 1.2, "amanece": 7, "anochece": 19},
+    {"nombre": "Invierno", "grados": {"dia": 2, "noche": -6, "sol": 2}, "conserva": 3, "amanece": 8, "anochece": 18}
   ]
 }

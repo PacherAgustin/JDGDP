@@ -72,6 +72,8 @@ export class Mundo {
     const C = datos.charcas, m = C.ojo[1] * 3; for (let gy = Math.floor((s - m) / C.cada); gy <= Math.floor((s + m) / C.cada); gy++) for (let gx = Math.floor((e - m) / C.cada); gx <= Math.floor((e + m) / C.cada); gx++) { const c = this.charca(gx, gy); if (!c || c[9] === 1) continue; for (let i = 0; i < 9; i += 3) { const x = e - c[i], y = s - c[i + 1], r = c[i + 2] + 1; if (x * x + y * y < r * r) return true; } }
     return false;
   }
+  /** Si está lejos del río: el agua quieta de un charco. */
+  aguaQuieta(e: number, s: number): boolean { return this.rioEn(e, s) > 3; }
   private ultimoVado = 0;
   // --- Charcos y ojos de agua ---
   /** El agua quieta de un cuadro grande, si hay: tres círculos pegados (este, sur y radio) y cuánto es vado. Junta agua donde el terreno es bajo, y solo lejos del río. */

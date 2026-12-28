@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTRUCCIONES, costoDe, cuantos, MATERIALES, RECETAS, VIDA } from '../src/sim/cosas';
 import { Juego, type Modo, type Orden } from '../src/sim/juego';
+import { cuerpoNuevo, type Entorno, porVenir, vivir } from '../src/sim/cuerpo';
 import { claveDe, Mundo, zonaDe } from '../src/sim/mundo';
 import { type Orientacion, terminada, totalPiezas } from '../src/sim/obras';
 import { abrir, guardar } from '../src/sim/partida';
@@ -66,7 +67,7 @@ describe('fabricar, talar y construir', () => {
 
 describe('el cuerpo', () => {
   it('el agua del río envenena y la del ojo de agua no; el veneno se va solo', () => {
-    for (const limpia of [false, true]) { const j = nuevo(12); alAgua(j, limpia); j.cuerpo.agua = 30; pide(j, { tipo: 'mano' }); for (let i = 0; i < 1500 && j.accion; i++) j.avanzar(); expect(j.cuerpo.agua).toBeGreaterThan(95); if (limpia) expect(j.cuerpo.veneno).toBe(0); else { const v = j.cuerpo.veneno; expect(v).toBeGreaterThan(30); expect(v).toBeLessThan(VIDA.veneno.desde); /* llenarse una vez no alcanza para enfermarse */ avanza(j, TICKS_HORA); expect(j.cuerpo.veneno).toBeLessThan(v); } }
+    for (const limpia of [false, true]) { const j = nuevo(12); alAgua(j, limpia); j.cuerpo.agua = 30; pide(j, { tipo: 'mano' }); for (let i = 0; i < 1500 && j.accion; i++) j.avanzar(); expect(j.cuerpo.agua).toBeGreaterThan(95); if (limpia) { expect(porVenir(j.cuerpo)).toBe(0); avanza(j, 6 * TICKS_HORA); expect(j.cuerpo.veneno).toBe(0); } else { expect(j.cuerpo.veneno).toBe(0); expect(porVenir(j.cuerpo)).toBeGreaterThan(20); /* tarda en hacer efecto */ let v = 0; for (let i = 0; i < 12 * TICKS_HORA; i++) { j.cuerpo.agua = 80; j.avanzar(); v = Math.max(v, j.cuerpo.veneno); } expect(v).toBeGreaterThan(15); expect(v).toBeLessThan(VIDA.veneno.desde); /* llenarse una vez no alcanza para perder salud */ avanza(j, 12 * TICKS_HORA); expect(j.cuerpo.veneno).toBeLessThan(v * 0.5); } }
   });
   it('con mucho veneno se pierde salud, y si mata, dice que fue el agua', () => { const j = nuevo(7, 'permanente'); j.cuerpo.veneno = 90; avanza(j, TICKS_HORA); expect(j.cuerpo.salud).toBeLessThan(97); j.cuerpo.veneno = 100; j.cuerpo.salud = 1; avanza(j, TICKS_HORA); expect(j.fin?.causa).toBe('veneno'); });
   it('nadar empapa y mojado se enfría más rápido', () => { const a = nuevo(), b = nuevo(); b.cuerpo.mojado = 1; expect(b.pierdeCalor(b.persona.este, b.persona.sur)).toBeGreaterThan(a.pierdeCalor(a.persona.este, a.persona.sur) + 10); });
@@ -77,6 +78,21 @@ describe('el cuerpo', () => {
     const b = j.bultos.find((x) => x.muerte)!; expect(b.cosas).toEqual({ piedra: 3, bayas: 4 }); expect(Math.hypot(b.este - donde.este, b.sur - donde.sur)).toBeLessThan(1.5); expect(Math.hypot(j.persona.este - o.este, j.persona.sur - o.sur)).toBeLessThan(4); expect(j.cuerpo.salud).toBeGreaterThan(50);
   });
   it('con muerte permanente la partida termina, y sigue terminada al volver a abrirla', () => { const j = nuevo(7, 'permanente'); j.cuerpo.comida = 0; j.cuerpo.salud = 0.01; avanza(j, 30); expect(j.fin?.causa).toBe('comida'); const t = j.tick; avanza(j, 30); expect(j.tick).toBe(t); expect(abrir(guardar(j)).fin?.causa).toBe('comida'); });
+});
+
+const VERANO = 10 * TICKS_DIA + 6 * TICKS_HORA, INVIERNO = 24 * TICKS_DIA;
+/** Horas de juego haciendo siempre lo mismo. */
+const pasa = (horas: number, en: Partial<Entorno> = {}, como: Partial<ReturnType<typeof cuerpoNuevo>> = {}) => { const c = { ...cuerpoNuevo(), comida: 100, agua: 100, ...como }, t0 = en.tick ?? 0; for (let i = 0; i < horas * TICKS_HORA; i++) vivir(c, { dormido: false, esfuerzo: 1, fuego: 0, pasa: 1, descansa: 0, moja: 0, carga: 0, ...en, tick: t0 + i }, () => {}); return c; };
+describe('el metabolismo', () => {
+  it('gasta según lo que se hace: dormir menos que estar quieto, y talar y correr mucho más', () => { const g = [0.75, 1, 2.1, 4.2, 5].map((esfuerzo) => pasa(3, { esfuerzo })); for (let i = 1; i < g.length; i++) { expect(g[i].comida).toBeLessThan(g[i - 1].comida); expect(g[i].agua).toBeLessThan(g[i - 1].agua); expect(g[i].energia).toBeLessThan(g[i - 1].energia); } });
+  it('un día entero de trabajo da hambre y sed, pero no se muere nadie en una mañana', () => { const c = pasa(14, { esfuerzo: 1.8 }); expect(c.comida).toBeGreaterThan(25); expect(c.comida).toBeLessThan(65); expect(c.agua).toBeGreaterThan(15); expect(c.agua).toBeLessThan(60); expect(pasa(4, { esfuerzo: 2.6, tick: VERANO }).salud).toBe(100); /* lo más que se aguanta sin perder el aire */ });
+  it('con calor se toma más agua y con mucho frío se come más; al rayo del sol trabajando se puede sufrir un golpe de calor, y a la sombra no', () => {
+    expect(pasa(5, { tick: VERANO }).agua).toBeLessThan(pasa(5).agua - 5); expect(pasa(5, { tick: INVIERNO }).comida).toBeLessThan(pasa(5).comida - 1); const sol = pasa(6, { tick: VERANO, esfuerzo: 4.2 }), sombra = pasa(6, { tick: VERANO, esfuerzo: 1 }, { sombra: 1 }); expect(sol.acalorado).toBeGreaterThan(40); expect(sombra.acalorado).toBeLessThan(10); expect(pasa(1, { tick: VERANO, esfuerzo: 3, moja: 1 }, { acalorado: 60 }).acalorado).toBeLessThan(10);
+  });
+  it('el aire se acaba corriendo y vuelve al parar; el cansancio del día, no', () => { const c = pasa(1, { esfuerzo: 5 }); expect(c.jadea).toBe(true); const e = c.energia; for (let i = 0; i < 15 * TICKS; i++) vivir(c, { tick: i, dormido: false, esfuerzo: 1, fuego: 0, pasa: 1, descansa: 0, moja: 0, carga: 0 }, () => {}); expect(c.jadea).toBe(false); expect(c.aliento).toBeGreaterThan(75); expect(c.energia).toBeLessThan(e); expect(pasa(3, { esfuerzo: 1, descansa: 8 }, { energia: 40 }).energia).toBeGreaterThan(60); });
+  it('sin aire no corre aunque se lo pidan, y talar cansado es más lento', () => { const j = nuevo(); j.cuerpo.aliento = 0; j.cuerpo.jadea = true; j.ordenar({ tipo: 'mover', rumbo: 0, paso: 3 }); avanza(j, 40); expect(Math.hypot(j.persona.ve, j.persona.vs)).toBeLessThan(4); });
+  it('solo se cura con el cuerpo bien, y durmiendo más rápido', () => { const mal = pasa(4, {}, { salud: 50, agua: 30 }), bien = pasa(4, {}, { salud: 50 }), duerme = pasa(4, { dormido: true, esfuerzo: 0.75, descansa: 10 }, { salud: 50 }); expect(mal.salud).toBe(50); expect(bien.salud).toBeGreaterThan(55); expect(duerme.salud).toBeGreaterThan(bien.salud + 5); });
+  it('una partida de antes de esto se abre y sigue, con lo que tenía', () => { const j = nuevo(); pon(j, ['bayas', 6]); const v = JSON.parse(guardar(j)); v.version = 4; v.cuerpo = { salud: 70, comida: 40, agua: 33, calor: 80, energia: 55, mojado: 0.2, veneno: 12 }; const k = abrir(JSON.stringify(v)); expect(k.cuerpo).toMatchObject(v.cuerpo); expect(k.cuerpo.aliento).toBe(100); expect(cuantos(k.mochila, 'bayas')).toBe(6); avanza(k, 300); expect(k.cuerpo.agua).toBeLessThan(33); expect(k.cuerpo.agua).toBeGreaterThan(30); });
 });
 
 describe('guardar y repetir', () => {

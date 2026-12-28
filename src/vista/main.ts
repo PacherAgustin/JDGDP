@@ -16,6 +16,7 @@ import { Guardado } from './guardado';
 import { Hud } from './hud';
 import { Medidor, type Parte } from './medidor';
 import { Estela } from './estela';
+import { Vaho } from './vaho';
 import { Roce } from './roce';
 import { Fantasma, Obras } from './obras';
 import { Personaje } from './personaje';
@@ -63,8 +64,9 @@ async function empezar() {
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
   const obras = new Obras(altura, r), fantasma = new Fantasma(altura);
+  const vaho = new Vaho();
   const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => { mundo.duros(e, s, radio, hacer); mundo.blandos(e, s, radio, (x, y, r2, frena) => { if (!frena) hacer(x, y, r2); }); }, maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, margen, hacer) => mundo.troncos(e, s, margen, hacer) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
-  escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, obras.grupo, personaje.grupo, personaje.siluetas, estela.gotas);
+  escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, obras.grupo, personaje.grupo, personaje.siluetas, estela.gotas, vaho.malla);
   let preparando = false, elegida = false;
   const apagado = new Set<string>(); // solo al medir por partes
   /** La muestra de lo que se va a construir: no hace sombra ni se refleja. */
@@ -187,7 +189,7 @@ async function empezar() {
     if (elegida) { controles.mandar(); const rapido = j.dormido, tope = rapido ? 40 : 6; resto += dt * TICKS * (rapido ? SUENO : 1); while (resto >= 1 && ticks < tope) { j.avanzar(); resto--; ticks++; } if (rapido && !j.dormido) resto = 0; if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.fin && !termino) { termino = true; guardarYa(); /* una sola vida: recargar la página no la devuelve */ } if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
     controles.actualizar(ms);
     if (elegida) { personaje.dibujar(j, resto, dt, reloj, alto); alto = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); hud.actualizar(ms); } else personaje.mostrar(parejas(), cam.giro, reloj);
-    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); }
+    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.fin ? 0 : personaje.nota.nubla, reloj); }
     const cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
     if (elegida && Math.hypot(personaje.lugar.x - cam.centro.x, personaje.lugar.z - cam.centro.z) > 60 && cam.activa) saltarA(j.persona.este, j.persona.sur);
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); personaje.sombrear(amb.directa);

@@ -28,9 +28,10 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Se maneja con joystick y botones.
 - [C] Se elige hombre o mujer al empezar.
 - [C] Se mueve ágil: gira y arranca enseguida. [H] Camina a 3,8 metros por segundo y corre a 6,8.
-- [C] Puede correr. [H] El cansancio le pone límite.
-- [C] Necesidades: hambre, sed, frío y cansancio. [H] Bajan de a poco, frenan al personaje y, en cero, le sacan salud.
-- [C] El agua del río, de los charcos y de los lagos envenena. [H] Cada trago suma un poco y se va solo con las horas. Con mucho veneno se pierde salud. El agua de los ojos de agua, que brota de la tierra, es limpia.
+- [C] Puede correr. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
+- [C] Necesidades: hambre, sed, frío y cansancio. [C] Se gastan según el esfuerzo, el peso, el frío y el calor, y por hora de juego. [H] Frenan al personaje de a poco y, en cero, le sacan salud. También se puede sufrir un golpe de calor.
+- [C] Lo que le pasa se nota en su cuerpo: respiración, vapor, sudor, temblor, postura, paso y vista nublada.
+- [C] El agua del río, de los charcos y de los lagos envenena. [C] Tarda unas horas en hacer efecto y no pega siempre igual. [H] Se va solo, y antes durmiendo y con agua limpia. Con mucho veneno se pierde salud. El agua de los ojos de agua, que brota de la tierra, es limpia.
 - [C] Nadar empapa y da frío hasta secarse; por el vado se mojan solo las botas. El fuego seca.
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
 - [H] Lleva una mochila con lugar limitado. Con mucho peso camina más lento.
@@ -43,7 +44,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
   - **Muerte permanente:** al morir se termina la partida. Se ve un resumen de cuánto duró, qué pasó y por qué.
 - [H] En modo normal, sin refugio, despierta donde empezó.
 - [H] Todo peligro de muerte avisa con tiempo para reaccionar, y ninguna muerte es por azar.
-- [H] La salud vuelve sola, de a poco, si está comido, sin sed y abrigado.
+- [C] La salud vuelve sola, de a poco, solo si está comido, sin sed, descansado y a buena temperatura; más rápido durmiendo.
 - [C] Peligros, en orden de llegada: hambre, sed y frío; después lluvia y heridas; después animales reales, algunos peligrosos.
 
 ## 5. El mundo
@@ -96,7 +97,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 9. Fuego, frío y comida
 
-- [H] El frío depende de la estación y de la hora: nada en verano, algo en las noches de primavera, más en las de otoño y todo el día en invierno. Abrigan el fuego, el techo y la ropa.
+- [H] El frío depende de la estación, la hora, el sol y la sombra: nada en verano, cuando lo que aprieta es el calor; algo en las noches de primavera, más en las de otoño y todo el día en invierno. Abrigan el fuego, el techo y la ropa.
 - [C] La fogata arde hasta que se le acaba la leña, haya o no alguien cerca. Apagada, se prende poniéndole más. Gasta más cuanto más frío hace.
 - [C] Comida: bayas y pesca primero; después caza y carne; más adelante cultivos y animales de granja.
 - [H] Con frío, la comida dura más.

@@ -3,7 +3,8 @@
 ## Estado actual
 
 - **Etapa S1a terminada el 28/12/2026** y probada por la persona dueña en su iPhone.
-- **Etapa S1b programada el 28/12/2026. Publicada con su aprobación. Falta que la persona dueña la pruebe en su iPhone.**
+- **Etapa S1b programada y publicada el 28/12/2026.** La probó en su iPhone: medidores y mochila bien, y no se traba.
+- **Metabolismo, pedido después de probarla: programado el 28/12/2026.** Falta que apruebe publicarlo y que lo pruebe. La partida que tenga empezada se conserva.
 - **Sigue la PUERTA A.** No pasarla ni empezar la S2 hasta que juegue unos días y diga si quiere volver a jugar.
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
@@ -13,7 +14,7 @@
 | Etapa | Contenido | Estado |
 |---|---|---|
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
-| S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha, falta probarla en el iPhone** |
+| S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha. Falta probar el metabolismo** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
 | S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Pendiente |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Árboles que caen y se cortan en el suelo | Pendiente |
@@ -102,8 +103,22 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Joysticks, mochila, fabricar, construir, dormir y morir, con toques simulados y en cuatro tamaños de pantalla. Con capturas en bajo, alto y ultra.
 - Se dibuja entre 2 y 8 % más que en la S1a. En alto, la imagen tardó acá cerca de 10 % más.
 
+### El metabolismo
+Pedido textual en `PEDIDOS.md`. Cuentas en `src/sim/cuerpo.ts`, números en `supervivencia.json` y `calendario.json`.
+- **Comida y agua** se gastan según lo que se hace, el peso, la subida, las plantas y el agua. El calor da más sed y el frío fuerte, más hambre. Un día de trabajo normal gasta entre un tercio y dos tercios de la comida.
+- **Frío y calor** salen de los grados de la hora y la estación, del sol o la sombra, de la ropa mojada, del fuego, del techo y de moverse. El anillo del frío se vuelve un sol naranja si el cuerpo se calienta de más. Curan el calor la sombra, el descanso y el agua.
+- **El aire** es aparte del cansancio: se corre unos 40 segundos seguidos y vuelve en unos 11 parado. Cansado, con hambre, sed, frío, calor, veneno o mucho peso, alcanza para menos. Es la línea fina alrededor del anillo del cansancio.
+- **El cansancio** solo baja durmiendo, o de a poco quieto en el refugio o junto al fuego.
+- **El agua sucia** hace efecto entre 1 y 4 horas de juego después, no siempre igual, y peor la de los charcos. En el anillo, lo pálido es lo que falta hacer efecto. Da náusea, cansancio y mareo antes de sacar salud. Se va antes durmiendo y con agua limpia.
+- **La salud** vuelve sola solo comido, sin sed, descansado y a buena temperatura; tres veces más rápido durmiendo.
+- **Se nota en el cuerpo:** respiración agitada, manos en las rodillas sin aire, vapor con frío, gotas de sudor, temblor y brazos cruzados, encorvado, bamboleo y vista nublada.
+
+Comprobado: 80 pruebas; 8 de 8 jugadores automáticos viven diez días, y 3 de 3 empezando en verano; una partida hecha con la versión publicada se abre entera y sigue; toques simulados y capturas en bajo y alto; con la vista nublada tarda lo mismo en dibujar.
+
+**Para la S3:** empezando en invierno sin nada guardado, 2 de 3 mueren de hambre y frío en dos días y medio, porque no hay bayas. Antes de esto ya no había comida en invierno. Hace falta otra comida, y ropa.
+
 ### Qué no se pudo comprobar
-- Cuánto rinde en el iPhone, sobre todo de noche con fuego, y si los medidores y la mochila tienen buen tamaño para el dedo.
+- Si la respiración, el temblor y la vista nublada se ven naturales en movimiento y no molestan en el iPhone.
 - Si es divertido, y si el hambre, la sed y el veneno aprietan mucho o poco. El jugador automático sabe dónde está todo; una persona tarda más.
 - Si se nota solo con mirar qué agua es la limpia.
 
@@ -118,7 +133,7 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 | Parte | Archivos |
 |---|---|
 | Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, choques, órdenes por tick), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
-| Sobrevivir, sin gráficos | `src/sim/juego.ts` (el cuerpo, las manos, dormir y morir), `cosas.ts` (materiales, recetas y mochila), `obras.ts` (construir pieza por pieza), `frio.ts`. Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
+| Sobrevivir, sin gráficos | `src/sim/cuerpo.ts` (el metabolismo), `juego.ts` (las manos, dormir y morir), `cosas.ts` (materiales, recetas y mochila), `obras.ts` (construir pieza por pieza), `frio.ts` (grados y sol). Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
 | Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `personaje.ts`, `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
@@ -129,6 +144,7 @@ Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas gua
 
 ## Lo que ya se aprendió
 
+- **S1b en el iPhone 14 Plus:** los medidores y la mochila tienen buen tamaño y no se traba.
 - **S1a en el iPhone 14 Plus, en Ultra** (promedio/peores momentos de cerca, a media distancia y de lejos): 48/24, 49/21 y 53/27 en zona abierta; 46/22, 35/16 y 35/17 en bosque cerrado. Ninguna zona llegó tarde. Hubo unos 50 tirones de 50 a 100 milisegundos marcados como "procesador": el registro ahora separa cuánto de eso es mandar a dibujar, para encontrar la causa. En Medio no se midió.
 - **Cuadros por segundo en el iPhone 14 Plus** (promedio/peores momentos de cerca, a media distancia y de lejos): alto 39/23, 31/22 y 35/23; ultra 31/23, 33/25 y 31/24. Medio, jugando: 54, con el peor cuadro en 36 milisegundos. Lo que más pesa son los árboles.
 - **Lo que se dibuja por primera vez traba el juego** si no se preparó antes. Con zonas nuevas a cada rato, es el punto a cuidar.
