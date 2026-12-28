@@ -92,6 +92,10 @@ Son jugadores automáticos, no personas: sirven para comparar estrategias, no pa
 - Las partidas automáticas terminan sin errores y muestran qué porcentaje gana cada estrategia.
 - El registro se copia y se pega bien.
 
+## Antes de empezar la etapa 3
+
+El dibujo de la etapa 1 es provisorio y se descarta. Primero se hace una escena chica (río, árboles, pasto, una cabaña, una persona y las cuatro estaciones) con el estilo realista pedido, y se mira y se mide en el iPhone. Recién con el estilo aprobado se programa el resto. Ver `IDEAS.md`.
+
 ## Puerta 1
 
 Se juegan 5 partidas en días distintos. Se aprueba si:

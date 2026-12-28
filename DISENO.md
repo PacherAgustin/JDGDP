@@ -123,7 +123,9 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 10. Imagen y cámara
 
-- [C] 3D low-poly (modelos con pocas caras), estilo **sobrio y realista**: colores apagados, sombras marcadas, ropa gastada visible.
+- [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
+- [H] Falta decidir cómo lograrlo y hasta dónde llega el iPhone. Se decide al empezar la etapa 3 con una escena de prueba en el teléfono. Hasta entonces, el punto siguiente queda en revisión.
+- [C, en revisión] 3D low-poly (modelos con pocas caras), estilo **sobrio y realista**: colores apagados, sombras marcadas, ropa gastada visible.
 - [C] Vista aérea diagonal. Cámara fija hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
 - [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, colores en lugar de texturas pesadas, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 3 y 4; si no rinde, se simplifican primero las sombras.
