@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { claveDe, type Mundo, type Planta, type Zona, ZONA, zonaDe } from '../sim/mundo';
+import { claveDe, copaDe, type Mundo, type Planta, type Zona, ZONA, zonaDe } from '../sim/mundo';
 import type { Agua } from './agua';
 import { Campo, PASO, PUNTOS, VUELTA } from './campo';
 import { Pies } from './pies';
@@ -88,7 +88,7 @@ export class Zonas {
       const ci = (e - x0) / PASO, cj = (s - y0) / PASO, r = radio / PASO; if (ci + r < 0 || cj + r < 0 || ci - r > PUNTOS || cj - r > PUNTOS) return;
       for (let j = Math.max(0, Math.ceil(cj - r)); j <= Math.min(PUNTOS - 1, cj + r); j++) for (let i = Math.max(0, Math.ceil(ci - r)); i <= Math.min(PUNTOS - 1, ci + r); i++) { const q = Math.hypot(i - ci, j - cj) / r; if (q < 1) g[(j * PUNTOS + i) * 4 + 3] *= 1 - fuerza * (1 - q * q); }
     };
-    for (const z of vecinas) { for (const a of z.arboles) { oscurecer(a.este, a.sur, 3.1 * a.escala, 0.42); if (++n % 60 === 0) yield; } for (const a of z.arbustos) oscurecer(a.este, a.sur, 1.2 * a.escala + 0.3, 0.45); for (const a of z.piedras) oscurecer(a.este, a.sur, 0.75 * a.escala + 0.5, 0.5); }
+    for (const z of vecinas) { for (const a of z.arboles) { oscurecer(a.este, a.sur, copaDe(a), 0.42); if (++n % 60 === 0) yield; } for (const a of z.arbustos) oscurecer(a.este, a.sur, 0.95 * a.escala + 0.3, 0.45); for (const a of z.piedras) oscurecer(a.este, a.sur, 0.75 * a.escala + 0.5, 0.5); }
     yield; this.campo.poner(zx, zy, g); yield; p.terreno = this.terreno.poner(zx, zy, g, alturas); yield; p.agua = this.agua.poner(zx, zy, g); yield;
     if (this.pies) { yield* this.pies.poner(zx, zy, vecinas); yield; }
     const v = this.vista.ver(propia), k = claveDe(zx, zy); yield* this.plantas.poner(v, m); yield; yield* this.piedras.poner(v, m); yield; this.brotes.poner(v, m, (x) => this.vista.bayas(k, x)); p.firmas = this.firmar(v, k); p.lista = true;

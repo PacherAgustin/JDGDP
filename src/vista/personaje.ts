@@ -28,6 +28,7 @@ const conDato = (g: THREE.BufferGeometry) => { const c = g.getAttribute('color')
 class Figura {
   readonly grupo = new THREE.Group(); readonly silueta = new THREE.Group(); /** Lo mismo, para dibujar su sombra. */ readonly bulto = new THREE.Group();
   readonly K: Esqueleto; readonly en = new Lugar(); readonly postura = new Postura(); readonly enlace = new Enlace(); readonly pasos: Pasos; readonly pelo: Pelo; private estadoPelo: THREE.Vector2; readonly peinados: THREE.Mesh[] = [];
+  /** Dónde pisa cada pie en el mundo: el medio de la planta. Los otros dos son de trabajo. */ readonly pisa = [0, 1, 2, 3].map(() => new THREE.Vector3());
   constructor(readonly sexo: Sexo, suelo: Terreno, r: Recursos, tapado: THREE.MeshBasicMaterial, oscuro: THREE.MeshBasicMaterial) {
     this.K = new Esqueleto(sexo); this.pasos = new Pasos(suelo, MEDIDAS[sexo].pierna);
     this.vestir(conDato(r.geo[`${sexo}_piel`]), materialPiel(r, sexo), tapado, oscuro); this.vestir(conDato(r.geo[`${sexo}_ropa`]), materialTela(r), tapado, oscuro);
@@ -45,6 +46,7 @@ class Figura {
   armar(dt: number, a: Aire) {
     this.K.resolver(this.postura); this.pelo.actualizar(dt, this.K, this.en, a); this.estadoPelo.x = a.mojado;
     for (const g of [this.grupo, this.silueta, this.bulto]) { g.position.copy(this.en.o); g.quaternion.copy(this.en.giro); }
+    const { nudos: N, restos: R } = this.K; (['puntaD', 'puntaI', 'pieD', 'pieI'] as const).forEach((h, i) => { const v = this.en.afuera(this.pisa[i].copy(N[h].p)); if (i < 2) v.y -= R[h].p.y; else this.pisa[i - 2].lerp(V.set(v.x, this.pisa[i - 2].y, v.z), 0.4); });
     if (this.pelo.pegado) { const n = this.K.nudos.cabeza, r = this.K.restos.cabeza; for (const m of this.peinados) { m.matrix.compose(n.p, Q.copy(n.q).multiply(Q2.copy(r.q).invert()), UNO).multiply(M.makeTranslation(-r.p.x, -r.p.y, -r.p.z)); m.matrixWorldNeedsUpdate = true; } }
   }
 }
@@ -75,6 +77,7 @@ export class Personaje {
     for (const f of Object.values(this.figuras)) { this.grupo.add(f.grupo); this.siluetas.add(f.silueta); this.bultos.add(f.bulto); }
   }
   /** Los pies de quien se juega. */ get pasos(): Pasos { return this.figuras[this.quien].pasos; } private quien: Sexo = 'mujer';
+  /** Dónde pisan los que se ven. */ pisan(): THREE.Vector3[] { return Object.values(this.figuras).filter((f) => f.grupo.visible).flatMap((f) => f.pisa.slice(0, 2)); }
   /** La figura con la que se juega, para las pruebas. */ get figura() { return this.figuras[this.quien]; } get todas() { return Object.values(this.figuras); }
 
   /** Lo que se tiene en la mano, listo desde el principio para que no trabe la primera vez. */
@@ -117,7 +120,7 @@ export class Personaje {
     if ((a.que === 'juntar' || a.que === 'golpe') && a.id !== undefined) {
       const clave = `${a.cosa}:${a.zona}:${a.id}`; if (clave !== this.buscada.clave) { const [x, y] = a.zona!.split(',').map(Number); this.buscada = { clave, cosa: j.mundo.zona(x, y)[a.cosa as 'arboles'].find((q) => q.id === a.id) }; } const c = this.buscada.cosa, t = c?.escala ?? 1;
       if (a.que === 'golpe') { const arbol = a.cosa === 'arboles'; g.ancho = arbol ? (c?.radio ?? 0.2) * 0.92 : 0.07; p.y += arbol ? 0.72 : 0.24; }
-      else if (a.cosa === 'arbustos') { acercar(mundo.arbusto.copa * t * 0.62); p.y += 0.62 * t; g.ancho = 0.3; } else if (a.cosa === 'juncos') { acercar(0.08); p.y += 0.42; g.ancho = 0.2; } else if (a.cosa === 'piedras') { acercar((c?.radio ?? 0) * 0.95); p.y += Math.min(0.3, 0.16 * t); } else p.y += 0.06;
+      else if (a.cosa === 'arbustos') { acercar(mundo.arbusto.copa * t * 0.62); p.y += 0.44 * t; g.ancho = 0.3; } else if (a.cosa === 'juncos') { acercar(0.08); p.y += 0.42; g.ancho = 0.2; } else if (a.cosa === 'piedras') { acercar((c?.radio ?? 0) * 0.95); p.y += Math.min(0.3, 0.16 * t); } else p.y += 0.06;
     } else if (a.que === 'agarrar') p.y += 0.12; else if (a.que === 'comer') g.lleva = [a.cosa!]; else if (a.que === 'lena') g.lleva = [a.cosa!]; else if (a.que === 'fabricar') g.lleva = Object.keys(receta(a.cosa!).costo);
     else if (a.que === 'beber') { const x = a.este - en.o.x, z = a.sur - en.o.z, l = Math.hypot(x, z) || 1; let d = 0.38; while (d < Math.min(1.1, l) && this.altura(en.o.x + (x / l) * d, en.o.z + (z / l) * d) > -0.05) d += 0.04; en.adentro(p.set(en.o.x + (x / l) * d, 0, en.o.z + (z / l) * d)); p.x = 0; }
     return g;

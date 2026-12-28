@@ -56,7 +56,7 @@ export class Pies {
       }
       return true;
     };
-    let n = 0; for (const z of vecinas) { for (const a of z.arboles) if (mancha(a.este, a.sur, 2.3 * a.escala, 1.05 * a.escala, 0.8 * a.escala) && ++n % 12 === 0) yield; for (const a of z.arbustos) mancha(a.este, a.sur, 0.95 * a.escala, 0.55 * a.escala, 0.6 * a.escala); }
+    let n = 0; for (const z of vecinas) { for (const a of z.arboles) if (mancha(a.este, a.sur, 3 * a.escala, 1.15 * a.escala, 0.75 * a.escala) && ++n % 12 === 0) yield; for (const a of z.arbustos) mancha(a.este, a.sur, 0.8 * a.escala, 0.48 * a.escala, 0.52 * a.escala); }
     for (let j = 0; j < LADO; j++) this.textura.addUpdateRange(((y0 + j) * TODO + x0) * 4, LADO * 4); this.textura.needsUpdate = true;
   }
 }

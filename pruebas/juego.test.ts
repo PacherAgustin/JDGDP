@@ -53,7 +53,7 @@ describe('el personaje', () => {
   it('los arbustos se atraviesan, más lento, y las piedras chicas no molestan', () => {
     const m = new Mundo(7); let matas = 0, piedras = 0;
     for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) { const z = m.zona(zx, zy); for (const [lista, frena] of [[z.arbustos, true], [z.piedras.filter((p) => p.escala < 0.8), false]] as const) for (const a of lista) {
-      const j = parado(m, a.este - 2, a.sur); let llano = true; for (let x = -2; x <= 2; x += 0.1) { if (!j.libre(a.este + x, a.sur) || m.altura(a.este + x, a.sur) < 0.05) llano = false; if (!frena && m.maleza(a.este + x, a.sur)) llano = false; } if (!llano) continue;
+      const j = parado(m, a.este - 2, a.sur); let llano = true; for (let x = -2; x <= 2; x += 0.1) { if (!j.libre(a.este + x, a.sur) || m.altura(a.este + x, a.sur) < 0.05) llano = false; if (!frena && (m.maleza(a.este + x, a.sur) || m.sobreTronco(a.este + x, a.sur))) llano = false; } if (!llano) continue;
       let lento = 9; for (let i = 0; i < TICKS * 3 && j.persona.este < a.este + 1.5; i++) { ir(j, RUMBOS / 4, 2, 1); if (i > 5) lento = Math.min(lento, Math.hypot(j.persona.ve, j.persona.vs)); }
       expect(j.persona.este).toBeGreaterThan(a.este + 1.4); expect(Math.abs(j.persona.sur - a.sur)).toBeLessThan(0.01); if (frena) { matas++; expect(lento).toBeLessThan(3); expect(lento).toBeGreaterThan(1.5); } else { piedras++; expect(lento).toBeGreaterThan(3.5); }
     } }
@@ -63,7 +63,7 @@ describe('el personaje', () => {
     const m = new Mundo(7); let hondos = 0, vados = 0;
     for (let s = -900; s < 900; s += 4) for (let e = -300; e < 300; e += 1) {
       if (!(m.altura(e, s) > 0.05 && m.altura(e + 1, s) <= 0.05)) continue; let ancho = 1, fondo = 0; while (ancho < 40 && m.altura(e + ancho, s) <= 0.05) { fondo = Math.max(fondo, -m.altura(e + ancho, s)); ancho++; } if (ancho >= 40 || ancho < 6) continue;
-      const vado = fondo < 0.35, hondo = fondo > 1.1; if (vado ? vados >= 6 : !hondo || hondos >= 12) continue; const j = parado(m, e, s); if (!j.libre(e, s)) continue; let nado = 0, cambios = 0, antes = false, lleno = 0;
+      const vado = fondo < 0.35, hondo = fondo > 1.5; if (vado ? vados >= 6 : !hondo || hondos >= 12) continue; const j = parado(m, e, s); if (!j.libre(e, s)) continue; let nado = 0, cambios = 0, antes = false, lleno = 0;
       for (let i = 0; i < TICKS * 40 && j.persona.este < e + ancho + 0.5; i++) { ir(j, RUMBOS / 4, 2, 1); const p = j.persona; if (p.nada) { nado++; lleno = Math.max(lleno, Math.hypot(p.ve, p.vs)); } if (p.nada !== antes) cambios++; antes = p.nada; }
       expect(j.persona.este, `en ${e}, ${s}`).toBeGreaterThan(e + ancho); expect(j.persona.nada).toBe(false); if (vado) { vados++; expect(nado).toBe(0); } else { hondos++; expect(nado).toBeGreaterThan(10); expect(cambios).toBeLessThanOrEqual(4); expect(lleno).toBeLessThan(2.2); }
     }

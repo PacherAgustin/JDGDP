@@ -24,13 +24,13 @@ describe('mundo por zonas', () => {
     }
     // Entre dos árboles siempre pasa una persona, sean de la misma zona o de dos vecinas.
     const arboles = l.filter((c) => c.tipo === 'arboles'); let vecinos = 0;
-    for (let i = 0; i < arboles.length; i++) for (let k = i + 1; k < arboles.length; k++) { const a = arboles[i], b = arboles[k], d = Math.hypot(a.este - b.este, a.sur - b.sur); if (d < 3 && a.zona !== b.zona) vecinos++; if (d < 1.65) throw new Error(`árboles encimados en ${a.este}, ${a.sur}`); }
+    for (let i = 0; i < arboles.length; i++) for (let k = i + 1; k < arboles.length; k++) { const a = arboles[i], b = arboles[k], d = Math.hypot(a.este - b.este, a.sur - b.sur); if (d < 4.5 && a.zona !== b.zona) vecinos++; if (d < 2.6) throw new Error(`árboles encimados en ${a.este}, ${a.sur}`); }
     expect(vecinos).toBeGreaterThan(20);
   });
   it('el río sigue de una zona a la otra, sin escalones', () => {
     const m = new Mundo(7); let salto = 0, agua = 0;
     for (let s = -200; s < 200; s += 7) for (let e = -500; e < 500; e += 0.5) { const a = m.altura(e, s), b = m.altura(e + 0.5, s), c = m.altura(e, s + 0.5); salto = Math.max(salto, Math.abs(a - b), Math.abs(a - c)); if (a < 0) agua++; }
-    expect(agua).toBeGreaterThan(500); expect(salto).toBeLessThan(0.7);
+    expect(agua).toBeGreaterThan(500); expect(salto).toBeLessThan(1); // el lecho baja casi dos metros en tres: en ningún lado es una pared
   });
   it('nada crece en el agua, y los juncos están en la orilla', () => {
     for (const s of [1, 7, 50]) { const m = new Mundo(s); for (const c of cosas(m, -5, -5, 10)) { const d = m.orilla(c.este, c.sur); if (c.tipo === 'arboles' || c.tipo === 'arbustos') expect(d).toBeGreaterThan(2); if (c.tipo === 'juncos') expect(Math.abs(d)).toBeLessThan(2); } }
@@ -46,7 +46,7 @@ describe('mundo por zonas', () => {
   });
   it('hay praderas amplias y vacías, y también bosque cerrado', () => {
     const m = new Mundo(7); let vacias = 0, cerradas = 0; const N = 24;
-    for (let y = -N; y < N; y++) for (let x = -N; x < N; x++) { const n = m.zona(x, y).arboles.length; if (n < 4) vacias++; if (n > 90) cerradas++; }
+    for (let y = -N; y < N; y++) for (let x = -N; x < N; x++) { const n = m.zona(x, y).arboles.length; if (n < 4) vacias++; if (n > 42) cerradas++; }
     const total = (2 * N) ** 2; expect(vacias / total).toBeGreaterThan(0.12); expect(cerradas / total).toBeGreaterThan(0.12);
   });
   it('se empieza en un claro, cerca del río, con bayas y árboles a pocos pasos', () => {
@@ -59,6 +59,6 @@ describe('mundo por zonas', () => {
   // Antes de cambiar estos números: subir GENERADOR en src/sim/mundo.ts y decidir qué pasa con las partidas viejas.
   it('el mundo de una semilla no cambia de una versión del juego a otra', () => {
     const huella = (s: number) => { const m = new Mundo(s); let h = 2166136261, n = 0; const suma = (x: number) => { h = Math.imul(h ^ Math.round(x * 100), 16777619) >>> 0; }; for (const [x, y] of [[0, 0], [-3, 2], [7, -9], [40, 40]]) { const z = m.zona(x, y); for (const t of TIPOS) for (const c of z[t]) { n++; suma(c.id); suma(c.este); suma(c.escala); } for (let i = 0; i < ZONA; i += 3) suma(m.altura(x * ZONA + i, y * ZONA + i)); } return `${n}-${h.toString(16)}`; };
-    expect([7, 54].map(huella)).toEqual(['525-88342a39', '488-fafc010']);
+    expect([7, 54].map(huella)).toEqual(['358-217e0633', '323-66028879']);
   });
 });

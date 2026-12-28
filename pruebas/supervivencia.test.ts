@@ -3,7 +3,7 @@ import { CONSTRUCCIONES, costoDe, cuantos, MATERIALES, RECETAS, VIDA } from '../
 import { Juego, type Modo, type Orden } from '../src/sim/juego';
 import { cuerpoNuevo, type Entorno, porVenir, vivir } from '../src/sim/cuerpo';
 import { claveDe, Mundo, zonaDe } from '../src/sim/mundo';
-import { type Orientacion, terminada, totalPiezas } from '../src/sim/obras';
+import { type Obra, type Orientacion, puestoDeTrabajo, rodear, terminada, totalPiezas } from '../src/sim/obras';
 import { abrir, guardar } from '../src/sim/partida';
 import { TICKS, TICKS_DIA, TICKS_HORA } from '../src/sim/reloj';
 import { escribirOrden, leerOrden } from '../src/vista/registro';
@@ -54,6 +54,13 @@ describe('fabricar, talar y construir', () => {
   });
   it('se construye pieza por pieza, gasta justo lo que dice y al desarmar vuelve una parte', () => {
     for (const t of CONSTRUCCIONES) { const j = nuevo(), o = hace(j, t.clave), c = costoDe(t); expect(terminada(o), t.clave).toBe(true); expect(o.hechas).toBe(totalPiezas(t)); expect(cuantos(j.mochila, 'ramas')).toBe(20 - (c.ramas ?? 0)); expect(cuantos(j.mochila, 'fibras')).toBe(20 - (c.fibras ?? 0)); pide(j, { tipo: 'desarmar', obra: o.id }); libre(j); expect(j.obras.length).toBe(0); }
+  });
+  it('rodea la obra hasta donde va cada pieza, sin quedarse yendo y viniendo en una esquina', () => {
+    for (const c of CONSTRUCCIONES) for (let g = 0; g < 8; g++) for (const de of [0, 3, 9]) {
+      const j = nuevo(), p = j.persona, o: Obra = { id: 1, clave: c.clave, este: p.este, sur: p.sur, orientacion: (['norte', 'este', 'sur', 'oeste'] as const)[g % 4], hechas: Math.min(de, c.etapas.reduce((n, e) => n + e.piezas, 0) - 1) }, r = Math.hypot(c.ancho, c.alto) / 2 + 0.6; let e = o.este + Math.sin(g * 0.785) * r, s = o.sur + Math.cos(g * 0.785) * r, queda = 1e9, peor = 0, pasos = 0;
+      for (; pasos < 400; pasos++) { const l = puestoDeTrabajo(o, e, s), q = rodear(o, [e, s], [l.este, l.sur]); if (q.largo < 0.1) break; peor = Math.max(peor, q.largo - queda); queda = Math.min(queda, q.largo); const d = Math.hypot(q.este - e, q.sur - s) || 1, k = Math.min(0.07, d) / d; e += (q.este - e) * k; s += (q.sur - s) * k; }
+      expect(pasos, `${c.clave} ${de} desde ${g}`).toBeLessThan(200); expect(peor, `${c.clave} ${de} desde ${g}`).toBeLessThan(0.3);
+    }
   });
   it('dice por qué no entra en un lugar', () => { const j = nuevo(); alAgua(j, false); const motivos = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { j.persona.mira = k * 0.785; return j.probarLugar('refugio', 'sur').motivo; }); expect(motivos.some((m) => m && /agua/i.test(m))).toBe(true); });
   it('el depósito guarda y devuelve', () => {

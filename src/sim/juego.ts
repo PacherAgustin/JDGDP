@@ -4,7 +4,7 @@ import { seno } from './azar';
 import { alcanza, type Cantidades, construccion, costoDe, cuantos, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, material, meter, type Mochila, pesoDe, receta, sacar, type Talable, TALAR, COLOCAR, unidadesDe, VIDA } from './cosas';
 import { CAUSAS, type Causa, type Cuerpo, cuerpoAlMorir, cuerpoNuevo, pierdeCalor, tomarSucia, vivir } from './cuerpo';
 import { entreEstaciones, frioDe } from './frio';
-import { claveDe, type Cosa, GENERADOR, Mundo, zonaDe } from './mundo';
+import { copaDe, claveDe, type Cosa, GENERADOR, Mundo, zonaDe } from './mundo';
 import { enElMundo, etapaDe, FRENTE, gastado, gastaPieza, hastaObra, lugarDelante, medidas, motivo, type Obra, type Orientacion, paredesDe, puestoDeTrabajo, rodear, terminada } from './obras';
 import { andarSucio, asolear, durmioAfuera, POSTURA, trabajoSucio } from './piel';
 import { diaDe, ESTACIONES, estacionDe, horaDe, TICKS, TICKS_DIA, TICKS_HORA } from './reloj';
@@ -157,7 +157,7 @@ export class Juego {
     return a ? Math.max(x, (E.acciones as Record<string, number>)[a.que] ?? E.manos) : x;
   }
   /** Si hay un árbol o un techo que le haga sombra. */
-  private bajoSombra(e: number, s: number): boolean { let si = !!this.techo(e, s); if (!si) this.zonasCerca(e, s, 3.5, (zona, z) => { if (!si) for (const x of z.arboles) { const r = 3 * x.escala; if ((x.este - e) * (x.este - e) + (x.sur - s) * (x.sur - s) < r * r && !((this.cambios[zona]?.[x.id]?.[1] ?? 0) < 0)) { si = true; return; } } }); return si; }
+  private bajoSombra(e: number, s: number): boolean { let si = !!this.techo(e, s); if (!si) this.zonasCerca(e, s, 6, (zona, z) => { if (!si) for (const x of z.arboles) { const r = copaDe(x); if ((x.este - e) * (x.este - e) + (x.sur - s) * (x.sur - s) < r * r && !((this.cambios[zona]?.[x.id]?.[1] ?? 0) < 0)) { si = true; return; } } }); return si; }
   private vivir(hondo: number, esfuerzo: number, anduvo: number) {
     const c = this.cuerpo, p = this.persona, d = this.dormido, M = V.mojado, t = this.techo(p.este, p.sur), fuego = this.alFuego(p.este, p.sur, !!t), quieto = !this.accion && this.pide.rumbo === null && !p.nada, E = V.energia, tick = this.tick;
     if (tick % 15 === 0) c.sombra = entre(0, c.sombra + (this.bajoSombra(p.este, p.sur) ? 0.34 : -0.34), 1);

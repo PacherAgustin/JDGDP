@@ -241,6 +241,11 @@ def tela(b, v, W, hombre, m):
         P = despegar(P, piel, np_, 0.0055); baja = np.clip((cad[1] + 0.09 - P[:, 1]) / 0.26, 0, 1); hol = 0.0045 + 0.011 * baja ** 1.3 if cal else np.full(len(P), 0.0055); P = despegar(P, piel, np_, hol); P = P + 0.35 * (f(P) - P); N = normales(P, I)
         ang = np.arctan2(P[:, 0] - np.sign(P[:, 0]) * cad[0] * baja, P[:, 2]); plie = (0.0035 * baja * np.sin(ang * 7 + ruido(P, 14, 3) * 1.6) + 0.0022 * ruido(P * [1, 0.5, 1], 60, 4)) if cal else 0.0015 * ruido(P * [0.3, 1, 0.3] + [0, 0.12, 0] * P[:, :1] * np.sign(P[:, 2:]), 60, 5) + 0.0008 * ruido(P * [0.4, 1, 0.4], 120, 6)
         P = P + N * plie[:, None]; A = np.hstack([P, A[:, 3:]]); A, I = cortar(A, I, d(P)); P = despegar(A[:, :3], piel, np_, 0.0052); N = normales(P, I); f = vecinos(len(P), I); N = N + 0.4 * f(N); N /= np.linalg.norm(N, axis=1, keepdims=True); wt = A[:, 3:]
+        if cal: # Entre una pierna y la otra la tela va tirante: se reparte el movimiento, para que al agacharse no marque el cuerpo.
+            arriba_ = np.clip((P[:, 1] - (cad[1] - 0.15)) / 0.05, 0, 1)[:, None] * np.clip((cintura(P) - 0.012) / 0.05, 0, 1)[:, None] # la cintura sigue pegada al cuerpo
+            for _ in range(140): wt = wt + 0.6 * arriba_ * (f(wt) - wt)
+            for _ in range(70): N = N + 0.6 * arriba_ * (f(N) - N)
+            N /= np.linalg.norm(N, axis=1, keepdims=True); wt /= wt.sum(1, keepdims=True)
         # El doblez del borde: la tela tiene grosor y se le ve el revés.
         e = bordes(I); br = np.unique(e); nu = {x: i for i, x in enumerate(br)}; n0, k = len(P), len(br); dn = d(P[br] + N[br] * 0) ; hacia = np.zeros((k, 3)); ady = f(P)[br] - P[br]; ady -= (ady * N[br]).sum(1)[:, None] * N[br]; hacia = ady / np.maximum(np.linalg.norm(ady, axis=1, keepdims=True), 1e-9)
         g = 0.0034; P = np.vstack([P, P[br] - hacia * 0.0015 - N[br] * g * 0.5, P[br] - N[br] * g + hacia * 0.012]); N = np.vstack([N, -hacia, -N[br]]); wt = np.vstack([wt, wt[br], wt[br]])

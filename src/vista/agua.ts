@@ -43,7 +43,7 @@ export class Agua {
           col += uSol*brillo*0.55*(1.0-re.a);
           float borde = vProf + (ruido2(p*2.6 + vec2(0.0,-t*0.5))-0.5)*0.12;
           float espuma = smoothstep(0.075, 0.015, borde)*0.30;
-          espuma = max(espuma, smoothstep(0.10, 0.26, (abs(ondas.x) + abs(ondas.y) + max(ondas.z, 0.0)*0.2)*(0.35 + 1.1*ruido2(p*4.5 + vec2(0.0, -t))))*0.5);
+          espuma = max(espuma, smoothstep(0.17, 0.50, (abs(ondas.x) + abs(ondas.y) + max(ondas.z, 0.0)*0.2)*(0.35 + 1.1*ruido2(p*4.5 + vec2(0.0, -t))))*0.5);
           col = mix(col, vec3(0.72,0.76,0.76), espuma);
           float hielo = uNieve*smoothstep(0.34, 0.16, vProf + (ruido2(p*0.5)-0.45)*0.7 + (ruido2(p*2.1)-0.5)*0.16);
           col = mix(col, vec3(0.42,0.52,0.60)*(0.8+0.4*ruido2(p*3.0)), hielo*0.8);
@@ -117,7 +117,7 @@ export class Agua {
             espuma = smoothstep(0.98 - junta, 1.62 - junta, trama + junta*0.20)*smoothstep(0.02, 0.25, junta);
           }
           // Espuma del cuerpo: solo donde la onda es empinada, deshecha en burbujas.
-          float bate = smoothstep(0.07, 0.24, abs(ondas.x) + abs(ondas.y) + max(ondas.z, 0.0)*0.3); if (bate > 0.01) espuma = max(espuma, bate*smoothstep(1.05 - bate*0.7, 1.35 - bate*0.5, encaje(p*17.0 + chicas*4.0)*0.35 + ruido2(p*7.0)*0.55 + ruido2(p*23.0)*0.45));
+          float bate = 0.85*smoothstep(0.13, 0.50, abs(ondas.x) + abs(ondas.y) + max(ondas.z, 0.0)*0.3); if (bate > 0.01) espuma = max(espuma, bate*smoothstep(1.05 - bate*0.7, 1.35 - bate*0.5, encaje(p*17.0 + chicas*4.0)*0.35 + ruido2(p*7.0)*0.55 + ruido2(p*23.0)*0.45));
           vec3 blanca = vec3(0.50,0.56,0.58) + uSol*0.34; col = mix(col, blanca, espuma*0.72); alfa = mix(alfa, 1.0, espuma*0.72);
           float hielo = uNieve*smoothstep(0.34, 0.16, vProf + (ruido2(p*0.5)-0.45)*0.7 + (ruido2(p*2.1)-0.5)*0.16)*0.85;
           col = mix(col, vec3(0.42,0.52,0.60)*(0.8+0.4*ruido2(p*3.0)), hielo); alfa = mix(alfa, 1.0, hielo);

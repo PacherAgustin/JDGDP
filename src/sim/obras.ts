@@ -44,11 +44,11 @@ function cruzaRect(ax: number, az: number, bx: number, bz: number, mx: number, m
 }
 /** El próximo punto del camino hacia un lugar sin pasar por encima de la obra, y cuánto falta en total: dobla por las esquinas que hagan falta, para el lado más corto. */
 export function rodear(o: Obra, de: [number, number], a: [number, number]): { este: number; sur: number; largo: number } {
-  const t = construccion(o.clave), mx = t.ancho / 2 + t.junto - 0.04, mz = t.alto / 2 + t.junto - 0.04, [ax, az] = enLaObra(o, ...de), [bx, bz] = enLaObra(o, ...a), l = (x: number, y: number) => Math.sqrt(x * x + y * y);
+  const t = construccion(o.clave), ex = t.ancho / 2 + t.junto + 0.01, ez = t.alto / 2 + t.junto + 0.01, /* se mide contra algo más chico que el camino: si no, al llegar a una esquina la siguiente parecería tapada y volvería para atrás */ mx = ex - 0.13, mz = ez - 0.13, [ax, az] = enLaObra(o, ...de), [bx, bz] = enLaObra(o, ...a), l = (x: number, y: number) => Math.sqrt(x * x + y * y);
   const adentro = Math.abs(ax) < mx && Math.abs(az) < mz; if (adentro || !cruzaRect(ax, az, bx, bz, mx, mz)) return { este: a[0], sur: a[1], largo: l(bx - ax, bz - az) };
-  const E: [number, number][] = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => [x * (mx + 0.05), z * (mz + 0.05)]); let mejor = 1e9, va = E[0];
+  const E: [number, number][] = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => [x * ex, z * ez]); let mejor = 1e9, va = E[0];
   E.forEach((c, i) => { if (cruzaRect(ax, az, c[0], c[1], mx, mz)) return; const d0 = l(c[0] - ax, c[1] - az); if (d0 < 0.12) return; let d = cruzaRect(c[0], c[1], bx, bz, mx, mz) ? 1e8 : l(bx - c[0], bz - c[1]); for (const n of [E[(i + 1) % 4], E[(i + 3) % 4]]) if (!cruzaRect(n[0], n[1], bx, bz, mx, mz)) d = Math.min(d, l(n[0] - c[0], n[1] - c[1]) + l(bx - n[0], bz - n[1])); if (d0 + d < mejor) { mejor = d0 + d; va = c; } });
-  const [e, s] = enElMundo(o, va[0], va[1]); return { este: e, sur: s, largo: Math.min(mejor, 20) };
+  if (mejor === 1e9) return { este: a[0], sur: a[1], largo: l(bx - ax, bz - az) }; const [e, s] = enElMundo(o, va[0], va[1]); return { este: e, sur: s, largo: Math.min(mejor, 20) };
 }
 /** Pasa un punto de la obra (mirando al sur) al mundo. */
 export function enElMundo(o: { este: number; sur: number; orientacion: Orientacion }, x: number, z: number): [number, number] { const [fx, fy] = FRENTE[o.orientacion]; return [o.este + x * fy + z * fx, o.sur - x * fx + z * fy]; }

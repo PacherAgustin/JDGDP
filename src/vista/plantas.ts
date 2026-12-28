@@ -335,10 +335,10 @@ export class Plantas {
   caer(dt: number): { movio: boolean; fin: string[] } {
     const fin: string[] = [], movio = this.cayendo.length > 0, m = new THREE.Matrix4(), q = new THREE.Matrix4(), p = new THREE.Vector3();
     for (const c of this.cayendo) {
-      c.t += dt; const k = Math.min(1, c.t / 1.6), rebota = c.t > 1.6 ? Math.sin(Math.min(1, (c.t - 1.6) / 0.35) * Math.PI) * 0.03 : 0; p.setFromMatrixPosition(c.base);
-      m.copy(c.base).setPosition(0, 0, 0).premultiply(q.makeRotationAxis(c.eje, k * k * k * 1.47 - rebota)).setPosition(p.x, p.y - Math.max(0, c.t - 2) * 2.2, p.z).toArray(c.trozo.matriz, c.i * 16); if (c.t > 2.6) fin.push(c.trozo.clave);
+      c.t += dt; const k = Math.min(1, c.t / 2.2), rebota = c.t > 2.2 ? Math.sin(Math.min(1, (c.t - 2.2) / 0.4) * Math.PI) * 0.03 : 0; p.setFromMatrixPosition(c.base);
+      m.copy(c.base).setPosition(0, 0, 0).premultiply(q.makeRotationAxis(c.eje, k * k * k * 1.47 - rebota)).setPosition(p.x, p.y - Math.max(0, c.t - 2.9) * 2.2, p.z).toArray(c.trozo.matriz, c.i * 16); if (c.t > 3.6) fin.push(c.trozo.clave);
     }
-    this.cayendo = this.cayendo.filter((c) => c.t <= 2.6); return { movio, fin };
+    this.cayendo = this.cayendo.filter((c) => c.t <= 3.6); return { movio, fin };
   }
   sacar(clave: string) { this.cayendo = this.cayendo.filter((c) => c.trozo.clave !== clave); this.temblando = this.temblando.filter((c) => c.trozo.clave !== clave); for (const g of this.zonas.get(clave) ?? []) g.trozos = g.trozos.filter((t) => t.clave !== clave); this.zonas.delete(clave); }
   /** Pasa a los árboles detallados o a los de siempre. Los detallados se arman recién la primera vez que se piden. */
@@ -468,7 +468,7 @@ export class Brotes {
       };
       if (this.fino) {
         // Asoman por fuera de la mata, arriba y a los costados, y siempre en el mismo lugar.
-        const cual = p.baya, ancho = [0.52, 0.74, 0.54, 0.52][cual], sube = [1.2, 0.9, 0.95, 1.08][cual];
+        const cual = p.baya, ancho = [0.45, 0.64, 0.47, 0.45][cual], sube = [0.86, 0.65, 0.68, 0.78][cual];
         for (let i = 0; i < Math.ceil(14 * quedan); i++) {
           const g = ((i * 0.75488 + p.id * 0.31) % 1) * 6.283, t = (i * 0.56984 + p.id * 0.37) % 1, ras = (0.12 + 0.84 * Math.sqrt(t)) * ancho * p.escala;
           o.position.set(p.este + Math.cos(g) * ras, y + sube * (1.04 - 0.62 * t * t) * p.escala, p.sur + Math.sin(g) * ras); o.rotation.set(0, g * 1.7, 0); o.scale.setScalar(p.escala * (0.95 + 0.25 * ((i * 0.37) % 1))); colgado(2 + cual, i);

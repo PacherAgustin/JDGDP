@@ -2,48 +2,48 @@
  "agranda": 1.08,
  "arboles": {
   "roble0": {
-   "hojas": 480,
-   "quedan": "88zfM88A8zPDM4AwXz94dw47zMDgPMbDj4MMTzLLP4MT28w0Lzw1c3cwMw80gHAzAC0PczcE/8wzwI8/"
+   "hojas": 672,
+   "quedan": "8f/3/z8D8zNSPw8wzzMAQz8EzMDwDM9PQwMI/zAAP8/TD/88/zwAMA8wMw8jMwQDwwMPCgwM3/ODCAPD/3/zz8z/8wMOAMcE87AAPDPDP/MPzwvD"
   },
   "roble1": {
-   "hojas": 480,
-   "quedan": "sP/jf/PTMzAF488H/wghDzACN8E7CwpwD+8EEz/x/AOjPxMfc/PFwyNw+0wAgQy/P4G8A8MP0ENA/8Df"
+   "hojas": 672,
+   "quedan": "/P/DP/8//zMN/8+3/wM/M0ADPwAED//I08EAMAMJMwHzM9P0vwTHc83z/wAP//wAD0PLw48A8APD7wgDwA8AAAcP/wvNHxM48wBFBxHc/zOAAzPH"
   },
   "roble2": {
-   "hojas": 480,
-   "quedan": "z/xAPD/zz77C8//zpzIzWQMAMzMPAACzPPTwAAPODx+PCzxdPwfz8kw/NMM3GzEzLwPAIf/w/HMAxwMD"
+   "hojas": 672,
+   "quedan": "3zzA///HT/H/+/8zzzMMEwMPfxEAPzMzzPDDPD/Pzz8LHwAAHwPDAcMx/PvzDzfjHwMQAAAAyL8MHw/D//zIh//zP3MLEwAB/MAAwTDfDoQBAPMc"
   },
   "fresno0": {
-   "hojas": 480,
-   "quedan": "z//Dz7P8gNM/P9QHT8k7y4/A8NMt/z/gw8yDHsED8AC/9QyDDRwEM/DAQzbFMfAUDfvbTakBP90hYwAi"
+   "hojas": 660,
+   "quedan": "z/8//3P/80/BBHA/78Qz+HfwADALHz0NDgAt8PP8ADA//08D8fsMP3AAy/D/87A78zzwqcwAEM8DIMGD8TwDL7DzAACM8B8zA+zD9www/80MIQA="
   },
   "fresno1": {
-   "hojas": 480,
-   "quedan": "A/P/z+MzP/8Ac0PXDw0I/4GfvRz/BsMw+sw/w4AzMnMPBDzsPURyLzwMRwCz8MMD/8P3AO0wIP8OIDBE"
+   "hojas": 660,
+   "quedan": "M/////PzPT8AIwAzDAkAE/D/MbD137fQwUAAwP8wMDMw9ODwIExw//E0//z/fB+l/ADPwLBA8y4+8DDA/8zMDMTL/zPxMADwDP/wz8s/AyHMAQA="
   },
   "alamo0": {
-   "hojas": 316,
-   "quedan": "8yN8P/OA/Q+wP/wSTDjzMfTN8PBfDzPMB/f9IBAgMM/IzAPMMww8BA=="
+   "hojas": 488,
+   "quedan": "8zM8/9+MMzA/gP4/f/MCA8jMzDF3PxH3N+DYAAD/M88P88D8opLwDQ3A/xDTwwMDUwP48zD8wAMR/MwrwA=="
   },
   "alamo1": {
-   "hojas": 316,
-   "quedan": "s0/Rs4P87DfDATL8MB/Q/HzMXPwAcL8dUtNJrUPPPnXA8wDPEwVSAA=="
+   "hojas": 488,
+   "quedan": "84fjzzP8DBMONPPM8v8NfD/AD3AA8A0jEzwMzQ/HvNzDe8DDAw7wyAD3BPC0PTCP0swHws0w8f3z8wMPzw=="
   },
   "pino0": {
-   "hojas": 280,
-   "quedan": "AI///P7wktB8sNDAjjAw09TP/XCKMI8BDDOAz/E80r/zA88="
+   "hojas": 348,
+   "quedan": "d8/xycEcb4xAL9/ID8Cw/8wzcATDuAEMfwtgzwP/8/8DE/sDMCDEMzHjXwY="
   },
   "pino1": {
-   "hojas": 280,
-   "quedan": "8O6PKCgDIPbPPPH+wGP0svQ8BjJPIcwC8//HOP/wQALPjDw="
+   "hojas": 348,
+   "quedan": "2PyPyDQSwD//zPNLIA+uzzA8zPPPI48EEz0DcPjAy4PmjBM/97w8AcfAPQA="
   },
   "arbusto0": {
    "hojas": 288,
-   "quedan": "P9MA08cQxw18EXMD/DgDMvzNQAD/PP+D/88g8w8AM8MfA0z/"
+   "quedan": "P9NA88NAz028EXMD/DgJEvyPEAD/PPdD/80w8w8AM8MfQ0S/"
   },
   "arbusto1": {
    "hojas": 288,
-   "quedan": "wxQBgMNzABvwywzDxwuLAP/8wys/Lw2o88s9DMffwu9/DTMT"
+   "quedan": "wxQAAMNzADv4yxzDxw+LAP9sxws/Dw+I84s/DMf/wu93DTMb"
   }
  }
 }

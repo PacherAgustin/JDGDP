@@ -58,9 +58,9 @@ const poner = (s: THREE.WebGLProgramParametersWithUniforms, que: 0 | 1) => {
   Object.assign(s.uniforms, { uRuido: U.uRuido, uReal: U.uReal, ...ESTADO });
   s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${DECLARA}`).replace('#include <begin_vertex>', '#include <begin_vertex>\n vDato = dato; vReposo = position;');
 };
-/** Las esquinas que ven poco cielo reciben menos luz pareja, y un poco menos de la directa. */
+/** Las esquinas que ven poco cielo reciben menos luz pareja, y un poco menos de la directa. El personaje recibe algo más de luz de cielo que el mundo: a la sombra de un bosque se lo tiene que seguir viendo. */
 const HUECOS = /* glsl */ `
-  { float o = vDato.r; reflectedLight.indirectDiffuse *= o; reflectedLight.indirectSpecular *= o*o; reflectedLight.directDiffuse *= mix(0.72, 1.0, smoothstep(0.1, 0.55, o)); reflectedLight.directSpecular *= smoothstep(0.05, 0.5, o); }`;
+  { float o = vDato.r; reflectedLight.indirectDiffuse *= o*1.45; reflectedLight.indirectSpecular *= o*o; reflectedLight.directDiffuse *= mix(0.72, 1.0, smoothstep(0.1, 0.55, o)); reflectedLight.directSpecular *= smoothstep(0.05, 0.5, o); }`;
 
 const TONO = new THREE.Color('#d9b79c');
 /** La piel de uno de los dos. */

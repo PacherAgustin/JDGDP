@@ -182,7 +182,7 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
     const molde = Array.from({ length: N * N }, (_, q) => { const x0 = (q % N) * paso, z0 = Math.floor(q / N) * paso, d = new Float32Array(porParcela * 4); for (let i = 0; i < porParcela; i++) d.set([x0 + az.sig() * paso, z0 + az.sig() * paso, az.sig() * 6.283, az.sig()], i * 4); return d; });
     return { lado, paso, normal, porParcela, forma, mat, molde, puestas: new Map(), libres: [], sirve, antes: '', faltan: [] };
   };
-  const capas = [capa(48, 17000, 6, true, 0.42, 11, (zoom) => zoom < 40), capa(118, 26000, 6, false, 0.46, 12, () => true)];
+  const capas = [capa(48, 17000, 6, true, 0.29, 11, (zoom) => zoom < 40), capa(118, 26000, 6, false, 0.32, 12, () => true)];
   let cuanto = 1; const frustum = new THREE.Frustum();
   const contar = (l: Capa, p: Parcela) => { const tope = Math.round(l.normal * Math.min(MAS_PASTO, cuanto)); let n = 0; while (n < p.hay && p.orden[n] < tope) n++; (p.malla.geometry as THREE.InstancedBufferGeometry).instanceCount = n; };
   const nueva = (l: Capa): Parcela => {

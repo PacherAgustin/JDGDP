@@ -47,31 +47,41 @@ function compactar(idx, attrs) {
 
 // --- Árboles ---
 const ATLAS = { oak: [0, 0], ash: [1, 0], aspen: [0, 1], pine: [1, 1] };
+// Medidas de árboles adultos de monte: 'alto' en metros, 'pecho' es el radio del tronco a 1,3 m del suelo y 'ramita' lo que mide cada racimo de hojas, también en metros.
 const ESPECIES = {
-  roble: { base: 'Oak Medium', alto: 8.5, semillas: [35729, 1207, 88], hoja: 'oak',
-    cambia: { branch: { levels: 2, children: { 0: 9, 1: 5 }, length: { 0: 30, 1: 17, 2: 12 }, start: { 1: 0.32, 2: 0.15 }, radius: { 0: 1.5, 1: 0.7, 2: 0.6 }, sections: { 0: 7, 1: 5, 2: 3 }, segments: { 0: 6, 1: 4, 2: 3 }, angle: { 1: 58, 2: 45 }, gnarliness: { 0: 0.04, 1: -0.12, 2: 0.12 } },
-      leaves: { count: 9, size: 5.7, sizeVariance: 0.4, start: 0.1, angle: 45 } } },
-  fresno: { base: 'Ash Medium', alto: 10.5, semillas: [36330, 911], hoja: 'ash',
-    cambia: { branch: { levels: 2, children: { 0: 11, 1: 4 }, length: { 0: 44, 1: 20, 2: 11 }, sections: { 0: 8, 1: 5, 2: 3 }, segments: { 0: 6, 1: 4, 2: 3 }, start: { 1: 0.26, 2: 0.2 }, angle: { 1: 45, 2: 50 }, gnarliness: { 0: 0.03, 1: 0.12, 2: 0.12 } },
-      leaves: { count: 9, size: 6.2, sizeVariance: 0.4 } } },
-  alamo: { base: 'Aspen Medium', alto: 10, semillas: [18020, 77], hoja: 'aspen',
-    cambia: { branch: { levels: 2, children: { 0: 13, 1: 3 }, length: { 0: 48, 1: 9, 2: 8 }, sections: { 0: 8, 1: 4, 2: 2 }, segments: { 0: 6, 1: 3, 2: 3 }, start: { 1: 0.32, 2: 0.2 }, angle: { 1: 60, 2: 40 }, radius: { 0: 0.85, 1: 0.4, 2: 0.6 } },
-      leaves: { count: 6, size: 5.4, sizeVariance: 0.4 } } },
-  pino: { base: 'Pine Medium', alto: 11.5, semillas: [13977, 501], hoja: 'pine',
-    cambia: { branch: { children: { 0: 58 }, sections: { 0: 6, 1: 3 }, segments: { 0: 6, 1: 3 }, start: { 1: 0.13 }, length: { 0: 50, 1: 17 }, angle: { 1: 108 } },
-      leaves: { count: 6, size: 6.2, sizeVariance: 0.25, angle: 34, start: 0.12 } } },
-  arbusto: { base: 'Bush 1', alto: 1.35, semillas: [45590, 12], hoja: 'ash',
+  roble: { base: 'Oak Medium', alto: 13.5, pecho: 0.215, ramita: 1.55, semillas: [35729, 1207, 88], hoja: 'oak',
+    cambia: { branch: { levels: 2, children: { 0: 13, 1: 5 }, length: { 0: 40, 1: 11, 2: 7.5 }, start: { 1: 0.36, 2: 0.18 }, radius: { 1: 0.62, 2: 0.6 }, sections: { 0: 9, 1: 5, 2: 3 }, segments: { 0: 8, 1: 4, 2: 3 }, angle: { 1: 56, 2: 45 }, gnarliness: { 0: 0.04, 1: -0.12, 2: 0.12 } },
+      leaves: { count: 9, sizeVariance: 0.4, start: 0.1, angle: 45 } } },
+  fresno: { base: 'Ash Medium', alto: 14, pecho: 0.19, ramita: 1.5, semillas: [36330, 911], hoja: 'ash',
+    cambia: { branch: { levels: 2, children: { 0: 14, 1: 4 }, length: { 0: 46, 1: 12, 2: 8 }, sections: { 0: 9, 1: 5, 2: 3 }, segments: { 0: 8, 1: 4, 2: 3 }, start: { 1: 0.34, 2: 0.2 }, angle: { 1: 45, 2: 50 }, gnarliness: { 0: 0.03, 1: 0.12, 2: 0.12 } },
+      leaves: { count: 10, sizeVariance: 0.4 } } },
+  alamo: { base: 'Aspen Medium', alto: 14, pecho: 0.17, ramita: 1.3, semillas: [18020, 77], hoja: 'aspen',
+    cambia: { branch: { levels: 2, children: { 0: 18, 1: 3 }, length: { 0: 50, 1: 5.5, 2: 5 }, sections: { 0: 9, 1: 4, 2: 2 }, segments: { 0: 8, 1: 3, 2: 3 }, start: { 1: 0.36, 2: 0.2 }, angle: { 1: 60, 2: 40 }, radius: { 1: 0.4, 2: 0.6 }, taper: { 0: 0.62 } },
+      leaves: { count: 7, sizeVariance: 0.4 } } },
+  pino: { base: 'Pine Medium', alto: 15, pecho: 0.19, ramita: 1.55, semillas: [13977, 501], hoja: 'pine',
+    cambia: { branch: { children: { 0: 72 }, sections: { 0: 8, 1: 3 }, segments: { 0: 8, 1: 3 }, start: { 1: 0.2 }, length: { 0: 52, 1: 11.5 }, angle: { 1: 108 } },
+      leaves: { count: 6, sizeVariance: 0.25, angle: 34, start: 0.12 } } },
+  arbusto: { base: 'Bush 1', alto: 0.92, semillas: [45590, 12], hoja: 'ash',
     cambia: { branch: { levels: 2, children: { 0: 8, 1: 3 }, sections: { 0: 2, 1: 3, 2: 2 }, segments: { 0: 3, 1: 3, 2: 3 } },
       leaves: { count: 9, size: 4.2, sizeVariance: 0.4 } } },
 };
+/** Radio del tronco a cierta altura: dónde lo corta un plano. */
+function radioEn(b, k, alto) {
+  const c = []; for (let t = 0; t < b.indices.length; t += 3) for (let j = 0; j < 3; j++) { const p = b.indices[t + j] * 3, q = b.indices[t + (j + 1) % 3] * 3, y0 = b.verts[p + 1] * k - alto, y1 = b.verts[q + 1] * k - alto; if (y0 * y1 < 0) { const f = y0 / (y0 - y1); c.push([(b.verts[p] + (b.verts[q] - b.verts[p]) * f) * k, (b.verts[p + 2] + (b.verts[q + 2] - b.verts[p + 2]) * f) * k]); } }
+  const m = [0, 1].map((j) => c.reduce((a, x) => a + x[j], 0) / c.length); return c.reduce((a, x) => a + Math.hypot(x[0] - m[0], x[1] - m[1]), 0) / c.length;
+}
 const mezclar = (o, c) => { for (const k in c) if (c[k] && typeof c[k] === 'object') mezclar(o[k] ??= {}, c[k]); else o[k] = c[k]; };
 
 for (const [especie, e] of Object.entries(ESPECIES)) e.semillas.forEach((semilla, v) => {
-  const t = new Tree(); t.loadPreset(e.base); mezclar(t.options, e.cambia); t.options.seed = semilla; t.generate();
+  const t = new Tree(); t.loadPreset(e.base); mezclar(t.options, e.cambia); t.options.seed = semilla; let b, h, k;
+  // El grosor y las hojas se ajustan hasta dar en metros lo pedido: cambiarlos mueve un poco la altura.
+  for (let vuelta = 0; vuelta < (e.pecho ? 6 : 1); vuelta++) {
+    t.options.seed = semilla; t.generate(); b = t.branches; h = t.leaves; k = e.alto / Math.max(...h.verts.filter((_, i) => i % 3 === 1), 1);
+    if (e.pecho && vuelta < 5) { t.options.branch.radius[0] *= e.pecho / radioEn(b, k, 1.3); t.options.leaves.size = e.ramita / k; }
+  }
   s = semilla;
-  const b = t.branches, h = t.leaves;
-  const altoReal = Math.max(...h.verts.filter((_, i) => i % 3 === 1), 1);
-  const k = e.alto / altoReal, piso = e.alto * 0.012;
+  if (e.pecho) console.log(especie, 'radio a la altura del pecho', radioEn(b, k, 1.3).toFixed(3), 'ancho de copa', (Math.max(...h.verts.filter((_, i) => i % 3 === 0)) * k * 2).toFixed(1));
+  const piso = e.alto * 0.012;
   const pos = b.verts.map((x, i) => x * k - (i % 3 === 1 ? piso : 0));
   const uv = b.uvs.map((x, i) => (i % 2 ? x * 1.0 : x));
   const color = pos.filter((_, i) => i % 3 === 0).map(() => 0);
@@ -135,8 +145,8 @@ async function reducir(id, nombre, triangulos, alto) {
   }
 }
 await reducir('rock_moss_set_02', 'roca', 320, 1);
-await reducir('dead_tree_trunk', 'caido', 420, 4);
-await reducir('tree_stump_01', 'tocon', 380, 1.1);
+await reducir('dead_tree_trunk', 'caido', 420, 4.8);
+await reducir('tree_stump_01', 'tocon', 380, 0.95);
 
 await doc.transform(dedup(), prune({ keepAttributes: true }), reorder({ encoder: MeshoptEncoder }), quantize({ quantizeColor: 8, quantizeTexcoord: 13 }));
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

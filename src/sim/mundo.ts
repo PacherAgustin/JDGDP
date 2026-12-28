@@ -9,7 +9,7 @@ import { azarEn, ruido, ruidoCapas, seno } from './azar';
  */
 export const ZONA = 32;
 /** Cambia cuando cambia cómo se arma el mundo. Va en cada partida guardada: lo cuida una prueba. */
-export const GENERADOR = 2;
+export const GENERADOR = 3;
 
 export interface Cosa { /** Número de su celda dentro de la zona: hay una sola por celda. */ id: number; este: number; sur: number; giro: number; escala: number; /** Cuánto ocupa su parte dura; 0 si se puede pisar. */ radio: number }
 export interface Planta extends Cosa { especie: string; variante: number; /** En los arbustos, cuál de las cuatro bayas da. */ baya: number }
@@ -41,13 +41,17 @@ const PASO_RIO = 2, TRAMO = 64, VENTANA = Math.ceil(LEJOS_DEL_RIO / PASO_RIO);
 /** Lo más corrido que puede estar el río, a lo ancho, para que un punto quede a menos de LEJOS_DEL_RIO. */
 const DE_COSTADO = LEJOS_DEL_RIO * 2.4;
 /** Celdas de más que se miran alrededor de una zona: nada molesta a otra cosa desde más lejos. */
-const MARGEN = 5;
+const MARGEN = 6;
 /** Lugar que se deja entre dos cosas duras para que una persona pase. */
 const PASO_LIBRE = 0.68;
 /** Medio largo de un tronco caído de tamaño 1, y el radio de sus partes. */
-const LARGO_CAIDO = 1.75;
+const LARGO_CAIDO = 2.1;
 /** El tronco caído como se pisa, con escala 1: medio largo, medio ancho y altura de arriba. Sale de medir el modelo. */
-const TRONCO = { largo: 1.95, ancho: 0.15, alto: 0.28 };
+const TRONCO = { largo: 2.34, ancho: 0.18, alto: 0.335 };
+
+const COPAS: Record<string, number> = Object.fromEntries([...datos.especies, datos.arbusto].map((e) => [e.clave, e.copa]));
+/** Hasta dónde llega la copa de una planta, en metros. */
+export const copaDe = (p: Planta): number => COPAS[p.especie] * p.escala;
 
 export class Mundo {
   private zonas = new Map<string, Zona>(); private charcas = new Map<number, Float64Array | null>(); private rios = new Map<string, Float64Array>(); private s: Suelo = { altura: 0, orilla: 0, bosque: 0 };
@@ -227,7 +231,7 @@ export class Mundo {
           // Lo que se le cayó: una rama a uno o dos pasos del tronco.
           if (az.sig() < R0.porArbol) { const g = az.entre(0, 6.283), l = az.entre(R0.lejos[0], R0.lejos[1]), re = e + seno(g + 1.5708) * l, rs = s + seno(g) * l; if (this.orillaEn(re, rs) > 0.6) poner({ tipo: 'ramas', orden: 8 + az.sig(), este: re, sur: rs, giro: az.entre(0, 6.283), escala: az.entre(0.85, 1.15), radio: 0, modelo: az.entero(3) }); } }
         else if (b > 0.15 && b < 0.95 && u < datos.caidos) poner({ tipo: 'caidos', orden: 2 + az.sig(), este: e, sur: s, giro: az.entre(0, 6.283), escala: az.entre(0.8, 1.25), radio: LARGO_CAIDO, modelo: 0 });
-        else if (b > 0.15 && u < datos.caidos + datos.tocones) { const escala = az.entre(0.8, 1.3); poner({ tipo: 'tocones', orden: 2 + az.sig(), este: e, sur: s, giro: az.entre(0, 6.283), escala, radio: 0.42 * escala, modelo: 0 }); }
+        else if (b > 0.15 && u < datos.caidos + datos.tocones) { const escala = az.entre(0.8, 1.3); poner({ tipo: 'tocones', orden: 2 + az.sig(), este: e, sur: s, giro: az.entre(0, 6.283), escala, radio: 0.36 * escala, modelo: 0 }); }
         else if (u > 1 - P.sueltas) piedra(4, e, s, az.entre(P.suelta[0], P.suelta[1]), az);
       }
     }
@@ -292,6 +296,6 @@ const alcance = (c: Candidato): number => (c.tipo === 'caidos' ? LARGO_CAIDO * c
 function molesta(a: Candidato, b: Candidato): boolean {
   const x = a.este - b.este, y = a.sur - b.sur, d2 = x * x + y * y; if (Math.floor(a.este) === Math.floor(b.este) && Math.floor(a.sur) === Math.floor(b.sur)) return true;
   // Las piedras de un mismo grupo se pueden tocar.
-  const d = a.grupo && a.grupo === b.grupo ? (a.escala + b.escala) * 0.33 : a.tipo === 'arboles' && b.tipo === 'arboles' ? 1.65 : a.radio && b.radio ? alcance(a) + alcance(b) + PASO_LIBRE : Math.max(alcance(a), alcance(b)) + 0.25;
+  const d = a.grupo && a.grupo === b.grupo ? (a.escala + b.escala) * 0.33 : a.tipo === 'arboles' && b.tipo === 'arboles' ? datos.bosque.separados : a.radio && b.radio ? alcance(a) + alcance(b) + PASO_LIBRE : Math.max(alcance(a), alcance(b)) + 0.25;
   return d2 < d * d;
 }

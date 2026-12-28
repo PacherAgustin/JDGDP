@@ -53,7 +53,7 @@ export class Pixeles {
             vec3 o = texture2D(tColor, v + d).rgb + texture2D(tColor, v - d).rgb + texture2D(tColor, v + r).rgb + texture2D(tColor, v - r).rgb + texture2D(tColor, v + vec2(r.x, -r.y)).rgb + texture2D(tColor, v + vec2(-r.x, r.y)).rgb;
             c = mix(c, o/6.0, min(0.9, uMal.x*1.3)); c *= 1.0 - uMal.x*0.55*smoothstep(0.35, 0.85, length(vUv - 0.5)*1.25);
           }
-          if (uReal < 0.5 && suyo < 0.5) { float salto = max(max(fondo(p+ivec2(1,0)), fondo(p-ivec2(1,0))), max(fondo(p+ivec2(0,1)), fondo(p-ivec2(0,1)))) - fondo(p); c *= mix(1.0, uContorno, smoothstep(0.9, 1.5, salto)); } // contorno: lo que tapa a algo que está más atrás
+          if (uReal < 0.5 && suyo < 0.5) { float salto = max(max(fondo(p+ivec2(1,0)), fondo(p-ivec2(1,0))), max(fondo(p+ivec2(0,1)), fondo(p-ivec2(0,1)))) - fondo(p); float bajo = min(punto.a, min(min(texelFetch(tColor, clamp(p+ivec2(1,0), ivec2(0), ivec2(uTam)-1), 0).a, texelFetch(tColor, clamp(p-ivec2(1,0), ivec2(0), ivec2(uTam)-1), 0).a), min(texelFetch(tColor, clamp(p+ivec2(0,1), ivec2(0), ivec2(uTam)-1), 0).a, texelFetch(tColor, clamp(p-ivec2(0,1), ivec2(0), ivec2(uTam)-1), 0).a))); if (salto > 0.9) c *= mix(1.0, uContorno, smoothstep(0.9, 1.5, salto)*(bajo > 0.35 && bajo < 0.97 ? 0.35*(1.0 - bajo) : 1.0)); } // contorno: lo que tapa a algo que está más atrás. Lo del personaje que está bajo el agua queda a medio transparentar, y casi no lo lleva
           // El personaje lleva una línea alrededor, del color de lo que bordea pero oscuro, y otra más suave donde un brazo o una pierna pasa por delante del resto.
           if (vUv.x > uCaja.x && vUv.y > uCaja.y && vUv.x < uCaja.z && vUv.y < uCaja.w) {
             float yo = fondo(p), linea = 0.0, dentro = 0.0, n = 0.0; vec3 suya = vec3(0.0);
@@ -76,8 +76,9 @@ export class Pixeles {
           c = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0.0, 1.0);
           c = mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4))-0.055, step(0.0031308, c));
           float l = dot(c, vec3(0.3,0.59,0.11)); c = clamp(mix(vec3(l), c, uReal > 0.5 ? 0.9 : uSat), 0.0, 1.0);
-          vec3 enPaleta = suyo > 0.5 ? suColor(c, punto.a) : texelFetch(tTabla, ivec3(c*39.0+0.5), 0).rgb;
-          if (uReal > 0.5 && suyo > 0.02) c = mix(c, suColor(c, punto.a), suyo*uCuantoPixel);
+          // Lo que está bajo el agua ya no es de un solo material: va con los colores del mundo.
+          bool seco = punto.a < 0.32; vec3 enPaleta = seco ? suColor(c, punto.a) : texelFetch(tTabla, ivec3(c*39.0+0.5), 0).rgb;
+          if (uReal > 0.5 && seco) c = mix(c, suColor(c, punto.a), suyo*uCuantoPixel);
           float v = max(c.r, max(c.g, c.b)), q = (floor(v*7.0)+0.5)/7.0; vec3 liso = c*mix(1.0, q/max(v, 0.01), 0.75);
           // La hora tiñe la imagen ya terminada: así la noche no gasta colores de la paleta. Cerca de un fuego vuelve la luz, en escalones.
           vec3 hora = uHora;

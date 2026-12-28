@@ -211,7 +211,7 @@ async function empezar() {
     // Lo que sobró al ajustar la cámara a la grilla: en los gráficos altos se corre la imagen ya hecha, así no pierde nitidez.
     if (grafs.mejorado) { const k = grosor / (devicePixelRatio || 1); lienzo.style.transform = `translate3d(${(-cam.corre.x * k).toFixed(3)}px, ${(cam.corre.y * k).toFixed(3)}px, 0)`; }
     if (elegida) pix.enfocar(personaje.caja(cam.cam), grafs.mejorado ? 1.1 / (grosor / (devicePixelRatio || 1)) : 1); else pix.enfocar(TODO, grafs.mejorado ? 1.1 / (grosor / (devicePixelRatio || 1)) : 1);
-    sombra.actualizar(gl, personaje.bultos, elegida ? personaje.lugar : centroPareja.set(j.persona.este, altura(j.persona.este, j.persona.sur), j.persona.sur), amb, elegida ? 1.3 : 2.6, cam.distancia > 60 ? 0 : 1 - THREE.MathUtils.smoothstep(personaje.enAgua.hondo, 0.05, 0.4));
+    sombra.actualizar(gl, personaje.bultos, elegida ? personaje.lugar : centroPareja.set(j.persona.este, altura(j.persona.este, j.persona.sur), j.persona.sur), amb, elegida ? 1.3 : 2.6, cam.distancia > 60 ? 0 : 1 - THREE.MathUtils.smoothstep(personaje.enAgua.hondo, 0.05, 0.4), personaje.pisan());
     const pinta = performance.now(); pix.dibujar(gl, escena, cam.cam, grafs.mejorado ? QUIETA : cam.corre); antesDibujo = performance.now() - pinta;
     antesCpu = performance.now() - inicio; antesTri = gl.info.render.triangles; antesZona = tz.ms; previoSombras = huboSombras; previoReflejo = huboReflejo; previoTicks = ticks; previoMovio = movio; vistas++;
     medidor.trabajo(antesCpu);
