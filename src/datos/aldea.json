@@ -3,30 +3,38 @@
   "decidirCada": 5,
   "velocidades": [1, 3, 5, 7],
   "velocidadNoche": 10,
-  "caminar": 1.55,
+  "caminar": 1.85,
   "ritmoCargado": 0.8,
   "cargaMaxima": 4,
   "segundosDejar": 0.7,
-  "habilidad": { "maxima": 10, "porUnidad": 0.08, "rapidezMaxima": 3.2 },
+  "habilidad": { "maxima": 10, "porUnidad": 0.02, "rapidezMaxima": 3.2 },
   "jornada": { "despierta": 6, "descansa": 20, "duerme": 22, "variacion": 0.4, "termina": 60 },
   "hambre": { "inicial": 70, "porHora": 3, "porHoraDormido": 1.5, "come": 35, "desayuna": 85, "cena": 92, "horasDesayuno": 2, "ritmoDesde": 30, "ritmoMinimo": 0.5, "segundosPorUnidad": 1.2, "maximoPorComida": 14 },
+  "frio": { "propio": 3, "trabajando": 0.8, "abriga": 0.55, "busca": 25, "deja": 75, "ritmoDesde": 30, "ritmoMinimo": 0.6, "avisaDesde": 4.5 },
+  "fuego": { "lenaMaxima": 12, "alEncender": 4, "alcance": 3, "alcanceRefugio": 6, "calienta": 35, "gastoMinimo": 0.25, "gastoPleno": 1, "frioPleno": 10, "paraCalentarse": 3 },
+  "salud": { "hambrePorHora": 2, "frioPorHora": 2.5, "recupera": 1.5, "recuperaDesde": 35, "avisaDesde": 60, "ritmoDesde": 60, "ritmoMinimo": 0.5, "horasCaido": 24, "socorro": { "unidades": 4, "segundos": 8, "salud": 30, "minimo": 30, "repone": 60 } },
   "sueno": { "suelo": 0.8, "fuego": 0.9, "sinDormir": 0.7 },
   "colocar": { "aire": 0.35, "entreEdificios": 0.5, "borde": 1.5, "agua": 0.5, "desnivel": 0.8, "despejaArbol": 0.9, "despejaResto": 0.45, "devuelve": 0.5 },
   "enElSuelo": { "conserva": 0.5, "porPila": 12 },
-  "nombresHabilidades": { "madera": "Leñador", "recoleccion": "Recolección", "construccion": "Construcción" },
+  "nombresHabilidades": { "madera": "Leñador", "recoleccion": "Recolección", "pesca": "Pesca", "construccion": "Construcción" },
+  "atajos": {
+    "otono": { "dia": 17, "edificios": ["fogata", "refugio", "almacen"], "guarda": { "madera": 24, "piedra": 12, "fibras": 12, "bayas": 30, "pescado": 4 }, "habilidad": 3 }
+  },
   "fundadores": [{ "sexo": "mujer", "edad": 20 }, { "sexo": "hombre", "edad": 21 }],
   "grupos": [
     { "clave": "primas", "nombre": "Materias primas" },
     { "clave": "alimentos", "nombre": "Alimentos" }
   ],
   "materiales": [
-    { "clave": "madera", "nombre": "Madera", "grupo": "primas", "detalle": "Sale de los árboles, los troncos caídos y los tocones. Sirve para construir." },
+    { "clave": "madera", "nombre": "Madera", "grupo": "primas", "detalle": "Sale de los árboles, los troncos caídos y los tocones. Sirve para construir y para el fuego.", "combustible": 0.5 },
     { "clave": "piedra", "nombre": "Piedra", "grupo": "primas", "detalle": "Se junta en el prado y en la orilla. Sirve para la fogata y el almacén." },
     { "clave": "fibras", "nombre": "Fibras", "grupo": "primas", "detalle": "Salen de los juncos de la orilla. Sirven para techos y ataduras." },
-    { "clave": "bayas", "nombre": "Bayas", "grupo": "alimentos", "alimento": 6, "dura": 5, "detalle": "Salen de los arbustos y vuelven a crecer, menos en invierno. Guardadas se echan a perder de a poco." }
+    { "clave": "bayas", "nombre": "Bayas", "grupo": "alimentos", "alimento": 4, "dura": 5, "detalle": "Salen de los arbustos y vuelven a crecer, menos en invierno. Guardadas se echan a perder de a poco." },
+    { "clave": "pescado", "nombre": "Pescado", "grupo": "alimentos", "alimento": 9, "dura": 3, "detalle": "Sale del río todo el año. En invierno hay menos y tarda más. Se echa a perder rápido, salvo con frío." }
   ],
   "faenas": [
-    { "clave": "comida", "nombre": "Juntar comida", "corto": "Comida", "haciendo": "Junta bayas", "material": "bayas", "habilidad": "recoleccion", "segundos": 7, "fuentes": ["arbusto"] },
+    { "clave": "comida", "nombre": "Juntar comida", "corto": "Comida", "haciendo": "Junta bayas", "material": "bayas", "habilidad": "recoleccion", "segundos": 9, "fuentes": ["arbusto"], "seComeAhi": true },
+    { "clave": "pesca", "nombre": "Pescar", "corto": "Pesca", "haciendo": "Pesca", "material": "pescado", "habilidad": "pesca", "segundos": 26, "ritmo": [1, 1, 1, 0.6], "fuentes": ["pesquero"] },
     { "clave": "madera", "nombre": "Juntar madera", "corto": "Madera", "haciendo": "Junta madera", "material": "madera", "habilidad": "madera", "segundos": 8, "fuentes": ["arbol", "tronco", "tocon"] },
     { "clave": "piedra", "nombre": "Juntar piedra", "corto": "Piedra", "haciendo": "Junta piedra", "material": "piedra", "habilidad": "recoleccion", "segundos": 9, "fuentes": ["piedra"] },
     { "clave": "fibras", "nombre": "Juntar fibras", "corto": "Fibras", "haciendo": "Junta fibras", "material": "fibras", "habilidad": "recoleccion", "segundos": 6, "fuentes": ["junco"] }
@@ -38,6 +46,7 @@
     "tocon": { "nombre": "Tocón", "unidad": "maderas", "lista": "tocones", "celda": "tronco", "unidades": [2, 4], "porEscala": 0, "seAgota": true, "despeja": { "segundos": 12, "habilidad": "madera", "haciendo": "Saca un tocón", "material": "madera" } },
     "arbusto": { "nombre": "Arbusto", "unidad": "bayas", "lista": "arbustos", "unidades": [4, 6], "porEscala": 3, "seAgota": false, "repone": { "dias": 3, "estaciones": [1, 1.2, 0.8, -1] }, "despeja": { "segundos": 6, "habilidad": "recoleccion", "haciendo": "Arranca un arbusto", "material": "fibras", "unidades": 2, "porEscala": 0 } },
     "junco": { "nombre": "Juncos", "unidad": "fibras", "lista": "juncos", "unidades": [5, 8], "porEscala": 0, "seAgota": false, "repone": { "dias": 5, "estaciones": [1, 1, 0.6, 0] }, "despeja": { "segundos": 5, "habilidad": "recoleccion", "haciendo": "Corta juncos", "material": "fibras" } },
+    "pesquero": { "nombre": "Lugar de pesca", "unidad": "peces", "enElRio": 6, "unidades": [8, 8], "porEscala": 0, "seAgota": false, "repone": { "dias": 3, "estaciones": [1, 1, 1.2, 0.6] }, "despeja": { "segundos": 1, "habilidad": "pesca", "haciendo": "Pesca" } },
     "pila": { "nombre": "Materiales en el suelo", "unidad": "", "unidades": [0, 0], "porEscala": 0, "seAgota": true, "despeja": { "segundos": 2, "habilidad": "recoleccion", "haciendo": "Corre materiales" } }
   },
   "secciones": [
@@ -49,14 +58,14 @@
   ],
   "edificios": [
     { "clave": "acopio", "nombre": "Acopio", "seccion": "guardar", "ancho": 3, "alto": 2, "etapas": [], "alEmpezar": true, "capacidad": 30, "detalle": "Pila al aire libre. Guarda 30 de cada material." },
-    { "clave": "fogata", "nombre": "Fogata", "seccion": "fuego", "ancho": 1, "alto": 1, "habilidad": "construccion", "fuego": true, "detalle": "Ahí cenan y descansan. Al lado del fuego se duerme un poco mejor.",
+    { "clave": "fogata", "nombre": "Fogata", "seccion": "fuego", "ancho": 1, "alto": 1, "habilidad": "construccion", "fuego": true, "detalle": "Ahí cenan, descansan y se calientan. Gasta leña cuando la usan, y más cuanto más frío hace. Un refugio a menos de 6 metros también se calienta.",
       "etapas": [
         { "nombre": "Preparar el suelo", "haciendo": "Limpia el suelo", "gesto": "cavar", "costo": {}, "piezas": 2, "segundos": 3 },
         { "nombre": "Aro de piedras", "haciendo": "Arma el aro de piedras", "gesto": "apoyar", "anillo": true, "costo": { "piedra": 6 }, "piezas": 6, "segundos": 2 },
         { "nombre": "Leña", "haciendo": "Acomoda la leña", "gesto": "apoyar", "costo": { "madera": 5 }, "piezas": 5, "segundos": 1.6 },
         { "nombre": "Encender", "haciendo": "Enciende el fuego", "gesto": "apoyar", "costo": {}, "piezas": 1, "segundos": 5 }
       ] },
-    { "clave": "refugio", "nombre": "Refugio de hojas", "seccion": "vivienda", "ancho": 2.8, "alto": 2.4, "habilidad": "construccion", "camas": 2, "descanso": 1, "detalle": "2 lugares para dormir bien. Quien duerme en el suelo trabaja 20% más lento al otro día.",
+    { "clave": "refugio", "nombre": "Refugio de hojas", "seccion": "vivienda", "ancho": 2.8, "alto": 2.4, "habilidad": "construccion", "camas": 2, "descanso": 1, "abriga": 0.55, "detalle": "2 lugares para dormir bien y con menos frío. Cerca de una fogata, sin nada de frío.",
       "etapas": [
         { "nombre": "Preparar el suelo", "haciendo": "Cava los pozos de los postes", "gesto": "cavar", "zonas": [[-1, -1, -1, -1, 1], [1, -1, 1, -1, 1], [1, 1, 1, 1, 1], [-1, 1, -1, 1, 1]], "costo": {}, "piezas": 4, "segundos": 4 },
         { "nombre": "Armazón de palos", "haciendo": "Levanta el armazón", "gesto": "martillar", "seguidas": true, "zonas": [[0, -1, 0, -1, 2], [0, 1, 0, 1, 4], [1, 0.3, 1, -0.3, 2], [-1, -0.3, -1, 0.3, 2]], "costo": { "madera": 10 }, "piezas": 10, "segundos": 3 },

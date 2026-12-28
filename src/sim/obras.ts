@@ -54,7 +54,7 @@ export function evaluarLugar(a: Aldea, t: TipoEdificio, este: number, sur: numbe
   // Lo que hay en el piso, y también en la entrada.
   const [fx, fy] = FRENTE[orientacion], despejar: number[] = [];
   for (const f of a.fuentes) {
-    if (f.fuera) continue;
+    if (f.fuera || f.tipo === 'pesquero') continue; // los peces están en el agua: no estorban
     const m = f.tipo === 'arbol' ? C.despejaArbol : C.despejaResto, dx = f.este - este, dy = f.sur - sur;
     const piso = Math.abs(dx) < mx + m && Math.abs(dy) < my + m;
     const entrada = Math.abs(dx - fx * (mx + 0.7)) < (fx ? 0.7 : 0.8) && Math.abs(dy - fy * (my + 0.7)) < (fy ? 0.7 : 0.8);

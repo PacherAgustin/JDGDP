@@ -5,7 +5,7 @@ import type { Mapa } from './mapa';
  * Partidas guardadas. Cuando cambie la forma de los datos: subir VERSION y agregar la migración desde la anterior.
  * El mapa sale de la semilla y no se guarda: si algún día cambia cómo se arma, las partidas viejas necesitan el mapa viejo (lo cuida una prueba).
  */
-export const VERSION = 3;
+export const VERSION = 4;
 type Guardada = Record<string, unknown> & { version?: number };
 /** Piezas por etapa antes y después de la versión 3. Quedan escritas acá: los datos pueden volver a cambiar, esta cuenta no. */
 const PASOS_2: Record<string, [number[], number[]]> = { refugio: [[4, 10, 3, 16], [4, 10, 3, 13]], almacen: [[6, 10, 6, 12, 16, 6, 16], [6, 10, 6, 6, 8, 4, 16]] };
@@ -23,6 +23,15 @@ export const MIGRACIONES: Record<number, (vieja: Guardada) => Guardada> = {
     edificios: (v.edificios as { clave: string; faltan: number[] }[]).map((e) => { const p = PASOS_2[e.clave]; return p && e.faltan.length ? { ...e, faltan: pasar(e.faltan, p[0], p[1]) } : e; }),
     // Quien justo estaba poniendo una pieza la vuelve a elegir.
     gente: (v.gente as { accion: { tipo: string } }[]).map((g) => ({ ...g, pieza: null, accion: g.accion.tipo === 'construir' ? { tipo: 'nada', falta: 0, total: 0 } : g.accion })) }),
+  // Frío, salud, leña y pesca. Los 6 lugares de pesca van después de lo que trae el mapa, así que las pilas del suelo se corren 6 números.
+  3: (v) => {
+    const base = (v.quedan as number[]).length, corre = <T>(n: T): T => (typeof n === 'number' && n >= base ? ((n + 6) as T) : n);
+    return { ...v, version: 4, inicio: null, muertes: [], quedan: [...(v.quedan as number[]), 8, 8, 8, 8, 8, 8],
+      pilas: (v.pilas as { id: number; indice: number }[]).map((p) => ({ ...p, id: corre(p.id), indice: corre(p.indice) })),
+      edificios: (v.edificios as { clave: string; terminado: boolean; despejar: number[] }[]).map((e) => ({ ...e, despejar: e.despejar.map(corre), lena: e.clave === 'fogata' && e.terminado ? 4 : 0, prendido: false })),
+      gente: (v.gente as { trabajo: string | null; fuente: number | null; pedida: number | null; accion: { pila?: number }; habilidades: object }[]).map((g) => ({ ...g, calor: 100, salud: 100, caido: null, socorre: null, faena: g.trabajo, fuente: corre(g.fuente), pedida: corre(g.pedida),
+        accion: g.accion.pila === undefined ? g.accion : { ...g.accion, pila: corre(g.accion.pila) }, habilidades: { ...g.habilidades, pesca: 0 } })) };
+  },
 };
 
 export const guardar = (a: Aldea): string => JSON.stringify({ version: VERSION, ...a.foto() });
