@@ -74,7 +74,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ### Frío, fuego y comida de invierno
 - [H] El frío depende de la estación y de la hora: nada en verano, algo en las noches de primavera, más en las de otoño, y todo el día en invierno.
 - [H] Abrigan el fuego y el refugio; juntos, mejor. Quien tiene frío va solo a abrigarse y después vuelve a su trabajo.
-- [H] La fogata gasta leña guardada mientras alguien la usa, y más cuanto más frío hace. Sin nadie cerca queda en brasas, sin gastar.
+- [C] La fogata arde hasta que se le acaba la leña, también si no hay nadie. Apagada, se prende llevándole leña. Gasta más cuanto más frío hace.
 - [C] En el primer invierno se vive de la pesca. Los animales y la carne llegan después, y los de granja más adelante.
 - [H] El río da menos pescado en invierno. La comida dura más cuando hace frío.
 

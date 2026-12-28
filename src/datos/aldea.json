@@ -58,7 +58,7 @@
   ],
   "edificios": [
     { "clave": "acopio", "nombre": "Acopio", "seccion": "guardar", "ancho": 3, "alto": 2, "etapas": [], "alEmpezar": true, "capacidad": 30, "detalle": "Pila al aire libre. Guarda 30 de cada material." },
-    { "clave": "fogata", "nombre": "Fogata", "seccion": "fuego", "ancho": 1, "alto": 1, "habilidad": "construccion", "fuego": true, "detalle": "Ahí cenan, descansan y se calientan. Gasta leña cuando la usan, y más cuanto más frío hace. Un refugio a menos de 6 metros también se calienta.",
+    { "clave": "fogata", "nombre": "Fogata", "seccion": "fuego", "ancho": 1, "alto": 1, "habilidad": "construccion", "fuego": true, "detalle": "Ahí cenan, descansan y se calientan. Arde hasta que se le acaba la leña, y gasta más cuanto más frío hace. Un refugio a menos de 6 metros también se calienta.",
       "etapas": [
         { "nombre": "Preparar el suelo", "haciendo": "Limpia el suelo", "gesto": "cavar", "costo": {}, "piezas": 2, "segundos": 3 },
         { "nombre": "Aro de piedras", "haciendo": "Arma el aro de piedras", "gesto": "apoyar", "anillo": true, "costo": { "piedra": 6 }, "piezas": 6, "segundos": 2 },

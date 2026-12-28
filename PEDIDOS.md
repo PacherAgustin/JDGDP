@@ -60,6 +60,23 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 
 > En la velocidad x1 lo siento lento y uso todo el rato la velocidad máxima. Pero tampoco quiero que todo sea tan rápido, la idea es que sea un poco lento, no quiero cambiar las horas del juego
 
+## Pedido I: empezar sin nada y puestos de trabajo
+
+Hecho al probar el invierno, en la 3b. Los arreglos de la fogata, del aldeano que iba y venía y de los círculos de los peces eran del mismo mensaje y ya están.
+
+> Lo de la elección de trabajos no me gusta, quiero que sea de la siguiente manera:
+>
+> Empiezan los aldeanos en un mapa totalmente vacío sin estructuras, ni siquiera la de almacenamiento; los aldeanos encuentran madera o ramas tiradas en el suelo bajo los árboles, con eso hacen un lugar para almacenamiento (no para comida), se puede asignar un lugar de almacenamiento provisional en el suelo, hacer eso y mantener para siempre hace que todo se he he a perder menos las piedras y cosas que no se echan a perder, la madera se le pega musgo, se humedece y ya no sirve; la comida tendría que estar en un almacenamiento bajo techo y hace que dure un poco más.
+> Para acceder a los trabajos como pesca, lo primero que se tiene que hacer es un puesto de trabajo provisorio, sin paredes, sin techo, solo algunos materiales que hagan que se distinga un puesto de trabajo de otro, esa estructura luego se mejora para ponerle paredes y techos, cimientos, mejoras del trabajo para que sea más rápido, etc. en el puesto de trabajo se pueden fabricar hachas, picos, cañas de pescar, etc dependiendo de qué trabajo sea.
+> Entonces cada puesto de trabajo va a tener: herramientas, mejoras, destruir estructura, etc.
+
+**Cómo entenderlo:**
+- Orden del comienzo: juntar ramas a mano → marcar un acopio en el suelo → puestos provisorios → mejorarlos.
+- En el acopio del suelo la madera y las fibras se arruinan de a poco (se ve el musgo), la comida se pudre rápido y la piedra no cambia. Bajo techo todo dura más.
+- El trabajo deja de elegirse en el panel de la persona: se toca el puesto y ahí se elige quién trabaja, qué herramienta se hace, qué mejora sigue, o se destruye.
+- Cambia lo previsto: las herramientas iban a salir de un taller en la etapa 5; ahora las hace cada puesto. Al taller le quedan la ropa y el cuero.
+- Con los caminos obligatorios (etapa 4) hay que decidir si un puesto provisorio también necesita camino. Propuesta: no, recién desde la primera mejora.
+
 ---
 
 ## Al empezar la etapa 3b

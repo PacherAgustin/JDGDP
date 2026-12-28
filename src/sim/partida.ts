@@ -5,7 +5,7 @@ import type { Mapa } from './mapa';
  * Partidas guardadas. Cuando cambie la forma de los datos: subir VERSION y agregar la migración desde la anterior.
  * El mapa sale de la semilla y no se guarda: si algún día cambia cómo se arma, las partidas viejas necesitan el mapa viejo (lo cuida una prueba).
  */
-export const VERSION = 4;
+export const VERSION = 5;
 type Guardada = Record<string, unknown> & { version?: number };
 /** Piezas por etapa antes y después de la versión 3. Quedan escritas acá: los datos pueden volver a cambiar, esta cuenta no. */
 const PASOS_2: Record<string, [number[], number[]]> = { refugio: [[4, 10, 3, 16], [4, 10, 3, 13]], almacen: [[6, 10, 6, 12, 16, 6, 16], [6, 10, 6, 6, 8, 4, 16]] };
@@ -32,6 +32,8 @@ export const MIGRACIONES: Record<number, (vieja: Guardada) => Guardada> = {
       gente: (v.gente as { trabajo: string | null; fuente: number | null; pedida: number | null; accion: { pila?: number }; habilidades: object }[]).map((g) => ({ ...g, calor: 100, salud: 100, caido: null, socorre: null, faena: g.trabajo, fuente: corre(g.fuente), pedida: corre(g.pedida),
         accion: g.accion.pila === undefined ? g.accion : { ...g.accion, pila: corre(g.accion.pila) }, habilidades: { ...g.habilidades, pesca: 0 } })) };
   },
+  // En la aldea de prueba, un edificio terminado podía quedar como si esperara que alguien saliera de adentro.
+  4: (v) => ({ ...v, version: 5, edificios: (v.edificios as { terminado: boolean; firme: boolean; lena: number }[]).map((e) => ({ ...e, firme: e.firme || e.terminado, prendido: e.lena > 0 })) }),
 };
 
 export const guardar = (a: Aldea): string => JSON.stringify({ version: VERSION, ...a.foto() });

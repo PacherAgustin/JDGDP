@@ -232,7 +232,7 @@ export class Controles {
     }
     const guarda = t.capacidad ? `<em class="costo">${MATERIALES.map((m) => `<span class="${(e.guarda[m.clave] ?? 0) >= t.capacidad! ? 'falta' : ''}">${ico(m.clave, 18)}${e.guarda[m.clave] ?? 0}/${t.capacidad}</span>`).join('')}</em>` : '';
     const duermen = t.camas ? `<p>Duermen acá: ${al.gente.filter((g) => g.casa === e.id).map((g) => g.nombre).join(' y ') || 'nadie todavía'}</p>` : '';
-    const fuego = t.fuego ? `<p>${e.prendido ? 'Encendida' : 'En brasas: se aviva cuando alguien se acerca'}. ${e.lena >= 1 ? `Leña para unas ${Math.round(e.lena / al.gastoAhora())} horas` : '<span class="malo">Casi no le queda leña</span>'}</p>` : '';
+    const fuego = t.fuego ? `<p>${e.prendido ? (e.lena >= al.gastoAhora() ? `Encendida. Leña para unas ${Math.round(e.lena / al.gastoAhora())} horas` : 'Encendida. <span class="malo">Casi no le queda leña</span>') : 'Apagada. Se prende al llevarle leña'}</p>` : '';
     this.poner('panel', `${cabeza}<small>${t.detalle ?? ''}</small>${fuego}${guarda}${duermen}${quitar || '<small>No se puede derribar: es el único lugar para guardar.</small>'}`);
   }
 }

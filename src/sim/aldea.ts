@@ -174,6 +174,15 @@ export class Aldea implements Grilla {
       }
     }
   }
+  /** Pone en el lugar libre más cercano a quien haya quedado parado donde hay un edificio: desde ahí no podría salir. */
+  private sacarDeAdentro() {
+    const adentro = new Set(this.edificios.filter((e) => e.terminado || e.firme).flatMap((e) => celdasTapadas(this, e)));
+    for (const a of this.gente) {
+      if (!adentro.has(this.celdaDe(a))) continue; let mejor = -1, menos = Infinity;
+      for (let c = 0; c < this.celdas.length; c++) { if (!this.libre(c) || adentro.has(c)) continue; const d = Math.hypot((c % this.ancho) + 0.5 - a.este, Math.floor(c / this.ancho) + 0.5 - a.sur); if (d < menos) { menos = d; mejor = c; } }
+      if (mejor < 0) continue; a.este = a.antesEste = (mejor % this.ancho) + 0.5; a.sur = a.antesSur = Math.floor(mejor / this.ancho) + 0.5; if (!a.caido) this.parar(a);
+    }
+  }
   /** Una aldea ya empezada, en otro momento del año. */
   private adelantar(x: (typeof ATAJOS)[string]) {
     this.tick = x.dia * TICKS_DIA; const base = this.edificios[0];
@@ -183,6 +192,10 @@ export class Aldea implements Grilla {
         const este = Math.round((base.este + Math.cos((i / 16) * 6.283) * r) * 100) / 100, sur = Math.round((base.sur + Math.sin((i / 16) * 6.283) * r) * 100) / 100, l = evaluarLugar(this, t, este, sur, 'sur'); if (l.motivo || l.despejar.length) continue;
         const e = this.fundar(t, este, sur, 'sur', []); Object.assign(e, { puesto: { ...t.costo }, faltan: [], avance: 1, terminado: true, lena: t.fuego ? FUEGO.alEncender : 0 }); listo = true;
       }
+    }
+    // Quien quedó donde va un edificio se corre: si no, ese edificio seguiría esperando que salga.
+    for (const e of this.edificios) if (!e.firme) {
+      this.sacarDeAdentro(); this.afirmar(e);
     }
     for (const [m, n] of Object.entries(x.guarda)) { const e = [...this.edificios].reverse().find((o) => this.espacio(o, m) >= n); if (e) e.guarda[m] = n; }
     for (const a of this.gente) for (const h of Object.keys(a.habilidades)) a.habilidades[h] = x.habilidad;
@@ -280,12 +293,11 @@ export class Aldea implements Grilla {
   private gasto(frio: number): number { return FUEGO.gastoMinimo + (FUEGO.gastoPleno - FUEGO.gastoMinimo) * Math.min(1, frio / FUEGO.frioPleno); }
   /** Cuánto gasta un fuego prendido a esta hora. */
   gastoAhora(): number { return this.gasto(this.frio); }
-  /** Los fuegos gastan leña solo mientras alguien los usa. El resto del tiempo quedan en brasas. */
+  /** Un fuego encendido arde hasta que se le acaba la leña, haya o no alguien cerca. Para prenderlo de nuevo hay que llevarle más. */
   private arder() {
     for (const e of this.edificios) {
       if (!e.terminado || !this.tipo(e).fuego) continue;
-      const uso = this.gente.some((a) => !a.caido && (a.adentro === null ? a.accion.tipo !== 'caminar' : this.frio > 0.5) && this.leLlega(e, a)), antes = Math.ceil(e.lena), prendido = uso && e.lena > 0;
-      if (prendido) e.lena = Math.max(0, e.lena - (this.gasto(this.frio) * TICKS) / TICKS_HORA);
+      const antes = Math.ceil(e.lena); e.lena = Math.max(0, e.lena - (this.gasto(this.frio) * TICKS) / TICKS_HORA); const prendido = e.lena > 0;
       if (prendido !== e.prendido || Math.ceil(e.lena) !== antes) this.avances++; e.prendido = prendido;
     }
   }
@@ -295,21 +307,21 @@ export class Aldea implements Grilla {
   /** Si hay leña guardada o en el suelo. */
   hayLena(): boolean { return this.combustibles().some((m) => this.guardado(m.clave) > 0 || this.fuentes.some((f) => f.tipo === 'pila' && !f.fuera && f.material === m.clave)); }
   fuegos(): Edificio[] { return this.edificios.filter((e) => e.terminado && this.tipo(e).fuego); }
-  /** Si falta leña en el fuego, va a buscarla o la pone. Devuelve si se ocupó de eso. */
-  private alimentar(a: Aldeano, e: Edificio, quiere: number): boolean {
+  /** Si al fuego le queda menos de "desde", va a buscar leña hasta llegar a "quiere"; si ya la tiene, la pone. Devuelve si se ocupó de eso. */
+  private alimentar(a: Aldeano, e: Edificio, quiere: number, desde = quiere - 1): boolean {
     const m = a.lleva ? material(a.lleva.material) : undefined;
     if (m) {
       if (!m.combustible || FUEGO.lenaMaxima - e.lena < m.combustible || !this.irAUna(a, this.alrededor(e))) return false;
       if (this.quieto(a)) { this.mirarEdificio(a, e); this.empezar(a, 'avivar', datos.segundosDejar); a.accion.edificio = e.id; } return true;
     }
-    const viene = this.gente.reduce((n, x) => n + (x !== a && x.lleva && x.rutina !== 'trabajar' ? (material(x.lleva.material).combustible ?? 0) * x.lleva.cantidad : 0), 0), falta = quiere - e.lena - viene;
-    return falta > 0 && this.combustibles().some((c) => this.irABuscar(a, c.clave, Math.min(CARGA_MAXIMA, Math.ceil(falta / c.combustible!))));
+    const viene = this.gente.reduce((n, x) => n + (x !== a && x.lleva && x.rutina !== 'trabajar' ? (material(x.lleva.material).combustible ?? 0) * x.lleva.cantidad : 0), 0), hay = e.lena + viene, falta = quiere - hay;
+    return falta > 0 && (hay < desde || e.lena <= 0) && this.combustibles().some((c) => this.irABuscar(a, c.clave, Math.min(CARGA_MAXIMA, Math.ceil(falta / c.combustible!))));
   }
   /** Con frío va a calentarse, y vuelve a lo suyo cuando entró en calor. Devuelve si se ocupó de eso. */
   private decidirAbrigo(a: Aldeano): boolean {
     if (a.calor >= (a.rutina === 'abrigarse' ? FRIO.deja : FRIO.busca)) return false;
     const e = this.fuegoCercano(a); if (!e || (e.lena <= 0 && !this.hayLena())) return false;
-    const antes = a.rutina; a.rutina = 'abrigarse'; if (this.alimentar(a, e, FUEGO.paraCalentarse)) return true;
+    const antes = a.rutina; a.rutina = 'abrigarse'; if (this.alimentar(a, e, FUEGO.paraCalentarse, 1)) return true;
     if (e.lena <= 0 || !this.irAUna(a, this.alrededor(e))) { a.rutina = antes; return false; }
     if (this.quieto(a)) { this.mirarEdificio(a, e); this.empezar(a, 'abrigarse', 8); } return true;
   }
@@ -582,7 +594,7 @@ export class Aldea implements Grilla {
     a.rutina = 'dormir'; const cerca = this.fuegoCercano(a); let casa = this.casaDe(a), calidad = SUENO.suelo;
     const tibia = !!casa && !!cerca && Math.hypot(casa.este - cerca.este, casa.sur - cerca.sur) < FUEGO.alcanceRefugio;
     // El fuego se carga para toda la noche si va a servir: para quien duerme al lado o en un refugio cercano.
-    if (cerca && (!casa || tibia || a.calor < FRIO.deja) && this.frio > 0.5 && this.alimentar(a, cerca, this.paraLaNoche())) return;
+    if (cerca && (!casa || tibia || a.calor < FRIO.deja) && this.alimentar(a, cerca, this.paraLaNoche())) return;
     if (a.lleva && this.irAGuardar(a)) return;
     if (casa && !tibia && cerca && cerca.lena > 1 && a.calor < FRIO.deja && this.frio * FRIO.abriga > FRIO.propio) casa = undefined; // helado, prefiere el fuego a una cama fría
     if (casa && this.irAUna(a, puestosDe(this, casa, true))) { if (!this.quieto(a)) return; a.adentro = casa.id; calidad = this.tipo(casa).descanso ?? 1; }
@@ -865,6 +877,6 @@ export class Aldea implements Grilla {
     const poner = <T>(lista: T[], otra: T[]) => { lista.length = 0; lista.push(...otra); };
     poner(a.edificios, g.edificios); poner(a.gente, g.gente); poner(a.avisos, g.avisos); poner(a.registro, g.registro); poner(a.muertes, g.muertes);
     a.tick = g.tick; a.siguiente = g.siguiente; a.numeroAviso = g.numeroAviso; a.frio = frioDe(a.tick - ((a.tick + calendario.horaInicial * TICKS_HORA) % TICKS_HORA)); a.tapadas = new Set(a.edificios.flatMap((x) => (x.firme ? celdasTapadas(a, x) : [])));
-    return a;
+    a.sacarDeAdentro(); return a;
   }
 }

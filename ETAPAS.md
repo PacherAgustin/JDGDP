@@ -202,7 +202,7 @@ Las respuestas del comienzo están en `PEDIDOS.md`. Orden elegido: primero el in
 ### Primera mitad, el invierno: hecha, sin probar en el iPhone
 - [x] Frío según la estación y la hora (`src/sim/frio.ts`, `calendario.json`). Abrigan el fuego y el refugio. Quien tiene frío va solo a abrigarse y después sigue con su trabajo.
 - [x] Salud: la bajan el hambre y el frío. En cero por una sola causa, la persona cae y se la puede salvar durante un día, eligiendo quién va. Por las dos, muere.
-- [x] La fogata gasta leña del acopio mientras alguien la usa. Sin nadie cerca queda en brasas y se aviva sola al llegar.
+- [x] La fogata arde hasta que se le acaba la leña, haya o no alguien cerca. A la noche la cargan para que dure hasta la mañana; apagada, se prende llevándole leña.
 - [x] Pesca: seis lugares del río con peces a la vista; en invierno rinden menos.
 - [x] Sin comida guardada, quien ya pierde salud come del arbusto.
 - [x] Final de la partida con el resumen: cuánto duró, de qué murió cada uno y qué construyeron.
@@ -211,10 +211,16 @@ Las respuestas del comienzo están en `PEDIDOS.md`. Orden elegido: primero el in
 - [x] La gente camina 20% más rápido; las horas no cambiaron.
 - [x] Partidas en versión 4. Se abrieron 42 partidas hechas con la versión publicada y siguieron sin errores.
 - [x] Se borró la simulación por turnos. Quedan en `src/datos/` sus archivos `materiales`, `recetas`, `edificios`, `trabajos`, `clima` y `reglas`: nada los usa, sirven de referencia para la etapa 5.
-- [x] 99 pruebas automáticas, prueba de toques con una parte nueva para el invierno, y **100 partidas automáticas de un año sin errores** (diez formas de jugar, diez mapas; `npm run balance -- 10`).
+- [x] 102 pruebas automáticas, prueba de toques con una parte nueva para el invierno, y **100 partidas automáticas de un año sin errores** (diez formas de jugar, diez mapas; `npm run balance -- 10`).
 - [x] Dibujar cuesta lo mismo que antes: 1.000 triángulos más por cuadro sobre 500 mil.
 
 **Lo que dieron las 100 partidas:** con comida juntada en otoño viven los dos, aun sin refugio o sin almacén. Sin fogata u olvidando la leña caen unas diez veces en el año y se salvan todas. Se pierde siempre si no se junta comida o si se deja la aldea sola desde el otoño. Son jugadores automáticos que siempre socorren a tiempo: una persona puede pasarla peor.
+
+### Correcciones tras la primera prueba en el iPhone
+- [x] Un aldeano iba y venía toda la noche con leña en las manos, sin dormir. En la aldea de prueba, el refugio quedaba esperando que alguien saliera de adentro y todos se apartaban de él. Las aldeas de prueba ya guardadas se arreglan solas al abrirlas (versión 5). Lo cuidan pruebas con tres mapas: de noche los dos duermen adentro y nadie camina.
+- [x] La fogata parecía tener un sensor: se prendía al llegar y se apagaba al irse. Ahora arde de corrido.
+- [x] Fuera los círculos donde hay peces.
+- [x] Otras 100 partidas de un año con estos cambios: sin errores y con el mismo resultado.
 
 ### Falla conocida: el ritmo
 La regla de los 5 minutos **sigue sin cumplirse**. En las partidas automáticas, la espera más larga sin nada para decidir es de 10 a 17 minutos a x1 en cada estación (en invierno, de 9 a 13). El frío y la leña no alcanzan: con tres edificios no hay qué más construir. Se arregla con lo que traen las etapas 4 y 5; si en la prueba se siente aburrido, conviene hablarlo antes de la puerta 1.
