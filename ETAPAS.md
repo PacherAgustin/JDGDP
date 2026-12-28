@@ -4,7 +4,7 @@
 
 - **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
 - Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. La probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto, después que los árboles se abran para ver al personaje y que los pies no patinen: están hechos (ver `PEDIDOS.md`) y publicados, también con su aprobación.
-- Tercera tanda, del mismo día: pasto parejo, arbustos y piedras chicas que se atraviesan, y agua en la que se camina y se nada. Publicada con su aprobación. La probó y pidió arreglar los arbustos, que se deformaban al cruzarlos. Arreglado y publicado con su aprobación. **Falta que lo pruebe** y que diga si da gusto moverse y si hay tirones.
+- Tercera tanda, del mismo día: pasto parejo, arbustos y piedras chicas que se atraviesan, y agua en la que se camina y se nada. Publicada con su aprobación. La probó y pidió arreglar los arbustos, que se deformaban al cruzarlos. Arreglado y publicado con su aprobación. Lo probó: **"está todo bien"**, salvo que los troncos caídos no se podían pasar por arriba. Arreglado en la rama de trabajo; **falta su aprobación para publicarlo**, y con eso se cierra la etapa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas

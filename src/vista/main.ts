@@ -55,7 +55,7 @@ async function empezar() {
   const campo = new Campo(), terreno = new Terreno(r), agua = new Agua(r), plantas = new Plantas(r), piedras = new Piedras(r), brotes = new Brotes(r), zonas = new Zonas(mundo, campo, terreno, agua, plantas, piedras, brotes), pasto = crearPasto(campo, zonas.lista);
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
-  const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => { mundo.duros(e, s, radio, hacer); mundo.blandos(e, s, radio, (x, y, r2, frena) => { if (!frena) hacer(x, y, r2); }); }, maleza: (e, s) => mundo.maleza(e, s) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
+  const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => { mundo.duros(e, s, radio, hacer); mundo.blandos(e, s, radio, (x, y, r2, frena) => { if (!frena) hacer(x, y, r2); }); }, maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, margen, hacer) => mundo.troncos(e, s, margen, hacer) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
   escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, personaje.grupo, personaje.siluetas, estela.gotas);
   let preparando = false, elegida = false;
   const apagado = new Set<string>(); // solo al medir por partes

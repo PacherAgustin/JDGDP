@@ -52,7 +52,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Primer paisaje: pradera templada con bosques, río y cuatro estaciones. Más adelante, otros biomas, lagos y montañas.
 - [C] Claros y praderas amplias para construir. Los arbustos crecen en manchones; las piedras, sueltas o en grupos, de distintos tamaños, y las grandes dan más.
 - [C] El río se puede cruzar nadando por cualquier lado, y uno queda empapado. Por los vados, donde es bajo y se ve más claro, se cruza caminando y se mojan solo las botas. El agua frena más cuanto más honda.
-- [C] Las piedras chicas, las flores y el pasto no frenan. Los arbustos se atraviesan, más lento. Troncos, tocones y piedras grandes no.
+- [C] Las piedras chicas, las flores y el pasto no frenan. Los arbustos se atraviesan, más lento. Los troncos caídos se pasan por arriba. Árboles, tocones y piedras grandes no se atraviesan.
 - [H] Los materiales especiales están lejos: es la razón para explorar.
 - [C] No se rompe el terreno bloque por bloque ni hay túneles.
 

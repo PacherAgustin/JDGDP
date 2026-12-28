@@ -41,7 +41,9 @@ const MARGEN = 5;
 /** Lugar que se deja entre dos cosas duras para que una persona pase. */
 const PASO_LIBRE = 0.68;
 /** Medio largo de un tronco caído de tamaño 1, y el radio de sus partes. */
-const LARGO_CAIDO = 1.75, GRUESO_CAIDO = 0.2;
+const LARGO_CAIDO = 1.75;
+/** El tronco caído como se pisa, con escala 1: medio largo, medio ancho y altura de arriba. Sale de medir el modelo. */
+const TRONCO = { largo: 1.95, ancho: 0.15, alto: 0.28 };
 
 export class Mundo {
   private zonas = new Map<string, Zona>(); private rios = new Map<string, Float64Array>(); private s: Suelo = { altura: 0, orilla: 0, bosque: 0 };
@@ -126,8 +128,8 @@ export class Mundo {
       if (c.tipo === 'arboles' || c.tipo === 'arbustos') z[c.tipo].push({ ...cosa, especie: c.especie, variante: c.modelo, baya: c.baya });
       else if (c.tipo === 'piedras') { const { unidades: [a, b], porEscala } = datos.piedras; z.piedras.push({ ...cosa, modelo: c.modelo, da: a + (Math.floor(c.orden * 1e6) % (b - a + 1)) + Math.floor(Math.max(0, c.escala - 0.5) * porEscala) }); }
       else z[c.tipo].push(cosa);
-      if (c.tipo === 'caidos') for (const t of [-1, -0.5, 0, 0.5, 1]) duros.push(...puntoDeCaido(c, t), GRUESO_CAIDO * c.escala);
-      else if (c.tipo === 'arbustos') blandos.push(c.este, c.sur, datos.arbusto.copa * c.escala, 1);
+      if (c.tipo === 'caidos') continue; // se pasa por arriba: ver "troncos"
+      if (c.tipo === 'arbustos') blandos.push(c.este, c.sur, datos.arbusto.copa * c.escala, 1);
       else if (c.tipo === 'piedras' && c.escala < datos.piedraPasable) blandos.push(c.este, c.sur, c.escala * 0.4, 0);
       else if (c.radio) duros.push(c.este, c.sur, c.radio);
     }
@@ -211,6 +213,19 @@ export class Mundo {
   }
   /** Cuánta planta hay que apartar para estar ahí: 0 en lo abierto, 1 en el medio de un arbusto. */
   maleza(e: number, s: number): number { let k = 0; this.blandos(e, s, 0.12, (x, y, r, frena) => { const d = Math.sqrt((x - e) * (x - e) + (y - s) * (y - s)) / (r + 0.12); k = Math.max(k, frena * Math.min(1, (1 - d) * 1.6)); }); return k; }
+  /**
+   * Los troncos caídos que están a menos de "margen" de un punto. Se pasan por arriba.
+   * "cruza" es la distancia al medio del tronco, con signo, hacia el lado (ne, ns); "ancho", medio ancho; "arriba", la altura del lomo ahí; "queda", cuánto falta para la punta.
+   */
+  troncos(e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) {
+    const m = TRONCO.largo * 1.25 + margen;
+    for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) for (const c of this.zona(zx, zy).caidos) {
+      const x = e - c.este, y = s - c.sur, ae = seno(c.giro + Math.PI / 2), as = -seno(c.giro), queda = TRONCO.largo * c.escala - Math.abs(x * ae + y * as), cruza = -x * as + y * ae, ancho = TRONCO.ancho * c.escala; if (queda < 0 || Math.abs(cruza) > ancho + margen) continue;
+      const d = 0.5 * c.escala, h = (a: number, b: number) => this.altura(c.este + a, c.sur + b), k = x * ae + y * as; // está acostado sobre la pendiente
+      hacer(cruza, -as, ae, ancho, h(0, 0) + TRONCO.alto * c.escala + (((h(d, 0) - h(-d, 0)) * ae + (h(0, d) - h(0, -d)) * as) / (2 * d)) * k, queda);
+    }
+  }
+  sobreTronco(e: number, s: number): boolean { let si = false; this.troncos(e, s, 0.2, () => { si = true; }); return si; }
   cercaDeAlgo(e: number, s: number, radio: number): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }); return hay; }
   /** Recorre lo duro que está a menos de "radio" de un punto, en las zonas que hagan falta. */
   duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) {
@@ -220,7 +235,6 @@ export class Mundo {
 }
 
 const alcance = (c: Candidato): number => (c.tipo === 'caidos' ? LARGO_CAIDO * c.escala + 0.3 : c.radio);
-const puntoDeCaido = (c: Candidato, t: number): [number, number] => [c.este + seno(c.giro + 1.5708) * t * LARGO_CAIDO * c.escala, c.sur - seno(c.giro) * t * LARGO_CAIDO * c.escala];
 /** Si dos cosas no pueden estar tan cerca. */
 function molesta(a: Candidato, b: Candidato): boolean {
   const x = a.este - b.este, y = a.sur - b.sur, d2 = x * x + y * y; if (Math.floor(a.este) === Math.floor(b.este) && Math.floor(a.sur) === Math.floor(b.sur)) return true;
