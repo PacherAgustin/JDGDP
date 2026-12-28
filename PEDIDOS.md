@@ -76,6 +76,19 @@ Hecho después de probar el invierno. **Está por encima de los demás pedidos**
 
 **Qué pasaría con lo demás:** el pedido I encaja (empezar sin nada, herramientas y puestos que se mejoran, usados por el personaje). El F y los movimientos del A también. Perderían sentido los caminos obligatorios (D), los viajeros, los hijos, las edades y asignar trabajos.
 
+## Pedido K: mundo sin fin, por zonas
+
+Es parte del survival (pedido J). Reemplaza lo que decía el pedido C, "sin división por chunks".
+
+> Y si hacemos que el mundo se genere proceduralmente como minecraft como con chunks, así no tiene que cargar directamente millones de kilómetros y saturar la carga del juego, o a medida que vas caminando se va generando el mapa, luego se guarda en un caché la información mínima del mapa para luego generarla exactamente igual cuando salga y vuelva a entrar?
+
+**Cómo entenderlo:**
+- Cada zona sale de la semilla y de su posición, siempre igual y sin importar en qué orden se visite. Se guarda solo lo que cambió: árboles talados, piedras juntadas, cosas en el suelo y construcciones.
+- Solo existen en memoria las zonas cercanas. Se preparan de a poco, antes de que se vean, para no trabar el juego.
+- Lo que pasa lejos (rebrotes, comida que se pudre) se calcula al volver, por el tiempo que pasó.
+- Hoy la altura del suelo y el bosque ya salen de una cuenta por punto y sirven. Los árboles, arbustos y piedras salen de un azar en fila para todo el mapa: hay que pasarlos a azar por zona. El río es uno solo, de norte a sur: hacen falta ríos y lagos que sigan de una zona a otra.
+- El suelo, el pasto, las plantas, el agua, las sombras, el buscador de caminos y el minimapa cuentan hoy con un mapa de tamaño fijo.
+
 ## Pedido I: empezar sin nada y puestos de trabajo
 
 Hecho al probar el invierno, en la 3b. Los arreglos de la fogata, del aldeano que iba y venía y de los círculos de los peces eran del mismo mensaje y ya están.
