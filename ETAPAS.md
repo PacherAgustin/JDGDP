@@ -96,6 +96,7 @@ Es la más grande hasta ahora. Conviene proponer partirla en dos sesiones.
 
 Preguntar:
 - Los criterios finales de la puerta 1, y si un año de 11 horas a x1 es demasiado para probarlo varias veces.
+- Cómo se coloca un edificio con el dedo: si se puede girar, mover o derribar después, y si hay que despejar los árboles antes. Hoy la fogata va sola a un lugar fijo.
 - Qué pasa con salud cero: muerte inmediata, como en la etapa 1, o la tabla de gravedad de `DISENO.md`.
 - Si se hacen ahí los movimientos más naturales de los aldeanos (`IDEAS.md`).
 - Si x1 se siente lento.
