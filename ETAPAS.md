@@ -4,7 +4,7 @@
 
 - **Etapa S1a terminada el 28/12/2026** y probada por la persona dueña en su iPhone.
 - **Etapa S1b programada y publicada el 28/12/2026.** La probó en su iPhone: medidores y mochila bien, y no se traba.
-- **Metabolismo, pedido después de probarla: programado el 28/12/2026.** Publicado con su aprobación. Falta que lo pruebe en el iPhone. La partida que tenga empezada se conserva.
+- **Metabolismo, pedido después de probarla: programado el 28/12/2026.** Publicado con su aprobación y probado en su iPhone: le gustan el aire con el cansancio, el veneno, el frío y la vista nublada. La partida que tenga empezada se conserva.
 - **Sigue la PUERTA A.** No pasarla ni empezar la S2 hasta que juegue unos días y diga si quiere volver a jugar.
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
@@ -14,7 +14,7 @@
 | Etapa | Contenido | Estado |
 |---|---|---|
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
-| S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha. Falta probar el metabolismo** |
+| S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
 | S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Pendiente |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Árboles que caen y se cortan en el suelo | Pendiente |
@@ -117,8 +117,12 @@ Comprobado: 80 pruebas; 8 de 8 jugadores automáticos viven diez días, y 3 de 3
 
 **Para la S3:** empezando en invierno sin nada guardado, 2 de 3 mueren de hambre y frío en dos días y medio, porque no hay bayas. Antes de esto ya no había comida en invierno. Hace falta otra comida, y ropa.
 
+### Corregido después de probarlo (28/12/2026)
+- **De lejos no se veían los arbustos en invierno.** De lejos eran solo hojas; ahora se dibujan también las varas desde que las hojas empiezan a caer. Los frutos se dibujan un poco más grandes de lejos, y se ven solo si se pueden juntar.
+- **Tiras verdes en el claro del bosque.** Una ramita que se borraba a medias quedaba estirada. Ahora se borra entera (`despeje.ts`).
+- En Bajo, los arbustos pelados casi no se distinguen, ni de cerca. Ya era así: sus varas son muy finas.
+
 ### Qué no se pudo comprobar
-- Si la respiración, el temblor y la vista nublada se ven naturales en movimiento y no molestan en el iPhone.
 - Si es divertido, y si el hambre, la sed y el veneno aprietan mucho o poco. El jugador automático sabe dónde está todo; una persona tarda más.
 - Si se nota solo con mirar qué agua es la limpia.
 

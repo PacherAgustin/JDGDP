@@ -55,3 +55,5 @@ export function sacar(m: Mochila, que: string, n: number): number {
 }
 /** Lo que falta para pagar algo. */
 export const loQueFalta = (m: Mochila, costo: Cantidades): Cantidades => Object.fromEntries(Object.entries(costo).map(([q, n]) => [q, n - cuantos(m, q)] as const).filter(([, n]) => n > 0));
+/** Cuánto da algo de ese tamaño en su mejor época. */
+export const unidadesDe = (f: Fuente, escala: number): number => f.unidades + Math.floor(Math.max(0, escala - (f.desde ?? 0)) * (f.porEscala ?? 0));

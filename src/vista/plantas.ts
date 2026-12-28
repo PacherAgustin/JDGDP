@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import datosMundo from '../datos/mundo.json';
 import { Azar } from '../sim/azar';
+import { FUENTES, unidadesDe } from '../sim/cosas';
 import { claveDe, type Cosa, type Mundo, type Planta, type Zona, ZONA } from '../sim/mundo';
 import fondo from '../recursos/hojas-fondo.json';
 import type { Recursos } from './recursos';
@@ -376,9 +377,15 @@ export class Plantas {
       if (g.troncos) g.niveles[1][0].geometry = g.troncos[g.pierdeHojas && U.uCaida.value > 0.3 ? 1 : 0];
       g.niveles.forEach((l, q) => {
         const va = q >= bajo && q <= alto, n = va ? this.juntar(g, l[0].instanceMatrix, false, undefined, alto === bajo || this.preparando ? undefined : (i) => nivelA(corre(i), cortes) === q) : 0;
-        // Sin hojas se ven todas las ramas, así que de lejos hace falta el tronco con más detalle.
+        // Sin hojas se ven todas las ramas, así que de lejos hace falta el tronco con más detalle. 
         l.forEach((x, k) => { x.count = pelado && k === l.length - 1 ? 0 : n; x.visible = x.count > 0; });
-        if (pelado && q === 2 && n && l.length > 1) { const t = g.niveles[1][0]; if (!t.count) { t.count = this.juntar(g, t.instanceMatrix, false, undefined, alto === bajo ? undefined : (i) => nivelA(corre(i), cortes) >= 1); t.visible = t.count > 0; } l[0].count = 0; l[0].visible = false; }
+        // Los arbustos de lejos son solo hojas: desde que empiezan a caer se les dibujan también las varas, que si no el arbusto desaparece.
+        const varas = g.especie === 'arbusto' && U.uCaida.value > 0.25 && !this.preparando;
+        if ((pelado || varas) && q === 2 && n) {
+          const [t, h] = g.niveles[1], mezcla = alto !== bajo; t.count = this.juntar(g, t.instanceMatrix, false, undefined, mezcla ? (i) => nivelA(corre(i), cortes) >= 1 : undefined); t.visible = t.count > 0;
+          // Las hojas de media distancia comparten la lista con las varas: mientras conviven los dos niveles, sirven para todos.
+          if (varas && !pelado && mezcla) { h.count = t.count; h.visible = t.count > 0; } if (pelado || mezcla) { l[0].count = 0; l[0].visible = false; }
+        }
       });
     }
   }
@@ -413,9 +420,9 @@ export class Plantas {
 }
 
 /** Una lista de lugares, y para cada uno el orden en que aparece: sirve para mostrar solo una parte. */
-interface Lugar { m: THREE.Matrix4; i: number; /** De qué planta y de qué vara cuelga: ver `roce.ts`. */ raiz: number[]; vara: number[] }
-interface Lugares { m: Float32Array; orden: Uint8Array; raiz: Float32Array; vara: Float32Array }
-const juntarLugares = (l: Lugar[]): Lugares => { const r = { m: new Float32Array(l.length * 16), orden: new Uint8Array(l.length), raiz: new Float32Array(l.length * 4), vara: new Float32Array(l.length * 4) }; l.forEach((x, k) => { x.m.toArray(r.m, k * 16); r.orden[k] = x.i; r.raiz.set(x.raiz, k * 4); r.vara.set(x.vara, k * 4); }); return r; };
+interface Lugar { m: THREE.Matrix4; i: number; /** Cuántas bayas da su planta en la mejor época. */ da: number; /** De qué planta y de qué vara cuelga: ver `roce.ts`. */ raiz: number[]; vara: number[] }
+interface Lugares { m: Float32Array; orden: Uint8Array; da: Uint8Array; raiz: Float32Array; vara: Float32Array }
+const juntarLugares = (l: Lugar[]): Lugares => { const r = { m: new Float32Array(l.length * 16), orden: new Uint8Array(l.length), da: new Uint8Array(l.length), raiz: new Float32Array(l.length * 4), vara: new Float32Array(l.length * 4) }; l.forEach((x, k) => { x.m.toArray(r.m, k * 16); r.orden[k] = x.i; r.da[k] = x.da; r.raiz.set(x.raiz, k * 4); r.vara.set(x.vara, k * 4); }); return r; };
 const instancias = (g: THREE.BufferGeometry, mat: THREE.Material, n: number) => { const x = new THREE.InstancedMesh(g, mat, n); x.instanceMatrix.setUsage(THREE.DynamicDrawUsage); x.frustumCulled = false; x.receiveShadow = true; x.count = 0; return x; };
 
 /** Las bayas de los arbustos y los juncos de las zonas cercanas. */
@@ -436,9 +443,9 @@ export class Brotes {
   poner(z: Zona, m: Mundo, bayas: (p: Planta) => number = () => 1) { this.zonas.delete(claveDe(z.zx, z.zy)); if (!z.arbustos.length && !z.juncos.length) return; this.zonas.set(claveDe(z.zx, z.zy), { z, m, bola: new THREE.Sphere(new THREE.Vector3((z.zx + 0.5) * ZONA, 4, (z.zy + 0.5) * ZONA), ZONA * 0.8 + 6), listas: this.listas(z, m, bayas), bayas }); }
   sacar(clave: string) { this.zonas.delete(clave); }
   private listas(z: Zona, m: Mundo, bayas: (p: Planta) => number): Lugares[] {
-    const o = new THREE.Object3D(), l: Lugar[][] = [[], [], [], [], [], []], poner = (k: number, i: number, raiz: number[] = [0, 0, 0, 0], vara: number[] = [0, 0, 0, 0]) => { o.updateMatrix(); l[k].push({ m: o.matrix.clone(), i, raiz, vara }); };
+    let da = 0; const o = new THREE.Object3D(), l: Lugar[][] = [[], [], [], [], [], []], poner = (k: number, i: number, raiz: number[] = [0, 0, 0, 0], vara: number[] = [0, 0, 0, 0]) => { o.updateMatrix(); l[k].push({ m: o.matrix.clone(), i, da, raiz, vara }); };
     for (const p of z.arbustos) {
-      const bola = this.r.geo[`${p.especie}${p.variante}_hojas`].boundingSphere!, y = m.altura(p.este, p.sur) - 0.06, R = bola.radius * p.escala, cos = Math.cos(p.giro), sen = Math.sin(p.giro), varas = this.fino ? mataDe(p.baya).varas : null, quedan = bayas(p);
+      const bola = this.r.geo[`${p.especie}${p.variante}_hojas`].boundingSphere!, y = m.altura(p.este, p.sur) - 0.06, R = bola.radius * p.escala, cos = Math.cos(p.giro), sen = Math.sin(p.giro), varas = this.fino ? mataDe(p.baya).varas : null, quedan = bayas(p); da = unidadesDe(FUENTES.arbustos, p.escala);
       // Cada racimo cuelga de la vara que tiene más cerca, y se inclina con ella.
       const colgado = (k: number, i: number) => {
         const { x: ax, y: ay, z: az } = o.position, x = (ax - p.este) / p.escala, h = (ay - y) / p.escala, z = (az - p.sur) / p.escala, lx = x * cos - z * sen, lz = x * sen + z * cos; let v = varaEn(lx, h, lz, bola.radius, bola.center.y + bola.radius), cerca = 1e9;
@@ -462,13 +469,13 @@ export class Brotes {
     for (const p of z.juncos) { o.position.set(p.este, m.altura(p.este, p.sur) - 0.05, p.sur); o.rotation.set(0, p.giro, 0); o.scale.setScalar(p.escala); poner(1, 0); }
     return l.map(juntarLugares);
   }
-  /** "bayas" va de 0 a 1: en invierno no queda ninguna. */
-  elegir(cam: THREE.OrthographicCamera, distancia: number, bayas: number) {
-    const detalle = distancia < 24 ? 2 : distancia < 46 ? 1 : 0, cuantas = this.preparando ? 99 : Math.round(bayas * 14); racimosDe(detalle).forEach((g, i) => { this.mallas[2 + i].geometry = g; this.colgar(2 + i, g); });
+  /** Solo se ven las que se pueden juntar: "da" es cuánto da la época, igual que en la simulación. "bayas" va de 0 a 1: en invierno no queda ninguna. De lejos los frutos se dibujan un poco más grandes, para que se distingan. */
+  elegir(cam: THREE.OrthographicCamera, distancia: number, bayas: number, da: number) {
+    const detalle = distancia < 24 ? 2 : distancia < 46 ? 1 : 0, cuantas = this.preparando ? 99 : Math.round(bayas * 14), crece = 1 + 0.9 * Math.max(0, Math.min(1, (distancia - 18) / 32)); racimosDe(detalle).forEach((g, i) => { this.mallas[2 + i].geometry = g; this.colgar(2 + i, g); });
     const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)), e = new THREE.Sphere(new THREE.Vector3(), 1.6), n = this.mallas.map(() => 0);
     for (const x of this.zonas.values()) if (f.intersectsSphere(x.bola)) x.listas.forEach((l, k) => {
       const d = this.mallas[k].instanceMatrix.array as Float32Array, tope = d.length / 16;
-      for (let i = 0; i < l.orden.length && n[k] < tope; i++) { const a = i * 16; if (l.orden[i] >= cuantas && k !== 1) continue; e.center.set(l.m[a + 12], l.m[a + 13], l.m[a + 14]); if (!f.intersectsSphere(e)) continue; const b = n[k]++ * 16; for (let q = 0; q < 16; q++) d[b + q] = l.m[a + q]; if (k !== 1) { const [u, v] = this.cuelgan[k], c = b / 4; for (let q = 0; q < 4; q++) { u.array[c + q] = l.raiz[i * 4 + q]; v.array[c + q] = l.vara[i * 4 + q]; } } }
+      for (let i = 0; i < l.orden.length && n[k] < tope; i++) { const a = i * 16; if (k !== 1 && (l.orden[i] >= cuantas || (!this.preparando && Math.round(l.da[i] * da) < 1))) continue; e.center.set(l.m[a + 12], l.m[a + 13], l.m[a + 14]); if (!f.intersectsSphere(e)) continue; const b = n[k]++ * 16; for (let q = 0; q < 16; q++) d[b + q] = l.m[a + q]; if (k !== 1) { for (let q = 0; q < 11; q++) d[b + q] *= crece; const [u, v] = this.cuelgan[k], c = b / 4; for (let q = 0; q < 4; q++) { u.array[c + q] = l.raiz[i * 4 + q]; v.array[c + q] = l.vara[i * 4 + q]; } } }
     });
     this.cuelgan.forEach((l, k) => { for (const a of l) { a.clearUpdateRanges(); a.addUpdateRange(0, n[k] * 4); if (n[k]) a.needsUpdate = true; } });
     this.mallas.forEach((x, k) => { if (this.preparando) { n[k] = 1; new THREE.Matrix4().makeTranslation(U.uCentro.value.x, 0, U.uCentro.value.y).toArray(x.instanceMatrix.array); } x.count = n[k]; x.visible = n[k] > 0; x.instanceMatrix.clearUpdateRanges(); x.instanceMatrix.addUpdateRange(0, n[k] * 16); if (n[k]) x.instanceMatrix.needsUpdate = true; });

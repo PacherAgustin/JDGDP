@@ -1,6 +1,6 @@
 import datos from '../datos/juego.json';
 import { seno } from './azar';
-import { alcanza, type Cantidades, construccion, costoDe, cuantos, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, material, meter, type Mochila, pesoDe, receta, sacar, type Talable, TALAR, COLOCAR, VIDA } from './cosas';
+import { alcanza, type Cantidades, construccion, costoDe, cuantos, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, material, meter, type Mochila, pesoDe, receta, sacar, type Talable, TALAR, COLOCAR, unidadesDe, VIDA } from './cosas';
 import { CAUSAS, type Causa, type Cuerpo, cuerpoAlMorir, cuerpoNuevo, pierdeCalor, tomarSucia, vivir } from './cuerpo';
 import { entreEstaciones, frioDe } from './frio';
 import { claveDe, type Cosa, GENERADOR, Mundo, zonaDe } from './mundo';
@@ -188,7 +188,7 @@ export class Juego {
     return !x || (f.repone && this.tick - x[0] >= f.repone * TICKS_DIA) ? llena : Math.min(x[1], llena);
   }
   /** Cuánto da cuando está entera, en esta época. */
-  llena(lista: Juntable, c: Cosa): number { const f: Fuente = FUENTES[lista]; return Math.round((f.unidades + Math.floor(Math.max(0, c.escala - (f.desde ?? 0)) * (f.porEscala ?? 0))) * (f.estaciones ? entreEstaciones(this.tick, (e) => f.estaciones![e]) : 1)); }
+  llena(lista: Juntable, c: Cosa): number { const f: Fuente = FUENTES[lista]; return Math.round(unidadesDe(f, c.escala) * (f.estaciones ? entreEstaciones(this.tick, (e) => f.estaciones![e]) : 1)); }
   private anotarCambio(zona: string, id: number, c: Cambio) { (this.cambios[zona] ??= {})[id] = c; if (c[1] < 0) this.mundo.quitar(zona, id); this.cambio(zona); }
   private zonasCerca(e: number, s: number, r: number, hacer: (clave: string, z: ReturnType<Mundo['zona']>) => void) { for (let zy = zonaDe(s - r); zy <= zonaDe(s + r); zy++) for (let zx = zonaDe(e - r); zx <= zonaDe(e + r); zx++) hacer(claveDe(zx, zy), this.mundo.zona(zx, zy)); }
   /** Lo que se puede hacer acá con la mano: lo más cercano, y mejor si está adelante. */

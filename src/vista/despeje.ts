@@ -22,12 +22,13 @@ const CUENTA = (base: string) => /* glsl */ `
   }`;
 /**
  * A los árboles más cercanos se les va la copa completa: si no, quedarían hojas flotando.
- * Lo que ya está borrado del todo se junta en un punto y no llega a pintarse. Se deja un margen del tamaño de una ramita, para no deformar las del borde.
+ * Lo que ya está borrado del todo se junta en un punto y no llega a pintarse. En las ramitas del borde puede juntarse solo una parte de las puntas:
+ * a esas se les pone un corte enorme, que alcanza a toda la ramita y la borra entera. Si no, quedaría estirada como una cinta.
  */
 const COPA_ENTERA = /* glsl */ `
   if (uCorte.y > 0.001) {
     vec3 pie = instanceMatrix[3].xyz; corte = max(corte, uCorte.y*(1.0 - smoothstep(5.0, 7.0, length(pie.xz - uPara.xz))));
-    if (uCorte.y > 0.999 && (length(pie.xz - uPara.xz) < 5.0 || length(pc.xz - uOjo.xz/uOjo.y*(pc.y - uPara.y) - uClaroBosque) < uCorte.z*0.86 - 1.3)) gl_Position = projectionMatrix*viewMatrix*vec4(pie, 1.0);
+    if (uCorte.y > 0.999 && (length(pie.xz - uPara.xz) < 5.0 || length(pc.xz - uOjo.xz/uOjo.y*(pc.y - uPara.y) - uClaroBosque) < uCorte.z*0.86 - 1.3)) { gl_Position = projectionMatrix*viewMatrix*vec4(pie, 1.0); junta = 1.0; }
   }`;
 /** Cada ramita empieza a borrarse en su momento. Así el borde es follaje que ralea, y casi no hay puntos que se pinten varias veces. */
 const POR_RAMITA = 'float turno = 0.65*fract(color.g*7.13 + instanceMatrix[3].x*3.7); corte = smoothstep(turno, turno + 0.35, corte);';
@@ -47,7 +48,7 @@ export function recortar(mat: THREE.Material, que: 'hojas' | 'tronco'): void {
     // En las hojas, que son chicas, alcanza con hacer la cuenta en las puntas. Una rama es una sola pieza larga: ahí va punto por punto.
     const hojas = que === 'hojas', pasa = hojas ? 'varying float vCorte;' : 'varying vec3 vCorte; varying vec3 vPie;', lugar = 'vec3 pc = (modelMatrix*instanceMatrix*vec4(transformed, 1.0)).xyz;';
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${pasa} ${hojas ? `${DECLARA} ${una(s.vertexShader, 'uOjo')}` : ''}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\n${lugar} ${hojas ? `float corte = 0.0; if (length(instanceMatrix[3].xz - uPara.xz) < uCorte.z + 18.0) { ${CUENTA('1.0')} ${COPA_ENTERA} ${POR_RAMITA} } vCorte = corte;` : 'vCorte = pc; vPie = instanceMatrix[3].xyz;'}`);
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${lugar} ${hojas ? `float corte = 0.0, junta = 0.0; if (length(instanceMatrix[3].xz - uPara.xz) < uCorte.z + 18.0) { ${CUENTA('1.0')} ${COPA_ENTERA} ${POR_RAMITA} } vCorte = junta > 0.5 ? 1000.0 : corte;` : 'vCorte = pc; vPie = instanceMatrix[3].xyz;'}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${pasa} ${una(s.fragmentShader, 'uReal')} ${hojas ? '' : `${DECLARA} ${una(s.fragmentShader, 'uOjo')}`}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${hojas ? 'float corte = vCorte;' : `vec3 pc = vCorte; float corte = 0.0; ${CUENTA('max(smoothstep(2.3, 3.6, pc.y - vPie.y), smoothstep(0.35, 0.6, length(pc.xz - vPie.xz) - 0.1*(pc.y - vPie.y))*smoothstep(0.5, 0.9, pc.y - vPie.y))')}`} ${BORRA}`);
   };

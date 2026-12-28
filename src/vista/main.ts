@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './estilo.css';
 import { Despeje, type Tapado } from './despeje';
-import { VIDA } from '../sim/cosas';
+import { FUENTES, VIDA } from '../sim/cosas';
 import { Juego, type Modo, type Sexo } from '../sim/juego';
 import { type Mundo, zonaDe } from '../sim/mundo';
 import { mezclaDe, TICKS, TICKS_HORA } from '../sim/reloj';
@@ -171,11 +171,12 @@ async function empezar() {
   };
   /** Hasta dónde llega la vista, en metros, contando lo que asoma por abajo de los árboles altos. */
   const alcance = () => { const v = cam.vista(); return Math.hypot(v.ancho, v.fondo) + 4; };
-  const cuantasBayas = () => { const m = amb.forzada === null ? mezclaDe(j.tick) : { de: amb.forzada, a: amb.forzada, k: 1 }; return (m.de === INVIERNO ? 0 : 1 - m.k) + (m.a === INVIERNO ? 0 : m.k); };
+  const epoca = () => (amb.forzada === null ? mezclaDe(j.tick) : { de: amb.forzada, a: amb.forzada, k: 1 }), daLaEpoca = () => { const m = epoca(), e = FUENTES.arbustos.estaciones!; return e[m.de] * (1 - m.k) + e[m.a] * m.k; };
+  const cuantasBayas = () => { const m = epoca(); return (m.de === INVIERNO ? 0 : 1 - m.k) + (m.a === INVIERNO ? 0 : m.k); };
   /** Lo que tapa al personaje se borra. Al medir o al elegir personaje no hay nadie a quien destapar. */
   const despeje = new Despeje(), tapado: Tapado = { delante: 0, encima: 0, cerca: 0 }, nadaTapa: Tapado = { delante: 0, encima: 0, cerca: 0 };
   const despejar = (dt: number) => { const si = elegida && cam.activa; if (si && cuadro % 3 === 0) { plantas.tapan(personaje.lugar, U.uOjo.value, tapado); if (!tapado.delante && obras.tapan(j, personaje.lugar, U.uOjo.value)) tapado.delante = 1; } despeje.actualizar(dt, si ? tapado : nadaTapa, cam.distancia); despeje.poner(personaje.lugar, cam.centro.x, cam.centro.z); };
-  const elegir = (zonasNuevas: boolean) => { plantas.elegir(cam.cam, cam.distancia); brotes.elegir(cam.cam, cam.distancia, cuantasBayas()); piedras.elegir(cam.centro, alcance() + cam.distancia * 0.3, zonasNuevas); obras.elegir(cam.cam, cam.distancia, grafs.trabajo.detalle[0] * 0.8); pasto.elegir(cam.cam, cam.distancia); };
+  const elegir = (zonasNuevas: boolean) => { plantas.elegir(cam.cam, cam.distancia); brotes.elegir(cam.cam, cam.distancia, cuantasBayas(), daLaEpoca()); piedras.elegir(cam.centro, alcance() + cam.distancia * 0.3, zonasNuevas); obras.elegir(cam.cam, cam.distancia, grafs.trabajo.detalle[0] * 0.8); pasto.elegir(cam.cam, cam.distancia); };
   const reflejo = () => { mostrar('reflejo'); Despeje.entero(() => agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja))); mostrar('todo'); };
   const dibujar = (ahora: number) => {
     requestAnimationFrame(dibujar);
@@ -196,7 +197,7 @@ async function empezar() {
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt);
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
     const tz = zonas.trabajar(cam.centro.x, cam.centro.z, dt ? (cam.centro.x - xx) / dt : 0, dt ? (cam.centro.z - zz) / dt : 0, alcance(), ms > 24), pastoNuevo = tz.ms < 1 && pasto.trabajar(cam.distancia); if (tz.cambio) sombraVieja = true;
-    const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.distancia.toFixed(2)},${cam.giro.toFixed(3)}`, movio = clave !== antes, b = Math.round(cuantasBayas() * 14); antes = clave;
+    const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.distancia.toFixed(2)},${cam.giro.toFixed(3)}`, movio = clave !== antes, b = Math.round(cuantasBayas() * 14) * 100 + Math.round(daLaEpoca() * 40); antes = clave;
     if (cambioMundo) sombraVieja = true; if (movio || cambia || tz.cambio || pastoNuevo || cambioMundo || b !== bayas) { bayas = b; elegir(tz.cambio || cambioMundo); }
     // Si llegó una zona, su sombra se agrega cuando toque rehacerlas: como mucho una vez cada medio segundo.
     const huboSombras = !sombrasQuietas && sombras(luz.sol || cambia || (sombraVieja && cuadro - ultimaSombra > (tumbando ? 3 : 30))); if (huboSombras) { sombraVieja = false; ultimaSombra = cuadro; }
