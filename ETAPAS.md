@@ -3,7 +3,7 @@
 ## Estado actual
 
 - **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
-- Para que pueda probarla hay que pasarla a `main`, y eso reemplaza al prototipo publicado: necesita su aprobación.
+- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. Falta el resultado de "Medir" en gráficos medios y si da gusto moverse.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
