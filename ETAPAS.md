@@ -2,14 +2,14 @@
 
 ## Estado actual
 
-- **Etapa 0: documentos aprobados. Falta ver la página "Funciona" en el iPhone.**
+- **Etapa 0: terminada y aprobada.** La página "Funciona" se vio en el iPhone.
 - Etapa 1: sin empezar. Empieza en una sesión nueva, cuando la persona dueña del proyecto lo pida.
 
 ## Lista de etapas
 
 | Etapa | Contenido | Estado |
 |---|---|---|
-| 0 | Documentos y reglas. Página de prueba en GitHub Pages | Documentos aprobados; falta ver la página en el iPhone |
+| 0 | Documentos y reglas. Página de prueba en GitHub Pages | **Terminada** |
 | 1 | Prototipo con botones, sin 3D | Pendiente |
 | **PUERTA 1** | **Prueba personal** | Pendiente |
 | 2 | Simulación: grilla, ticks, guardado, 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
