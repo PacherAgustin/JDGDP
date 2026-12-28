@@ -7,6 +7,7 @@ import luz from '../datos/luz.json';
 export const U = {
   /** Tierra pisada (rojo) y quemada (verde) por los edificios: lo pinta `pisadas.ts`. La caja es este, sur, ancho y alto. */
   uPisadas: { value: null as THREE.Texture | null }, uPisadasCaja: { value: new THREE.Vector4(0, 0, 1, 1) },
+  /** En 1, el estilo realista: texturas en las piezas y movimiento sin escalones. */ uReal: { value: 0 },
   uTiempo: { value: 0 }, uOjo: { value: new THREE.Vector3(0, 1, 0) }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
   uPasto: { value: new THREE.Color() }, uPastoSeco: { value: new THREE.Color() },
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },
@@ -44,8 +45,8 @@ export class Ambiente {
   cambiar(i: number, deGolpe = false) { this.actual = i % datos.length; this.falta = 2.5; if (deGolpe) { this.mezclar(1); this.falta = 0; } }
   /** Devuelve si está cambiando la estación, y si hay que dibujar de nuevo la sombra del sol vigente. "ritmo" es la velocidad del juego: el viento y el agua la siguen. */
   actualizar(dt: number, hora: number, ritmo: number): { estacion: boolean; sol: boolean } {
-    // El viento y el agua avanzan de a saltos, como en una animación dibujada.
-    this.reloj += dt * ritmo; U.uTiempo.value = Math.floor(this.reloj * 9) / 9; this.hora = hora;
+    // El viento y el agua avanzan de a saltos, como en una animación dibujada, salvo en el realista.
+    this.reloj += dt * ritmo; U.uTiempo.value = U.uReal.value ? this.reloj : Math.floor(this.reloj * 9) / 9; this.hora = hora;
     const estacion = this.falta > 0;
     if (estacion) { this.falta -= dt; this.mezclar(this.falta <= 0 ? 1 : 1 - Math.exp(-dt * 2.6)); }
     return { estacion, sol: this.iluminar(dt, ritmo) };

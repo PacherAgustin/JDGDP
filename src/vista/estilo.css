@@ -18,7 +18,7 @@ button { font: inherit; color: inherit; border: 0; border-radius: 0; touch-actio
 #hud button.si { background: var(--si); box-shadow: inset 0 -3px 0 var(--marca); color: var(--oro); }
 #hud button.poco { background: var(--mal); }
 h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New Roman', serif; color: var(--oro); } .falta, .malo { color: var(--malo); }
-.grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; } .grilla.uno { grid-template-columns: 1fr; } #hud .grilla button { justify-content: flex-start; white-space: nowrap; overflow: hidden; }
+.grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; } .grilla.uno { grid-template-columns: 1fr; } .grilla.cuatro { grid-template-columns: repeat(4, 1fr); } .grilla.cinco { grid-template-columns: repeat(5, 1fr); } #hud .grilla.cuatro button, #hud .grilla.cinco button { justify-content: center; padding: 2px; font-size: 12px; } #hud .grilla button { justify-content: flex-start; white-space: nowrap; overflow: hidden; }
 .barra { display: block; height: 5px; background: var(--hueco); margin-top: 4px; } .barra s { display: block; height: 100%; background: #d99a35; }
 .costo { display: flex; flex-wrap: wrap; gap: 3px 11px; font-style: normal; margin: 4px 0; } .costo span { display: flex; align-items: center; gap: 4px; }
 
@@ -66,7 +66,7 @@ h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New 
 #colocar { left: 50%; transform: translateX(-50%); bottom: 0; padding: 8px 10px calc(var(--aba) + 8px); display: flex; gap: 6px; align-items: center; border-bottom: 0; border-radius: 9px 9px 0 0; } #colocar p { width: 214px; } #colocar p b, #colocar p span { display: block; } #colocar p b { font: 600 15px Georgia, serif; color: var(--oro); } #colocar p span { font-size: 13.5px; }
 
 /* --- Derecha: paneles --- */
-#panel, #opciones { right: 0; bottom: 0; width: calc(var(--der) + 232px); padding: 9px calc(var(--der) + 10px) calc(var(--aba) + 9px) 11px; max-height: calc(100% - 44px); overflow-y: auto; overscroll-behavior: contain; z-index: 1; border-width: 1px 0 0 1px; border-top-left-radius: 9px; } #opciones { width: calc(var(--der) + 290px); z-index: 3; }
+#panel, #opciones { right: 0; bottom: 0; width: calc(var(--der) + 232px); padding: 9px calc(var(--der) + 10px) calc(var(--aba) + 9px) 11px; max-height: calc(100% - 44px); overflow-y: auto; overscroll-behavior: contain; z-index: 1; border-width: 1px 0 0 1px; border-top-left-radius: 9px; } #opciones { width: calc(var(--der) + 350px); z-index: 3; }
 #panel p { margin: 3px 0; } #panel .estado { display: flex; align-items: center; gap: 8px; font-size: 13.5px; } #panel .estado .barra { flex: 1; margin: 0; height: 7px; } #panel > small, #opciones > small { margin-top: 6px; }
 #hud #panel .cerrar, #hud #opciones .cerrar { position: absolute; right: calc(var(--der) + 2px); top: 2px; min-width: 42px; min-height: 36px; padding: 0; background: none; border: 0; } #hud button.ancho { width: 100%; margin-top: 7px; }
 

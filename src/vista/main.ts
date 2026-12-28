@@ -12,7 +12,8 @@ import { Gente } from './gente';
 import { Guardado } from './guardado';
 import { Medidor } from './medidor';
 import { Pisadas } from './pisadas';
-import { Brotes, Plantas, crearPiedras } from './plantas';
+import { Graficos } from './graficos';
+import { Brotes, crearPiedras, detalleDeArboles, Plantas } from './plantas';
 import { Pixeles } from './pixeles';
 import { cargar } from './recursos';
 import { Registro, copiar } from './registro';
@@ -41,7 +42,7 @@ async function empezar() {
   let nueva = 7; try { nueva = Number(localStorage.getItem('aldea-semilla')) || 7; } catch { /* sin permiso */ }
   const a = (aldea = vuelve.aldea ?? new Aldea(pedida || nueva)), mapa = a.mapa;
   const escena = new THREE.Scene(), amb = new Ambiente(escena);
-  const campo = crearCampo(mapa), terreno = crearTerreno(mapa, campo, r), pasto = crearPasto(), plantas = new Plantas(mapa, r), piedras = crearPiedras(mapa, r), agua = new Agua(mapa, campo, r), edificios = new Edificios(mapa), gente = new Gente(mapa.altura), pisadas = new Pisadas(mapa.ancho, mapa.alto), brotes = new Brotes(mapa, r), fantasma = new Fantasma(mapa.altura);
+  const campo = crearCampo(mapa), terreno = crearTerreno(mapa, campo, r), pasto = crearPasto(), plantas = new Plantas(mapa, r), piedras = crearPiedras(mapa, r), agua = new Agua(mapa, campo, r), edificios = new Edificios(mapa, r), gente = new Gente(mapa.altura, r), pisadas = new Pisadas(mapa.ancho, mapa.alto), brotes = new Brotes(mapa, r), fantasma = new Fantasma(mapa.altura);
   gente.alturaDe = (...x) => edificios.alturaDe(...x);
   escena.add(terreno, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.malla, edificios.grupo, gente.grupo, gente.siluetas, brotes.grupo, fantasma.grupo);
   let controles: Controles | null = null, preparando = false;
@@ -57,8 +58,8 @@ async function empezar() {
   cam.centro.set(datosMapa.claro.este - 2, 0, datosMapa.claro.sur - 1);
 
   // --- Sombras: siguen a la cámara y se rehacen solo cuando hace falta ---
-  for (const { luz } of amb.soles) { const sc = luz.shadow; luz.castShadow = true; sc.autoUpdate = false; sc.mapSize.set(1536, 1536); sc.bias = -0.0006; sc.normalBias = 0.04; sc.radius = 2.2; }
-  const chico = new THREE.WebGLRenderTarget(1, 1), ultimos = amb.soles.map(() => ({ x: 1e9, z: 0, lado: 0, giro: 0 }));
+  for (const { luz } of amb.soles) { const sc = luz.shadow; luz.castShadow = true; sc.autoUpdate = false; sc.bias = -0.0006; sc.normalBias = 0.04; sc.radius = 2.2; }
+  const grafs = new Graficos(parametros), chico = new THREE.WebGLRenderTarget(1, 1), ultimos = amb.soles.map(() => ({ x: 1e9, z: 0, lado: 0, giro: 0 }));
   /** Dibuja la sombra de uno de los dos soles si la cámara se salió de su margen, o siempre si se lo fuerza. */
   const sombras = (forzar: boolean, cual = amb.vigente) => {
     const { luz: sol, dir } = amb.soles[cual], sc = sol.shadow, ultimo = ultimos[cual];
@@ -71,7 +72,7 @@ async function empezar() {
     sol.target.position.set(x, 0, z); sol.position.copy(dir).multiplyScalar(95).add(sol.target.position);
     // La grilla de la sombra se ajusta a pasos fijos para que los bordes no tiemblen al mover.
     sol.target.updateMatrixWorld(); sol.updateMatrixWorld(); sc.updateMatrices(sol);
-    const paso = (2 * total) / 1536, inv = c.matrixWorld.clone().invert(), p = sol.target.position.clone().applyMatrix4(inv);
+    const paso = (2 * total) / sc.mapSize.x, inv = c.matrixWorld.clone().invert(), p = sol.target.position.clone().applyMatrix4(inv);
     const ajuste = new THREE.Vector3(Math.round(p.x / paso) * paso - p.x, Math.round(p.y / paso) * paso - p.y, 0).transformDirection(c.matrixWorld).multiplyScalar(Math.hypot(Math.round(p.x / paso) * paso - p.x, Math.round(p.y / paso) * paso - p.y));
     if (Number.isFinite(ajuste.x)) { sol.target.position.add(ajuste); sol.position.add(ajuste); sol.target.updateMatrixWorld(); sol.updateMatrixWorld(); sc.updateMatrices(sol); }
     // Solo los árboles cuya sombra cae en la pantalla o apenas afuera. La sombra se alarga hacia el lado contrario al sol.
@@ -86,17 +87,25 @@ async function empezar() {
   };
 
   /** Cuántos puntos de la pantalla mide cada píxel del dibujo. */
-  let grosor = Number(parametros.get('pixel')) || 3;
+  let grosor = 3;
   const ajustar = () => {
-    const d = devicePixelRatio || 1, w = Math.ceil((innerWidth * d) / grosor), h = Math.ceil((innerHeight * d) / grosor);
-    gl.setPixelRatio(1); gl.setSize(w * grosor, h * grosor, false);
-    lienzo.style.width = `${(w * grosor) / d}px`; lienzo.style.height = `${(h * grosor) / d}px`;
+    const d = devicePixelRatio || 1, g = (grosor = Number(parametros.get('pixel')) || grafs.grosor(d)), w = Math.ceil((innerWidth * d) / g), h = Math.ceil((innerHeight * d) / g);
+    gl.setPixelRatio(1); gl.setSize(Math.round(w * g), Math.round(h * g), false);
+    lienzo.style.width = `${(w * g) / d}px`; lienzo.style.height = `${(h * g) / d}px`;
     pix.tamano(w, h); cam.tamano(w, h); antes = '';
   };
-  const medidor = new Medidor(cam, mapa, () => ({ triangulos: gl.info.render.triangles, llamadas: gl.info.render.calls, pixel: grosor }), (n) => { grosor = n; ajustar(); registro.evento(`va lento: píxel ${n}`); }, (t) => registro.medido(t), () => registro.texto());
+  const medidor = new Medidor(cam, mapa, () => ({ triangulos: gl.info.render.triangles, llamadas: gl.info.render.calls, dibujo: `${grafs.texto}, píxel ${grosor.toFixed(2)}` }), () => { if (!grafs.elegido && grafs.bajar()) { aplicar(); registro.evento(`va lento: gráficos ${grafs.texto}`); } }, (t) => registro.medido(t), () => registro.texto());
 
-  let antes = '';
-  addEventListener('resize', ajustar); addEventListener('orientationchange', () => setTimeout(ajustar, 300)); ajustar();
+  let antes = '', otraVieja = false;
+  addEventListener('resize', ajustar); addEventListener('orientationchange', () => setTimeout(ajustar, 300));
+  /** Pone en marcha el estilo y la calidad elegidos, sin volver a cargar la página. */
+  const aplicar = () => {
+    const { calidad: q, realista } = grafs, tipo = realista ? THREE.PCFShadowMap : THREE.BasicShadowMap; U.uReal.value = realista ? 1 : 0;
+    if (gl.shadowMap.type !== tipo) { gl.shadowMap.type = tipo; escena.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const x of Array.isArray(m) ? m : [m]) x.needsUpdate = true; }); for (const { luz } of amb.soles) { luz.shadow.map?.dispose(); luz.shadow.map = null; } }
+    for (const { luz: { shadow: s } } of amb.soles) if (s.mapSize.x !== q.sombra) { s.mapSize.set(q.sombra, q.sombra); s.map?.dispose(); s.map = null; }
+    pasto.cantidad(q.pasto); detalleDeArboles(q.detalle); agua.calidad(q.reflejo); pix.calidad(realista, q.suavizado); for (const u of ultimos) u.x = 1e9; ajustar(); otraVieja = true;
+  };
+  aplicar();
 
   const botonEstacion = pedir('estacion');
   /** La estación sale de la fecha. El botón de prueba muestra otra hasta que cambie la de verdad. */
@@ -112,12 +121,12 @@ async function empezar() {
     guardado.empezarDeNuevo(); try { localStorage.setItem('aldea-semilla', String(1 + Math.floor(Math.random() * 9998))); } catch { /* sin permiso */ } location.reload();
   };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que));
-  registro.equipo(gl.getContext(), () => `píxel ${grosor}, dibujo ${pix.destino.width}x${pix.destino.height}`);
+  controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que), grafs, () => { registro.evento(`gráficos: ${grafs.texto}`); aplicar(); });
+  registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
   if (vuelve.aviso) controles.avisar(vuelve.aviso, 4000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardado.ya(a); }); addEventListener('pagehide', () => guardado.ya(a));
 
-  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, cambios = -1, sombraVieja = false, otraVieja = false, ultimaSombra = -99, revisado = 0, antesTri = 0, antesCpu = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, obras = '', reflejoViejo = true, ultimoReflejo = -9;
+  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, cambios = -1, sombraVieja = false, ultimaSombra = -99, revisado = 0, antesTri = 0, antesCpu = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, obras = '', reflejoViejo = true, ultimoReflejo = -9;
   const ubicar = () => {
     cam.colocar(); cam.cam.getWorldDirection(U.uOjo.value).negate(); U.uZoom.value = cam.distancia;
     U.uCentro.value.set(cam.centro.x - Math.sin(cam.giro) * cam.distancia * 0.09, cam.centro.z - Math.cos(cam.giro) * cam.distancia * 0.09);

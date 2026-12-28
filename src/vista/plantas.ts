@@ -115,6 +115,7 @@ function hojasDeFondo(g: THREE.BufferGeometry, arbol: string): THREE.BufferGeome
 
 /** Desde qué distancia de la cámara se usa cada nivel de detalle. */
 const NIVELES = [30, 55];
+export const detalleDeArboles = (l: number[]) => { NIVELES.splice(0, NIVELES.length, ...l); };
 interface Grupo { /** En 0, la planta ya no está. */ vive: Uint8Array; lista: Planta[]; matriz: Float32Array; esfera: Float32Array; pierdeHojas: boolean; niveles: THREE.InstancedMesh[][]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[] }
 
 /** Árboles y arbustos: en cada movimiento se eligen los que se ven y con cuánto detalle. */

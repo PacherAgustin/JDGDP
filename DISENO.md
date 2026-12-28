@@ -142,6 +142,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
 - [C] Se hace en 3D, no con imágenes ya hechas. El aspecto realista se descartó al verlo en el iPhone.
 - [C] Estilo: pixel art de píxeles finos, con paleta fija de colores vivos y contorno suave. Se logra dibujando la escena 3D en chico, así que conserva estaciones, sombras y giro.
+- [C] Quien juega puede cambiarlo en Opciones: realista, píxel alto, medio (el de siempre) o bajo, y aparte la calidad, de muy bajos a ultra. Todo lo que se agregue al juego tiene que verse bien en realista y en píxel medio.
 - [C] La cámara no tiene perspectiva: lo lejano se ve del mismo tamaño que lo cercano, como en los juegos clásicos de gestión.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
@@ -187,6 +188,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Las unidades se suman al llegar al acopio | Hace que importen la distancia, los caminos y la carretilla | [C] |
 | Colocación libre, sin cuadros | Pedido directo. Los edificios giran de a cuartos de vuelta | [C] |
 | Obras por fases y pieza por pieza | Pedido directo: que se vea a la gente construir todo | [C] |
+| El estilo realista vuelve, como opción | Pedido directo. Se había descartado en la etapa 2 por verse de bajo presupuesto; ahora tiene más texturas y mejor luz. Costo: cada cosa nueva hay que revisarla en dos estilos | [C] |
 | HUD oscuro como Anno 1800, en lugar del de madera | Al verlo en fotos, el de madera no gustó | [C] |
 | Sin hora en pantalla | La gente de la aldea no sabe qué hora es | [C] |
 | Animales que atacan: solo idea | Mantener el foco del MVP | [C] |

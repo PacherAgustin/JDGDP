@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Azar } from '../sim/azar';
+import { telaDe } from './telas';
 
 type Pieza = [forma: THREE.BufferGeometry, color: string, x: number, y: number, z: number];
 /** Junta formas simples en una sola, cada una con su color. */
 export function armar(piezas: Pieza[]): THREE.BufferGeometry {
   return mergeGeometries(piezas.map(([g, color, x, y, z]) => {
     const b = g.index ? g.toNonIndexed() : g.clone(), n = b.getAttribute('position').count, c = new THREE.Color(color); b.deleteAttribute('uv'); b.translate(x, y, z);
-    b.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3)); return b;
+    b.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3)); b.setAttribute('tela', new THREE.Float32BufferAttribute(new Float32Array(n).fill(telaDe(color)), 1)); return b;
   }))!;
 }
 export const caja = (a: number, b: number, c: number) => new THREE.BoxGeometry(a, b, c);

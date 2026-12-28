@@ -73,6 +73,9 @@ export class Agua {
     const d = cam.position.clone().sub(u.lugar);
     return Math.abs(d.dot(u.derecha)) + cam.right * 1.06 < u.ancho && Math.abs(d.dot(u.arriba)) + cam.top * 1.06 < u.alto;
   }
+  private refleja = true;
+  /** Finura del reflejo. En 0, el río refleja solo el cielo. */
+  calidad(k: number) { this.refleja = k > 0; const t = k || 0.1; this.destino.setSize(Math.round(512 * MARGEN * t), Math.round(236 * MARGEN * t)); this.ultimo.giro = 1e9; }
   /** Dibuja dado vuelta lo que haya visible en la escena, para el reflejo. */
   reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, giro: number, elegir: (caja: THREE.Matrix4) => void) {
     const e = this.espejo, u = this.ultimo; e.copy(cam);
@@ -84,7 +87,7 @@ export class Agua {
     const caja = new THREE.Matrix4().multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse); elegir(caja);
     this.matriz.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(caja);
     const fondo = escena.background; escena.background = null;
-    gl.setClearColor(0x000000, 0); gl.setRenderTarget(this.destino); gl.clear(); gl.render(escena, e); gl.setRenderTarget(null);
+    gl.setClearColor(0x000000, 0); gl.setRenderTarget(this.destino); gl.clear(); if (this.refleja) gl.render(escena, e); gl.setRenderTarget(null);
     escena.background = fondo;
   }
 }

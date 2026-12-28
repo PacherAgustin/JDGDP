@@ -23,5 +23,6 @@ Nada de esta lista se programa sin aprobación. El costo es aproximado:
 | Movimientos de construcción detallados: cavar, cargar piedras, martillar, subirse a poner el techo | 3b, junto con los movimientos más naturales | Medio | Pedido directo. La simulación ya dice qué pieza pone cada persona, dónde va y con qué gesto; hoy los gestos son simples |
 | Montañas y cañones | 11, o antes si se agranda el mapa | Alto | Pedido directo. No se podría construir encima. Cambia el mapa, el agua, por dónde se camina y la cámara, que hoy supone un terreno suave |
 | Girar los edificios en ángulos más finos | 4, con los caminos | Bajo | Hoy giran de a cuartos de vuelta. Hay que revisar por dónde pasa la gente y cómo se pegan a los caminos |
+| Formas más detalladas para el estilo realista: gente con cara y manos, techos con volumen, fuego y humo suaves | 6, junto con el aspecto de los aldeanos | Alto | El realista tiene texturas, pero las formas siguen siendo simples y de cerca se nota, sobre todo en la gente |
 | Nieve sobre los techos | 3b | Bajo | En invierno el suelo y los árboles se cubren, los edificios no |
 | Mostrar para cuántos días alcanza la comida | 3b | Bajo | Se sacó de arriba por pedido. Hoy se ve al tocar las bayas en la lista de alimentos. Va a importar para el invierno |

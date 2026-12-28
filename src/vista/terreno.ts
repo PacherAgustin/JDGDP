@@ -100,6 +100,8 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
   return grupo;
 }
 
+/** Lo más que puede crecer el pasto en la mejor calidad. */
+const MAS_PASTO = 1.7;
 /** Pasto: matas que acompañan a la cámara. La tarjeta gráfica las ubica y las apoya en el suelo. */
 export function crearPasto() {
   const grupo = new THREE.Group();
@@ -151,15 +153,15 @@ export function crearPasto() {
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
     // Se reparte en parcelas para dibujar solo las que caen en la pantalla.
-    const N = 7, paso = lado / N, porParcela = Math.round(cuantas / (N * N));
+    const N = 7, paso = lado / N, normal = Math.round(cuantas / (N * N)), porParcela = Math.ceil(normal * MAS_PASTO);
     return Array.from({ length: N * N }, (_, q) => {
       const x0 = (q % N) * paso, z0 = Math.floor(q / N) * paso, inst = new Float32Array(porParcela * 4);
       for (let i = 0; i < porParcela; i++) inst.set([x0 + az.sig() * paso, z0 + az.sig() * paso, az.sig() * 6.283, az.sig()], i * 4);
       const b = new THREE.InstancedBufferGeometry(); b.index = forma.index;
       for (const k of ['position', 'normal', 'punta']) b.setAttribute(k, forma.getAttribute(k));
-      b.setAttribute('mata', new THREE.InstancedBufferAttribute(inst, 4)); b.instanceCount = porParcela;
+      b.setAttribute('mata', new THREE.InstancedBufferAttribute(inst, 4)); b.instanceCount = normal;
       const malla = new THREE.Mesh(b, mat); malla.frustumCulled = false; malla.receiveShadow = true; grupo.add(malla);
-      return { malla, x: x0 + paso / 2, z: z0 + paso / 2, lado, radio: paso * 0.71 + 1.5 };
+      return { malla, normal, x: x0 + paso / 2, z: z0 + paso / 2, lado, radio: paso * 0.71 + 1.5 };
     });
   };
   const cerca = capa(48, 17000, 6, true, 0.42, 11), lejos = capa(118, 26000, 6, false, 0.46, 12);
@@ -173,5 +175,7 @@ export function crearPasto() {
       p.malla.visible = sirve && frustum.intersectsSphere(esfera);
     }
   };
-  return { grupo, elegir };
+  /** Cuánto pasto se ve, comparado con el normal. */
+  const cantidad = (k: number) => { for (const p of [...cerca, ...lejos]) (p.malla.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.round(p.normal * Math.min(MAS_PASTO, k)); };
+  return { grupo, elegir, cantidad };
 }

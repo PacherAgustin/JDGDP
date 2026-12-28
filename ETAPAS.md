@@ -107,6 +107,7 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - Una orden dada en la hora de descanso se cumple igual, aunque duerma. Trabaja hasta terminar la obra, hasta que se le diga "Que descanse" o hasta que amanezca. Si no durmió, al otro día rinde 70%.
 - Quien está por terminar una obra (1 hora de trabajo o menos, con los materiales puestos) la termina antes de descansar.
 - Sin carteles: todo se dice dentro de los paneles y con los íconos del costado. Solo queda uno, para una partida dañada.
+- Opciones de gráficos (`src/datos/graficos.json`): estilo realista o píxel alto, medio y bajo; y calidad en cinco niveles. Al empezar, píxel medio y calidad media, que es lo de antes. Si el teléfono va lento y nadie eligió una calidad, baja sola un escalón.
 - El mapa se abre con un botón, ocupa la pantalla y se cierra al elegir un lugar.
 
 ### Hecho
@@ -116,7 +117,7 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] Luz según la hora (`src/datos/luz.json`), sombras que giran con el sol y fuego que alumbra de noche.
 - [x] Guardado solo en el teléfono, con copia de respaldo. Con `?semilla=7` en el enlace se prueba un mapa sin tocar la partida.
 - [x] El registro guarda todas las órdenes. Una partida de 3 días repetida desde el registro terminó igual.
-- [x] 93 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
+- [x] 92 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
 - [x] El trabajo de dibujo casi no cambió: de 578 a 585 mil triángulos por cuadro de cerca, de 675 a 694 a media distancia y de 553 a 583 de lejos.
 
 ### Correcciones tras la primera prueba en el iPhone
@@ -124,10 +125,12 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] El sol y las sombras saltaban cada 12 segundos. Ahora hay dos soles que se funden uno en otro, y entre el sol y la luna la luz baja hasta apagarse. El mayor salto de brillo entre dos cuadros bajó de 8,9 a 0,2 al anochecer.
 - [x] Quien construye termina una parte antes de pasar a otra (`zonas`, `anillo` y `seguidas` en `src/datos/aldea.json`). Una persona sola camina 132 metros para hacer el almacén, contra 567 de antes.
 - [x] Botones más chicos.
+- [x] Gráficos: el realista usa las texturas que ya tenía el paisaje y suma las de troncos, piedra, tablas, paja y tela en edificios y gente. Se cambia al instante, sin recargar. De media distancia, de 345 mil triángulos por cuadro en muy bajos a 694 en medios y 1.188 en ultra.
 - Primera medición, antes de estas correcciones: promedio y peores momentos de 52/33 cerca, 57/40 media y 45/30 lejos. En partida, de 54 a 60 cuadros por segundo. Colocar con el dedo anduvo bien. Su partida, repetida desde el registro, terminó igual; la espera más larga sin decidir fue de 4,8 minutos.
 
 ### Falta probar en el iPhone
 - [ ] Que siga fluido, con "Medir": ahora se calculan dos sombras a la vez al mirar cada punto.
+- [ ] El realista, que pide mucho más que los de píxel. Medir en medios y, si va bien, en altos y ultra. Es lo que más puede fallar: acá no se puede probar la placa gráfica del iPhone.
 - [ ] Abrir la lista de la gente, el mapa y las flechas de velocidad.
 - [ ] Que el atardecer y el amanecer se vean graduales.
 - [ ] Darle trabajo de noche a alguien que duerme.

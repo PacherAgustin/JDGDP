@@ -5,6 +5,8 @@ import type { Mapa } from '../sim/mapa';
 import { etapaDe, lugarEnElPiso, sinUsar, totalPiezas, zonasDe } from '../sim/obras';
 import { ATADO, BOLSA, CANASTO, CANTO, ESTACA, formaDe, HOJAS_TECHO, MONTON, PAJA_TECHO, PALO, POSTE, SOGA, TABLA } from './piezas';
 import { soloSombra } from './plantas';
+import type { Recursos } from './recursos';
+import { materialPiezas } from './telas';
 
 export const GIRO: Record<Orientacion, number> = { sur: 0, este: Math.PI / 2, norte: Math.PI, oeste: -Math.PI / 2 };
 const ARRIBA = new THREE.Vector3(0, 1, 0);
@@ -139,7 +141,7 @@ const DIBUJOS: Record<string, Dibujo> = { fogata, refugio, almacen: galpon };
 class Fuego {
   readonly grupo = new THREE.Group(); private llamas: THREE.Mesh[] = [];
   private humo = new THREE.InstancedMesh(Fuego.cubo, Fuego.gris, 9);
-  private static cubo = new THREE.BoxGeometry(0.2, 0.2, 0.2); private static gris = new THREE.MeshBasicMaterial({ color: '#a9aca6', transparent: true, opacity: 0.55, depthWrite: false });
+  private static cubo = new THREE.IcosahedronGeometry(0.14, 1); private static gris = new THREE.MeshBasicMaterial({ color: '#a9aca6', transparent: true, opacity: 0.55, depthWrite: false });
   // Las llamas claras están adentro de la roja: se adelantan un poco para que se vean.
   private static color = (c: string, adelante: number) => new THREE.MeshBasicMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -adelante });
   private static mats = [Fuego.color('#e8561c', 0), Fuego.color('#ff9a26', 24000), Fuego.color('#ffe27a', 40000)];
@@ -164,13 +166,14 @@ const TOPE = 160;
 /** Dibuja los edificios, lo que guardan, las pilas del suelo y las piezas que se están poniendo. */
 export class Edificios {
   readonly grupo = new THREE.Group();
-  private mat = new THREE.MeshLambertMaterial({ vertexColors: true }); private firmas = ['', ''];
+  private mat: THREE.Material; private firmas = ['', ''];
   /** Lo terminado y las obras van por separado: cada pieza que se pone solo rehace las obras. */
   private capas = [new THREE.Group(), new THREE.Group()]; private fuegos: Fuego[] = []; private animado = -1;
   private partes = new Map<number, Parte[][]>(); private sueltas = new Map<THREE.BufferGeometry, THREE.InstancedMesh>(); private enMano = new Map<number, Set<number>>();
   /** Dónde hay fuego encendido, para alumbrar de noche. */
   encendidos: THREE.Vector3[] = [];
-  constructor(private mapa: Mapa) {
+  constructor(private mapa: Mapa, r: Recursos) {
+    this.mat = materialPiezas(r);
     this.grupo.add(...this.capas); this.encender([new THREE.Vector3()]); this.encender([]);
     for (const g of [PALO, CANTO, TABLA, POSTE, HOJAS_TECHO, PAJA_TECHO]) { const m = new THREE.InstancedMesh(g, this.mat, TOPE); m.count = 0; m.visible = false; m.frustumCulled = false; m.receiveShadow = true; this.sueltas.set(g, m); this.grupo.add(m); }
   }

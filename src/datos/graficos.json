@@ -1,0 +1,17 @@
+{
+  "_": "Opciones de gráficos. En los estilos de píxel, 'punto' es cuántos puntos de la pantalla mide cada píxel del dibujo. En el realista no hay píxeles: la finura sale de la calidad.",
+  "estilos": [
+    { "clave": "realista", "nombre": "Realista" },
+    { "clave": "alto", "nombre": "Píxel alto", "punto": 0.6667 },
+    { "clave": "medio", "nombre": "Píxel medio", "punto": 1 },
+    { "clave": "bajo", "nombre": "Píxel bajo", "punto": 1.6667 }
+  ],
+  "calidades": [
+    { "clave": "minima", "nombre": "Muy bajos", "sombra": 768, "pasto": 0.25, "detalle": [0, 26], "reflejo": 0, "punto": 1, "suavizado": 0 },
+    { "clave": "baja", "nombre": "Bajos", "sombra": 1024, "pasto": 0.55, "detalle": [22, 42], "reflejo": 0.7, "punto": 0.8333, "suavizado": 0 },
+    { "clave": "media", "nombre": "Medios", "sombra": 1536, "pasto": 1, "detalle": [30, 55], "reflejo": 1, "punto": 0.6667, "suavizado": 2 },
+    { "clave": "alta", "nombre": "Altos", "sombra": 2048, "pasto": 1.3, "detalle": [42, 70], "reflejo": 1.5, "punto": 0.5, "suavizado": 4 },
+    { "clave": "ultra", "nombre": "Ultra", "sombra": 3072, "pasto": 1.7, "detalle": [60, 200], "reflejo": 2, "punto": 0.3333, "suavizado": 4 }
+  ],
+  "alEmpezar": { "estilo": "medio", "calidad": "media" }
+}

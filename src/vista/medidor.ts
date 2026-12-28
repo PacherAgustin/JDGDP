@@ -1,7 +1,7 @@
 import type { Camara } from './camara';
 import { copiar } from './registro';
 
-interface Estado { triangulos: number; llamadas: number; pixel: number }
+interface Estado { triangulos: number; llamadas: number; dibujo: string }
 const TRAMOS = [{ nombre: 'Cerca', distancia: 16 }, { nombre: 'Media', distancia: 42 }, { nombre: 'Lejos', distancia: 78 }];
 const SEGUNDOS = 7;
 
@@ -11,7 +11,7 @@ export class Medidor {
   private panel = document.getElementById('resultado')!;
   private ventana: number[] = []; private acumulado = 0; private lento = 0;
   private midiendo: { t: number; tiempos: number[][]; trabajo: number[]; triangulos: number[]; antes: { x: number; z: number; d: number } } | null = null;
-  constructor(private cam: Camara, private mapa: { ancho: number; alto: number }, private estado: () => Estado, private agrandarPixel: (n: number) => void, private alMedir: (texto: string) => void, private registro: () => string) {
+  constructor(private cam: Camara, private mapa: { ancho: number; alto: number }, private estado: () => Estado, private aliviar: () => void, private alMedir: (texto: string) => void, private registro: () => string) {
     this.panel.onclick = (e) => { if ((e.target as HTMLElement).id === 'copiar') void this.copiar(e.target as HTMLElement); else this.panel.hidden = true; };
   }
   medir() {
@@ -27,10 +27,9 @@ export class Medidor {
       const fps = (1000 * this.ventana.length) / this.acumulado;
       const parte = this.midiendo ? `Midiendo ${Math.min(99, Math.floor((this.midiendo.t / (SEGUNDOS * TRAMOS.length)) * 100))}% · ` : '';
       this.caja.textContent = `${parte}${Math.round(fps)} cuadros/s`;
-      // Si el teléfono no llega, se agrandan un poco los píxeles.
+      // Si el teléfono no llega, se baja la calidad un escalón, salvo que la haya elegido quien juega.
       this.lento = fps < 34 && !this.midiendo && document.body.classList.contains('lista') ? this.lento + 1 : 0;
-      const { pixel } = this.estado();
-      if (this.lento >= 5 && pixel < 4) { this.lento = 0; this.agrandarPixel(pixel + 1); }
+      if (this.lento >= 5) { this.lento = 0; this.aliviar(); }
       this.ventana = []; this.acumulado = 0;
     }
     if (this.midiendo) this.avanzar(ms);
@@ -52,7 +51,7 @@ export class Medidor {
       const o = [...m.tiempos[i]].sort((a, b) => a - b), peores = o.slice(Math.floor(o.length * 0.95)); // el 5% más lento
       return { nombre: t.nombre, promedio: Math.round(1000 / (prom(o) || 1000)), peor: Math.round(1000 / (prom(peores) || 1000)) };
     });
-    this.texto = `Medición: ${datos.map((d) => `${d.nombre} ${d.promedio}/${d.peor}`).join(', ')}. Píxel ${e.pixel}, ${innerWidth}x${innerHeight}, procesador ${prom(m.trabajo).toFixed(1)} ms, triángulos ${Math.round(prom(m.triangulos) / 1000)} mil (máximo ${Math.round(Math.max(0, ...m.triangulos) / 1000)} mil).`;
+    this.texto = `Medición: ${datos.map((d) => `${d.nombre} ${d.promedio}/${d.peor}`).join(', ')}. ${e.dibujo}, ${innerWidth}x${innerHeight}, procesador ${prom(m.trabajo).toFixed(1)} ms, triángulos ${Math.round(prom(m.triangulos) / 1000)} mil (máximo ${Math.round(Math.max(0, ...m.triangulos) / 1000)} mil).`;
     this.alMedir(this.texto);
     this.panel.innerHTML = `<h2>Medición</h2><table><tr><th>Cámara</th><th>Promedio</th><th>Peores momentos</th></tr>${datos.map((d) => `<tr><td>${d.nombre}</td><td>${d.promedio}</td><td>${d.peor}</td></tr>`).join('')}</table>
       <p>Cuadros por segundo</p><button id="copiar">Copiar registro completo</button><p>Tocá afuera del botón para cerrar.</p>`;

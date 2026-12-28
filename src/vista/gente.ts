@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { Aldea, Aldeano } from '../sim/aldea';
 import { U } from './ambiente';
 import { armar, caja, CANTO, formaDe, PALO } from './piezas';
+import type { Recursos } from './recursos';
+import { materialPiezas } from './telas';
 
 const MAXIMO = 64, ESCALA = 1.18;
 const tubo = (arriba: number, abajo: number, alto: number, lados = 8) => { const g = new THREE.CylinderGeometry(arriba, abajo, alto, lados); g.scale(1, 1, 0.72); return g; };
@@ -68,8 +70,8 @@ export class Gente {
   readonly lugar = new Map<number, THREE.Vector3>();
   private partes: Record<string, THREE.InstancedMesh>; private sombra: THREE.InstancedMesh; private anillo: THREE.Mesh;
   private hacer: (g: THREE.BufferGeometry, n: number, conSilueta?: boolean) => THREE.InstancedMesh;
-  constructor(private altura: (e: number, s: number) => number) {
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  constructor(private altura: (e: number, s: number) => number, r: Recursos) {
+    const mat = materialPiezas(r);
     // Detrás de un árbol se ve un tramado con su forma, para no perder a nadie de vista.
     const silueta = new THREE.MeshBasicMaterial({ color: '#fff0b8', depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 }); // solo si lo que tapa está a más de un metro
     silueta.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() { if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;'); };
