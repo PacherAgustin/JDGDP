@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { RUIDO, U } from './ambiente';
 import type { Recursos } from './recursos';
 
-/** De qué parece hecho cada color de las piezas. En los estilos de píxel no se nota: solo se usa en el realista. */
+/** De qué parece hecho cada color de las piezas. Con píxeles no se nota: solo se usa en los gráficos mejorados. */
 const DE: Record<string, number> = {
   '#8d5f38': 1, '#6b4527': 1, '#a7a59c': 2, '#5a3a22': 3, '#6e4a2c': 3, '#9a6a3d': 4, '#7a5230': 4, '#dcb27a': 4, '#d0a468': 4, '#a5753c': 6,
-  '#5f7d35': 6, '#7d8f42': 6, '#4f6b2e': 6, '#93894a': 6, '#b99a55': 6, '#a5854a': 6, '#cbb06a': 6, '#8f7440': 6, '#857a3a': 6, '#9a8c48': 6, '#c9ab74': 5, '#d9c79a': 6,
+  '#5a7733': 6, '#6f823c': 6, '#4b662c': 6, '#82793f': 6, '#ac8b50': 6, '#9a7a44': 6, '#bb9a5e': 6, '#86693c': 6, '#857a3a': 6, '#9a8c48': 6, '#c9ab74': 5, '#d9c79a': 6,
   '#b5502f': 5, '#c9653c': 5, '#d8c493': 5, '#5d6472': 5, '#dcc08a': 5, '#a98a55': 5, '#7c3420': 5, '#e0b45a': 5,
 };
 export const telaDe = (color: string): number => DE[color] ?? 0;

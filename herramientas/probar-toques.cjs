@@ -79,10 +79,9 @@ const { chromium } = require('playwright');
   }
   if (parte(3)) {
   // Opciones, estilos y registro.
-  await tocar('opciones'); const dibujo = () => p.evaluate(() => { const { pix, amb, gl } = window.prueba, q = amb.soles[0].luz.shadow.mapSize.x; return { ancho: pix.destino.width, sombra: q, estilo: document.querySelector('#dibujos .si').textContent, calidad: document.querySelector('#calidades .si').textContent, avisos: gl.info.programs.filter((x) => x.diagnostics).length }; });
-  for (const c of ['minima', 'baja', 'alta', 'media']) { await tocar(`calidad:${c}`); await cuadros(3); } let d = await dibujo(); ver('cambiar la calidad', d.sombra === 1536 && d.calidad === 'Medios');
-  for (const [c, n] of [['realista', 'Realista'], ['alto', 'Píxel alto'], ['bajo', 'Píxel bajo'], ['realista', 'Realista'], ['medio', 'Píxel medio']]) { await tocar(`dibujo:${c}`); await cuadros(4); d = await dibujo(); ver(`estilo ${n}`, d.estilo === n && !d.avisos); }
-  await tocar('dibujo:alto'); await tocar('estilo:pergamino'); await foto('9-opciones'); ver('cambiar el color', (await p.getAttribute('body', 'data-estilo')) === 'pergamino');
+  await tocar('opciones'); const dibujo = () => p.evaluate(() => { const { amb, gl } = window.prueba; return { sombra: amb.sol.shadow.mapSize.x, elegido: document.querySelector('#graficos .si')?.textContent, avisos: gl.info.programs.filter((x) => x.diagnostics).length }; });
+  for (const [c, n, sombra] of [['ultra', 'Ultra', 3072], ['muy-bajo', 'Muy bajo', 1024], ['alto', 'Alto', 2048], ['bajo', 'Bajo', 1536], ['medio', 'Medio', 1536]]) { await tocar(`graficos:${c}`); await cuadros(4); const d = await dibujo(); ver(`gráficos ${n}`, d.elegido === n && d.sombra === sombra && !d.avisos); }
+  await tocar('estilo:pergamino'); await foto('9-opciones'); ver('cambiar el color', (await p.getAttribute('body', 'data-estilo')) === 'pergamino');
   const copiado = async (boton) => { await p.tap(boton); await p.waitForFunction((b) => document.querySelector(b).textContent === 'Copiado', boton); return p.evaluate(() => navigator.clipboard.readText()); };
   const texto = await copiado('#registro').catch(() => ''); ver('copiar el registro', texto.startsWith('REGISTRO ALDEA') && texto.includes('órdenes (tick>orden)')); if (process.env.REGISTRO) require('fs').writeFileSync(process.env.REGISTRO, texto);
   await p.evaluate(() => { const m = window.prueba.medidor; for (let v = 0; v < 2; v++) { m.medir(); for (let i = 0; i < 1400; i++) { m.cuadro(i % 20 ? 16.7 : 33.4); m.trabajo(3); } } });
@@ -90,7 +89,7 @@ const { chromium } = require('playwright');
 
   // Cerrar y volver a abrir: sigue donde estaba.
   await p.evaluate(() => { const { aldea: a, guardado: g, controles: c } = window.prueba; c.velocidad = 0; for (let i = 0; i < 3000; i++) a.avanzar(); g.ya(a); }); const fin = await estado(), queda = await p.evaluate(() => JSON.stringify(window.prueba.aldea.foto()));
-  await abrir('/?pixel=4'); const vuelta = await p.evaluate(() => { const a = window.prueba.aldea; return a.tick; }); ver('al volver a abrir sigue la misma partida', vuelta >= fin.tick && vuelta < fin.tick + 200); ver('conserva los gráficos elegidos', await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('aldea-graficos')); return g.estilo === 'alto' && g.calidad === 'media'; })); ver('conserva el color elegido', (await p.getAttribute('body', 'data-estilo')) === 'pergamino');
+  await abrir('/?pixel=4'); const vuelta = await p.evaluate(() => { const a = window.prueba.aldea; return a.tick; }); ver('al volver a abrir sigue la misma partida', vuelta >= fin.tick && vuelta < fin.tick + 200); ver('conserva los gráficos elegidos', await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('aldea-graficos')); return g.opcion === 'medio'; })); ver('conserva el color elegido', (await p.getAttribute('body', 'data-estilo')) === 'pergamino');
   await p.evaluate(() => { window.prueba.guardado.activo = false; localStorage.setItem('aldea-partida', '{roto'); }); await abrir('/?pixel=4'); ver('si la partida se daña, abre la copia', (await estado()).tick >= fin.tick - 200 && queda.length > 1000);
   await tocar('opciones'); await p.tap('#de-nuevo'); ver('empezar de nuevo pregunta', (await estado()).tick > 100); await p.tap('#de-nuevo'); await p.waitForTimeout(1500); await p.waitForSelector('.lista', { timeout: 60000 }); ver('y empieza una aldea nueva en otro mapa', await p.evaluate(() => window.prueba.aldea.tick < 300 && window.prueba.aldea.semilla !== 7));
   }

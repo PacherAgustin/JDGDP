@@ -6,7 +6,7 @@ import { ESTACIONES, fechaDe } from '../sim/reloj';
 import type { Camara } from './camara';
 import type { Fantasma } from './edificios';
 import type { Gente } from './gente';
-import { CALIDADES, ESTILOS_DIBUJO, Graficos } from './graficos';
+import { Graficos, OPCIONES } from './graficos';
 import { ico } from './iconos';
 import { Minimapa } from './minimapa';
 
@@ -50,7 +50,7 @@ export class Controles {
     else if (que === 'cerrar') this.elegir(null);
     else if (que === 'opciones') { pedir('opciones').hidden = !pedir('opciones').hidden; this.elegir(null); }
     else if (que === 'estilo') { this.vestir(x); try { localStorage.setItem(LUGAR_ESTILO, x); } catch { /* sin permiso */ } }
-    else if (que === 'dibujo' || que === 'calidad') { this.grafs.elegir(que, x); this.alCambiarGraficos(); }
+    else if (que === 'graficos') { this.grafs.elegir(x); this.alCambiarGraficos(); }
     else if (que === 'estacion') this.placa = this.placa > Date.now() ? 0 : Date.now() + 2500;
     else if (que === 'mapa') { const m = pedir('mapa'); m.hidden = !m.hidden; if (!m.hidden) { this.elegir(null); this.seccion = this.grupo = null; pedir('opciones').hidden = true; this.minimapa.abrir(); } }
     else if (que === 'reserva') { this.grupo = this.grupo === x ? null : x; this.material = ''; }
@@ -166,7 +166,7 @@ export class Controles {
     const medallas = GRUPOS.map((g) => { const l = del(g.clave), mal = l.some((m) => al.guardado(m.clave) >= tope) || (poco && l.some((m) => m.alimento)); return boton(`reserva:${g.clave}`, ico(g.clave, 29), `medalla${this.grupo === g.clave ? ' si' : ''}${mal ? ' poco' : ''}`, ` aria-label="${g.nombre}"`); }), medio = Math.ceil(medallas.length / 2);
     this.poner('medallas1', medallas.slice(0, medio).join('')); this.poner('medallas2', medallas.slice(medio).join('')); pedir('reserva').hidden = !this.grupo;
     if (this.grupo) { const m = this.material && material(this.material); this.poner('reserva-nombre', m ? `${m.nombre}: ${al.guardado(m.clave)} de ${tope}${m.alimento ? ` · ${al.diasDeComida().toFixed(1).replace('.', ',')} días` : ''}` : GRUPOS.find((g) => g.clave === this.grupo)!.nombre); this.poner('cosas', del(this.grupo).map((m) => { const n = al.guardado(m.clave); return boton(`material:${m.clave}`, `${ico(m.clave, 24)}<b>${n}</b>`, `${n >= tope ? 'lleno' : ''}${this.material === m.clave ? ' si' : ''}`, ` aria-label="${m.nombre}"`); }).join('')); }
-    pedir('barra-obras').hidden = this.plegada; this.poner('pestana', ico('martillo', 20)); this.poner('cerrar-opciones', ico('mal', 15)); if (!pedir('opciones').hidden) { this.poner('dibujos', ESTILOS_DIBUJO.map((e) => boton(`dibujo:${e.clave}`, e.nombre, e === this.grafs.estilo ? 'si' : '')).join('')); this.poner('calidades', CALIDADES.map((q) => boton(`calidad:${q.clave}`, q.nombre, q === this.grafs.calidad ? 'si' : '')).join('')); } this.poner('ver-mapa', ico('mapa', 26));
+    pedir('barra-obras').hidden = this.plegada; this.poner('pestana', ico('martillo', 20)); this.poner('cerrar-opciones', ico('mal', 15)); if (!pedir('opciones').hidden) { this.poner('graficos', OPCIONES.map((o) => boton(`graficos:${o.clave}`, o.nombre, o === this.grafs.opcion ? 'si' : '')).join('')); } this.poner('ver-mapa', ico('mapa', 26));
     this.poner('estacion-nombre', this.placa > Date.now() ? `Día ${f.dia} de ${calendario.diasPorEstacion}` : ESTACIONES[f.estacion].nombre); this.arco(f);
     this.poner('tiempo', `${[0, ...VELOCIDADES].map((v, i) => boton(`v:${v}`, i ? ico(`andar${i}`, 21) : ico('pausa', 16), v === this.velocidad ? 'si' : '', ` aria-label="${v ? `Velocidad ${v}` : 'Pausa'}"`)).join('')}${boton('opciones', ico('engranaje', 20), '', ' aria-label="Opciones"')}`);
     pedir('noche').hidden = this.ritmo === this.velocidad; this.poner('noche', ico('descanso', 18));
@@ -191,7 +191,7 @@ export class Controles {
     const noche = !al.horaDeDescanso(g) ? '' : g.desvelo ? boton(`descanso:${g.id}`, `${ico('descanso', 18)}Que descanse`, 'ancho') : '<small>Es hora de descansar. Si le das un trabajo, lo hace igual.</small>';
     const hab = Object.entries(HABILIDADES).map(([k, n]) => `${n} ${g.habilidades[k].toFixed(1).replace('.', ',')}`).join(' · ');
     this.poner('panel', `<h3>${g.nombre}, ${g.edad} años</h3>${boton('cerrar', ico('mal', 18), 'cerrar', ' aria-label="Cerrar"')}<p>${al.describir(g)}</p>
-      <div class="estado"><span>Panza</span>${this.barra(g.saciedad / 100, 'hambre')}</div><small>${ico('descanso', 14)} ${sueno}<br>${hab}</small>
+      <div class="estado"><span>Alimentación</span>${this.barra(g.saciedad / 100, 'hambre')}</div><small>${ico('descanso', 14)} ${sueno}<br>${hab}</small>
       <div class="grilla">${FAENAS.map((f) => boton(`trabajo:${f.clave}`, `${ico(f.material, 22)}${f.corto}`, g.trabajo === f.clave ? 'si' : '')).join('')}${faltan.map((e) => boton(`obra:${e.id}:${g.id}`, `${ico('trabajo', 22)}${tipoEdificio(e.clave).nombre.split(' ')[0]}`, g.trabajo === `construir:${e.id}` ? 'si' : '')).join('')}${boton('trabajo:', 'Dejar libre', g.trabajo === null ? 'si' : '')}</div>${noche}`);
   }
   private panelEdificio(e: Edificio) {

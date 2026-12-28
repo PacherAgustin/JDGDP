@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './estilo.css';
 import { Aldea, TICKS } from '../sim/aldea';
 import datosMapa from '../datos/mapa.json';
-import { estacionDe, TICKS_HORA } from '../sim/reloj';
+import { mezclaDe, TICKS_HORA } from '../sim/reloj';
 import { Ambiente, ESTACIONES, U } from './ambiente';
 import { Agua } from './agua';
 import { Camara } from './camara';
@@ -34,7 +34,7 @@ async function empezar() {
   await new Promise((ok) => setTimeout(ok, 30));
 
   const pix = new Pixeles();
-  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.BasicShadowMap; gl.shadowMap.autoUpdate = false;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false;
   gl.info.autoReset = false;
 
   // Con ?semilla=N se prueba un mapa sin tocar la partida guardada.
@@ -58,11 +58,11 @@ async function empezar() {
   cam.centro.set(datosMapa.claro.este - 2, 0, datosMapa.claro.sur - 1);
 
   // --- Sombras: siguen a la cámara y se rehacen solo cuando hace falta ---
-  for (const { luz } of amb.soles) { const sc = luz.shadow; luz.castShadow = true; sc.autoUpdate = false; sc.bias = -0.0006; sc.normalBias = 0.04; sc.radius = 2.2; }
-  const grafs = new Graficos(parametros), chico = new THREE.WebGLRenderTarget(1, 1), ultimos = amb.soles.map(() => ({ x: 1e9, z: 0, lado: 0, giro: 0 }));
-  /** Dibuja la sombra de uno de los dos soles si la cámara se salió de su margen, o siempre si se lo fuerza. */
-  const sombras = (forzar: boolean, cual = amb.vigente) => {
-    const { luz: sol, dir } = amb.soles[cual], sc = sol.shadow, ultimo = ultimos[cual];
+  const sol = amb.sol, sc = sol.shadow; sol.castShadow = true; sc.autoUpdate = false; sc.bias = -0.0006; sc.normalBias = 0.04; sc.radius = 2.2;
+  const grafs = new Graficos(parametros), chico = new THREE.WebGLRenderTarget(1, 1), ultimo = { x: 1e9, z: 0, lado: 0, giro: 0 };
+  /** Dibuja la sombra si la cámara se salió de su margen, o siempre si se lo fuerza. */
+  const sombras = (forzar: boolean) => {
+    const dir = amb.dir;
     const lado = Math.min(62, 9 + cam.distancia * 0.74), margen = lado * 0.12;
     const giro = cam.giro, adelante = cam.distancia * 0.1;
     const x = cam.centro.x - Math.sin(giro) * adelante, z = cam.centro.z - Math.cos(giro) * adelante;
@@ -96,22 +96,20 @@ async function empezar() {
   };
   const medidor = new Medidor(cam, mapa, () => ({ triangulos: gl.info.render.triangles, llamadas: gl.info.render.calls, dibujo: `${grafs.texto}, píxel ${grosor.toFixed(2)}` }), () => { if (!grafs.elegido && grafs.bajar()) { aplicar(); registro.evento(`va lento: gráficos ${grafs.texto}`); } }, (t) => registro.medido(t), () => registro.texto());
 
-  let antes = '', otraVieja = false;
+  let antes = '';
   addEventListener('resize', ajustar); addEventListener('orientationchange', () => setTimeout(ajustar, 300));
-  /** Pone en marcha el estilo y la calidad elegidos, sin volver a cargar la página. */
+  /** Pone en marcha los gráficos elegidos, sin volver a cargar la página. */
   const aplicar = () => {
-    const { calidad: q, realista } = grafs, tipo = realista ? THREE.PCFShadowMap : THREE.BasicShadowMap; U.uReal.value = realista ? 1 : 0;
-    if (gl.shadowMap.type !== tipo) { gl.shadowMap.type = tipo; escena.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const x of Array.isArray(m) ? m : [m]) x.needsUpdate = true; }); for (const { luz } of amb.soles) { luz.shadow.map?.dispose(); luz.shadow.map = null; } }
-    for (const { luz: { shadow: s } } of amb.soles) if (s.mapSize.x !== q.sombra) { s.mapSize.set(q.sombra, q.sombra); s.map?.dispose(); s.map = null; }
-    pasto.cantidad(q.pasto); detalleDeArboles(q.detalle); agua.calidad(q.reflejo); pix.calidad(realista, q.suavizado); for (const u of ultimos) u.x = 1e9; ajustar(); otraVieja = true;
+    const { trabajo: q, mejorado } = grafs; U.uReal.value = mejorado ? 1 : 0;
+    if (sc.mapSize.x !== q.sombra) { sc.mapSize.set(q.sombra, q.sombra); sc.map?.dispose(); sc.map = null; }
+    pasto.cantidad(q.pasto); detalleDeArboles(q.detalle); agua.calidad(q.reflejo); pix.calidad(mejorado, q.suavizado); ultimo.x = 1e9; ajustar();
   };
   aplicar();
 
   const botonEstacion = pedir('estacion');
-  /** La estación sale de la fecha. El botón de prueba muestra otra hasta que cambie la de verdad. */
-  let estacion = estacionDe(a.tick);
-  const ponerEstacion = (i: number, deGolpe = false) => { amb.cambiar(i, deGolpe); botonEstacion.textContent = `Ver: ${ESTACIONES[(amb.actual + 1) % ESTACIONES.length].toLowerCase()}`; };
-  botonEstacion.onclick = () => ponerEstacion(amb.actual + 1); ponerEstacion(estacion, true); amb.actualizar(0, a.hora, 1); amb.apurar();
+  /** La estación sale de la fecha. El botón de prueba las muestra una por una y al final vuelve a la de verdad. */
+  const ponerEstacion = (i: number | null) => { amb.forzada = i !== null && i < ESTACIONES.length ? i : null; const sigue = amb.forzada === null ? 0 : amb.forzada + 1; botonEstacion.textContent = `Ver: ${(ESTACIONES[sigue] ?? 'la de ahora').toLowerCase()}`; };
+  botonEstacion.onclick = () => ponerEstacion(amb.forzada === null ? 0 : amb.forzada + 1); ponerEstacion(null); amb.actualizar(0, a.hora, 1, mezclaDe(a.tick));
   pedir('girar').onclick = () => cam.girar();
   pedir('medir').onclick = () => { pedir('opciones').hidden = true; medidor.medir(); };
   let seguro = 0;
@@ -152,15 +150,11 @@ async function empezar() {
     if (firma !== obras) { obras = firma; edificios.rehacer(a); pisadas.pintar(a); }
     if (ms < 1000 && brotes.actualizar(a)) brotes.elegir(cam.cam); const cayo = plantas.caer(dt * ritmo); if (cayo === 2) sombraVieja = reflejoViejo = true;
     gente.dibujar(a, resto, reloj, c.elegido); edificios.poniendo(a, gente.lugar, resto); edificios.animar(reloj); c.actualizar(ms);
-    if (estacionDe(a.tick) !== estacion) { estacion = estacionDe(a.tick); ponerEstacion(estacion); }
-    const luz = amb.actualizar(dt, (a.hora + resto / TICKS_HORA) % 24, ritmo), cambia = luz.estacion; if (cambia) brotes.tenir(); gente.sombrear(amb.directa); cam.actualizar(dt); ubicar();
+    const luz = amb.actualizar(dt, (a.hora + resto / TICKS_HORA) % 24, ritmo, mezclaDe(a.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); gente.sombrear(amb.directa); cam.actualizar(dt); ubicar();
     const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.giro.toFixed(3)}`, movio = clave !== antes; antes = clave;
     if (movio || cambia || cayo) elegir();
     // Si cambió algo de la aldea, la sombra se renueva como mucho una vez cada medio segundo.
-    const renovar = sombraVieja && cuadro - ultimaSombra > 30, huboDeAhora = sombras((cambia && cuadro % 6 === 0) || renovar || luz.sol);
-    // Si lo que se renovó fue por la cámara, la sombra anterior ya no alcanza: se pasa de una vez a la nueva. Si cambió la aldea, se renuevan las dos, una por cuadro.
-    if (huboDeAhora) { if (!luz.sol && !renovar) amb.apurar(); otraVieja = renovar && amb.soles[1 - amb.vigente].peso > 0; if (!luz.sol || renovar) { sombraVieja = false; ultimaSombra = cuadro; } }
-    const huboSombras = huboDeAhora || (otraVieja && sombras(true, 1 - amb.vigente)); if (!huboDeAhora) otraVieja = false;
+    const huboSombras = sombras(luz.sol || cambia || (sombraVieja && cuadro - ultimaSombra > 30)); if (huboSombras) { sombraVieja = false; ultimaSombra = cuadro; }
     let huboReflejo = false;
     if (cambia || !agua.alcanza(cam.cam, cam.giro)) reflejoViejo = true;
     // Nunca en el mismo cuadro que las sombras, para no juntar dos trabajos pesados.
@@ -176,7 +170,7 @@ async function empezar() {
   // Lo que se dibuja por primera vez siempre tarda más: se hace una pasada por todo detrás de la pantalla de carga.
   const preparar = () => {
     const d = cam.distancia; plantas.preparando = true; const fuegos = edificios.encendidos; edificios.encender([new THREE.Vector3(cam.centro.x, 1, cam.centro.z)]); fantasma.mostrar('almacen', cam.centro.x, cam.centro.z, 'sur', true, [{ este: cam.centro.x, sur: cam.centro.z }]); preparando = true; gl.compile(escena, cam.cam);
-    for (const x of [16, 42, 78]) { cam.distancia = x; ubicar(); elegir(); gente.dibujar(a, 0, 0, 0); sombras(true); sombras(true, 1 - amb.vigente); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
+    for (const x of [16, 42, 78]) { cam.distancia = x; ubicar(); elegir(); gente.dibujar(a, 0, 0, 0); sombras(true); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
     plantas.preparando = preparando = false; edificios.encender(fuegos); fantasma.ocultar(); cam.distancia = d; ubicar();
   };
   piedras.actualizar(a); plantas.sacar(a, false); edificios.rehacer(a); pisadas.pintar(a); brotes.actualizar(a); brotes.tenir(); preparar(); sombras(true); barra.style.width = '100%';

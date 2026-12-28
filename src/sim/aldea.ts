@@ -161,7 +161,7 @@ export class Aldea implements Grilla {
     for (const a of this.gente) {
       a.antesEste = a.este; a.antesSur = a.sur;
       a.saciedad = Math.max(0, a.saciedad - (a.accion.tipo === 'dormir' ? HAMBRE.porHoraDormido : HAMBRE.porHora) / TICKS_HORA);
-      if (a.accion.tipo === 'caminar') this.caminar(a);
+      if (a.accion.tipo === 'caminar') { this.caminar(a); if ((this.tick + a.id * 3) % TICKS === 0) this.cortarPorHambre(a); }
       else if (a.accion.falta > 0) { a.accion.falta--; if (a.accion.falta <= 0) this.terminar(a); }
       // Cada uno decide en su propio tick, para no pensar todos a la vez.
       else if ((this.tick + a.id) % datos.decidirCada === 0) this.decidir(a);
@@ -344,6 +344,14 @@ export class Aldea implements Grilla {
     const d = TIPOS_FUENTE[hallada.tipo].despeja; this.mirar(a, hallada.este, hallada.sur); this.empezar(a, 'talar', d.segundos / this.rapidez(a, d.habilidad));
   }
 
+  /** Con hambre, comer va primero: quien iba caminando a trabajar cambia de rumbo. Lo que ya estaba haciendo parado, lo termina. */
+  private cortarPorHambre(a: Aldeano) {
+    if (a.rutina !== 'trabajar' || a.accion.tipo !== 'caminar' || a.saciedad >= HAMBRE.come || !(this.hayComida() || this.come(a))) return;
+    const antes = { camino: a.camino, accion: a.accion, pieza: a.pieza }; this.parar(a);
+    if (!this.decidirComer(a, this.hora, a.desvelo > 0)) Object.assign(a, antes); // hay comida, pero no puede llegar
+  }
+  /** Si lo que lleva en las manos se come. */
+  private come(a: Aldeano): boolean { return !!a.lleva && !!material(a.lleva.material).alimento; }
   /** Desayuna, cena o corta el trabajo si tiene mucha hambre. Devuelve si se ocupó de eso. */
   private decidirComer(a: Aldeano, h: number, sigue: boolean): boolean {
     const cena = h >= JORNADA.descansa && !sigue;
@@ -354,25 +362,48 @@ export class Aldea implements Grilla {
       this.empezar(a, 'comer', a.vianda.cantidad * HAMBRE.segundosPorUnidad); return true;
     }
     const limite = cena ? HAMBRE.cena : !sigue && h < JORNADA.despierta + HAMBRE.horasDesayuno ? HAMBRE.desayuna : HAMBRE.come;
-    if (a.saciedad >= limite || !this.hayComida()) return false;
-    if (a.lleva && this.irAGuardar(a)) { a.rutina = 'comer'; return true; }
-    const e = this.irAlMasCercano(a, this.depositos((x) => this.comidaEn(x) > 0));
+    if (a.saciedad >= limite) return false;
+    // Con mucha hambre, lo que ya tiene en las manos.
+    if (a.saciedad < HAMBRE.come && this.come(a)) { a.rutina = 'comer'; a.vianda = a.lleva; a.lleva = null; this.empezar(a, 'comer', a.vianda!.cantidad * HAMBRE.segundosPorUnidad); return true; }
+    if (!this.hayComida()) return false;
+    // Con hambre va derecho a la comida, sin pasar antes a guardar lo que lleva: lo deja ahí mismo si entra, o sigue con eso después.
+    if (a.lleva && a.saciedad >= HAMBRE.come && this.irAGuardar(a)) { a.rutina = 'comer'; return true; }
+    const e = this.irALaComida(a);
     if (e === undefined) return false;
-    a.rutina = 'comer'; if (e) { this.mirarEdificio(a, e); this.empezar(a, 'servirse', datos.segundosDejar); a.accion.edificio = e.id; }
+    a.rutina = 'comer'; if (!e) return true;
+    if ('guarda' in e) { this.mirarEdificio(a, e); this.empezar(a, a.lleva && this.espacio(e, a.lleva.material) >= a.lleva.cantidad ? 'dejar' : 'servirse', datos.segundosDejar); a.accion.edificio = e.id; }
+    else { this.mirar(a, e.este, e.sur); this.empezar(a, 'servirse', datos.segundosDejar); a.accion.pila = e.id; }
     return true;
   }
+  /** Las pilas del suelo con algo para comer. */
+  private comidaEnElSuelo(): Fuente[] { return this.fuentes.filter((f) => f.tipo === 'pila' && !f.fuera && !!material(f.material!).alimento); }
+  /** Va a la comida más cercana, guardada o en el suelo. Devuelve dónde está si ya llegó, null si está en camino y undefined si no puede llegar. */
+  private irALaComida(a: Aldeano): Edificio | Fuente | null | undefined {
+    const d = this.depositos((x) => this.comidaEn(x) > 0), p = this.comidaEnElSuelo();
+    if (!this.irAUna(a, [...d.flatMap((e) => this.puestos(e)), ...p.flatMap((f) => this.vecinas(f.celda).filter((c) => this.libre(c)))])) return undefined;
+    if (!this.quieto(a)) return null;
+    const c = this.celdaDe(a); return d.find((e) => this.puestos(e).includes(c)) ?? p.find((f) => this.alLado(c, f.celda));
+  }
   private comidaEn(e: Edificio): number { return MATERIALES.reduce((n, m) => n + (m.alimento ? e.guarda[m.clave] ?? 0 : 0), 0); }
-  hayComida(): boolean { return this.edificios.some((e) => this.comidaEn(e) > 0); }
+  /** Si hay algo para comer, guardado o en el suelo. */
+  hayComida(): boolean { return this.edificios.some((e) => this.comidaEn(e) > 0) || this.comidaEnElSuelo().length > 0; }
   /** Para cuántos días alcanza la comida guardada, sin contar lo que se echa a perder. */
   diasDeComida(): number {
     const puntos = MATERIALES.reduce((n, m) => n + (m.alimento ?? 0) * this.guardado(m.clave), 0), duerme = JORNADA.despierta + 24 - JORNADA.duerme;
     return puntos / Math.max(1, this.gente.length * (duerme * HAMBRE.porHoraDormido + (24 - duerme) * HAMBRE.porHora));
   }
+  private cuanta(a: Aldeano, m: Material, hay: number): number {
+    const comensales = this.gente.filter((x) => x.saciedad < HAMBRE.desayuna && !x.vianda).length || 1, quiere = Math.min(HAMBRE.maximoPorComida, Math.ceil((100 - a.saciedad) / m.alimento!));
+    return Math.max(1, Math.min(quiere, Math.ceil(hay / comensales)));
+  }
+  private servirseDelSuelo(a: Aldeano, f: Fuente) {
+    if (f.fuera || !f.queda) return; const m = material(f.material!), cantidad = this.cuanta(a, m, f.queda);
+    f.queda -= cantidad; a.vianda = { material: m.clave, cantidad }; this.cambios++; if (!f.queda) this.sacar(f);
+  }
   private servirse(a: Aldeano, e: Edificio) {
     // Primero lo que se echa a perder antes. Si hay poco, se reparte entre los que tienen hambre.
     const m = MATERIALES.filter((x) => x.alimento && e.guarda[x.clave] > 0).sort((x, y) => (x.dura ?? 1e9) - (y.dura ?? 1e9))[0]; if (!m) return;
-    const comensales = this.gente.filter((x) => x.saciedad < HAMBRE.desayuna && !x.vianda).length || 1;
-    const quiere = Math.min(HAMBRE.maximoPorComida, Math.ceil((100 - a.saciedad) / m.alimento!)), cantidad = Math.max(1, Math.min(quiere, Math.ceil(e.guarda[m.clave] / comensales)));
+    const cantidad = this.cuanta(a, m, e.guarda[m.clave]);
     e.guarda[m.clave] -= cantidad; a.vianda = { material: m.clave, cantidad }; this.cambios++;
   }
   /** Terminó la jornada: deja lo que lleva y se sienta hasta la hora de dormir. */
@@ -443,7 +474,7 @@ export class Aldea implements Grilla {
       if (!hay || !falta[m]) return;
       const cantidad = Math.min(CARGA_MAXIMA, falta[m], hay); a.lleva = { material: m, cantidad }; this.cambios++;
       if (p) { p.queda -= cantidad; if (!p.queda) this.sacar(p); } else e!.guarda[m] -= cantidad;
-    } else if (tipo === 'servirse') { const e = this.edificio(edificio); if (e) this.servirse(a, e); this.decidir(a); }
+    } else if (tipo === 'servirse') { const e = this.edificio(edificio); if (pila !== undefined) this.servirseDelSuelo(a, this.fuentes[pila]); else if (e) this.servirse(a, e); this.decidir(a); }
     else if (tipo === 'comer' && a.vianda) { a.saciedad = Math.min(100, a.saciedad + a.vianda.cantidad * (material(a.vianda.material).alimento ?? 0)); a.vianda = null; this.decidir(a); }
     else if (tipo === 'dormir') { a.adentro = null; this.decidir(a); }
     else if (tipo === 'descansar' || tipo === 'esperar') this.decidir(a); // sin pausa, para que el aviso no parpadee
@@ -518,11 +549,16 @@ export class Aldea implements Grilla {
     for (const e of this.edificios) if (e.despejar.includes(x.id)) e.despejar = e.despejar.filter((id) => id !== x.id);
     this.cambios++; this.brotes++;
   }
-  /** Deja materiales en el suelo, en el lugar libre más cercano al que se pueda llegar caminando. */
+  /** Deja materiales en el suelo, en pilas chicas: completa las que haya cerca y arma otras en los lugares libres más cercanos. */
   private soltar(m: string, cantidad: number, donde: Punto) {
-    const junto = this.fuentes.find((f) => f.tipo === 'pila' && !f.fuera && f.material === m && Math.hypot(f.este - donde.este, f.sur - donde.sur) < 3.5);
-    this.cambios++;
-    if (junto) { junto.queda += cantidad; junto.total = Math.max(junto.total, junto.queda); return; }
+    const tope = datos.enElSuelo.porPila; this.cambios++;
+    for (const f of this.fuentes) {
+      if (!cantidad) return; if (f.tipo !== 'pila' || f.fuera || f.material !== m || f.queda >= tope || Math.hypot(f.este - donde.este, f.sur - donde.sur) >= 3.5) continue;
+      const n = Math.min(cantidad, tope - f.queda); f.queda += n; f.total = Math.max(f.total, f.queda); cantidad -= n;
+    }
+    for (; cantidad > 0; cantidad -= tope) this.apilar(m, Math.min(cantidad, tope), donde);
+  }
+  private apilar(m: string, cantidad: number, donde: Punto) {
     const obras = new Set(this.edificios.flatMap((e) => (e.firme ? [] : celdasTapadas(this, e)))), sirve = (c: number) => this.libre(c) && !obras.has(c) && !this.fuenteEn.has(c), desde = this.celdaDe(donde);
     const c = buscarCamino(this, desde, sirve), celda = c?.length ? c[c.length - 1] : desde, id = this.fuentes.length;
     const f: Fuente = { id, tipo: 'pila', indice: id, celda, este: (celda % this.ancho) + 0.5, sur: Math.floor(celda / this.ancho) + 0.5, queda: cantidad, total: cantidad, rinde: -1, material: m };

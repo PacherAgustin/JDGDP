@@ -6,7 +6,7 @@
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
-- **Etapa 3, partida en dos.** La 3a se probó una vez en el iPhone y se corrigió lo que falló; falta probar esa segunda versión. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
+- **Etapa 3, partida en dos.** La 3a se probó dos veces en el iPhone y se corrigió lo que falló; falta probar esa tercera versión. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
 
 ## Lista de etapas
 
@@ -15,16 +15,16 @@
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
 | 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | Terminada |
-| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Corregida tras la primera prueba en el iPhone; falta la segunda |
+| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Corregida tras la segunda prueba en el iPhone; falta la tercera |
 | 3b | Frío, salud y muerte, invierno, comida para el invierno, movimientos más naturales y 100 partidas automáticas de un año sin errores | Pendiente |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
-| 4 | Leñador, caminos, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
-| 5 | Resto de los materiales del MVP, taller, caza, huertas, ahumado, suelo y estaciones graduales | Pendiente |
+| 4 | Leñador, caminos de tierra que hay que tener para usar los edificios, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones. Ver "Detalle de la etapa 4" | Pendiente |
+| 5 | Resto de los materiales del MVP, taller, caza, huertas, ahumado, suelo y efecto gradual de las estaciones en los cultivos (el paisaje ya cambia de a poco desde la 3a). Arbustos que se propagan: las bayas que nadie junta caen y nacen arbustos nuevos al lado | Pendiente |
 | 6 | Crecimiento: viajeros, embarazos, niños, vejez, niveles de casa y carretilla sin ruedas | Pendiente |
 | 7 | Legibilidad, tutorial y balance. Dificultades tranquila y dura | Pendiente |
 | **PUERTA 2** | **MVP aprobado por la persona dueña del proyecto, tras probarlo al menos 3 personas que no conocen el juego** | Pendiente |
 | 8 | Rotación de 90° y oclusión (ver a los aldeanos detrás de los edificios) | Pendiente |
-| 9 | Investigación, rueda, ladrillos, aserradero, cocina, tintes completos, mercado sin moneda y puesto de construcción con constructores fijos | Pendiente |
+| 9 | Investigación, rueda, ladrillos, aserradero (los troncos talados van primero ahí y salen tablas), cocina, tintes completos, mercado sin moneda y puesto de construcción con constructores fijos | Pendiente |
 | 10 | Metal, desgaste y 3 o 4 máquinas | Pendiente |
 | 11 | Elección de mapa, como desierto o invierno infinito | Pendiente |
 | 12a | Trueque con otras aldeas | Pendiente |
@@ -107,7 +107,9 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - Una orden dada en la hora de descanso se cumple igual, aunque duerma. Trabaja hasta terminar la obra, hasta que se le diga "Que descanse" o hasta que amanezca. Si no durmió, al otro día rinde 70%.
 - Quien está por terminar una obra (1 hora de trabajo o menos, con los materiales puestos) la termina antes de descansar.
 - Sin carteles: todo se dice dentro de los paneles y con los íconos del costado. Solo queda uno, para una partida dañada.
-- Opciones de gráficos (`src/datos/graficos.json`): estilo realista o píxel alto, medio y bajo; y calidad en cinco niveles. Al empezar, píxel medio y calidad media, que es lo de antes. Si el teléfono va lento y nadie eligió una calidad, baja sola un escalón.
+- Una sola lista de gráficos (`src/datos/graficos.json`): muy bajo, bajo, medio, alto y ultra. Los tres primeros son de píxeles, cada vez más finos; alto y ultra se ven sin píxeles y con texturas en todo. Al empezar, bajo, que es el aspecto de siempre. Si el teléfono va lento y nadie eligió, se alivia el trabajo sin cambiar el aspecto.
+- El paisaje cambia de estación de a poco: cada una llega a su máximo a los 2 días y medio y empieza a irse al comenzar el día 5. Son números de `calendario.json` (`plena`). El primer año arranca con la primavera ya entrada.
+- Con hambre, comer va primero: se corta la caminata al trabajo, se come y después se sigue.
 - El mapa se abre con un botón, ocupa la pantalla y se cierra al elegir un lugar.
 
 ### Hecho
@@ -117,20 +119,29 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] Luz según la hora (`src/datos/luz.json`), sombras que giran con el sol y fuego que alumbra de noche.
 - [x] Guardado solo en el teléfono, con copia de respaldo. Con `?semilla=7` en el enlace se prueba un mapa sin tocar la partida.
 - [x] El registro guarda todas las órdenes. Una partida de 3 días repetida desde el registro terminó igual.
-- [x] 92 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
+- [x] 97 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
 - [x] El trabajo de dibujo casi no cambió: de 578 a 585 mil triángulos por cuadro de cerca, de 675 a 694 a media distancia y de 553 a 583 de lejos.
 
 ### Correcciones tras la primera prueba en el iPhone
 - [x] No se podía abrir la lista de la gente: el retrato se corría al apoyar el dedo. La prueba de toques ahora imita el borde del iPhone y lo revisa.
-- [x] El sol y las sombras saltaban cada 12 segundos. Ahora hay dos soles que se funden uno en otro, y entre el sol y la luna la luz baja hasta apagarse. El mayor salto de brillo entre dos cuadros bajó de 8,9 a 0,2 al anochecer.
+- [x] El sol y las sombras saltaban cada 12 segundos. Primero se probó con dos soles que se fundían; no gustó, porque se veía aparecer una sombra y desaparecer la otra. Ver las correcciones de la segunda prueba.
 - [x] Quien construye termina una parte antes de pasar a otra (`zonas`, `anillo` y `seguidas` en `src/datos/aldea.json`). Una persona sola camina 132 metros para hacer el almacén, contra 567 de antes.
 - [x] Botones más chicos.
-- [x] Gráficos: el realista usa las texturas que ya tenía el paisaje y suma las de troncos, piedra, tablas, paja y tela en edificios y gente. Se cambia al instante, sin recargar. De media distancia, de 345 mil triángulos por cuadro en muy bajos a 694 en medios y 1.188 en ultra.
 - Primera medición, antes de estas correcciones: promedio y peores momentos de 52/33 cerca, 57/40 media y 45/30 lejos. En partida, de 54 a 60 cuadros por segundo. Colocar con el dedo anduvo bien. Su partida, repetida desde el registro, terminó igual; la espera más larga sin decidir fue de 4,8 minutos.
 
+### Correcciones tras la segunda prueba en el iPhone
+- [x] Una sola sombra, que se mueve con el sol: se dibuja de nuevo cada 0,09 grados a x1, unas dos veces por segundo, en el mismo cuadro en que se mueven las hojas.
+- [x] Las estaciones ya no cambian en un segundo: la mezcla sale de la fecha (`mezclaDe` en `reloj.ts`).
+- [x] Al derribar, lo guardado y la mitad de los materiales caen al suelo en pilas de 12 como mucho, cada una en su lugar.
+- [x] Con hambre van derecho a la comida, aunque sea del suelo o la que llevan en las manos.
+- [x] Los materiales ya no se apilan como una torre: base ancha y capas cada vez más chicas. En el almacén, cada uno tiene su lugar y todo queda bajo el techo, que ahora cubre el edificio entero.
+- [x] El fondo del refugio es un triángulo de hojas que cierra debajo del techo. Los techos de hojas y de paja se hacen con hojas y briznas sueltas, no con paños cuadrados; tampoco se ven cuadrados durante la obra.
+- [x] Una sola lista de gráficos, con cinco opciones.
+
 ### Falta probar en el iPhone
-- [ ] Que siga fluido, con "Medir": ahora se calculan dos sombras a la vez al mirar cada punto.
-- [ ] El realista, que pide mucho más que los de píxel. Medir en medios y, si va bien, en altos y ultra. Es lo que más puede fallar: acá no se puede probar la placa gráfica del iPhone.
+- [ ] Que siga fluido, con "Medir" en bajo. Se calcula una sombra en vez de dos, pero se la dibuja más seguido.
+- [ ] Alto y ultra, que piden mucho más. Es lo que más puede fallar: acá no se puede probar la placa gráfica del iPhone.
+- [ ] Ver pasar un final de estación.
 - [ ] Abrir la lista de la gente, el mapa y las flechas de velocidad.
 - [ ] Que el atardecer y el amanecer se vean graduales.
 - [ ] Darle trabajo de noche a alguien que duerme.
@@ -150,10 +161,40 @@ Preguntar:
 - Qué pasa con salud cero: muerte inmediata, como en la etapa 1, o la tabla de gravedad de `DISENO.md`.
 - De qué se vive en invierno, si las bayas no crecen y se echan a perder.
 - Si x1 se siente lento.
+- Qué hace quien tiene hambre cuando no hay comida guardada: seguir trabajando cada vez más lento, como hoy, o ir a comer bayas del arbusto. Lo segundo es más natural, pero hace menos importante mandar a alguien a juntar comida.
 
 Tener en cuenta:
 - Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`) cuando sus reglas de frío y clima pasen a la nueva. Hoy `npm run balance` mide solo la vieja.
 - El jugador automático está en `pruebas/jugador.ts`.
+
+## Detalle de la etapa 4
+
+Pedido directo, hecho al probar la 3a.
+
+### Qué se pidió
+- Caminos de tierra, por ahora los únicos. Se trazan como cualquier otra construcción y los hacen los aldeanos.
+- Un edificio que no está conectado a un camino no se puede usar hasta conectarlo. No lo necesitan la fogata ni el refugio de hojas.
+- Si el edificio queda cerca de un camino, se crea solo el tramo desde su entrada hasta la parte más cercana. Lejos, lo traza quien juega.
+- Los aldeanos usan los caminos. Por ahí van a velocidad normal; fuera de ellos, más lento.
+- Una búsqueda de recorridos completa: elige lo más rápido, no lo más corto.
+
+### Propuesta para aprobar al empezar
+- Trazar: se elige "Camino de tierra", se arrastra el dedo de una punta a la otra y se confirma. El juego esquiva agua y edificios. Hace falta también una forma de borrar.
+- Conectado quiere decir que el camino de la entrada llega hasta un depósito en uso. Si no, alcanzaría con un pedacito suelto en la puerta.
+- El acopio del principio trae un pedazo de camino ya hecho: si no, no se podría guardar nada.
+- El tramo automático lo hace quien construye el edificio. El juego no le da el trabajo a nadie más.
+- El recorrido tiene en cuenta el suelo (camino, pasto, orilla, bosque, cuesta), esquiva a quien está parado y se vuelve a calcular si aparece un edificio o un camino.
+- A las partidas empezadas se les agregan los caminos que falten, ya hechos.
+
+### Además de los caminos, también pedido
+- **Talar de verdad (leñador):** el árbol cae al suelo de forma creíble, y recién ahí lo cortan en trozos y se llevan la madera. Sirve para leña o para construir. Hoy cae con un giro simple, desaparece y la madera se suma enseguida.
+- **Arbustos en manchones:** hoy salen repartidos por todo el prado; tienen que estar juntos.
+- **Piedras sueltas y en grupos, de distintos tamaños.** Hoy ya hay grupos y una piedra grande ya da más que una chica; falta más diferencia de tamaño y que se note.
+- Los arbustos y las piedras cambian el mapa, y con eso las partidas empezadas necesitan guardar cuál mapa usan. Conviene hacerlo una sola vez, junto con la decisión del mapa más grande.
+
+### Cuidado
+- Andar más lento por el pasto alarga todo el comienzo, cuando todavía no hay caminos. Hay que volver a medir el ritmo.
+- Con caminos obligatorios, un camino borrado puede dejar a la aldea sin comida guardada: tiene que avisarse.
 
 ## Puerta 1
 

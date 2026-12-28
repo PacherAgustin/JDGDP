@@ -2,6 +2,7 @@
   "segundosPorHora": 60,
   "horaInicial": 7,
   "diasPorEstacion": 7,
+  "plena": { "desde": 2.5, "hasta": 4 },
   "turnosPorEstacion": 2,
   "anosPorTurno": 0.75,
   "estaciones": [

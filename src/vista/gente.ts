@@ -110,7 +110,7 @@ export class Gente {
       poner(`${c}_torso`, T, 0, 0, 0); if (c === 'mujer') poner('mujer_falda', B, 0, 0.82 - p.baja, 0, p.inclina * 0.2); poner(`${c}_cabeza`, T, 0, 0.6, 0.01, -p.inclina * 0.5);
       poner(`${c}_brazo`, T, -0.25, 0.54, 0, p.bI); poner(`${c}_brazo`, T, 0.25, 0.54, 0, p.bD);
       poner(`${c}_pierna`, B, -0.1, 0.82 - p.baja, 0, p.pI); poner(`${c}_pierna`, B, 0.1, 0.82 - p.baja, 0, p.pD);
-      if (a.lleva) for (let k = 0; k < a.lleva.cantidad; k++) {
+      if (a.lleva && !a.vianda) for (let k = 0; k < a.lleva.cantidad; k++) {
         const q = this.carga(a.lleva.material), largo = formaDe(a.lleva.material).carga === PALO;
         if (largo || a.lleva.material === 'fibras') poner(q, T, 0, 0.2 + (k >> 1) * (largo ? 0.11 : 0.19), 0.38 + (k % 2) * (largo ? 0.12 : 0.2), 0, (k % 3) * 0.07);
         else poner(q, T, (k % 2) * 0.24 - 0.12, 0.18 + (k >> 1) * (formaDe(a.lleva.material).carga === CANTO ? 0.2 : 0.14), 0.42, 0, k);

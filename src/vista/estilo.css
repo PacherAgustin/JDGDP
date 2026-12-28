@@ -18,7 +18,7 @@ button { font: inherit; color: inherit; border: 0; border-radius: 0; touch-actio
 #hud button.si { background: var(--si); box-shadow: inset 0 -3px 0 var(--marca); color: var(--oro); }
 #hud button.poco { background: var(--mal); }
 h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New Roman', serif; color: var(--oro); } .falta, .malo { color: var(--malo); }
-.grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; } .grilla.uno { grid-template-columns: 1fr; } .grilla.cuatro { grid-template-columns: repeat(4, 1fr); } .grilla.cinco { grid-template-columns: repeat(5, 1fr); } #hud .grilla.cuatro button, #hud .grilla.cinco button { justify-content: center; padding: 2px; font-size: 12px; } #hud .grilla button { justify-content: flex-start; white-space: nowrap; overflow: hidden; }
+.grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; } .grilla.uno { grid-template-columns: 1fr; } .grilla.cinco { grid-template-columns: repeat(5, 1fr); } #hud .grilla button { justify-content: flex-start; white-space: nowrap; overflow: hidden; } #hud .grilla.cinco button { justify-content: center; padding: 2px; font-size: 12.5px; }
 .barra { display: block; height: 5px; background: var(--hueco); margin-top: 4px; } .barra s { display: block; height: 100%; background: #d99a35; }
 .costo { display: flex; flex-wrap: wrap; gap: 3px 11px; font-style: normal; margin: 4px 0; } .costo span { display: flex; align-items: center; gap: 4px; }
 

@@ -12,7 +12,7 @@
   "hambre": { "inicial": 70, "porHora": 3, "porHoraDormido": 1.5, "come": 35, "desayuna": 85, "cena": 92, "horasDesayuno": 2, "ritmoDesde": 30, "ritmoMinimo": 0.5, "segundosPorUnidad": 1.2, "maximoPorComida": 14 },
   "sueno": { "suelo": 0.8, "fuego": 0.9, "sinDormir": 0.7 },
   "colocar": { "aire": 0.35, "entreEdificios": 0.5, "borde": 1.5, "agua": 0.5, "desnivel": 0.8, "despejaArbol": 0.9, "despejaResto": 0.45, "devuelve": 0.5 },
-  "enElSuelo": { "conserva": 0.5 },
+  "enElSuelo": { "conserva": 0.5, "porPila": 12 },
   "nombresHabilidades": { "madera": "Leñador", "recoleccion": "Recolección", "construccion": "Construcción" },
   "fundadores": [{ "sexo": "mujer", "edad": 20 }, { "sexo": "hombre", "edad": 21 }],
   "grupos": [

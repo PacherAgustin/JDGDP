@@ -29,10 +29,27 @@ export const ESTACA = armar([[new THREE.CylinderGeometry(0.035, 0.05, 0.5, 5), '
 export const MONTON = armar([[new THREE.IcosahedronGeometry(0.22, 0).scale(1.2, 0.4, 1), '#5a3a22', 0, 0.03, 0], [new THREE.IcosahedronGeometry(0.13, 0).scale(1, 0.6, 1), '#6e4a2c', 0.18, 0.05, 0.12]]);
 export const SOGA = armar([[new THREE.CylinderGeometry(0.018, 0.018, 1, 4).rotateZ(Math.PI / 2), '#d9c79a', 0, 0, 0]]);
 export const TABLA = armar([[caja(1, 0.07, 0.2), '#9a6a3d', 0, 0, 0], [caja(1.001, 0.02, 0.05), '#7a5230', 0, 0.03, 0.05]]);
-/** Un paño de techo de 1 × 1, acostado: el frente (z positivo) es la punta de abajo, despareja. */
-const pano = (tonos: string[]) => armar(Array.from({ length: 9 }, (_, i): Pieza => { const l = 1.04 + az.entre(0, 0.2); return [caja(0.125, 0.07 + az.entre(0, 0.05), l), tonos[az.entero(tonos.length)], -0.445 + i * 0.111, az.entre(-0.01, 0.025), (l - 1) / 2]; }));
-export const HOJAS_TECHO = pano(['#5f7d35', '#7d8f42', '#4f6b2e', '#93894a']);
-export const PAJA_TECHO = pano(['#b99a55', '#a5854a', '#cbb06a', '#8f7440']);
+const VERDES = ['#5a7733', '#6f823c', '#4b662c', '#5a7733', '#82793f'], PAJIZOS = ['#ac8b50', '#9a7a44', '#bb9a5e', '#ac8b50', '#86693c'];
+/** Una hoja larga con nervadura, acostada, con la punta hacia z positivo. */
+const hoja = (ancho: number, largo: number) => new THREE.OctahedronGeometry(1, 0).scale(ancho, 0.028, largo / 2);
+/** Un paño de techo de 1 × 1, acostado: el frente (z positivo) es la punta de abajo. Son hileras de hojas o briznas que se pisan y se salen un poco, para que ni suelto parezca una tabla; la base oscura, más chica, tapa la luz. */
+const pano = (tonos: string[], base: string, hileras: number, porHilera: number, ancho: [number, number], largo: [number, number], abre: number) => {
+  const l: Pieza[] = [[caja(0.86, 0.03, 0.72), base, 0, -0.03, -0.06]], paso = 1 / porHilera;
+  for (let f = 0; f < hileras; f++) for (let i = 0; i < porHilera; i++) { const q = az.entre(...largo); l.push([hoja(az.entre(...ancho), q).rotateX(az.entre(0.02, 0.09)).rotateY(az.entre(-abre, abre)), tonos[az.entero(tonos.length)], -0.5 + (i + 0.3 + (f % 2) * 0.45) * paso, 0.05 - f * 0.022 + az.entre(-0.008, 0.012), 0.36 - f * (0.92 / hileras) + az.entre(-0.06, 0.06)]); }
+  return armar(l);
+};
+export const HOJAS_TECHO = pano(VERDES, '#4b662c', 3, 8, [0.085, 0.11], [0.5, 0.66], 0.24);
+export const PAJA_TECHO = pano(PAJIZOS, '#86693c', 2, 13, [0.042, 0.062], [0.72, 0.98], 0.12);
+/** Medidas del fondo del refugio: mitad del ancho en el piso y altura. */
+export const FONDO = { ancho: 1.27, alto: 1.93 };
+/** El fondo del refugio en tres franjas, parado y mirando hacia z negativo. Cada una se angosta como el techo, así cierra justo debajo. */
+export const FONDO_REFUGIO = [0, 1, 2].map((n) => {
+  const { ancho, alto } = FONDO, y0 = (n * alto) / 3, y1 = ((n + 1) * alto) / 3, en = (y: number) => ancho * (1 - y / alto), l: Pieza[] = [];
+  const base = new THREE.ExtrudeGeometry(new THREE.Shape([[-en(y0), y0], [en(y0), y0], [en(y1), y1], [-en(y1), y1]].slice(0, n === 2 ? 3 : 4).map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.04, bevelEnabled: false }); l.push([base, '#4b662c', 0, 0, 0]);
+  // Tres hileras de hojas colgando por franja, solo donde entran debajo del techo.
+  for (let f = 0; f < 3; f++) { const y = y0 + ((f + 0.55) * (y1 - y0)) / 3, lado = en(y) - 0.04; for (let x = -lado; x <= lado + 0.01; x += 0.145) l.push([hoja(az.entre(0.085, 0.105), 0.42).rotateX(Math.PI / 2 + az.entre(0.03, 0.12)).rotateZ(az.entre(-0.16, 0.16)), VERDES[az.entero(5)], x + az.entre(-0.02, 0.02), Math.max(0.12, y - 0.04), -0.03 - f * 0.004]); }
+  return armar(l);
+});
 /** Una mata de juncos con sus flores marrones. */
 export const JUNCO = (() => {
   const l: Pieza[] = [];

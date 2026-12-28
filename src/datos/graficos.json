@@ -1,17 +1,18 @@
 {
-  "_": "Opciones de gráficos. En los estilos de píxel, 'punto' es cuántos puntos de la pantalla mide cada píxel del dibujo. En el realista no hay píxeles: la finura sale de la calidad.",
-  "estilos": [
-    { "clave": "realista", "nombre": "Realista" },
-    { "clave": "alto", "nombre": "Píxel alto", "punto": 0.6667 },
-    { "clave": "medio", "nombre": "Píxel medio", "punto": 1 },
-    { "clave": "bajo", "nombre": "Píxel bajo", "punto": 1.6667 }
+  "_": "Opciones de gráficos, de la que menos exige al teléfono a la que más. Las primeras son de píxeles: 'punto' es cuántos puntos de la pantalla mide cada píxel del dibujo. Las que no tienen 'punto' se ven sin píxeles: la finura sale del trabajo. 'trabajo' es una fila de la tabla de abajo.",
+  "opciones": [
+    { "clave": "muy-bajo", "nombre": "Muy bajo", "punto": 1.6667, "trabajo": "baja" },
+    { "clave": "bajo", "nombre": "Bajo", "punto": 1, "trabajo": "media" },
+    { "clave": "medio", "nombre": "Medio", "punto": 0.6667, "trabajo": "media" },
+    { "clave": "alto", "nombre": "Alto", "trabajo": "alta" },
+    { "clave": "ultra", "nombre": "Ultra", "trabajo": "ultra" }
   ],
-  "calidades": [
-    { "clave": "minima", "nombre": "Muy bajos", "sombra": 768, "pasto": 0.25, "detalle": [0, 26], "reflejo": 0, "punto": 1, "suavizado": 0 },
-    { "clave": "baja", "nombre": "Bajos", "sombra": 1024, "pasto": 0.55, "detalle": [22, 42], "reflejo": 0.7, "punto": 0.8333, "suavizado": 0 },
-    { "clave": "media", "nombre": "Medios", "sombra": 1536, "pasto": 1, "detalle": [30, 55], "reflejo": 1, "punto": 0.6667, "suavizado": 2 },
-    { "clave": "alta", "nombre": "Altos", "sombra": 2048, "pasto": 1.3, "detalle": [42, 70], "reflejo": 1.5, "punto": 0.5, "suavizado": 4 },
-    { "clave": "ultra", "nombre": "Ultra", "sombra": 3072, "pasto": 1.7, "detalle": [60, 200], "reflejo": 2, "punto": 0.3333, "suavizado": 4 }
+  "trabajo": [
+    { "clave": "minima", "sombra": 768, "pasto": 0.25, "detalle": [0, 26], "reflejo": 0, "punto": 1, "suavizado": 0 },
+    { "clave": "baja", "sombra": 1024, "pasto": 0.55, "detalle": [22, 42], "reflejo": 0.7, "punto": 0.8333, "suavizado": 0 },
+    { "clave": "media", "sombra": 1536, "pasto": 1, "detalle": [30, 55], "reflejo": 1, "punto": 0.6667, "suavizado": 2 },
+    { "clave": "alta", "sombra": 2048, "pasto": 1.3, "detalle": [42, 70], "reflejo": 1.5, "punto": 0.5, "suavizado": 4 },
+    { "clave": "ultra", "sombra": 3072, "pasto": 1.7, "detalle": [60, 200], "reflejo": 2, "punto": 0.3333, "suavizado": 4 }
   ],
-  "alEmpezar": { "estilo": "medio", "calidad": "media" }
+  "alEmpezar": "bajo"
 }

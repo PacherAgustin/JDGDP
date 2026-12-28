@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Aldea, completar, CARGA_MAXIMA, EDIFICIOS, FAENAS, HABILIDADES, MATERIALES, Orden, Orientacion, TICKS, TIPOS_FUENTE, tipoEdificio } from '../src/sim/aldea';
 import { crearMapa } from '../src/sim/mapa';
 import { celdasTapadas, etapaDe, lugarDePieza, puestosDe, totalPiezas } from '../src/sim/obras';
-import { fechaDe, TICKS_DIA, TICKS_HORA } from '../src/sim/reloj';
+import { fechaDe, mezclaDe, TICKS_DIA, TICKS_HORA } from '../src/sim/reloj';
 import { Azar } from '../src/sim/azar';
 import datosMapa from '../src/datos/mapa.json';
 import { juntado, revisar } from './jugador';
@@ -231,6 +231,25 @@ describe('el día', () => {
     const a = new Aldea(7); a.edificios[0].guarda.bayas = 30; hora(a, 21.5); expect(a.guardado('bayas')).toBeLessThan(30); expect(Math.min(...a.gente.map((g) => g.saciedad))).toBeGreaterThan(80);
     const b = new Aldea(7); correr(b, 1440 * 3); for (const g of b.gente) { expect(g.saciedad).toBe(0); expect(b.porHambre(g)).toBe(0.5); } expect(b.problemas().some((p) => p.clave === 'hambre')).toBe(true); expect(b.avisos.some((v) => v.clave === 'hambre' && v.importante)).toBe(true);
   });
+  it('con hambre, comer va primero: deja de ir al trabajo, va derecho a la comida y después sigue con lo suyo', () => {
+    const a = new Aldea(7), g = a.gente[0]; llenar(a); a.edificios[0].guarda.madera = 0; a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'madera' });
+    expect(hasta(a, () => g.accion.tipo === 'caminar' && !g.lleva, 60)).toBeGreaterThanOrEqual(0); g.saciedad = 30;
+    expect(hasta(a, () => g.rutina === 'comer', 2)).toBeGreaterThanOrEqual(0); expect(hasta(a, () => g.saciedad > 60, 90)).toBeGreaterThan(0);
+    expect(g.trabajo).toBe('madera'); expect(hasta(a, () => g.accion.tipo === 'juntar', 120)).toBeGreaterThan(0);
+  });
+  it('también come lo que quedó en el suelo y lo que tiene en las manos', () => {
+    const a = new Aldea(7), g = a.gente[0]; a.edificios[0].guarda = {}; g.lleva = { material: 'bayas', cantidad: 4 }; g.saciedad = 20; a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'madera' });
+    expect(hasta(a, () => g.saciedad > 40, 30)).toBeGreaterThan(0); expect(g.lleva).toBeNull();
+    const b = new Aldea(7), h = b.gente[0], c = b.edificios[0]; llenar(b); b.ordenar({ tipo: 'colocar', clave: 'almacen', ...lugar(b, 'almacen', (d) => !d.length) }); const e = b.edificios[1]; e.terminado = true; e.faltan = []; e.guarda = { bayas: 20 }; c.guarda = {};
+    b.ordenar({ tipo: 'derribar', edificio: e.id }); h.saciedad = 20; b.gente[1].saciedad = 100; b.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'madera' });
+    expect(b.hayComida()).toBe(true); expect(hasta(b, () => h.saciedad > 60, 90)).toBeGreaterThan(0);
+  });
+  it('al derribar un almacén, todo lo guardado cae al suelo en pilas chicas, sin perder nada', () => {
+    const a = new Aldea(7); llenar(a); a.ordenar({ tipo: 'colocar', clave: 'almacen', ...lugar(a, 'almacen', (d) => !d.length) }); const e = a.edificios[1]; e.terminado = true; e.faltan = []; e.puesto = {}; e.guarda = { madera: 60, piedra: 45, fibras: 7, bayas: 30 };
+    a.ordenar({ tipo: 'derribar', edificio: e.id }); const p = a.fuentes.filter((f) => f.tipo === 'pila' && !f.fuera);
+    for (const [m, n] of Object.entries({ madera: 60, piedra: 45, fibras: 7, bayas: 30 })) expect(p.filter((f) => f.material === m).reduce((x, f) => x + f.queda, 0), m).toBe(n);
+    expect(Math.max(...p.map((f) => f.queda))).toBeLessThanOrEqual(12); expect(new Set(p.map((f) => f.celda)).size).toBe(p.length); expect(p.every((f) => a.libre(f.celda) && Math.hypot(f.este - e.este, f.sur - e.sur) < 7)).toBe(true);
+  });
   it('si hay poca comida, se reparte', () => {
     const a = new Aldea(7); hora(a, 19.9); a.edificios[0].guarda.bayas = 6; for (const g of a.gente) g.saciedad = 40; hora(a, 21.9); expect(a.guardado('bayas')).toBe(0); for (const g of a.gente) expect(g.saciedad).toBeGreaterThan(44);
   });
@@ -258,4 +277,15 @@ describe('materiales nuevos', () => {
   });
 });
 
+describe('estaciones', () => {
+  const en = (dias: number) => mezclaDe(dias * TICKS_DIA - 7 * TICKS_HORA);
+  it('llegan al máximo a los 2 días y medio, se mantienen y desde el día 5 dejan lugar a la que sigue', () => {
+    expect(en(0.3)).toEqual({ de: 0, a: 0, k: 1 }); // la partida empieza con la primavera ya entrada
+    for (const e of [1, 2, 3]) { for (const d of [2.5, 3, 4]) expect(en(e * 7 + d)).toEqual({ de: e, a: e, k: 1 }); const x = en(e * 7 + 5); expect([x.de, x.a]).toEqual([e, (e + 1) % 4]); expect(x.k).toBeGreaterThan(0); }
+  });
+  it('nunca cambian de golpe', () => {
+    const pesos = (dias: number) => { const m = en(dias), p = [0, 0, 0, 0]; p[m.de] += 1 - m.k; p[m.a] += m.k; return p; };
+    let antes = pesos(0.3), peor = 0; for (let d = 0.3; d < 56; d += 1 / 24) { const p = pesos(d); peor = Math.max(peor, ...p.map((x, i) => Math.abs(x - antes[i]))); antes = p; } expect(peor).toBeLessThan(0.02); // por hora de juego
+  });
+});
 describe('horas', () => { it('el paso de hora cae siempre en una hora entera', () => { for (let t = TICKS_HORA; t < TICKS_DIA * 2; t += TICKS_HORA) expect(Math.abs(fechaDe(t).hora - Math.round(fechaDe(t).hora))).toBeLessThan(1e-9); }); });
