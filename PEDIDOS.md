@@ -62,11 +62,17 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 
 ## Pedido J: cambio de rumbo, un survival con un solo personaje
 
-Hecho después de probar el invierno. **Está por encima de los demás pedidos**, y varios pierden sentido o cambian. No programar nada hasta que responda las preguntas y apruebe el plan nuevo.
+Hecho después de probar el invierno. **Está por encima de los demás pedidos**, y varios pierden sentido o cambian. No programar nada hasta que apruebe el plan nuevo, que está en `ETAPAS.md`.
 
 > No me está gustando el juego, me gustaría que sea tipo un survival muy completo pero con los mismos gráficos. Jugable con un solo personaje y no con dos o tres ni que lleguen más aldeanos ni tener hijos.
 
-**Hay que decidir:** cómo se maneja al personaje, qué peligros hay, qué pasa al morir y cómo pasa el tiempo.
+**Respuestas:**
+- Manejo: "Joystick y botones".
+- Peligros: primero la naturaleza (hambre, sed, frío, lluvia y heridas). Los animales, más adelante.
+- Al morir: "Modo normal y modo muerte permanente". En el normal se despierta en el refugio y se pierde lo que se llevaba encima.
+- Tiempo: días de 24 minutos, una sola velocidad que se acelera al dormir.
+- Lo que más quiere hacer: construir su casa, fabricar de todo, explorar y sobrevivir a lo difícil. Las cuatro.
+- Referencia: Valheim o Minecraft, y textual: "Minecraf pero no quiero usar esos gráficos ni que hayan monstruos como creepers o cosas así muy fantasiosas".
 
 **Qué pasaría con lo demás:** el pedido I encaja (empezar sin nada, herramientas y puestos que se mejoran, usados por el personaje). El F y los movimientos del A también. Perderían sentido los caminos obligatorios (D), los viajeros, los hijos, las edades y asignar trabajos.
 

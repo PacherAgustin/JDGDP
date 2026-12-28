@@ -11,7 +11,30 @@
 - **CAMBIO DE RUMBO PEDIDO:** la persona dueña no está conforme con el juego y quiere un survival con un solo personaje (pedido J en `PEDIDOS.md`). La lista de etapas y la segunda mitad de la 3b quedan frenadas hasta que apruebe un plan nuevo. Los arreglos de la fogata, el vaivén y los peces están hechos, sin publicar.
 - **Etapa 3b: frenada.** Está hecha la primera mitad, el invierno, y falta que se pruebe en el iPhone. La segunda (cuerpo nuevo, movimientos y gestos sociales) empieza recién cuando la persona dueña apruebe el invierno. Ver "Detalle de la etapa 3b".
 
+## Plan nuevo: survival (PROPUESTA, sin aprobar)
+
+Un solo personaje, manejado con joystick y botones, en un mundo realista sin monstruos. Mismos gráficos y vista en diagonal desde arriba. Cuando se apruebe, reemplaza a la lista de abajo, y hay que actualizar `DISENO.md` y `CLAUDE.md` (dicen "gestión de aldeas" y tienen reglas sobre aldeanos).
+
+| Etapa | Contenido |
+|---|---|
+| S1 | **Prueba corta.** Mapa vacío, un personaje con joystick y botón de acción, mochila, juntar ramas, piedras, fibras y bayas, tomar agua del río, hambre, sed y frío, hacha simple, fogata y refugio. Modo normal y modo muerte permanente. Guardado aparte del de la aldea |
+| **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta |
+| S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña |
+| S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles |
+| S5 | Explorar: mapa más grande, zonas distintas, materiales que solo están lejos y mapa que se va descubriendo |
+| S6 | Lluvia, tormenta y nieve, heridas y cómo curarlas, e invierno completo |
+| S7 | Animales reales: caza, cuero y carne, y algunos peligrosos, como lobos |
+| S8 | Cultivos y animales de granja |
+| **PUERTA B** | **La prueban al menos 3 personas que no conocen el juego** |
+
+**Límites para avisar siempre:** el mundo no puede ser infinito ni romperse bloque por bloque, como en Minecraft: con estos gráficos no entra en el iPhone. Sí puede ser mucho más grande que el de hoy.
+
+**Se aprovecha:** escena, luz, estaciones, mapa, obras por piezas, fuego, frío, salud, guardado y registro. **Se rehace:** controles, paneles y equilibrio. **Se deja:** aldeanos, trabajos asignados, velocidades, viajeros, familias y caminos obligatorios. La aldea sigue en el historial del repositorio.
+
 ## Lista de etapas
+
+Es la del juego de aldeas, frenada. Queda como referencia hasta que se apruebe el plan nuevo.
 
 | Etapa | Contenido | Estado |
 |---|---|---|
