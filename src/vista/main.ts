@@ -107,7 +107,7 @@ async function empezar() {
     pix.calidad(grafs.mejorado, grafs.mejorado && alivio.cuanto > 1 ? Math.min(2, grafs.trabajo.suavizado) : grafs.trabajo.suavizado, grafs.mejorado && grafs.trabajo.fino);
     pix.tamano(w, h); cam.tamano(w, h); antes = '';
   };
-  const medidor = new Medidor(cam, mapa, () => ({ triangulos: gl.info.render.triangles, llamadas: gl.info.render.calls, dibujo: `${grafs.texto}, píxel ${grosor.toFixed(2)}` }), () => { if (!grafs.elegido && grafs.bajar()) { aplicar(); registro.evento(`va lento: gráficos ${grafs.texto}`); } }, (t) => registro.medido(t), () => registro.texto(), [
+  const medidor = new Medidor(cam, mapa, () => ({ triangulos: gl.info.render.triangles, llamadas: gl.info.render.calls, dibujo: `${grafs.texto}, píxel ${grosor.toFixed(2)}` }), () => { if (!grafs.elegido && grafs.bajar()) { cambiar(); registro.evento(`va lento: gráficos ${grafs.texto}`); } }, (t) => registro.medido(t), () => registro.texto(), [
     ...[['árboles', 'hojas'], ['pasto', 'pasto'], ['río', 'río']].map(([nombre, k]): Parte => ({ nombre, apagar: (si) => { if (si) apagado.add(k); else apagado.delete(k); mostrar('todo'); } })),
     { nombre: 'sombra de contacto', apagar: (si) => { pix.contacto = !si; } },
     { nombre: 'mover sombras', apagar: (si) => { sombrasQuietas = si; } },
@@ -139,7 +139,7 @@ async function empezar() {
     guardado.empezarDeNuevo(); try { localStorage.setItem('aldea-semilla', String(1 + Math.floor(Math.random() * 9998))); } catch { /* sin permiso */ } location.reload();
   };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que), grafs, () => { registro.evento(`gráficos: ${grafs.texto}`); aplicar(); });
+  controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que), grafs, () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); });
   registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
   controles.mirando = () => amb.forzada;
   if (vuelve.aviso) controles.avisar(vuelve.aviso, 4000);
@@ -196,6 +196,8 @@ async function empezar() {
     for (const x of [16, 42, 78]) { cam.distancia = x; ubicar(); elegir(); gente.dibujar(a, 0, 0, 0); sombras(true); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
     plantas.preparando = preparando = false; edificios.encender(fuegos); fantasma.ocultar(); cam.distancia = d; ubicar();
   };
+  /** Cambia de gráficos y prepara todo en el momento: si no, el juego se frena la primera vez que se acerca la cámara. */
+  function cambiar() { aplicar(); preparar(); sombras(true); controles?.remostrar(); }
   piedras.actualizar(a); plantas.sacar(a, false); edificios.rehacer(a); pisadas.pintar(a); brotes.actualizar(a); brotes.tenir(); preparar(); sombras(true); barra.style.width = '100%';
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); }); });
   // Para las pruebas automáticas.

@@ -172,8 +172,11 @@ En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23%
 **Resultado en el iPhone 14 Plus:** ultra pasó a 31/23, 33/25 y 31/24, y se ve más nítido. Alto no mejoró: 39/23, 31/22 y 35/23, apenas más nítido. Por partes, en alto lo que más pesa son los árboles: 31 ms por cuadro con ellos y 18 sin ellos. La pantalla va a 60: lo que no llega a tiempo espera al siguiente y el promedio cae cerca de 30. No se les pone un tope de 30 porque alto y ultra son para equipos mejores (ver `DISENO.md`).
 - [x] Las sombras de media distancia se hacen con 40% menos de trabajo y se rehacen menos veces al mover el mapa: eran la causa más anotada de los tirones.
 
+**Medio en el iPhone 14 Plus, jugando 30 segundos (sin "Medir"):** 54 cuadros por segundo, el peor tardó 36 ms y hubo un solo cuadro lento, incluso a x7.
+- [x] Frenazo de 340 ms al acercar la cámara después de cambiar de gráficos: lo que se dibujaba por primera vez se preparaba solo al abrir la página. Ahora también al cambiar de gráficos (`cambiar` en `main.ts`); la espera queda en el momento del cambio, con el menú abierto.
+
 ### Falta probar en el iPhone
-- [ ] "Medir" en bajo y en medio, que son los que tienen que ir fluidos en este teléfono.
+- [ ] "Medir" en bajo y en medio con las tres distancias. Medio ya fue bien jugando; bajo no quedó medido aparte.
 - [ ] Alto o ultra en un teléfono más potente o en una computadora. Con mouse y pantalla grande no se probó nunca a mano.
 - [ ] Que una obra a medio hacer siga igual al cerrar y volver a abrir. (La partida común ya abrió bien, también al cambiar de versión.)
 - [ ] Ver pasar un final de estación.
@@ -186,7 +189,7 @@ En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23%
 - [ ] Qué se siente con el ritmo a x1.
 
 ### Lo que se sabe que falta
-- **Ritmo:** en los primeros dos días, la espera más larga sin nada para decidir va de 2,2 a 8,6 minutos; en 3 de 24 mapas pasa de 5. El almacén sale antes que en la primera versión, así que lo que hay para hacer también se termina antes. Con los tres edificios hechos ya no queda casi nada para decidir, y llega a 14 minutos. Es una falla de la regla de los 5 minutos: la 3b tiene que resolverla con el frío y la reserva para el invierno.
+- **Ritmo:** en los primeros dos días, la espera más larga sin nada para decidir va de 2,2 a 8,6 minutos; en 3 de 24 mapas pasa de 5. El almacén sale antes que en la primera versión, así que lo que hay para hacer también se termina antes. Con los tres edificios hechos ya no queda casi nada para decidir, y llega a 14 minutos. En la partida del iPhone llegó a 7,1 minutos el tercer día. Es una falla de la regla de los 5 minutos: la 3b tiene que resolverla con el frío y la reserva para el invierno.
 - Los techos no juntan nieve.
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
 

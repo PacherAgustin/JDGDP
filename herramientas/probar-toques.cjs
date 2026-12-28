@@ -1,6 +1,6 @@
 // Usa el juego con toques, como en un teléfono, y avisa si algo no responde.
 // Uso: npm run build && npx vite preview --port 4173, y aparte: node herramientas/probar-toques.cjs [dirección] [carpeta para capturas]
-// Con PARTE=1, 2 o 3 hace solo una parte. Las tres se pueden correr al mismo tiempo.
+// Con PARTE=1, 2, 3 o 4 hace solo una parte. Se pueden correr de a dos o tres al mismo tiempo.
 const { chromium } = require('playwright');
 (async () => {
   const carpeta = process.argv[3], parte = (n) => !process.env.PARTE || process.env.PARTE === String(n), navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -98,8 +98,10 @@ const { chromium } = require('playwright');
   const texto = await copiado('#registro').catch(() => ''); ver('copiar el registro', texto.startsWith('REGISTRO ALDEA') && texto.includes('órdenes (tick>orden)')); if (process.env.REGISTRO) require('fs').writeFileSync(process.env.REGISTRO, texto);
   await p.evaluate(() => { const m = window.prueba.medidor; for (let v = 0; v < 2; v++) { m.medir(); for (let i = 0; i < 2000; i++) { m.cuadro(i % 20 ? 16.7 : 33.4); m.trabajo(3); } } });
   const uno = await copiado('#copiar').catch(() => ''); ver('el registro trae todas las mediciones', (uno.match(/^Medición: Cerca/gm) ?? []).length === 2); ver('y cuánto pesa cada parte', /todo 1[6-9]\.\d, sin árboles .* sin la mitad de los puntos/.test(uno)); ver('al terminar de medir queda todo encendido', await p.evaluate(() => window.prueba.plantas.visibles.visible && window.prueba.agua.malla.visible && !window.prueba.medidor.fijo)); await p.tap('#resultado h2');
-
+  }
+  if (parte(4)) {
   // Cerrar y volver a abrir: sigue donde estaba.
+  await tocar('opciones'); await tocar('graficos:medio'); await tocar('estilo:pergamino'); await tocar('opciones');
   await p.evaluate(() => { const { aldea: a, guardado: g, controles: c } = window.prueba; c.velocidad = 0; for (let i = 0; i < 3000; i++) a.avanzar(); g.ya(a); }); const fin = await estado(), queda = await p.evaluate(() => JSON.stringify(window.prueba.aldea.foto()));
   await abrir('/?pixel=4'); const vuelta = await p.evaluate(() => { const a = window.prueba.aldea; return a.tick; }); ver('al volver a abrir sigue la misma partida', vuelta >= fin.tick && vuelta < fin.tick + 200); ver('conserva los gráficos elegidos', await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('aldea-graficos')); return g.opcion === 'medio'; })); ver('conserva el color elegido', (await p.getAttribute('body', 'data-estilo')) === 'pergamino');
   await p.evaluate(() => { window.prueba.guardado.activo = false; localStorage.setItem('aldea-partida', '{roto'); }); await abrir('/?pixel=4'); ver('si la partida se daña, abre la copia', (await estado()).tick >= fin.tick - 200 && queda.length > 1000);

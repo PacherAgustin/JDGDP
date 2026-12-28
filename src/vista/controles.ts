@@ -108,6 +108,8 @@ export class Controles {
     Object.assign(p, { este, sur, orientacion }, l.evaluar(p.clave, este, sur, orientacion)); this.fantasma.mostrar(p.clave, este, sur, orientacion, !p.motivo, p.despejar.map((id) => l.fuentes[id]), l.proximo);
     this.escribirPuesto();
   }
+  /** Vuelve a mostrar lo que se está colocando, si hay algo. */
+  remostrar() { const p = this.puesto; if (p) this.mover(p.este, p.sur, p.orientacion); }
   private agarrar(x: number, y: number): ((x: number, y: number) => void) | null {
     const p = this.puesto, d = p && this.cam.enSuelo(x, y); if (!p || !d) return null;
     const t = tipoEdificio(p.clave), c = this.cam.aPantalla(new THREE.Vector3(p.este, this.altura(p.este, p.sur) + 0.5, p.sur)), radio = Math.max(t.ancho, t.alto) / 2 + 0.8;
