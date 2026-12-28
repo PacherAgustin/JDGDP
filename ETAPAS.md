@@ -99,6 +99,7 @@ Preguntar:
 - Cómo se coloca un edificio con el dedo: si se puede girar, mover o derribar después, y si hay que despejar los árboles antes. Hoy la fogata va sola a un lugar fijo.
 - Qué pasa con salud cero: muerte inmediata, como en la etapa 1, o la tabla de gravedad de `DISENO.md`.
 - Si se hacen ahí los movimientos más naturales de los aldeanos (`IDEAS.md`).
+- Si se elige ahí el estilo del HUD, con muestras en fotos (`IDEAS.md`).
 - Si x1 se siente lento.
 
 Tener en cuenta:
