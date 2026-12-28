@@ -29,6 +29,27 @@ export function lugarEnElPiso(e: Etapa, k: number): [number, number] {
   for (const [x0, z0, x1, z1, n] of e.zonas ?? []) { if (k < n) { const q = n > 1 ? k / (n - 1) : 0; return [x0 + (x1 - x0) * q, z0 + (z1 - z0) * q]; } k -= n; }
   return [0, 0];
 }
+/** Al revés: cómo se ve un punto del mundo desde la obra. */
+export function enLaObra(o: { este: number; sur: number; orientacion: Orientacion }, e: number, s: number): [number, number] { const [fx, fy] = FRENTE[o.orientacion], x = e - o.este, y = s - o.sur; return [x * fy - y * fx, x * fx + y * fy]; }
+/** Dónde se para alguien para poner la pieza que sigue, y qué punto tiene adelante: siempre por afuera, del lado donde va la pieza. */
+export function puestoDeTrabajo(o: Obra, e: number, s: number): { este: number; sur: number; paraEste: number; paraSur: number } {
+  const t = construccion(o.clave), { etapa, k } = etapaDe(t, Math.min(o.hechas, totalPiezas(t) - 1)), et = t.etapas[etapa], mx = t.ancho / 2 + t.junto, mz = t.alto / 2 + t.junto; let x: number, z: number, px: number, pz: number;
+  if (et.zonas) { const [u, v] = lugarEnElPiso(et, k); if (Math.abs(u) > Math.abs(v)) { x = Math.sign(u) * mx; z = (v * t.alto) / 2; px = x * 0.3; pz = z; } else { x = (u * t.ancho) / 2; z = Math.sign(v || 1) * mz; px = x; pz = z * 0.3; } }
+  else { const [u, v] = enLaObra(o, e, s), l = Math.max(Math.abs(u) / mx, Math.abs(v) / mz); [x, z] = l > 1e-3 ? [u / l, v / l] : [0, mz]; px = x * 0.3; pz = z * 0.3; } // da igual de qué lado: desde donde esté
+  const [a, b] = enElMundo(o, x, z), [c, d] = enElMundo(o, px, pz); return { este: a, sur: b, paraEste: c, paraSur: d };
+}
+/** Si el camino recto entre dos puntos pasa por encima de un rectángulo centrado en 0. */
+function cruzaRect(ax: number, az: number, bx: number, bz: number, mx: number, mz: number): boolean {
+  let t0 = 0, t1 = 1; for (const [p, d, m] of [[ax, bx - ax, mx], [az, bz - az, mz]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(p) >= m) return false; continue; } const a = (-m - p) / d, b = (m - p) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); } return t1 - t0 > 1e-6;
+}
+/** El próximo punto del camino hacia un lugar sin pasar por encima de la obra, y cuánto falta en total: dobla por las esquinas que hagan falta, para el lado más corto. */
+export function rodear(o: Obra, de: [number, number], a: [number, number]): { este: number; sur: number; largo: number } {
+  const t = construccion(o.clave), mx = t.ancho / 2 + t.junto - 0.04, mz = t.alto / 2 + t.junto - 0.04, [ax, az] = enLaObra(o, ...de), [bx, bz] = enLaObra(o, ...a), l = (x: number, y: number) => Math.sqrt(x * x + y * y);
+  const adentro = Math.abs(ax) < mx && Math.abs(az) < mz; if (adentro || !cruzaRect(ax, az, bx, bz, mx, mz)) return { este: a[0], sur: a[1], largo: l(bx - ax, bz - az) };
+  const E: [number, number][] = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([x, z]) => [x * (mx + 0.05), z * (mz + 0.05)]); let mejor = 1e9, va = E[0];
+  E.forEach((c, i) => { if (cruzaRect(ax, az, c[0], c[1], mx, mz)) return; const d0 = l(c[0] - ax, c[1] - az); if (d0 < 0.12) return; let d = cruzaRect(c[0], c[1], bx, bz, mx, mz) ? 1e8 : l(bx - c[0], bz - c[1]); for (const n of [E[(i + 1) % 4], E[(i + 3) % 4]]) if (!cruzaRect(n[0], n[1], bx, bz, mx, mz)) d = Math.min(d, l(n[0] - c[0], n[1] - c[1]) + l(bx - n[0], bz - n[1])); if (d0 + d < mejor) { mejor = d0 + d; va = c; } });
+  const [e, s] = enElMundo(o, va[0], va[1]); return { este: e, sur: s, largo: Math.min(mejor, 20) };
+}
 /** Pasa un punto de la obra (mirando al sur) al mundo. */
 export function enElMundo(o: { este: number; sur: number; orientacion: Orientacion }, x: number, z: number): [number, number] { const [fx, fy] = FRENTE[o.orientacion]; return [o.este + x * fy + z * fx, o.sur - x * fx + z * fy]; }
 /** Distancia de un punto al borde del piso: 0 si está adentro. */

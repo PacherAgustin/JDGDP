@@ -12,7 +12,7 @@ const CIRCULOS = [['salud', 'vida', '#e5544b', 'Salud'], ['comida', 'hambre', '#
 const CAUSAS: Record<Causa, string> = { comida: 'el hambre', agua: 'la sed', calor: 'el frío', energia: 'el cansancio', veneno: 'el agua sucia', acalorado: 'el calor' };
 const CERO: Record<Causa, string> = { comida: 'Te quedaste sin comer', agua: 'Te quedaste sin tomar agua', calor: 'Te congelaste', energia: 'No dabas más de cansancio', veneno: 'El agua sucia te envenenó', acalorado: 'Te dio un golpe de calor' };
 /** Lo que se avisa con palabras, porque es respuesta a algo que se pidió. */
-const NOTAS: Record<string, string> = { 'mochila llena': 'La mochila está llena', 'acopio lleno': 'No entra más acá', 'faltan materiales': 'Faltan materiales', 'sin sueño': 'Todavía no tenés sueño', 'sin hambre': 'No tenés hambre', 'despierta comida': 'Te despertó el hambre', 'despierta agua': 'Te despertó la sed', 'despierta calor': 'Te despertó el frío' };
+const NOTAS: Record<string, string> = { 'mochila llena': 'La mochila está llena', 'acopio lleno': 'No entra más acá', 'faltan materiales': 'Faltan materiales', 'sin sueño': 'Todavía no tenés sueño', 'sin hambre': 'No tenés hambre', 'despierta comida': 'Te despertó el hambre', 'despierta agua': 'Te despertó la sed', 'despierta calor': 'Te despertó el frío', 'quema el sol': 'El sol te está quemando la piel' };
 const momento = (tick: number) => { const h = horaDe(tick); return `Día ${diaDe(tick) + 1}, ${h < 6 ? 'de madrugada' : h < 12.5 ? 'a la mañana' : h < 19.5 ? 'a la tarde' : 'a la noche'}`; };
 const uno = (n: number, s: string, p = `${s}s`) => `${n} ${n === 1 ? s : p}`;
 

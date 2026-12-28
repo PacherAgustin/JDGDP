@@ -1,6 +1,7 @@
 import { azarEn } from './azar';
 import { VIDA } from './cosas';
 import { perdidaPorFrio, solDe, temperaturaDe } from './frio';
+import { arde, type Piel, pielNueva } from './piel';
 import { TICKS, TICKS_HORA } from './reloj';
 
 /**
@@ -13,6 +14,7 @@ export interface Cuerpo {
   /** Cuánto lo envenenó el agua sucia. Al revés que los demás: 0 es bien. */ veneno: number; /** Agua sucia que tomó y todavía no hizo efecto: desde qué tick y cuánto. */ incuba: [desde: number, queda: number][];
   /** Cuánto se pasó de calor: 0 es bien y 100, un golpe de calor. */ acalorado: number; /** El aire: se gasta corriendo o talando y vuelve al parar. Nunca pasa de `alientoMaximo`. */ aliento: number; /** Se quedó sin aire: hasta que lo recupere no corre. */ jadea: boolean;
   /** Cuánto se está esforzando, en veces lo que gasta quieto. */ esfuerzo: number; /** Cuánta sombra tiene encima, de 0 a 1. */ sombra: number;
+  /** El sol que juntó, y lo sucio que está: ver `piel.ts`. */ piel: Piel;
 }
 export type Necesidad = 'comida' | 'agua' | 'calor' | 'energia';
 /** De qué se puede morir. */
@@ -23,7 +25,7 @@ export interface Entorno {
   tick: number; dormido: boolean; /** Cuánto se esfuerza con lo que hace. */ esfuerzo: number; /** Calor del fuego que le llega, de 0 a 1. */ fuego: number; /** Qué parte del frío de afuera pasa: 1 a la intemperie. */ pasa: number;
   /** Cuánto descansa por hora; 0 si no está descansando. */ descansa: number; /** De 0 a 1: cuánto lo moja el agua donde está. */ moja: number; /** De 0 a 1: cuánto más de lo cómodo lleva encima. */ carga: number;
 }
-export const cuerpoNuevo = (): Cuerpo => ({ salud: 100, comida: 80, agua: 75, calor: 100, energia: 100, mojado: 0, veneno: 0, incuba: [], acalorado: 0, aliento: 100, jadea: false, esfuerzo: 1, sombra: 0 });
+export const cuerpoNuevo = (): Cuerpo => ({ salud: 100, comida: 80, agua: 75, calor: 100, energia: 100, mojado: 0, veneno: 0, incuba: [], acalorado: 0, aliento: 100, jadea: false, esfuerzo: 1, sombra: 0, piel: pielNueva() });
 export const cuerpoAlMorir = (): Cuerpo => ({ ...cuerpoNuevo(), ...VIDA.alMorir });
 
 const V = VIDA, H = 1 / TICKS_HORA, DT = 1 / TICKS, entre = (a: number, x: number, b: number) => Math.max(a, Math.min(b, x));
@@ -47,8 +49,8 @@ export type SeNota = ReturnType<typeof seNota>;
 export function alientoMaximo(c: Cuerpo, carga: number): number {
   const A = V.aliento; return Math.max(A.minimo, 100 * (1 - A.cansado * falta(c.energia, 60)) * (1 - A.hambre * falta(c.comida, 30)) * (1 - A.sed * falta(c.agua, 30)) * (1 - A.frio * falta(c.calor, 40)) * (1 - A.calor * entre(0, (c.acalorado - 40) / 60, 1)) * (1 - A.veneno * nausea(c)) * (1 - A.carga * carga));
 }
-/** Los grados que siente la piel, sin contar el fuego: el aire, el sol, el movimiento y la ropa mojada. */
-export const siente = (c: Cuerpo, tick: number, bajoTecho: boolean): number => temperaturaDe(tick) + (bajoTecho ? 0 : solDe(tick) * (1 - c.sombra)) + (c.esfuerzo - 1) * V.calor.porEsfuerzo - c.mojado * V.calor.mojado;
+/** Los grados que siente la piel, sin contar el fuego: el aire, el sol, el movimiento, el agua que tiene encima y lo quemada que está. */
+export const siente = (c: Cuerpo, tick: number, bajoTecho: boolean): number => temperaturaDe(tick) + (bajoTecho ? 0 : solDe(tick) * (1 - c.sombra)) + (c.esfuerzo - 1) * V.calor.porEsfuerzo - c.mojado * V.calor.mojado + arde(c.piel, 0).grados;
 /** Cuánto calor pierde por hora, o gana si es negativo. */
 export const pierdeCalor = (c: Cuerpo, tick: number, pasa: number, fuego: number): number => perdidaPorFrio(siente(c, tick, pasa < 1)) * pasa - V.calor.delFuego * fuego;
 
@@ -70,12 +72,12 @@ export function vivir(c: Cuerpo, en: Entorno, dano: (causa: Causa, cuanto: numbe
   c.acalorado = entre(0, c.acalorado + (sobra > 0 && c.calor > 90 ? sobra * T.sube : -T.alivia * (1 + 2 * c.mojado)) * H, 100);
 
   // --- Comida y agua: según lo que se esfuerza. Tiritar gasta comida; transpirar y la náusea gastan agua. ---
-  const mal = nausea(c), tirita = entre(0, (pierde - 4) / 8, 1);
+  const mal = nausea(c), tirita = entre(0, (pierde - 4) / 8, 1), quema = arde(c.piel, c.salud);
   baja('comida', G.comida * c.esfuerzo * (1 + G.tiritando * tirita));
-  baja('agua', G.agua + G.aguaPorEsfuerzo * c.esfuerzo + Math.max(0, piel + T.fuegoCerca * en.fuego - T.transpira) * G.transpirando + mal * G.nausea);
+  baja('agua', G.agua + G.aguaPorEsfuerzo * c.esfuerzo + Math.max(0, piel + T.fuegoCerca * en.fuego - T.transpira) * G.transpirando + mal * G.nausea + quema.agua);
 
   // --- El cansancio del día ---
-  const peor = falta(Math.min(c.comida, c.agua), 30) * 0.4 + falta(c.calor, 40) * 0.4 + (c.acalorado / 100) * 0.5 + mal * 0.6;
+  const peor = falta(Math.min(c.comida, c.agua), 30) * 0.4 + falta(c.calor, 40) * 0.4 + (c.acalorado / 100) * 0.5 + mal * 0.6 + quema.peor;
   baja('energia', en.descansa ? -en.descansa * (1 - 0.5 * Math.min(1, peor)) : (G.cansa + G.cansaPorEsfuerzo * c.esfuerzo) * (1 + peor));
 
   // --- El aire ---
@@ -92,6 +94,7 @@ export function vivir(c: Cuerpo, en: Entorno, dano: (causa: Causa, cuanto: numbe
   let malo = false; const saca = (causa: Causa, porHora: number) => { malo = true; c.salud -= porHora * H; dano(causa, porHora * H); };
   for (const q of NECESIDADES) if (c[q] <= 0) saca(q, V[q].dano);
   if (c.veneno > N.desde) saca('veneno', (N.dano * (c.veneno - N.desde)) / (100 - N.desde)); if (c.acalorado > T.golpe) saca('acalorado', (T.danoCalor * (c.acalorado - T.golpe)) / (100 - T.golpe));
+  if (quema.dano) c.salud -= quema.dano * H; // una quemadura fuerte debilita, pero sola no mata
   // Solo se cura quien está comido, sin sed, descansado y a buena temperatura.
-  const S = V.salud; if (!malo && c.salud < 100 && Math.min(c.comida, c.agua, c.energia) >= S.vuelveDesde && c.calor >= S.calor && c.acalorado < S.acalorado && c.veneno < N.nausea) c.salud = Math.min(100, c.salud + S.vuelve * (d ? S.durmiendo : 1) * H);
+  const S = V.salud; if (!malo && quema.cura && c.salud < 100 && Math.min(c.comida, c.agua, c.energia) >= S.vuelveDesde && c.calor >= S.calor && c.acalorado < S.acalorado && c.veneno < N.nausea) c.salud = Math.min(100, c.salud + S.vuelve * (d ? S.durmiendo : 1) * H);
 }

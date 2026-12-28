@@ -313,8 +313,22 @@ export class Plantas {
   private cayendo: { t: number; trozo: Trozo; i: number; eje: THREE.Vector3; base: THREE.Matrix4 }[] = [];
   /** Vuelca un árbol recién talado hacia un lado. Hay que llamar a "caer" en cada cuadro, y cuando termina, sacarlo de su zona. */
   tumbar(clave: string, este: number, sur: number, haciaEste: number, haciaSur: number): boolean {
-    for (const g of this.grupos) if (g.especie !== 'arbusto') for (const trozo of g.trozos) if (trozo.clave === clave) for (let i = 0; i < trozo.n; i++) { const a = i * 16; if (Math.abs(trozo.matriz[a + 12] - este) > 0.02 || Math.abs(trozo.matriz[a + 14] - sur) > 0.02) continue; if (!this.cayendo.some((c) => c.trozo === trozo && c.i === i)) this.cayendo.push({ t: 0, trozo, i, eje: new THREE.Vector3(haciaSur, 0, -haciaEste).normalize(), base: new THREE.Matrix4().fromArray(trozo.matriz, a) }); return true; }
+    for (const g of this.grupos) if (g.especie !== 'arbusto') for (const trozo of g.trozos) if (trozo.clave === clave) for (let i = 0; i < trozo.n; i++) { const a = i * 16; if (Math.abs(trozo.matriz[a + 12] - este) > 0.02 || Math.abs(trozo.matriz[a + 14] - sur) > 0.02) continue; if (!this.cayendo.some((c) => c.trozo === trozo && c.i === i)) this.cayendo.push({ t: 0, trozo, i, eje: new THREE.Vector3(haciaSur, 0, -haciaEste).normalize(), base: this.temblando.find((c) => c.trozo === trozo && c.i === i)?.base ?? new THREE.Matrix4().fromArray(trozo.matriz, a) }); return true; }
     return false;
+  }
+  private temblando: { t: number; trozo: Trozo; i: number; eje: THREE.Vector3; base: THREE.Matrix4; fuerza: number }[] = [];
+  /** Sacude una planta que recibió un hachazo: un árbol, apenas; un arbusto, entero. */
+  temblar(clave: string, este: number, sur: number, haciaEste: number, haciaSur: number) {
+    for (const g of this.grupos) for (const trozo of g.trozos) if (trozo.clave === clave) for (let i = 0; i < trozo.n; i++) {
+      const a = i * 16; if (Math.abs(trozo.matriz[a + 12] - este) > 0.02 || Math.abs(trozo.matriz[a + 14] - sur) > 0.02) continue; if (this.cayendo.some((c) => c.trozo === trozo && c.i === i)) return; const ya = this.temblando.find((c) => c.trozo === trozo && c.i === i); if (ya) { ya.t = 0; return; }
+      this.temblando.push({ t: 0, trozo, i, eje: new THREE.Vector3(haciaSur, 0, -haciaEste).normalize(), base: new THREE.Matrix4().fromArray(trozo.matriz, a), fuerza: g.especie === 'arbusto' ? 0.13 : 0.0065 }); return;
+    }
+  }
+  /** Mueve las que tiemblan. Devuelve si hay que volver a dibujarlas; las sombras no hace falta. */
+  sacudir(dt: number): boolean {
+    if (!this.temblando.length) return false; const m = new THREE.Matrix4(), q = new THREE.Matrix4(), p = new THREE.Vector3();
+    for (const c of this.temblando) { if (this.cayendo.some((x) => x.trozo === c.trozo && x.i === c.i)) { c.t = 9; continue; } c.t += dt; const k = c.t > 0.7 ? 0 : c.fuerza * Math.sin(c.t * 34) * Math.exp(-c.t * 6); p.setFromMatrixPosition(c.base); m.copy(c.base).setPosition(0, 0, 0).premultiply(q.makeRotationAxis(c.eje, k)).setPosition(p).toArray(c.trozo.matriz, c.i * 16); }
+    this.temblando = this.temblando.filter((c) => c.t <= 0.7); return true;
   }
   cayendoEn(clave: string): boolean { return this.cayendo.some((c) => c.trozo.clave === clave); }
   /** Mueve los árboles que están cayendo. Devuelve si alguno se movió y las zonas donde alguno terminó. */
@@ -326,7 +340,7 @@ export class Plantas {
     }
     this.cayendo = this.cayendo.filter((c) => c.t <= 2.6); return { movio, fin };
   }
-  sacar(clave: string) { this.cayendo = this.cayendo.filter((c) => c.trozo.clave !== clave); for (const g of this.zonas.get(clave) ?? []) g.trozos = g.trozos.filter((t) => t.clave !== clave); this.zonas.delete(clave); }
+  sacar(clave: string) { this.cayendo = this.cayendo.filter((c) => c.trozo.clave !== clave); this.temblando = this.temblando.filter((c) => c.trozo.clave !== clave); for (const g of this.zonas.get(clave) ?? []) g.trozos = g.trozos.filter((t) => t.clave !== clave); this.zonas.delete(clave); }
   /** Pasa a los árboles detallados o a los de siempre. Los detallados se arman recién la primera vez que se piden. */
   detallar(si: boolean) {
     if (si === this.fino) return; this.fino = si;

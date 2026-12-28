@@ -56,7 +56,7 @@ export class Estela {
       // El cuerpo empuja el agua de adelante y deja un hueco atrás: con eso, la estela en V sale sola.
       if (v > 0.25) { const k = Math.min(1, c.hondo * 1.4 + 0.12) * Math.min(1, v / 2.6) * (1 + c.nado * 0.3) * dt * 60, r = 0.16 + 0.16 * Math.min(1, c.hondo), ex = c.ve / v, ez = c.vs / v, a = 0.2 + 0.45 * c.nado; this.onda(l.x + ex * a, l.z + ez * a, r, 0.012 * k); this.onda(l.x - ex * a * 0.6, l.z - ez * a * 0.6, r, -0.012 * k); }
     } else this.calma += dt;
-    for (const g of c.golpes) { if (dentro && !lejos) { this.onda(g.x, g.z, 0.16, -0.45 * g.fuerza); if (g.fuerza > 0.25) this.salpicar(g.x, 0.02, g.z, Math.round(g.fuerza * 6), 0.7 + g.fuerza * 1.2, -9, c.ve, c.vs); } }
+    for (const g of c.golpes) { if (!lejos) { this.calma = 0; this.onda(g.x, g.z, 0.16, -0.45 * g.fuerza); if (g.fuerza > 0.25) this.salpicar(g.x, 0.02, g.z, Math.round(g.fuerza * 6), 0.7 + g.fuerza * 1.2, -9, c.ve, c.vs); } }
     // Recién salido del agua, chorrea.
     if (!dentro && c.moja > 0.35 && !lejos && Math.random() < dt * 26 * (c.moja - 0.3)) { const g = Math.random() * 6.283, alto = 0.25 + Math.random() * 0.8; this.vivas.length < 72 && this.vivas.push({ x: l.x + Math.cos(g) * 0.2, y: l.y + alto, z: l.z + Math.sin(g) * 0.2, vx: c.ve * 0.5, vy: 0, vz: c.vs * 0.5, r: 0.013, piso: l.y }); }
     // Transpirando, le caen gotas de la frente.

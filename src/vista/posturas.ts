@@ -48,7 +48,7 @@ export function andar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, a: Animo) {
     m.cierra = L(0.34, 0.78, br) * (1 - 0.6 * vado);
     if (a.lleva && !i) { const k = 1 - 0.35 * corre; K.colgar({ ...p, manos: [OTRA, OTRA] } as unknown as Postura, 0, 0.16 + 0.12 * w, 0.16, 1.02 + 0.1 * w, 0.05, 0.1); mezclarMano(m, OTRA, k); m.cierra = 0.95; }
     // Con frío se abraza: cada mano agarra el otro brazo.
-    if (frio > 0.01) { const o = K.enPecho(K.punto('hombro', (1 - i) as 0 | 1)), c = K.enPecho(v3(-lado * (Math.abs(K.m.puntos.hombro[0]) - 0.03), K.m.puntos.hombro[1] - 0.17 - (i ? 0.045 : 0), K.m.puntos.hombro[2] + (i ? 0.125 : 0.155))); void o; K.agarrar(OTRA, i, c, v3(-lado, 0.12, -0.35), v3(0, 1, 0.1), 0.45); OTRA.codo.set(lado * 0.7, -1, 0.35); mezclarMano(m, OTRA, suave(frio)); }
+    if (frio > 0.01) { const c = K.enPecho(v3(-lado * (Math.abs(K.m.puntos.hombro[0]) - 0.03), K.m.puntos.hombro[1] - 0.17 - (i ? 0.045 : 0), K.m.puntos.hombro[2] + (i ? 0.125 : 0.155))); K.agarrar(OTRA, i, c, v3(-lado, 0.12, -0.35), v3(0, 1, 0.1), 0.45); OTRA.codo.set(lado * 0.7, -1, 0.35); mezclarMano(m, OTRA, suave(frio)); }
     // Sin aire, se apoya con las manos en las rodillas.
     if (r > 0.01) { const c = K.rodilla(p, i).add(v3(0, 0.075, -0.035)); K.agarrar(OTRA, i, c, v3(-lado * 0.35, -0.75, 0.6), v3(-lado, 0, -0.1), 0.35); OTRA.codo.set(lado, 0.1, -0.5); mezclarMano(m, OTRA, suave(r)); }
   });

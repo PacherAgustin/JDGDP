@@ -63,19 +63,22 @@ export class PeloLargo implements Pelo {
     // Si apareció en otro lado, empieza peinada.
     if (!this.listo || Math.hypot(quiere[0] - previo[0], quiere[1] - previo[1], quiere[2] - previo[2]) > 1.2) { x.set(quiere); antes.set(quiere); previo.set(quiere); this.listo = true; }
     for (const t of this.tramos) { en.afuera(K.en(t.hueso, t.pa.copy(t.a))); en.afuera(K.en(t.hasta, t.pb.copy(t.b))); }
-    this.resto = Math.min(this.resto + dt, 0.1); const pasos = Math.floor(this.resto / PASO); this.resto -= pasos * PASO; const caeE = v3(0, -G).applyQuaternion(q).negate(); caeE.y -= G; for (let i = 1; i <= pasos; i++) this.paso(i / pasos, a, caeE);
+    this.resto = Math.min(this.resto + dt, 0.1); const pasos = Math.floor(this.resto / PASO); this.resto -= pasos * PASO; const caeE = v3(0, -G).applyQuaternion(q).negate(); caeE.y -= G; for (let i = 1; i <= pasos; i++) this.paso(i / pasos, a, caeE, 1 / pasos);
     if (pasos) previo.set(quiere); for (let i = 0; i < h.n; i++) { en.adentro(V.set(x[i * 3], x[i * 3 + 1], x[i * 3 + 2])); this.datos[i * 4] = V.x; this.datos[i * 4 + 1] = V.y; this.datos[i * 4 + 2] = V.z; } this.tex.needsUpdate = true;
   }
   /** Un sesentavo de segundo. "k": por dónde va entre el cuadro anterior y este. "cae": para dónde tira el peso; con la cabeza derecha es nada, porque el peinado ya viene colgando. */
-  private paso(k: number, a: Aire, cae: V3) {
+  private paso(k: number, a: Aire, cae: V3, parte: number) {
     const { x, antes, quiere, previo, h, largo, tramos, radio } = this, n = h.n, m = tramos.length, seco = 1 - 0.62 * a.mojado;
     for (let i = 0; i < n; i++) {
       const j = i * 3, s = h.suelto[i], tx = previo[j] + (quiere[j] - previo[j]) * k, ty = previo[j + 1] + (quiere[j + 1] - previo[j + 1]) * k, tz = previo[j + 2] + (quiere[j + 2] - previo[j + 2]) * k;
       if (i % NUDOS === 0) { antes[j] = x[j]; antes[j + 1] = x[j + 1]; antes[j + 2] = x[j + 2]; x[j] = tx; x[j + 1] = ty; x[j + 2] = tz; continue; }
+      // Parte del movimiento de la cabeza lo lleva consigo: al agacharse cae con ella en vez de quedar en el aire.
+      const lx = (quiere[j] - previo[j]) * parte * 0.3, ly = (quiere[j + 1] - previo[j + 1]) * parte * 0.72, lz = (quiere[j + 2] - previo[j + 2]) * parte * 0.3; x[j] += lx; antes[j] += lx; x[j + 1] += ly; antes[j + 1] += ly; x[j + 2] += lz; antes[j + 2] += lz;
       const vx = x[j] - antes[j], vy = x[j + 1] - antes[j + 1], vz = x[j + 2] - antes[j + 2], hondo = a.agua ? Math.min(1, Math.max(0, 0.01 - x[j + 1]) * 40) : 0; let ax: number, ay: number, az: number, frena: number, tira: number;
       // El aire empuja más cuanto más rápido va; mojado pesa y casi no se levanta. Abajo del agua flota, se abre y todo pasa más despacio.
       const f = i * 1.7, rx = a.e * (0.8 + 0.35 * Math.sin(a.reloj * 2.3 + f)) - vx / PASO, ry = 0.25 * Math.sin(a.reloj * 3.1 + f * 1.3) - vy / PASO, rz = a.s * (0.8 + 0.35 * Math.sin(a.reloj * 1.9 + f * 0.7)) - vz / PASO, c = Math.min(0.24 * Math.hypot(rx, ry, rz), 1) * seco * s;
       ax = rx * c + cae.x * s; ay = ry * c + cae.y * s; az = rz * c + cae.z * s; frena = 0.985 - 0.012 * a.mojado; tira = 0.5 * Math.pow(0.012 + 0.01 * a.mojado, s);
+      const sube = x[j + 1] - ty; if (sube > 0) ay -= G * s * Math.min(1, sube * 16); // lo que queda en el aire, cae
       if (hondo) { ax += (Math.sin(a.reloj * 0.9 + f) * 1.4 - ax) * hondo; ay += (4.5 * s + Math.sin(a.reloj * 1.1 + f * 2) * 0.8 - ay) * hondo; az += (Math.cos(a.reloj * 0.8 + f * 1.4) * 1.4 - az) * hondo; frena += (0.86 - frena) * hondo; tira *= 1 - 0.75 * hondo; }
       antes[j] = x[j]; antes[j + 1] = x[j + 1]; antes[j + 2] = x[j + 2]; x[j] += vx * frena + ax * PASO * PASO; x[j + 1] += vy * frena + ay * PASO * PASO; x[j + 2] += vz * frena + az * PASO * PASO;
       x[j] += (tx - x[j]) * tira; x[j + 1] += (ty - x[j + 1]) * tira; x[j + 2] += (tz - x[j + 2]) * tira;

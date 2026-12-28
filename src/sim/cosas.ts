@@ -14,7 +14,7 @@ export interface Receta { clave: string; nombre: string; icono: string; detalle:
 /** Una parte de la obra: se hace entera antes de pasar a la que sigue. */
 export interface Etapa { nombre: string; gesto: string; costo: Cantidades; piezas: number; segundos: number; /** Partes de la obra: desde [x, z] hasta [x, z], y cuántas piezas. De -1 a 1, mirando al sur. */ zonas?: number[][] }
 export interface Construccion {
-  clave: string; nombre: string; icono: string; detalle: string; ancho: number; alto: number; etapas: Etapa[]; /** Círculos que no se atraviesan, mirando al sur: x, z y radio. */ paredes: number[][];
+  clave: string; nombre: string; icono: string; detalle: string; ancho: number; alto: number; /** A cuántos metros del borde se para quien la construye. */ junto: number; etapas: Etapa[]; /** Círculos que no se atraviesan, mirando al sur: x, z y radio. */ paredes: number[][];
   fuego?: boolean; /** Da reparo; "pasa" es qué parte del frío entra, y "descanso", cuánta energía da por hora de sueño. */ techo?: boolean; pasa?: number; descanso?: number; capacidad?: number; alTerminar?: { lena?: number };
 }
 export interface Fuente { nombre: string; da: string; unidades: number; desde?: number; porEscala?: number; hastaEscala?: number; segundos: number; repone?: number; estaciones?: number[]; /** La planta sigue a la vista aunque no le quede nada. */ queda?: boolean }

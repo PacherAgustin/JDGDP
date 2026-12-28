@@ -4,6 +4,7 @@ import { type Cantidades, type Construccion, construccion, costoDe, MATERIALES }
 import type { Bulto, Juego } from '../sim/juego';
 import { etapaDe, lugarEnElPiso, type Obra, type Orientacion, terminada, zonasDe } from '../sim/obras';
 import { recortar } from './despeje';
+import { claseDe, type Pieza } from './gestos';
 import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HACHA, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PALO, PALO_ARCO, PALO_S, SOGA, TABLA } from './piezas';
 import { materialFino, piezasFinas } from './piezas-finas';
 import { soloSombra } from './plantas';
@@ -227,15 +228,17 @@ export class Obras {
     return cambio;
   }
   private vistos = -1;
-  /** La pieza que se está poniendo: sale de las manos, va hasta su lugar y se acomoda. Devuelve a qué altura va, sobre los pies. */
-  poniendo(j: Juego, l: THREE.Vector3, mira: number, parte: number): number {
-    for (const x of this.sueltas.values()) x.visible = false; const a = j.accion, o = a?.que === 'construir' ? j.obra(a.id) : undefined; if (!o) return 0;
-    const p1 = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e1 = new THREE.Vector3(), hecho = 1 - Math.max(0, a!.falta - parte) / a!.total, k = Math.min(1, Math.max(0, (hecho - 0.22) / 0.45)), va = k * k * (3 - 2 * k), golpe = hecho > 0.67 ? Math.abs(Math.sin(hecho * 40)) * 0.03 : 0; let alto = 0;
+  /** La pieza que se está poniendo: sale de las manos, va hasta su lugar y se acomoda. Devuelve por dónde va, para que las manos la lleven: ver `gestos.ts`. */
+  poniendo(j: Juego, l: THREE.Vector3, mira: number, parte: number): Pieza | null {
+    for (const x of this.sueltas.values()) x.visible = false; const a = j.accion, o = a?.que === 'construir' && !a.va ? j.obra(a.id) : undefined; if (!o) return null;
+    const p1 = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e1 = new THREE.Vector3(), hecho = 1 - Math.max(0, a!.falta - parte) / a!.total, [sale, llega] = a!.cosa === 'apoyar' ? [0.2, 0.62] : [0.14, 0.54], k = Math.min(1, Math.max(0, (hecho - sale) / (llega - sale))), va = k * k * (3 - 2 * k), aparece = Math.min(1, hecho / sale); let pieza: Pieza | null = null;
     for (const x of this.partesDe(o)[o.hechas] ?? []) {
-      const malla = this.sueltas.get(x.g); if (!malla) continue; x.m.decompose(p1, q1, e1); alto = p1.y - l.y; const p0 = new THREE.Vector3(l.x + Math.sin(mira) * 0.5, l.y + 0.95, l.z + Math.cos(mira) * 0.5); q0.setFromAxisAngle(ARRIBA, mira); q0.slerp(q1, va);
-      p0.lerp(p1, va); p0.y += Math.sin(va * Math.PI) * 0.35 + golpe; e1.multiplyScalar(0.55 + 0.45 * va); malla.setMatrixAt(0, new THREE.Matrix4().compose(p0, q0, e1)); malla.count = 1; malla.visible = true; malla.instanceMatrix.needsUpdate = true;
+      const malla = this.sueltas.get(x.g); if (!malla) continue; x.m.decompose(p1, q1, e1); const alto = p1.y - l.y < 0.62 ? 0.56 : 1.02, p0 = new THREE.Vector3(l.x + Math.sin(mira) * 0.4, l.y + alto, l.z + Math.cos(mira) * 0.4), e = x.m.elements;
+      // Sale atravesada frente al cuerpo, con la punta que va a quedar de ese lado: así no cruza los brazos al girarla.
+      q0.setFromAxisAngle(ARRIBA, mira + (e[0] * Math.cos(mira) - e[2] * Math.sin(mira) < 0 ? Math.PI : 0)); q0.slerp(q1, va);
+      p0.lerp(p1, va); p0.y += Math.sin(va * Math.PI) * 0.12; e1.multiplyScalar(0.5 + 0.5 * aparece); const m = new THREE.Matrix4().compose(p0, q0, e1); malla.setMatrixAt(0, m); if (!x.g.boundingBox) x.g.computeBoundingBox(); pieza ??= { m, fin: x.m, caja: x.g.boundingBox!, clase: claseDe([PALO, PALO_ARCO, PALO_S, TABLA].includes(x.g), x.g === CANTO, Math.hypot(e[8], e[9], e[10])) }; malla.count = 1; malla.visible = true; malla.instanceMatrix.needsUpdate = true;
     }
-    return alto;
+    return pieza;
   }
   /** Si hay un techo entre el personaje y la cámara. */
   tapan(j: Juego, p: THREE.Vector3, ojo: THREE.Vector3): boolean { return j.obras.some((o) => { const t = construccion(o.clave); if (!t.techo || o.hechas < 6) return false; for (const h of [0.3, 1, 1.7]) { const e = p.x + (ojo.x / ojo.y) * h - o.este, s = p.z + (ojo.z / ojo.y) * h - o.sur; if (Math.abs(e) < t.ancho / 2 + 0.2 && Math.abs(s) < t.ancho / 2 + 0.2) return true; } return false; }); }

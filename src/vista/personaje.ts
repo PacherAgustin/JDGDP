@@ -1,15 +1,19 @@
 import * as THREE from 'three';
 import type { Accion, Juego, Persona, Sexo } from '../sim/juego';
-import { material } from '../sim/cosas';
+import { material, receta } from '../sim/cosas';
 import { seNota, type SeNota } from '../sim/cuerpo';
+import type { Cosa } from '../sim/mundo';
+import type { Piel } from '../sim/piel';
+import mundo from '../datos/mundo.json';
 import { TICKS } from '../sim/reloj';
 import { U } from './ambiente';
 import { Enlace, Esqueleto, MEDIDAS, Postura } from './cuerpo';
 import type { EnAgua } from './estela';
+import { type EnMano, ESCALA_HACHA, type Gesto, GOLPE, type Pieza, trabajar } from './gestos';
 import { formaDe, HACHA } from './piezas';
 import { Pasos, type Terreno } from './pasos';
 import { type Aire, conPeinado, materialPelo, type Pelo, PeloCorto, PeloLargo } from './pelo';
-import { ESTADO, materialPiel, materialTela } from './piel';
+import { ESTADO, materialPiel, materialTela, SOL } from './piel';
 import { acostar, andar, type Animo, Lugar, nadar, type Nado, suave } from './posturas';
 import type { Recursos } from './recursos';
 import { materialPiezas } from './telas';
@@ -44,7 +48,9 @@ class Figura {
     if (this.pelo.pegado) { const n = this.K.nudos.cabeza, r = this.K.restos.cabeza; for (const m of this.peinados) { m.matrix.compose(n.p, Q.copy(n.q).multiply(Q2.copy(r.q).invert()), UNO).multiply(M.makeTranslation(-r.p.x, -r.p.y, -r.p.z)); m.matrixWorldNeedsUpdate = true; } }
   }
 }
-const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1), V = new THREE.Vector3();
+const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1), ESCALA = new THREE.Vector3(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+/** Cómo queda un mango en la mano: a lo largo del pulgar. */
+const CRUZADO = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
 
 /** El personaje. Al empezar se muestran los dos cuerpos para elegir, por eso hay dos figuras. */
 export class Personaje {
@@ -56,6 +62,9 @@ export class Personaje {
   /** Hasta dónde se mojó, contando desde los pies, y cuánto le queda; y hace cuánto que salió. */ private mojado = { alto: 0, queda: 0, afuera: 99 };
   /** Lo que el cuerpo le hace al agua en este cuadro: ver `estela.ts`. */ readonly enAgua: EnAgua = { lugar: this.lugar, hondo: 0, nado: 0, ve: 0, vs: 0, golpes: [], moja: 0, suda: 0 };
   /** Lo que se le nota de cómo está, suavizado, y por dónde va la respiración. */ nota: SeNota = { agitado: 0, tiembla: 0, encorva: 0, mareo: 0, nubla: 0, suda: 0, vaho: 0 }; pulmon = 0; private rodillas = 0; readonly boca = new THREE.Vector3();
+  /** La pieza de la obra que está poniendo: la da `obras.poniendo`. */ pieza: Pieza | null = null;
+  /** El hachazo que acaba de pegar en este cuadro, si pegó en algo. */ hachazo: { este: number; alto: number; sur: number; /** Hacia dónde saltan las astillas. */ ve: number; vs: number; cosa: string; zona: string; id: number } | null = null; private antesK = 0;
+  private manos: EnMano[] = []; private plantado = false; private buscada = { clave: '', cosa: undefined as Cosa | undefined };
   private tapado: THREE.MeshBasicMaterial; private aire: Aire = { e: 0, s: 0, mojado: 0, agua: false, reloj: 0 };
   constructor(private suelo: Terreno, r: Recursos) {
     this.altura = suelo.altura; this.matMano = materialPiezas(r); for (const m of ['hacha', 'ramas', 'piedra', 'fibras', 'bayas']) this.llevar(m);
@@ -82,22 +91,41 @@ export class Personaje {
     this.pulmon += dt * (1.7 + 6.3 * N.agitado); this.rodillas = va(this.rodillas, hay && j.cuerpo.jadea && !a && Math.hypot(ve, vs) < 0.3 && !p.nada ? 1 : 0, dt, 3); this.enAgua.suda = j.duerme ? 0 : N.suda;
     f.pasos.actualizar(dt, e, s, ve, vs, mira, this.traba); this.nadar(p, dt, y, ve, vs);
     let vira = p.mira - p.antesMira; vira -= Math.round(vira / (2 * Math.PI)) * 2 * Math.PI; this.ladea = va(this.ladea, j.apunta !== null ? 0 : THREE.MathUtils.clamp(-vira * TICKS * f.pasos.rapidez * 0.006, -0.22, 0.22), dt, 9);
-    const cama = a?.que === 'acostarse' || a?.que === 'levantarse', k = a ? Math.min(1, 1 - (a.falta - parte) / a.total) : 0; this.tumba = j.fin ? va(this.tumba, 1, dt, 3) : a?.que === 'acostarse' ? k : a?.que === 'levantarse' ? Math.min(1, 1 - k) : j.duerme ? 1 : va(this.tumba, 0, dt, 8); if (this.tumba < 0.003) this.tumba = 0;
-    this.ocupado = va(this.ocupado, a && !cama ? 1 : 0, dt, a ? 14 : 9); this.lleva = this.tieneEnMano(j, a);
+    this.plantado = f.pasos.rapidez < (this.plantado ? 0.5 : 0.25); const cama = a?.que === 'acostarse' || a?.que === 'levantarse', k = a ? Math.min(1, 1 - (a.falta - parte) / a.total) : 0; this.tumba = j.fin ? va(this.tumba, 1, dt, 3) : a?.que === 'acostarse' ? k : a?.que === 'levantarse' ? Math.min(1, 1 - k) : j.duerme ? 1 : va(this.tumba, 0, dt, 8); if (this.tumba < 0.003) this.tumba = 0;
+    const trabaja = !!a && !cama && !a.va && this.nado < 0.3; this.ocupado = va(this.ocupado, trabaja ? 1 : 0, dt, a ? 14 : 9); this.lleva = this.tieneEnMano(j, trabaja ? a : null);
     en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira);
     const animo: Animo = { reloj, pulmon: this.pulmon, agitado: N.agitado, tiembla: N.tiembla, encorva: N.encorva, mareo: N.mareo, rodillas: this.rodillas, ladea: this.ladea, traba: this.traba, hondo: this.hondo, lleva: !!this.lleva, ocupado: Math.max(this.ocupado, this.nado) };
     andar(P, K, f.pasos, en, animo); if (this.nado > 0) nadar(P, K, -y, this.nada, reloj, this.nado); if (this.tumba) acostar(P, K, this.tumba, reloj, j.duerme || j.fin ? suave(this.tumba, 0.7, 1) : 0); this.pestanear(P, dt);
-    f.enlace.pasar(P, `${a?.que ?? ''}`, dt); this.respirar(dt, j, ve, vs, reloj); f.armar(dt, this.aire);
-    this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
-    for (const m of this.enLaMano.values()) m.visible = false; if (this.lleva) this.ponerEnMano(this.lleva, f);
+    this.manos = []; let clave = cama ? a!.que : ''; const g = trabaja ? this.gesto(j, a!, k, en, reloj) : null; if (g) { this.manos = trabajar(P, K, f.pasos, en, g); clave = `${a!.que}:${a!.zona ?? ''}:${a!.id ?? ''}:${this.plantado}:${g.pieza ? g.pieza.fin.elements[13] < 0.62 : a!.cosa}`; } this.avisarGolpe(j, a, k, g, en);
+    f.enlace.pasar(P, clave, dt, clave.startsWith('construir') || clave.startsWith('fabricar') || clave.startsWith('beber') ? 0.42 : 0.32); this.respirar(dt, j, ve, vs, reloj); f.armar(dt, this.aire);
+    this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
+    for (const m of this.enLaMano.values()) m.visible = false; if (this.lleva) this.ponerEnMano({ que: this.lleva, mano: 0 }, f); for (const m of this.manos) this.ponerEnMano(m, f);
   }
   /** El pedazo de pantalla donde está, de 0 a 1, con lugar para los brazos y el pelo. */
   caja(c: THREE.OrthographicCamera): THREE.Vector4 { V.copy(this.lugar).setY(this.lugar.y + 0.9).project(c); const h = 3.2 / (c.top - c.bottom), w = 3.2 / (c.right - c.left); return this.enPantalla.set(V.x / 2 + 0.5 - w / 2, V.y / 2 + 0.5 - h / 2, V.x / 2 + 0.5 + w / 2, V.y / 2 + 0.5 + h / 2); } private enPantalla = new THREE.Vector4();
-  private tieneEnMano(j: Juego, a: Accion | null): string | null { const q = j.enMano; return q && !this.tumba && this.nado < 0.3 && (!a || ['golpe', 'comer', 'lena'].includes(a.que) || (a.que === 'juntar' && !!material(q).herramienta)) ? q : null; }
+  private tieneEnMano(j: Juego, a: Accion | null): string | null { const q = j.enMano; return q && !this.tumba && this.nado < 0.3 && (!a || (['juntar', 'agarrar'].includes(a.que) && !!material(q).herramienta)) ? q : null; }
   /** Lo que lleva va en el hueco de la mano, con el mango cruzado como se agarra de verdad. */
-  private ponerEnMano(que: string, f: Figura) {
-    const m = this.llevar(que), n = f.K.nudos.manoD, c = f.K.dentro({ p: n.p, q: n.q, codo: V, cierra: 1 }, 0, new THREE.Vector3()), hacha = m.geometry === HACHA, k = hacha ? 1.15 : que === 'ramas' ? 0.75 : 0.6;
-    m.matrix.makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)); if (!hacha) m.matrix.multiply(M.makeRotationZ(Math.PI / 2)); m.matrix.scale(new THREE.Vector3(k, k, k)).multiply(M.makeTranslation(0, hacha ? -0.1 : 0, 0)); M.makeRotationFromQuaternion(n.q).setPosition(c); m.matrix.premultiply(M).premultiply(M.compose(f.en.o, f.en.giro, UNO)); m.visible = true;
+  private ponerEnMano(x: EnMano, f: Figura) {
+    const m = this.llevar(x.que), n = f.K.nudos[x.mano ? 'manoI' : 'manoD'], c = f.K.dentro({ p: n.p, q: n.q, codo: V, cierra: 1 }, x.mano, new THREE.Vector3()), hacha = m.geometry === HACHA, k = x.k ?? 1, tam = hacha ? ESCALA_HACHA * k : (x.que === 'ramas' ? 0.75 : 0.6) * k, p = x.p ?? V.set(0, hacha ? -0.11 : 0, 0);
+    m.matrix.makeRotationFromQuaternion(x.q ?? CRUZADO).multiply(M.makeTranslation(p.x, p.y, p.z)); if (!hacha) m.matrix.multiply(M.makeRotationZ(Math.PI / 2)); m.matrix.scale(ESCALA.setScalar(tam)); M.makeRotationFromQuaternion(n.q).setPosition(c); m.matrix.premultiply(M).premultiply(M.compose(f.en.o, f.en.giro, UNO)); m.visible = true;
+  }
+  /** Lo que hay que saber del trabajo para ponerle las manos: dónde queda lo que toca, y qué tamaño tiene. */
+  private gesto(j: Juego, a: Accion, k: number, en: Lugar, reloj: number): Gesto {
+    const p = en.adentro(new THREE.Vector3(a.este, this.altura(a.este, a.sur), a.sur)), g: Gesto = { que: a.que, cosa: a.cosa, k, dura: a.total / TICKS, punto: p, alto: 0, ancho: 0, ocupa: !!this.lleva, quieto: this.plantado, lleva: a.lleva ? [a.lleva] : [], pieza: null, reloj };
+    if (this.pieza) { const x = this.pieza, i = new THREE.Matrix4().compose(en.o, en.giro, UNO).invert(); g.pieza = { ...x, m: i.clone().multiply(x.m), fin: i.multiply(x.fin) }; }
+    const acercar = (d: number) => { const l = Math.hypot(p.x, p.z) || 1, q = Math.max(0.3, l - d) / l; p.x *= q; p.z *= q; };
+    if ((a.que === 'juntar' || a.que === 'golpe') && a.id !== undefined) {
+      const clave = `${a.cosa}:${a.zona}:${a.id}`; if (clave !== this.buscada.clave) { const [x, y] = a.zona!.split(',').map(Number); this.buscada = { clave, cosa: j.mundo.zona(x, y)[a.cosa as 'arboles'].find((q) => q.id === a.id) }; } const c = this.buscada.cosa, t = c?.escala ?? 1;
+      if (a.que === 'golpe') { const arbol = a.cosa === 'arboles'; g.ancho = arbol ? (c?.radio ?? 0.2) * 0.92 : 0.07; p.y += arbol ? 0.72 : 0.24; }
+      else if (a.cosa === 'arbustos') { acercar(mundo.arbusto.copa * t * 0.62); p.y += 0.62 * t; g.ancho = 0.3; } else if (a.cosa === 'juncos') { acercar(0.08); p.y += 0.42; g.ancho = 0.2; } else if (a.cosa === 'piedras') { acercar((c?.radio ?? 0) * 0.95); p.y += Math.min(0.3, 0.16 * t); } else p.y += 0.06;
+    } else if (a.que === 'agarrar') p.y += 0.12; else if (a.que === 'comer') g.lleva = [a.cosa!]; else if (a.que === 'lena') g.lleva = [a.cosa!]; else if (a.que === 'fabricar') g.lleva = Object.keys(receta(a.cosa!).costo);
+    else if (a.que === 'beber') { const x = a.este - en.o.x, z = a.sur - en.o.z, l = Math.hypot(x, z) || 1; let d = 0.38; while (d < Math.min(1.1, l) && this.altura(en.o.x + (x / l) * d, en.o.z + (z / l) * d) > -0.05) d += 0.04; en.adentro(p.set(en.o.x + (x / l) * d, 0, en.o.z + (z / l) * d)); p.x = 0; }
+    return g;
+  }
+  /** El instante en que el filo toca, y ahí saltan las astillas; o en que las manos entran al agua. */
+  private avisarGolpe(j: Juego, a: Accion | null, k: number, g: Gesto | null, en: Lugar) {
+    this.hachazo = null; if (g && a!.que === 'beber' && ((this.antesK < 0.3 && k >= 0.3) || (this.antesK < 0.44 && k >= 0.44 && k < 0.6))) { const q = en.afuera(V.copy(g.punto)); this.enAgua.golpes.push({ x: q.x, z: q.z, fuerza: 0.1 }); } const pega = g && a!.que === 'golpe' && g.ancho > 0 && this.antesK < GOLPE && k >= GOLPE && k < GOLPE + 0.2; this.antesK = g ? k : 0; if (!pega) return;
+    const p = en.afuera(V.copy(g.punto).add(V2.set(-0.82 * g.ancho, 0, -0.57 * g.ancho))), m = j.persona.mira; this.hachazo = { este: p.x, alto: p.y, sur: p.z, ve: -Math.sin(m) - Math.cos(m) * 0.8, vs: -Math.cos(m) + Math.sin(m) * 0.8, cosa: a!.cosa!, zona: a!.zona!, id: a!.id! };
   }
   /** Parpadea cada tanto. */ private proximo = 2; private ojo = 0;
   private pestanear(P: Postura, dt: number) { this.proximo -= dt; if (this.proximo < 0) { this.ojo = 0.16; this.proximo = 1.8 + Math.random() * 4; } this.ojo = Math.max(0, this.ojo - dt); P.parpado = Math.max(P.parpado, Math.sin((Math.PI * this.ojo) / 0.16)); }
@@ -121,10 +149,12 @@ export class Personaje {
     A.hondo = Math.max(0, -y); A.nado = this.nado; A.ve = ve; A.vs = vs;
   }
   /** Queda mojado hasta donde llegó el agua y gotea un rato. Cuánto le queda lo dice la partida: se seca de a poco, y al lado del fuego enseguida. */
-  private mojar(dt: number, hondo: number, queda: number) {
+  private mojar(dt: number, hondo: number, queda: number, piel: Piel) {
     const m = this.mojado, llega = this.nado > 0.5 ? 2.4 : hondo > 0.03 ? hondo + 0.06 : 0; m.afuera = hondo > 0.03 ? 0 : m.afuera + dt;
     if (llega >= m.alto || queda <= 0) { m.alto = llega; m.queda = llega ? Math.max(0.5, queda) : 0; } else m.queda = Math.min(1, queda * 1.3);
     this.enAgua.moja = m.queda > 0 ? Math.min(1, 0.3 + m.alto * 0.7) * Math.exp(-m.afuera / 5) : 0; U.uMojado.value.set(this.lugar.y, m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uMoja.value.set(m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uSucio.value.x = this.enAgua.suda;
+    // El barro y el polvo cambian de a saltos en la simulación, y acá de a poco.
+    const s = piel, u = ESTADO.uSucio.value; u.y = va(u.y, s.barro, dt, 1.5); u.z = va(u.z, s.polvo, dt, 1.5); u.w = va(u.w, s.hasta, dt, 1.5); SOL.value.forEach((v, i) => v.set(s.rojo[i], s.bronce[i], s.pela[i]));
   }
   /** Los dos cuerpos, uno al lado del otro, para elegir. */
   mostrar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt = 0.016) {

@@ -49,6 +49,8 @@ export class Pasos {
     for (let i = 1; i <= n; i++) { const k = i / n; this.parte(h, mezcla(e0, e, k), mezcla(s0, s, k), ve, vs, m0 + dm * k, agua); }
     this.antes.set(e, s); this.mira = mira;
   }
+  /** Dónde quedaría un pie plantado para trabajar: corrido hacia la izquierda y hacia adelante de donde está parado, abierto y con el talón levantado. Mover el talón no mueve la punta. */
+  plantar(p: Pie, x: number, z: number, mira: number, abre: number, talon: number, tobillo: THREE.Vector3, giro: THREE.Quaternion) { const h = p.huella.punto, c = Math.cos(mira), s = Math.sin(mira); this.pisar(this.prueba, h.x + c * x + s * z, h.z - s * x + c * z, p.huella.rumbo + abre); apoyar(this.m, this.prueba, talon, tobillo, giro); }
   /** Aparece quieto, con los dos pies debajo. */
   private parar(e: number, s: number, mira: number) {
     this.antes.set(e, s); this.mira = mira; this.vel.set(0, 0); this.rapidez = this.peso = this.tijera = 0; this.dir.set(Math.sin(mira), Math.cos(mira)); this.frente = 1; this.costado = 0;

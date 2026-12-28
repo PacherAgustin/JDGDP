@@ -1,0 +1,27 @@
+{
+  "nota": "La piel descubierta. 'zonas': hacia dónde mira cada parte estando de pie (a la izquierda, arriba, adelante), qué parte del cuerpo es y a qué altura está. Una prenda (S3) tapará las suyas.",
+  "zonas": [
+    { "clave": "cara", "mira": [0, 0.25, 0.97], "parte": 0.05, "alto": 1.6 },
+    { "clave": "nuca", "mira": [0, 0.3, -0.95], "parte": 0.04, "alto": 1.5 },
+    { "clave": "hombros", "mira": [0, 1, 0], "parte": 0.09, "alto": 1.42 },
+    { "clave": "pecho", "mira": [0, 0.15, 0.99], "parte": 0.14, "alto": 1.2 },
+    { "clave": "espalda", "mira": [0, 0.15, -0.99], "parte": 0.16, "alto": 1.2 },
+    { "clave": "brazo derecho", "mira": [-0.92, 0.4, 0], "parte": 0.09, "alto": 1.1 },
+    { "clave": "brazo izquierdo", "mira": [0.92, 0.4, 0], "parte": 0.09, "alto": 1.1 },
+    { "clave": "piernas adelante", "mira": [0, 0.2, 0.98], "parte": 0.15, "alto": 0.5 },
+    { "clave": "piernas atrás", "mira": [0, 0.05, -1], "parte": 0.15, "alto": 0.5 },
+    { "clave": "empeines", "mira": [0, 0.93, 0.37], "parte": 0.04, "alto": 0.06 }
+  ],
+  "notaPostura": "Cuánto se inclina el cuerpo hacia adelante, en radianes: al trabajar, la espalda queda al sol; acostado boca arriba, el pecho.",
+  "postura": { "trabaja": 0.75, "nada": 1.4, "acostado": -1.5 },
+  "notaSol": "Todo por hora de juego. 'fuerza': cuánta dosis da el sol más alto del verano, de frente. 'poder': cuánto más débil es cuanto más bajo está. 'cielo': qué parte llega igual por el cielo abierto. 'sombra', 'techo' y 'agua': qué parte pasa. 'aguanta': cuánta dosis soporta la piel antes de quemarse, y 'olvida', cuánta se le va. 'protege': cuántas veces más aguanta la piel bronceada del todo.",
+  "sol": { "fuerza": 0.8, "poder": 2.4, "cielo": 0.22, "sombra": 0.16, "techo": 0.03, "agua": 0.55, "aguanta": 1, "olvida": 0.09, "protege": 4 },
+  "notaBronce": "'gana': cuánto broncea cada dosis; 'pierde', por hora.",
+  "bronce": { "gana": 0.11, "pierde": 0.0035, "deja": 0.22 },
+  "notaQuema": "La quemadura no se ve enseguida: 'aparece' es qué parte sale a la vista por hora. 'cura' es lo que baja por hora, y se le suma lo de la sombra, el descanso y el agua. 'pela' es cuánto se descama al curarse de una fuerte.",
+  "quema": { "pega": 0.6, "aparece": 0.24, "cura": 0.02, "aSombra": 0.012, "descansa": 0.014, "mojada": 0.03, "pela": 1.6, "pelaDesde": 0.3, "alisa": 0.03 },
+  "notaSiente": "Lo que hace en el cuerpo una quemadura en toda la piel: grados de más, agua de más por hora, y cuánta salud saca la que pasa de 'grave', sin bajarla nunca de 'piso'.",
+  "siente": { "grados": 6, "agua": 1.4, "descanso": 0.5, "sinCurar": 0.35, "grave": 0.55, "dano": 3, "piso": 35, "avisa": 0.85 },
+  "notaSucio": "'porMetro' es lo que junta de polvo caminando y 'porBarro', lo que se embarra por metro en la orilla mojada, hasta 'altoBarro' metros. 'trabajo' es lo que ensucia terminar cada cosa. 'lava' es lo que limpia el agua por segundo.",
+  "sucio": { "porMetro": 0.00022, "porBarro": 0.05, "subeBarro": 0.022, "altoBarro": 0.42, "orilla": 1.5, "cae": 0.07, "lava": 0.3, "duermeAfuera": 0.12, "trabajo": { "cavar": 0.07, "construir": 0.008, "golpe": 0.004, "juntar": 0.004, "fabricar": 0.02, "desarmar": 0.03, "lena": 0.006, "agarrar": 0.003 } }
+}

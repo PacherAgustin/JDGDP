@@ -1,7 +1,7 @@
 {
   "nota": "Todo va de 0 a 100 y cambia por hora de juego (un minuto real). Se empieza a avisar en 'aviso' y es grave desde 'grave'.",
   "aviso": 35, "grave": 15,
-  "comida": { "dano": 2 }, "agua": { "dano": 4, "trago": 14, "segundosTrago": 0.9 }, "energia": { "dano": 1, "sinCorrer": 12, "alFuego": 2, "enRefugio": 4, "enElSuelo": 8, "despierto": 92 },
+  "comida": { "dano": 2 }, "agua": { "dano": 4, "trago": 14, "segundosTrago": 1.1 }, "energia": { "dano": 1, "sinCorrer": 12, "alFuego": 2, "enRefugio": 4, "enElSuelo": 8, "despierto": 92 },
   "notaEsfuerzo": "En veces lo que se gasta quieto. Las acciones usan su propio número y las que no figuran, 'manos'. 'carga', 'maleza', 'agua' y 'subida' multiplican al caminar.",
   "esfuerzo": { "durmiendo": 0.75, "quieto": 1, "despacio": 1.5, "caminar": 2.1, "correr": 5, "nadar": [3, 4.2, 5.5], "carga": 0.5, "maleza": 0.4, "agua": 0.6, "subida": 2.5, "subidaMaxima": 0.7, "manos": 1.6, "acciones": { "beber": 1.1, "comer": 1.1, "acostarse": 1, "levantarse": 1, "fabricar": 1.5, "construir": 2.2, "desarmar": 2.4, "golpe": 4.2 } },
   "notaGasto": "Por hora de juego. 'comida' y las '...PorEsfuerzo' se multiplican por el esfuerzo. 'acomoda': segundos que tarda el cuerpo en notar que se empezó o se dejó de hacer fuerza.",
@@ -18,10 +18,13 @@
   "freno": { "desde": 25, "minimo": 0.7, "sinEnergia": 0.75 },
   "peso": { "libre": 16, "pleno": 34, "minimo": 0.6 },
   "mochila": 7,
-  "comer": 0.7,
+  "comer": 1,
   "alcance": 1.35,
+  "notaAcercarse": "Antes de usar las manos da los pasos que hagan falta, a 'velocidad' y nunca más de 'tarda' segundos. Lo demás son los metros a los que se para: de algo en el suelo, del borde de una piedra o un arbusto, del agua, del fuego y del lugar de una obra. 'agarra': en qué momento del gesto ya lo tiene en la mano, de 0 a 1.",
+  "acercarse": { "velocidad": 2.3, "tarda": 3, "suelo": 0.48, "piedra": 0.32, "arbusto": 0.12, "agua": 0.62, "fuego": 0.86, "obra": 0.1 },
+  "agarra": 0.45,
   "alMorir": { "salud": 60, "comida": 55, "agua": 55, "energia": 60, "calor": 80 },
-  "hacha": { "segundos": 0.75, "pega": 0.55, "alcance": 1.15, "abre": 0.9, "sinAire": 1.7 },
+  "hacha": { "segundos": 1.1, "pega": 0.55, "alcance": 1.15, "abre": 0.9, "sinAire": 1.5, "lejos": 0.78, "acomoda": 1.3 },
   "modos": [
     { "clave": "normal", "nombre": "Normal", "detalle": "Si morís, despertás en tu refugio. Lo que llevabas queda donde caíste." },
     { "clave": "permanente", "nombre": "Muerte permanente", "detalle": "Una sola vida. Al morir, la partida se termina." }
