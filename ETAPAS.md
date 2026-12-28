@@ -3,7 +3,7 @@
 ## Estado actual
 
 - Etapa 0: terminada. La página se vio en el iPhone.
-- **Etapa 1: programada y probada en la computadora. Falta publicarla y jugar una partida completa en el iPhone.**
+- **Etapa 1: publicada en el enlace. Falta jugar una partida completa en el iPhone y pegar el registro en el chat.**
 - Después sigue la puerta 1. No empezar la etapa 2 sin aprobarla.
 
 ## Lista de etapas
@@ -11,7 +11,7 @@
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
-| 1 | Prototipo con botones, sin 3D | Programado; falta probarlo en el iPhone |
+| 1 | Prototipo con botones, sin 3D | Publicado; falta probarlo en el iPhone |
 | **PUERTA 1** | **Prueba personal** | Pendiente |
 | 2 | Simulación: grilla, ticks, guardado, 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
 | 3 | Pradera 3D con cámara fija y colocación táctil. Botón interno que gira la cámara 90° | Pendiente |
