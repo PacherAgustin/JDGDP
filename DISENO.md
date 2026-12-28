@@ -110,7 +110,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] El sol sigue un recorrido real según la hora y la estación, y las sombras se mueven con él. Las estaciones cambian el paisaje de a poco.
 - [C] Plantas, animales y objetos se basan en especies y cosas reales.
 - [C] Se ve solo lo que el personaje puede llegar a ver: lo que está detrás de una puerta o una pared se ve vacío o como una sombra muy oscura. Desde la S4, con la casa.
-- [H] Cuando algo tapa al personaje, se lo ve igual, con su silueta.
+- [C] Cuando un árbol tapa al personaje, se abre alrededor de él con un punteado. En el bosque se abre un claro más grande: se van las hojas y las ramas altas y quedan los troncos y sus sombras, para ver qué hay en el suelo. Vale también para los muros y techos cuando existan. Mientras se abre, se ve su silueta.
+- [C] Los pies no patinan: cada uno se apoya en un punto del suelo y queda ahí hasta despegar, siguiendo la pendiente.
 
 ## 11. Controles y pantalla
 

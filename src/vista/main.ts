@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './estilo.css';
+import { Despeje, type Tapado } from './despeje';
 import { Juego, type Sexo } from '../sim/juego';
 import { type Mundo, zonaDe } from '../sim/mundo';
 import { mezclaDe, TICKS, TICKS_HORA } from '../sim/reloj';
@@ -52,7 +53,7 @@ async function empezar() {
   const campo = new Campo(), terreno = new Terreno(r), agua = new Agua(r), plantas = new Plantas(r), piedras = new Piedras(r), brotes = new Brotes(r), zonas = new Zonas(mundo, campo, terreno, agua, plantas, piedras, brotes), pasto = crearPasto(campo, zonas.lista);
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
-  const personaje = new Personaje(altura, r), cam = new Camara(altura);
+  const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => mundo.duros(e, s, radio, hacer) }, r), cam = new Camara(altura);
   escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, personaje.grupo, personaje.siluetas);
   let preparando = false, elegida = false;
   const apagado = new Set<string>(); // solo al medir por partes
@@ -157,8 +158,11 @@ async function empezar() {
   /** Hasta dónde llega la vista, en metros, contando lo que asoma por abajo de los árboles altos. */
   const alcance = () => { const v = cam.vista(); return Math.hypot(v.ancho, v.fondo) + 4; };
   const cuantasBayas = () => { const m = amb.forzada === null ? mezclaDe(j.tick) : { de: amb.forzada, a: amb.forzada, k: 1 }; return (m.de === INVIERNO ? 0 : 1 - m.k) + (m.a === INVIERNO ? 0 : m.k); };
+  /** Lo que tapa al personaje se borra. Al medir o al elegir personaje no hay nadie a quien destapar. */
+  const despeje = new Despeje(), tapado: Tapado = { delante: 0, encima: 0, cerca: 0 }, nadaTapa: Tapado = { delante: 0, encima: 0, cerca: 0 };
+  const despejar = (dt: number) => { const si = elegida && cam.activa; if (si && cuadro % 3 === 0) plantas.tapan(personaje.lugar, U.uOjo.value, tapado); despeje.actualizar(dt, si ? tapado : nadaTapa, cam.distancia); despeje.poner(personaje.lugar, cam.centro.x, cam.centro.z); };
   const elegir = (zonasNuevas: boolean) => { plantas.elegir(cam.cam, cam.distancia); brotes.elegir(cam.cam, cam.distancia, cuantasBayas()); piedras.elegir(cam.centro, alcance() + cam.distancia * 0.3, zonasNuevas); pasto.elegir(cam.cam, cam.distancia); };
-  const reflejo = () => { mostrar('reflejo'); agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja)); mostrar('todo'); };
+  const reflejo = () => { mostrar('reflejo'); Despeje.entero(() => agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja))); mostrar('todo'); };
   const dibujar = (ahora: number) => {
     requestAnimationFrame(dibujar);
     const ms = ahora - previo, dt = Math.min(0.1, ms / 1000); previo = ahora; cuadro++;
@@ -172,7 +176,7 @@ async function empezar() {
     controles.actualizar(ms);
     if (elegida) personaje.dibujar(j.persona, resto, dt, reloj, j.apunta !== null); else personaje.mostrar(parejas(), cam.giro, reloj);
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); personaje.sombrear(amb.directa);
-    const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar();
+    const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt);
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
     const tz = zonas.trabajar(cam.centro.x, cam.centro.z, dt ? (cam.centro.x - xx) / dt : 0, dt ? (cam.centro.z - zz) / dt : 0, alcance(), ms > 24), pastoNuevo = tz.ms < 1 && pasto.trabajar(cam.distancia); if (tz.cambio) sombraVieja = true;
     const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.distancia.toFixed(2)},${cam.giro.toFixed(3)}`, movio = clave !== antes, b = Math.round(cuantasBayas() * 14); antes = clave;
@@ -208,7 +212,7 @@ async function empezar() {
   else { document.body.classList.add('eligiendo'); pedir('elegir').hidden = false; cam.distancia = 8.5; for (const b of document.querySelectorAll<HTMLElement>('[data-sexo]')) b.onclick = () => arrancar(b.dataset.sexo as Sexo); }
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); if (vuelve.aviso) controles.avisar(vuelve.aviso, 4000); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
+  Object.assign(window, { prueba: { despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });

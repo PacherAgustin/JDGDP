@@ -7,6 +7,7 @@ import type { Recursos } from './recursos';
 import { HOJAS, RUIDO, U } from './ambiente';
 import { ABSORBE } from './olas';
 import { materialesDeMata, materialFrutos, mataDe, racimosDe } from './bayas';
+import { recortar, type Tapado } from './despeje';
 import { conPie } from './pies';
 import { BAYAS, JUNCO } from './piezas';
 
@@ -19,7 +20,7 @@ function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE
   const mat = soloSombra ? new THREE.MeshDepthMaterial({ ...base, depthPacking: THREE.RGBADepthPacking, map: r.tex.hojas }) : new THREE.MeshLambertMaterial({ ...base, map: r.tex.hojas });
   mat.vertexColors = true;
   const otono = especie !== 'pino';
-  mat.customProgramCacheKey = () => `hojas${soloSombra}${otono}`;
+  mat.customProgramCacheKey = () => `hojas${soloSombra}${otono}${especie === 'arbusto'}`;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, HOJAS[especie]);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -52,13 +53,14 @@ function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE
         reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * 0.09 * (1.0 + vPlanta.x);
       #endif`);
   };
+  if (!soloSombra && especie !== 'arbusto') recortar(mat, 'hojas');
   return mat;
 }
 const TRONCOS: Record<string, string> = { roble: '#b8a88e', fresno: '#b5ab98', alamo: '#efebe0', pino: '#b08a68', arbusto: '#a08a70' };
 function materialTronco(especie: string, r: Recursos): THREE.Material {
   const mat = new THREE.MeshStandardMaterial({ map: r.tex.corteza, normalMap: r.tex.corteza_n, roughness: 0.95, vertexColors: true });
   const u = { uTronco: { value: new THREE.Color(TRONCOS[especie]) }, uClaro: { value: especie === 'alamo' ? 0.75 : 0.25 } };
-  mat.customProgramCacheKey = () => 'tronco';
+  mat.customProgramCacheKey = () => `tronco${especie === 'arbusto'}`;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTiempo;').replace('#include <begin_vertex>', `#include <begin_vertex>\n${VIENTO}`);
@@ -69,6 +71,7 @@ function materialTronco(especie: string, r: Recursos): THREE.Material {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92), uNieve*smoothstep(0.3, 0.7, inverseTransformDirection(normal, viewMatrix).y)*0.85);`);
   };
+  if (especie !== 'arbusto') recortar(mat, 'tronco');
   return mat;
 }
 function materialPiedra(nombre: string, r: Recursos, musgo: number): THREE.Material {
@@ -150,6 +153,7 @@ function hojasFinas(especie: string, r: Recursos, soloSombra: boolean): THREE.Ma
         reflectedLight.directDiffuse += mix(uHoja*vec3(0.46,0.60,0.10), diffuseColor.rgb*1.5, 0.5)*detalle*directLight.color*RECIPROCAL_PI*(0.10 + 0.55*atras + 0.65*contra)*smoothstep(0.55, 1.0, fuera)*(1.0 - uNieve*0.6);
       #endif`);
   };
+  if (!soloSombra) recortar(mat, 'hojas');
   return mat;
 }
 function troncoFino(especie: string, r: Recursos): THREE.Material {
@@ -173,6 +177,7 @@ function troncoFino(especie: string, r: Recursos): THREE.Material {
       if (suelta) normal = nonPerturbedNormal; else { vec3 fina = texture2D(normalMap, vNormalMapUv*2.7 + 0.31).xyz*2.0 - 1.0; normal = normalize(normal + (tbn*vec3(fina.xy*0.8, 0.0))); }
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92), uNieve*smoothstep(0.3, 0.7, inverseTransformDirection(normal, viewMatrix).y)*0.85);`);
   };
+  recortar(mat, 'tronco');
   return mat;
 }
 /** Cada ramita del modelo pasa a ser dos racimos más chicos, girados y corridos. No hace falta bajar otro modelo: se arma en el teléfono. */
@@ -357,6 +362,22 @@ export class Plantas {
         if (pelado && q === 2 && n && l.length > 1) { const t = g.niveles[1][0]; if (!t.count) { t.count = this.juntar(g, t.instanceMatrix, false, undefined, alto === bajo ? undefined : (i) => nivelA(corre(i), cortes) >= 1); t.visible = t.count > 0; } l[0].count = 0; l[0].visible = false; }
       });
     }
+  }
+  /** Qué copas se interponen entre un cuerpo y la cámara. "ojo" es la dirección hacia la cámara. Cada copa se toma como una bola, un poco más chica que la que la encierra. */
+  tapan(p: THREE.Vector3, ojo: THREE.Vector3, t: Tapado): Tapado {
+    t.delante = t.encima = t.cerca = 0; const bx = ojo.x / ojo.y, bz = ojo.z / ojo.y, y = p.y + 1.1;
+    for (const g of this.grupos) {
+      if (g.especie === 'arbusto') continue; const pelado = this.pelado(g);
+      for (const c of g.trozos) {
+        if (Math.hypot(c.bola.center.x - p.x, c.bola.center.z - p.z) > c.bola.radius + 24) continue; const e = c.esfera;
+        for (let i = 0; i < c.n * 4; i += 4) {
+          const x = e[i] - p.x, h = e[i + 1] - y, z = e[i + 2] - p.z, r = e[i + 3] * 0.72, va = x * ojo.x + h * ojo.y + z * ojo.z, lado = x * x + h * h + z * z - va * va;
+          if (va > 0.5 && lado < (r + 0.35) ** 2) t.delante++; if (pelado) continue;
+          if (x * x + z * z < (r * 0.95) ** 2) t.encima++; if (Math.hypot(x - bx * h, z - bz * h) < 9 + r * 0.5) t.cerca++;
+        }
+      }
+    }
+    return t;
   }
   /** Los que pueden dar sombra en lo que se ve: un poco más que los visibles, y con menos detalle. */
   elegirSombras(caja: THREE.Matrix4, llega: (x: number, z: number, radio: number) => boolean) { this.elegirPara(caja, (g) => g.sombra, false, llega); }

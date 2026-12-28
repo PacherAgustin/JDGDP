@@ -25,6 +25,7 @@ export const U = {
   /** En 1, el río detallado: ver `olas.ts`. */ uRio: { value: 0 },
   uTiempo: { value: 0 }, uOjo: { value: new THREE.Vector3(0, 1, 0) }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
   uPasto: { value: new THREE.Color() }, uPastoSeco: { value: new THREE.Color() },
+  /** Lo que se borra para ver al personaje: ver `despeje.ts`. */ uPara: { value: new THREE.Vector3() }, uCorte: { value: new THREE.Vector4(0, 0, 1, 0) }, uClaroBosque: { value: new THREE.Vector2() },
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },
   uCielo: { value: new THREE.Color() }, uBruma: { value: new THREE.Color() }, uSol: { value: new THREE.Color() },
   uDirSol: { value: new THREE.Vector3(-0.95, 1.05, 0.18).normalize() },

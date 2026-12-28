@@ -3,7 +3,7 @@
 ## Estado actual
 
 - **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
-- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. Se probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto: están hechos (ver `PEDIDOS.md`) y falta que diga si ahora da gusto moverse.
+- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. Se probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto, después que los árboles se abran para ver al personaje y que los pies no patinen: están hechos (ver `PEDIDOS.md`) y falta que diga si ahora da gusto moverse.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
@@ -63,6 +63,8 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Al ir lejos y volver, el lugar se ve igual. Al cerrar y abrir, se sigue en el mismo lugar.
 - Caminata de 8,9 km en el navegador: 1563 zonas nuevas, ninguna llegó tarde y la memoria no creció.
 - Ocho partidas automáticas de 15 minutos: entre 4,9 y 5,9 km cada una, y nunca más de 13 segundos trabado contra algo, caminando a ciegas.
+- El pie apoyado no se corre: menos de 1 milímetro caminando o corriendo, y menos de 5 al pivotar en un giro en seco. Lo cuida `pruebas/pasos.test.ts`.
+- Los árboles que se abren cuestan algo más de dibujar en el bosque (entre 10 y 20 % acá). Hay que mirarlo en el iPhone, donde el bosque cerrado ya era lo más lento.
 - Joysticks, dos dedos, opciones, "Medir", registro y los cinco niveles de gráficos, con toques simulados.
 
 ### Qué no se pudo comprobar
@@ -95,7 +97,7 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 |---|---|
 | Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, choques, órdenes por tick), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
-| Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `personaje.ts`, `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
+| Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `personaje.ts`, `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
 | Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
 | Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación. También `src/sim/frio.ts`, `src/vista/piezas-finas.ts` y los íconos de hambre, frío, salud y fuego, para la S1b |
 

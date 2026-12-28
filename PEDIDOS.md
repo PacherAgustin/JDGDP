@@ -67,6 +67,16 @@ Después de probarla por primera vez en el iPhone (28/12/2026):
 - [x] El joystick derecho hace mirar con todo el cuerpo, y la vista se asoma menos y nunca pierde al personaje.
 - [x] Pasto más fino y suave en Alto y Ultra.
 
+> Sistema de oclusión y transparencia selectiva en primer plano para mantener siempre visible al personaje: detectar mediante raycast/spherecast entre la cámara y el personaje los objetos que bloquean la línea de visión (copas de árboles, follaje alto, muros, techos o estructuras), excluyendo el suelo y superficies transitables. Aplicar un shader de recorte con patrón de tramado (screen-door dither transparency) en un radio suave alrededor del personaje para que la geometría obstructora se desvanezca gradualmente sin cortar la escena ni generar overdraw costoso de transparencia real. Mantener activas las sombras proyectadas en el pase de sombras (shadow pass) aunque la geometría esté recortada visualmente, e interpolar suavemente la transición de entrada y salida junto con un leve desenfoque o silueta sutil del contorno cuando sea necesario, garantizando lectura inmediata del personaje y coherencia total con los gráficos del juego.
+>
+> Además, añadir un modo de despeje ampliado para zonas boscosas densas: cuando el jugador entre bajo la copa de uno o varios árboles, ampliar dinámicamente el radio de recorte (o desactivar por completo el renderizado de las hojas y ramas superiores de los árboles cercanos al jugador en el pase visual, dejando únicamente los troncos y sus sombras proyectadas en el suelo). Esto permite explorar y detectar claramente fauna, recursos, peligros u otros elementos ocultos incluso a distancia dentro del bosque, con transiciones suaves de aparición/desaparición al entrar y salir de la zona arbolada.
+
+- [x] Los árboles se abren para ver al personaje y lo que hay en el suelo del bosque, y las sombras quedan. Muros y techos se suman en la S4, cuando existan.
+
+> Sistema de locomoción física y realismo de pasos sin deslizamiento (zero foot-sliding) para el personaje: sincronizar con precisión la velocidad de desplazamiento del capsule/controlador con la cadencia real de la animación (root motion o velocity-matched stride). Implementar IK en pies y ajuste de zancada para que cada pie plante exactamente en el punto donde toca el suelo y permanezca fijo en esa posición del mundo durante su fase de apoyo, sin arrastrarse ni quedarse rígidamente anclado o bloqueado al terreno. Simular con fidelidad biomecánica la trayectoria completa de cada paso: transferencia de peso en la cadera, apoyo inicial en el talón, balanceo natural por la planta, despegue suave en la punta de los dedos y arco limpio de elevación al avanzar hacia la siguiente pisada, adaptando la altura y rotación del pie a pendientes, rocas o desniveles del terreno con transiciones fluidas al arrancar, girar y frenar.
+
+- [x] Pasos sin deslizar, con el pie apoyado en el terreno. Adelantado de la S2 porque es parte de que dé gusto moverse.
+
 ## Etapa S1b: sobrevivir
 
 > Para atacar, pegar, talar un árbol, picar piedra con algún pico, etc, tiene que ser con otro joystick (esta vez fijo) en la parte derecha de la pantalla. Para interactuar con cosas un botón con un icono que va cambiando según lo que se pueda hacer con la mano en ese momento, por ejemplo agarrar una piedra del suelo (un dibujo de una mano), abrir un cofre o un taller (un dibujo de otra cosa)
@@ -91,11 +101,15 @@ Después de probarla por primera vez en el iPhone (28/12/2026):
 ## Etapa S2: cuerpo y movimientos
 
 - [ ] **Cuerpo:** proporciones humanas reales, cara muy simple y limpia, piel y pelo que responden a la luz, y un esqueleto con codos, rodillas y pies. La ropa va en piezas sueltas sobre el cuerpo, que siempre tiene algo puesto.
-- [ ] **Movimientos** (caminar y correr con rodillas y codos ya están desde la S1a; falta el resto): arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno.
+- [ ] **Movimientos** (caminar y correr con rodillas y codos, y los pies apoyados en el terreno, ya están desde la S1a; falta el resto): pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar).
+- [ ] **Ropa que se mueve** (pedido el 28/12/2026):
+
+> Simulación ligera de telas modulares en 3D optimizada para altos FPS (sin simulación completa de tela de alta resolución): usar aproximación híbrida con vértice-shader (ondas direccionales, inercia por velocidad y ráfagas de viento) combinada con cadenas cortas de huesos/springs limitados en capas, faldones o cintas. Respetar los límites de distancia y cámara (desactivar o congelar simulación lejos, reducir iteraciones en planos medios y usar LODs), evitar colisiones de malla complejas contra todo el cuerpo (usar cápsulas o esferas simples de colisión y anclajes limpios), mantener la coherencia con las texturas PBR y la ropa generada en el juego, y amortiguar rebotes para evitar vibraciones o estiramientos.
+
 - [ ] **Gestos de construir detallados:** cavar, cargar piedras, martillar, subirse a poner el techo.
 - [ ] **Huellas:** pisadas según el suelo (barro, tierra, pasto aplastado, nieve), senderos que se forman donde más se pasa y que se borran con el tiempo. Con un límite de memoria.
 
-**Cómo entenderlo:** la tela, el pelo y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, no con una simulación física completa. Con un solo personaje hay más margen que antes para el detalle.
+**Cómo entenderlo:** en la S2 se hace con la ropa que ya lleva puesta (la falda es lo primero: hoy es rígida y solo se abre con la zancada); la ropa fabricada de la S3 usa lo mismo. La tela, el pelo y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, no con una simulación física completa. Con un solo personaje hay más margen que antes para el detalle.
 
 **Hay que decidir:** si el sendero marcado por el paso es solo un dibujo (recomendada) o si también se camina más rápido por ahí.
 
@@ -115,6 +129,7 @@ Después de probarla por primera vez en el iPhone (28/12/2026):
 - [ ] Pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles.
 - [ ] Empezar con un refugio de ramas y mejorarlo hasta tener una casa completa.
 - [ ] Cada pieza se ve poner; nada aparece de golpe.
+- [ ] Los muros y techos que tapan al personaje se abren igual que los árboles (`recortar`, en `src/vista/despeje.ts`; pedido textual en la S1a).
 - [ ] Ver solo lo que el personaje puede ver:
 
 > Más adelante también quiero hacer que el personaje vea solo lo que puede llegar a ver, si hay algo detrás de una puerta no se ve, sale como un vacío o una sombra muy oscura.
@@ -135,6 +150,12 @@ Después de probarla por primera vez en el iPhone (28/12/2026):
 El sol y sus colores ya están. Falta el clima.
 
 - [ ] Lluvia, tormenta y nieve que cambian lo que conviene hacer.
+- [ ] Follaje que vive el año entero (pedido el 28/12/2026):
+
+> Sistema dinámico de comportamiento estacional del follaje y hojas integrado con el ciclo anual del juego: variar de forma continua y sin cortes bruscos la densidad, el color (vía shader tint/rampas PBR), la humedad y la física de las hojas según la estación actual y sus transiciones. En primavera, brote progresivo con tonos verdes claros y frescos y mayor flexibilidad al viento; en verano, copas densas de verde profundo con leve translucidez (subsurface scattering) bajo el sol intenso; en otoño, transición gradual por especie hacia amarillos, ocres, naranjas y cobrizos, deshidratación progresiva y desprendimiento físico de hojas con partículas arrastradas por el viento que se acumulan en el suelo formando mantos temporales; en invierno, ramas desnudas en árboles caducifolios (manteniendo verdes oscuros con posible escarcha o nieve acumulada en coníferas y perennes). Optimizar las transiciones mediante parámetros globales de shader (sin duplicar mallas ni texturas por estación), sincronizar la acumulación de hojas caídas con la lluvia, viento y caché del terreno, y asegurar coherencia total con la iluminación solar dinámica.
+
+**Cómo entenderlo:** ya existe que las hojas cambien de color y caigan de a poco, que los pinos sigan verdes y que haya nieve, todo con números globales y sin duplicar nada. Falta: brote de primavera ramita por ramita y más flexible, color y fecha propios de cada especie, hojas que vuelan y se juntan en el suelo, y que lluvia y viento las mojen, las muevan y las borren. Va con el clima porque depende de la lluvia y del viento. El manto de hojas se calcula de la fecha, del clima y de los árboles de cada zona: no se guarda.
+
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia.
 - [ ] Heridas y cómo curarlas.

@@ -39,7 +39,7 @@ function materialSuelo(r: Recursos): THREE.Material {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSuelo; varying vec3 vMundo;
       uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca; 
-      uniform sampler2D uPies; uniform vec4 uPiesCaja; uniform float uRio, uTiempo, uZoom; uniform vec3 uOjo, uDirSol;
+      uniform sampler2D uPies; uniform vec4 uPiesCaja; uniform float uRio, uTiempo, uZoom; uniform vec3 uOjo, uDirSol; uniform vec4 uCorte; uniform vec2 uClaroBosque;
       float gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS}`)
       .replace('#include <map_fragment>', `
       // Bajo el agua no se ve el punto que está justo detrás, sino el que alcanza la luz doblada por las olas.
@@ -79,7 +79,9 @@ function materialSuelo(r: Recursos): THREE.Material {
       }
       gNieve = uNieve * smoothstep(0.5, 1.5, orilla + (n-0.5)*0.8) * smoothstep(0.08, 0.42, 0.62 - mb*0.2 + (n-0.5)*0.75 + (f-0.5)*0.35);
       col = mix(col, vec3(0.80,0.84,0.90)*(0.93+0.1*f), gNieve*0.95);
-      diffuseColor.rgb = col * mix(vec3(0.42,0.45,0.5), vec3(1.0), vSuelo.z) * (1.0 - 0.50*junto*junto);`)
+      // Donde se borraron las copas para ver al personaje (despeje.ts), el suelo se aclara: la sombra queda, pero se distingue lo que hay.
+      float abierto = uCorte.y*(1.0 - smoothstep(uCorte.z*0.6, uCorte.z, length(p - uClaroBosque)));
+      diffuseColor.rgb = col * (1.0 + 0.9*abierto*(1.0 - vSuelo.z)) * mix(vec3(0.42,0.45,0.5), vec3(1.0), mix(vSuelo.z, 1.0, abierto*0.8)) * (1.0 - 0.50*junto*junto);`)
       .replace('#include <normal_fragment_maps>', `
       vec3 na = texture2D(normalMap, gP*0.33).xyz*2.0-1.0, nb = texture2D(tGuijarrosN, gP*0.42).xyz*2.0-1.0;
       vec3 nm = mix(na, nb*vec3(1.5,1.5,1.0), gGuijarro); nm.xy *= 1.0-gNieve*0.75;
