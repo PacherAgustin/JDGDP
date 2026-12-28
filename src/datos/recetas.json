@@ -1,0 +1,3 @@
+[
+  { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "da": { "hacha": 1 }, "costo": { "ramas": 1, "piedra": 1, "fibras": 3 }, "segundos": 5, "detalle": "Una piedra atada a un palo. Tala árboles." }
+]

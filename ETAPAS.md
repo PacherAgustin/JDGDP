@@ -2,8 +2,10 @@
 
 ## Estado actual
 
-- **Etapa S1a terminada el 28/12/2026.** La persona dueña la probó varias veces en su iPhone, en Ultra, y dijo "está todo bien". Lo último que encontró, que los troncos caídos no se podían pasar por arriba, está corregido y publicado con su aprobación; no lo volvió a probar todavía.
-- **Sigue la S1b.** Empezarla recién cuando lo pida, en una sesión nueva.
+- **Etapa S1a terminada el 28/12/2026** y probada por la persona dueña en su iPhone.
+- **Etapa S1b programada el 28/12/2026. Falta que la persona dueña apruebe pasarla a `main` y la pruebe en su iPhone.**
+- **Sigue la PUERTA A.** No pasarla ni empezar la S2 hasta que juegue unos días y diga si quiere volver a jugar.
+- La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
@@ -11,7 +13,7 @@
 | Etapa | Contenido | Estado |
 |---|---|---|
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
-| S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua del río, hambre, sed y frío, hacha simple, fogata y refugio. Modo normal y modo muerte permanente | Pendiente |
+| S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha, falta probarla en el iPhone** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
 | S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Pendiente |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Árboles que caen y se cortan en el suelo | Pendiente |
@@ -76,19 +78,34 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - En su último registro de Ultra dio 47 a 49 cuadros por segundo jugando y 32 a 37 al medir. Con la mitad de los puntos no mejoró: ahí el freno no es la nitidez; puede ser la cantidad de triángulos o el teléfono caliente.
 - En su registro anterior de Ultra (40 a 42 cuadros por segundo) los tirones más largos, de 60 a 97 ms, fueron casi todos al mandar a dibujar y mientras medía. Sospecha sin confirmar: la subida de datos a la placa cuando llega una zona.
 
-### Para tener en cuenta en la S1b
-- Yendo siempre para el mismo lado, corriendo, se puede pasar más de 8 minutos sin ver el río. Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
-- Correr sin límite cruza una zona cada 5 segundos.
-
 ## Detalle de la etapa S1b
 
-- Se arranca sin nada: ni construcciones ni herramientas.
-- Ramas bajo los árboles, piedras sueltas, fibras y bayas se juntan a mano. Con eso, un hacha simple, una fogata y un refugio.
-- Hambre, sed y frío, que avisan con tiempo antes de hacer daño.
-- Al empezar se elige modo normal o muerte permanente.
-- Partidas automáticas de varios días para comprobar que se puede sobrevivir y que descuidarse tiene consecuencias.
+### Qué incluye
+- Mochila de 7 lugares, abajo. Se toca uno para tenerlo en la mano; se arrastra para cambiarlo de lugar o para dejarlo en el suelo.
+- Botón de la mano, que cambia de dibujo: juntar, agarrar, tomar agua, seguir una obra, echar leña, abrir, dormir, comer. Se puede dejar apretado.
+- Joystick derecho: con el hacha en la mano, tala; sin ella, asoma la vista.
+- Botón del martillo: hacer el hacha, la fogata, el refugio y el lugar para guardar, dormir en el suelo y desarmar.
+- Seis medidores siempre a la vista: salud, hambre, sed, frío, cansancio y envenenamiento.
+- Modo normal y muerte permanente, que se eligen al empezar.
 
-**Hay que decidir al empezar:** si lo que se pierde al morir en modo normal queda tirado en ese lugar y se puede ir a buscar, o desaparece.
+### Lo que se decidió
+- **Medidores:** anillos completos y muy chicos, cada uno con su dibujo y su color. Laten cuando algo anda mal.
+- **Al morir en modo normal,** lo que se llevaba queda tirado donde cayó, sin plazo, y una flecha lleva hasta ahí. Si muere otra vez, la flecha señala lo último.
+- **Agua:** se agregaron charcos y ojos de agua, sin marcas en la pantalla. La del río y la de los charcos envenena de a poco (pedido de la persona dueña).
+- **El ojo de agua es limpio.** Lo decidió quien programó, para que haya una forma de cuidarse: falta que la persona dueña lo confirme. El botón de la mano muestra una gota celeste si es limpia y una verde si envenena.
+- **Mojarse da frío:** nadar empapa; por el vado, solo las botas. El fuego seca.
+
+### Qué se comprobó acá
+- 73 pruebas automáticas. Las nuevas están en `pruebas/supervivencia.test.ts` y `pruebas/receta.test.ts`: las piezas que se ven son las que se pagan, en las diez formas de cada construcción.
+- Un jugador automático vive diez días en 7 de 8 mundos. En el otro muere envenenado, por tomar siempre del río. Quien no se cuida muere de sed el segundo día, unos 24 minutos después del primer aviso.
+- Desde donde se empieza, el agua limpia más cercana está a 105 metros en general y nunca a más de 225, en 40 mundos.
+- Joysticks, mochila, fabricar, construir, dormir y morir, con toques simulados y en cuatro tamaños de pantalla. Con capturas en bajo, alto y ultra.
+- Se dibuja entre 2 y 8 % más que en la S1a. En alto, la imagen tardó acá cerca de 10 % más.
+
+### Qué no se pudo comprobar
+- Cuánto rinde en el iPhone, sobre todo de noche con fuego, y si los medidores y la mochila tienen buen tamaño para el dedo.
+- Si es divertido, y si el hambre, la sed y el veneno aprietan mucho o poco. El jugador automático sabe dónde está todo; una persona tarda más.
+- Si se nota solo con mirar qué agua es la limpia.
 
 ## Puertas
 
@@ -101,10 +118,12 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 | Parte | Archivos |
 |---|---|
 | Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, choques, órdenes por tick), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
+| Sobrevivir, sin gráficos | `src/sim/juego.ts` (el cuerpo, las manos, dormir y morir), `cosas.ts` (materiales, recetas y mochila), `obras.ts` (construir pieza por pieza), `frio.ts`. Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
+| Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `personaje.ts`, `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
 | Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
-| Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación. También `src/sim/frio.ts`, `src/vista/piezas-finas.ts` y los íconos de hambre, frío, salud y fuego, para la S1b |
+| Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación |
 
 Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas guardadas: subir `GENERADOR` en `mundo.ts`. Lo cuida una prueba que compara dos zonas conocidas.
 

@@ -28,8 +28,10 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Se maneja con joystick y botones.
 - [C] Se elige hombre o mujer al empezar.
 - [C] Se mueve ágil: gira y arranca enseguida. [H] Camina a 3,8 metros por segundo y corre a 6,8.
-- [C] Puede correr. [H] El cansancio, desde la S1b, le pone límite.
-- [H] Necesidades: hambre, sed, frío y cansancio. Bajan de a poco, frenan al personaje y, en cero, le sacan salud.
+- [C] Puede correr. [H] El cansancio le pone límite.
+- [C] Necesidades: hambre, sed, frío y cansancio. [H] Bajan de a poco, frenan al personaje y, en cero, le sacan salud.
+- [C] El agua del río, de los charcos y de los lagos envenena. [H] Cada trago suma un poco y se va solo con las horas. Con mucho veneno se pierde salud. El agua de los ojos de agua, que brota de la tierra, es limpia.
+- [C] Nadar empapa y da frío hasta secarse; por el vado se mojan solo las botas. El fuego seca.
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
 - [H] Lleva una mochila con lugar limitado. Con mucho peso camina más lento.
 - [C] Cuerpo de proporciones reales, cara simple, codos, rodillas y pies, y ropa hecha de piezas sueltas que se ven puestas. Siempre tiene algo puesto.
@@ -37,7 +39,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 4. Salud, muerte y modos
 
 - [C] Al empezar una partida se elige:
-  - **Modo normal:** al morir, el personaje despierta en su refugio y pierde lo que llevaba encima. Lo construido queda.
+  - **Modo normal:** al morir, el personaje despierta en su refugio. Lo que llevaba queda tirado donde cayó, sin plazo, y una flecha lleva hasta ahí. Lo construido queda.
   - **Muerte permanente:** al morir se termina la partida. Se ve un resumen de cuánto duró, qué pasó y por qué.
 - [H] En modo normal, sin refugio, despierta donde empezó.
 - [H] Todo peligro de muerte avisa con tiempo para reaccionar, y ninguna muerte es por azar.
@@ -99,7 +101,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Comida: bayas y pesca primero; después caza y carne; más adelante cultivos y animales de granja.
 - [H] Con frío, la comida dura más.
 - [H] Los arbustos no dan en invierno y el río da menos pescado: hay que juntar antes.
-- [H] El agua se toma del río. Hervirla o llevarla se decide más adelante.
+- [C] Lejos del río hay charcos y ojos de agua, sin marcas en la pantalla. Hervir el agua o llevarla se decide más adelante.
 
 ## 10. Imagen y cámara
 
@@ -124,7 +126,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [H] Correr es un botón que se prende y se apaga. Con dos dedos se acerca o se aleja la vista.
 - [C] Paneles oscuros pegados a los bordes, con dibujos propios. En Opciones se puede cambiar a pergamino.
 - [C] Botones chicos y sin carteles que aparezcan solos: lo importante avisa con íconos.
-- [H] Las necesidades se ven con íconos que aparecen cuando importan, no con barras fijas. Se confirma en la S1b, porque en un survival puede hacer falta verlas siempre.
+- [C] La salud, el hambre, la sed, el frío, el cansancio y el envenenamiento se ven siempre, en anillos completos y muy chicos, cada uno con su dibujo y su color. [H] Laten cuando algo anda mal.
 
 ## 12. Fuera del juego
 

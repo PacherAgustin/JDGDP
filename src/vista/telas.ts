@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RUIDO, U } from './ambiente';
+import { recortar } from './despeje';
 import type { Recursos } from './recursos';
 
 /** De qué parece hecho cada color de las piezas. Con píxeles no se nota: solo se usa en los gráficos mejorados. */
@@ -10,14 +11,14 @@ const DE: Record<string, number> = {
 };
 export const telaDe = (color: string): number => DE[color] ?? 0;
 
-let hecho: THREE.MeshLambertMaterial | null = null;
-/** El material de todo lo que está armado con piezas: edificios, cosas sueltas y gente. */
-export function materialPiezas(r: Recursos): THREE.MeshLambertMaterial {
-  if (hecho) return hecho;
-  const mat = (hecho = new THREE.MeshLambertMaterial({ vertexColors: true }));
-  mat.customProgramCacheKey = () => 'piezas';
+const hechos: (THREE.MeshLambertMaterial | undefined)[] = [];
+/** El material de todo lo que está armado con piezas: el personaje y, con "cosas", lo construido y lo suelto, que no se moja con él y se abre si lo tapa. */
+export function materialPiezas(r: Recursos, cosas = false): THREE.MeshLambertMaterial {
+  const ya = hechos[Number(cosas)]; if (ya) return ya;
+  const mat = (hechos[Number(cosas)] = new THREE.MeshLambertMaterial({ vertexColors: true }));
+  mat.customProgramCacheKey = () => `piezas${cosas}`;
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uRuido: U.uRuido, uReal: U.uReal, uMojado: U.uMojado, tCorteza: { value: r.tex.corteza }, tRoca: { value: r.tex.roca }, tTierra: { value: r.tex.bosque }, tMadera: { value: r.tex.caido } });
+    Object.assign(s.uniforms, { uRuido: U.uRuido, uReal: U.uReal, uMojado: cosas ? { value: new THREE.Vector3() } : U.uMojado, tCorteza: { value: r.tex.corteza }, tRoca: { value: r.tex.roca }, tTierra: { value: r.tex.bosque }, tMadera: { value: r.tex.caido } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tela; varying float vTela, vAltura; varying vec3 vLocal, vCara;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       // En metros y pegado a la pieza, aunque esté estirada: así el dibujo no se deforma ni se corre.
@@ -52,5 +53,5 @@ export function materialPiezas(r: Recursos): THREE.MeshLambertMaterial {
       // Mojado se ve más oscuro y de color más vivo, con un borde desparejo.
       float moja = uMojado.z*smoothstep(0.05, -0.05, vAltura - uMojado.x - uMojado.y - (ruido2(vLocal.xz*14.0 + vLocal.y*9.0) - 0.5)*0.12); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*diffuseColor.rgb*0.4 + diffuseColor.rgb*0.4, moja*(vTela < 0.5 ? 0.45 : 1.0)); // la piel y el cuero cambian menos que la tela`);
   };
-  return mat;
+  if (cosas) recortar(mat, 'tronco'); return mat;
 }

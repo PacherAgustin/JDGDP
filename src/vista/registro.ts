@@ -4,11 +4,14 @@ declare const __VERSION__: string;
 const LUGAR = 'survival-registro', TOPE = 60;
 export interface Cuadro { ms: number; cpu: number; /** De eso, lo que llevó mandar a dibujar. */ dibujo: number; sombras: boolean; reflejo: boolean; /** Milisegundos que llevó preparar zonas. */ zona: number; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
-/** Una orden en pocas letras, y de vuelta. */
-export const escribirOrden = (o: Orden): string => o.tipo === 'mirar' ? `m${o.rumbo ?? 'x'}` : `${o.rumbo ?? 'x'}.${o.paso}`;
-export function leerOrden(t: string): Orden { const [r, p] = t.replace('m', '').split('.'), rumbo = r === 'x' ? null : Number(r); return t[0] === 'm' ? { tipo: 'mirar', rumbo } : { tipo: 'mover', rumbo, paso: Number(p) as Mover['paso'] }; }
+/** Una orden en pocas letras, y de vuelta. Las que no son de moverse van enteras. */
+export const escribirOrden = (o: Orden): string => o.tipo === 'mirar' ? `m${o.rumbo ?? 'x'}` : o.tipo === 'usar' ? `u${o.rumbo ?? 'x'}` : o.tipo === 'mano' ? 'h' : o.tipo === 'mover' ? `${o.rumbo ?? 'x'}.${o.paso}` : JSON.stringify(o);
+export function leerOrden(t: string): Orden {
+  if (t[0] === '{') return JSON.parse(t) as Orden; if (t === 'h') return { tipo: 'mano' };
+  const [r, p] = t.replace(/^[mu]/, '').split('.'), rumbo = r === 'x' ? null : Number(r); return t[0] === 'm' ? { tipo: 'mirar', rumbo } : t[0] === 'u' ? { tipo: 'usar', rumbo } : { tipo: 'mover', rumbo, paso: Number(p) as Mover['paso'] };
+}
 /** Cómo está la partida, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
-export const partida = (f: Foto): string => { const p = f.persona; return `partida: semilla ${f.semilla}, generador ${f.generador}, tick ${f.tick}, ${p.sexo} en (${p.este.toFixed(3)}, ${p.sur.toFixed(3)}), caminó ${p.andado.toFixed(1)} m, empezó en (${f.inicio.este}, ${f.inicio.sur})`; };
+export const partida = (f: Foto): string => { const p = f.persona; return `partida: semilla ${f.semilla}, generador ${f.generador}, tick ${f.tick}, ${p.sexo} en (${p.este.toFixed(3)}, ${p.sur.toFixed(3)}), caminó ${p.andado.toFixed(1)} m, empezó en (${f.inicio.este}, ${f.inicio.sur}), ${f.modo}, ${Object.entries(f.cuerpo).map(([k, v]) => `${k} ${v.toFixed(k === 'mojado' ? 2 : 0)}`).join(' ')}, lleva ${f.mochila.map((x) => (x ? `${x.n} ${x.que}` : '-')).join(', ')}, ${f.obras.length} obras`; };
 
 /**
  * Anota lo que pasa para poder revisarlo después: errores, tirones, medición y órdenes.

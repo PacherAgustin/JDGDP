@@ -63,7 +63,14 @@ export const FONDO_REFUGIO = [0, 1, 2].map((n) => {
   return armar(l);
 });
 /** De qué material es cada pieza de una estructura. Cada una vale una unidad: lo que se ve puesto es lo que pide la receta, ni más ni menos (lo cuida una prueba). */
-export const MATERIAL_DE = new Map<THREE.BufferGeometry, string>([...[PALO, PALO_ARCO, PALO_S, POSTE, TABLA].map((g) => [g, 'madera'] as const), [CANTO, 'piedra'], ...[HOJAS_TECHO, HOJAS_CUMBRERA, PAJA_TECHO, ...FONDO_REFUGIO].map((g) => [g, 'fibras'] as const)]);
+export const MATERIAL_DE = new Map<THREE.BufferGeometry, string>([...[PALO, PALO_ARCO, PALO_S, POSTE, TABLA].map((g) => [g, 'ramas'] as const), [CANTO, 'piedra'], ...[HOJAS_TECHO, HOJAS_CUMBRERA, PAJA_TECHO, ...FONDO_REFUGIO].map((g) => [g, 'fibras'] as const)]);
+/** Una piedra atada a un palo. El mango corre sobre y, y el filo mira a z positivo. */
+export const HACHA = armar([[new THREE.CylinderGeometry(0.024, 0.03, 0.66, 6), '#8d5f38', 0, 0, 0], [new THREE.OctahedronGeometry(1, 0).scale(0.045, 0.1, 0.17), '#a7a59c', 0, 0.25, 0.07], [new THREE.CylinderGeometry(0.05, 0.05, 0.1, 6), '#c9ab74', 0, 0.25, 0]]);
+/** Ramas como caen del árbol, acostadas: un palo torcido con dos o tres ramitas. */
+export const RAMAS_SUELTAS = [0, 1, 2].map((n) => {
+  const vara = (x: number, z: number, largo: number, g: number, r: number): Pieza => [new THREE.CylinderGeometry(r * 0.6, r, largo, 5).rotateZ(-Math.PI / 2).rotateY(g).translate(Math.cos(g) * largo * 0.5, 0, -Math.sin(g) * largo * 0.5), '#8d5f38', x, 0.05, z], l = 0.5 + n * 0.03;
+  return armar([vara(-0.62, 0, l, 0.12, 0.052), vara(-0.62 + Math.cos(0.12) * l, -Math.sin(0.12) * l, 0.62, -0.16 - n * 0.06, 0.042), vara(-0.2, -0.05, 0.34, 0.85 - n * 0.2, 0.026), vara(0.1, -0.02, 0.36, -0.8 + n * 0.15, 0.024), ...(n ? [vara(0.3, 0.03, 0.2, 0.7, 0.018)] : []), [new THREE.CylinderGeometry(0.055, 0.055, 0.03, 6).rotateZ(Math.PI / 2), '#dcb27a', -0.625, 0.05, 0]]);
+});
 /** Una mata de juncos con sus flores marrones. */
 export const JUNCO = (() => {
   const l: Pieza[] = [];
@@ -72,6 +79,6 @@ export const JUNCO = (() => {
 })();
 /** Cómo se ve cada material: suelto, y cuántas unidades representa. Uno nuevo sale como bolsa. */
 export const FORMAS: Record<string, { forma: THREE.BufferGeometry; unidades: number; carga: THREE.BufferGeometry }> = {
-  madera: { forma: PALO, unidades: 1, carga: PALO }, piedra: { forma: CANTO, unidades: 1, carga: CANTO }, fibras: { forma: ATADO, unidades: 2, carga: ATADO }, bayas: { forma: CANASTO, unidades: 6, carga: BAYAS }, pescado: { forma: PEZ, unidades: 1, carga: PEZ },
+  hacha: { forma: HACHA, unidades: 1, carga: HACHA }, ramas: { forma: PALO, unidades: 1, carga: PALO }, piedra: { forma: CANTO, unidades: 1, carga: CANTO }, fibras: { forma: ATADO, unidades: 2, carga: ATADO }, bayas: { forma: CANASTO, unidades: 6, carga: BAYAS }, pescado: { forma: PEZ, unidades: 1, carga: PEZ },
 };
 export const formaDe = (m: string) => FORMAS[m] ?? { forma: BOLSA, unidades: 4, carga: BOLSA };

@@ -1,4 +1,4 @@
-import type { Juego } from '../sim/juego';
+import { type Juego, OtroMundo } from '../sim/juego';
 import { abrir, guardar } from '../sim/partida';
 
 const leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -13,8 +13,9 @@ export class Guardado {
   cargar(): { juego: Juego | null; aviso: string } {
     if (!this.activo) return { juego: null, aviso: '' };
     const texto = leer(LUGAR), copia = leer(ANTES); if (!texto && !copia) return { juego: null, aviso: '' };
-    try { const juego = abrir(texto!); escribir(ANTES, texto!); return { juego, aviso: '' }; } catch (e) { console.warn(`partida guardada: ${(e as Error).message}`); if (texto) escribir(ROTA, texto); }
-    try { return { juego: abrir(copia!), aviso: 'La última partida guardada estaba dañada. Se abrió la copia anterior.' }; } catch { return { juego: null, aviso: 'No se pudo abrir la partida guardada. Empieza una nueva.' }; }
+    const viejo = { juego: null, aviso: 'El mundo cambió con esta versión. La partida anterior ya no sirve: empezás una nueva.' };
+    try { const juego = abrir(texto!); escribir(ANTES, texto!); return { juego, aviso: '' }; } catch (e) { if (e instanceof OtroMundo) return viejo; console.warn(`partida guardada: ${(e as Error).message}`); if (texto) escribir(ROTA, texto); }
+    try { return { juego: abrir(copia!), aviso: 'La última partida guardada estaba dañada. Se abrió la copia anterior.' }; } catch (e) { if (e instanceof OtroMundo) return viejo; return { juego: null, aviso: 'No se pudo abrir la partida guardada. Empieza una nueva.' }; }
   }
   /** Cada 10 segundos. También se guarda al salir de la página. */
   revisar(j: Juego, ms: number) { this.espera += ms; if (this.espera > 10000) this.ya(j); }

@@ -1,4 +1,5 @@
 import calendario from '../datos/calendario.json';
+import { seno } from './azar';
 import { horaDe, mezclaDe } from './reloj';
 
 /** Un valor distinto por estación, mezclado mientras una le deja lugar a la otra. */
@@ -8,7 +9,7 @@ export function entreEstaciones(tick: number, valor: (estacion: number) => numbe
 const E = calendario.estaciones;
 /** Cuánto calor pierde por hora quien está quieto y a la intemperie. Lo más frío es a las 2 de la mañana y lo menos, a las 2 de la tarde. */
 export function frioDe(tick: number): number {
-  const dia = (1 + Math.cos(((horaDe(tick) - 14) / 12) * Math.PI)) / 2;
+  const dia = (1 + seno(((horaDe(tick) - 8) / 12) * Math.PI)) / 2;
   return entreEstaciones(tick, (e) => E[e].frio.dia * dia + E[e].frio.noche * (1 - dia));
 }
 /** Con frío, la comida dura más. */

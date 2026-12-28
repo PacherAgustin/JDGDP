@@ -1,0 +1,24 @@
+{
+  "nota": "Todo va de 0 a 100 y cambia por hora de juego (un minuto real). Se empieza a avisar en 'aviso' y es grave desde 'grave'.",
+  "aviso": 35, "grave": 15,
+  "comida": { "porHora": 4, "durmiendo": 0.55, "dano": 2 },
+  "agua": { "porHora": 5, "corriendo": 4, "durmiendo": 0.5, "dano": 4, "trago": 14, "segundosTrago": 0.9 },
+  "notaVeneno": "Al revés que los demás: 0 es bien. Cada trago de río o de charco suma 'trago' y se va 'baja' por hora. Desde 'desde' saca salud, hasta 'dano' por hora si está lleno. El ojo de agua es limpio.",
+  "veneno": { "trago": 10, "baja": 2, "desde": 60, "grave": 80, "dano": 8 },
+  "energia": { "porHora": 3.6, "corriendo": 9, "golpe": 0.12, "dano": 1, "sinCorrer": 12, "quietoAlFuego": 2, "enElSuelo": 8, "despierto": 92 },
+  "calor": { "propio": 9, "mojado": 16, "dano": 7 },
+  "notaMojado": "De 0 a 1. 'seca' y 'secaAlFuego' son cuánto se va por hora.",
+  "mojado": { "nadando": 90, "hondo": 0.45, "botas": 0.12, "seca": 0.35, "secaAlFuego": 2.2 },
+  "salud": { "vuelve": 3, "vuelveDesde": 35 },
+  "freno": { "desde": 25, "minimo": 0.7, "sinEnergia": 0.75 },
+  "peso": { "libre": 16, "pleno": 34, "minimo": 0.6 },
+  "mochila": 7,
+  "comer": 0.7,
+  "alcance": 1.35,
+  "alMorir": { "salud": 60, "comida": 55, "agua": 55, "energia": 60, "calor": 80, "veneno": 0 },
+  "hacha": { "segundos": 0.75, "pega": 0.55, "alcance": 1.15, "abre": 0.9 },
+  "modos": [
+    { "clave": "normal", "nombre": "Normal", "detalle": "Si morís, despertás en tu refugio. Lo que llevabas queda donde caíste." },
+    { "clave": "permanente", "nombre": "Muerte permanente", "detalle": "Una sola vida. Al morir, la partida se termina." }
+  ]
+}

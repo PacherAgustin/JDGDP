@@ -1,0 +1,56 @@
+import { seno } from './azar';
+import { COLOCAR, construccion, type Cantidades, type Construccion, type Etapa } from './cosas';
+import type { Mundo } from './mundo';
+
+/** Lo construido. Se puede poner en cualquier punto, sin cuadros: "este" y "sur" son su centro. Tiene frente, y gira de a cuartos de vuelta. */
+export type Orientacion = 'norte' | 'sur' | 'este' | 'oeste';
+export interface Obra {
+  id: number; clave: string; este: number; sur: number; orientacion: Orientacion; /** Piezas ya puestas: van siempre en orden. */ hechas: number;
+  /** Horas de fuego que le quedan. */ lena?: number; guarda?: Cantidades;
+}
+export const ORIENTACIONES: Orientacion[] = ['sur', 'este', 'norte', 'oeste'];
+export const FRENTE: Record<Orientacion, [number, number]> = { norte: [0, -1], sur: [0, 1], este: [1, 0], oeste: [-1, 0] };
+/** Ancho de oeste a este y alto de norte a sur, según hacia dónde mira. */
+export const medidas = (t: Construccion, o: Orientacion) => (o === 'este' || o === 'oeste' ? { ancho: t.alto, alto: t.ancho } : { ancho: t.ancho, alto: t.alto });
+export const totalPiezas = (t: Construccion): number => t.etapas.reduce((n, e) => n + e.piezas, 0);
+export const terminada = (o: Obra): boolean => o.hechas >= totalPiezas(construccion(o.clave));
+/** Etapa a la que pertenece una pieza, y qué número es dentro de ella. */
+export function etapaDe(t: Construccion, pieza: number): { etapa: number; k: number } { let k = pieza, etapa = 0; while (k >= t.etapas[etapa].piezas) k -= t.etapas[etapa++].piezas; return { etapa, k }; }
+/** Qué se gasta al poner una pieza, si gasta algo: cada paso pone una sola. */
+export function gastaPieza(t: Construccion, pieza: number): string | null {
+  const { etapa, k } = etapaDe(t, pieza); let n = 0; for (const [m, c] of Object.entries(t.etapas[etapa].costo)) { n += c; if (k < n) return m; } return null;
+}
+/** Lo que ya se gastó en una obra. */
+export function gastado(o: Obra): Cantidades { const t = construccion(o.clave), r: Cantidades = {}; for (let p = 0; p < o.hechas; p++) { const m = gastaPieza(t, p); if (m) r[m] = (r[m] ?? 0) + 1; } return r; }
+/** Las piezas de una etapa, agrupadas por la parte de la obra donde van. */
+export function zonasDe(e: Etapa): number[][] { let k = 0; return (e.zonas ?? [[0, 0, 0, 0, e.piezas]]).map((z) => Array.from({ length: z[4] }, () => k++)); }
+/** Dónde va una pieza, mirando al sur: x hacia el este y z hacia el frente, de -1 a 1. */
+export function lugarEnElPiso(e: Etapa, k: number): [number, number] {
+  for (const [x0, z0, x1, z1, n] of e.zonas ?? []) { if (k < n) { const q = n > 1 ? k / (n - 1) : 0; return [x0 + (x1 - x0) * q, z0 + (z1 - z0) * q]; } k -= n; }
+  return [0, 0];
+}
+/** Pasa un punto de la obra (mirando al sur) al mundo. */
+export function enElMundo(o: { este: number; sur: number; orientacion: Orientacion }, x: number, z: number): [number, number] { const [fx, fy] = FRENTE[o.orientacion]; return [o.este + x * fy + z * fx, o.sur - x * fx + z * fy]; }
+/** Distancia de un punto al borde del piso: 0 si está adentro. */
+export function hastaObra(o: Obra, e: number, s: number): number { const m = medidas(construccion(o.clave), o.orientacion), x = Math.max(0, Math.abs(e - o.este) - m.ancho / 2), y = Math.max(0, Math.abs(s - o.sur) - m.alto / 2); return Math.sqrt(x * x + y * y); }
+/** Lo que no se atraviesa de todas las obras, recién cuando están empezadas. */
+export function paredesDe(obras: Obra[]): number[] { const r: number[] = []; for (const o of obras) { const t = construccion(o.clave); if (o.hechas <= t.etapas[0].piezas && t.etapas.length > 1) continue; for (const [x, z, radio] of t.paredes) { const [e, s] = enElMundo(o, x, z); r.push(e, s, radio); } } return r; }
+
+/** Dónde quedaría una obra puesta delante de alguien que está en un punto y mira hacia un lado. */
+export function lugarDelante(clave: string, orientacion: Orientacion, este: number, sur: number, mira: number): { este: number; sur: number } {
+  const m = medidas(construccion(clave), orientacion), x = seno(mira), y = seno(mira + Math.PI / 2), borde = Math.min(m.ancho / 2 / Math.max(1e-3, Math.abs(x)), m.alto / 2 / Math.max(1e-3, Math.abs(y))), d = borde + COLOCAR.adelante;
+  return { este: Math.round((este + x * d) * 10) / 10, sur: Math.round((sur + y * d) * 10) / 10 };
+}
+/** Por qué no entra ahí, o null si entra. */
+export function motivo(mundo: Mundo, obras: Obra[], clave: string, orientacion: Orientacion, este: number, sur: number, quien: { este: number; sur: number }): string | null {
+  const m = medidas(construccion(clave), orientacion), mx = m.ancho / 2, my = m.alto / 2; let abajo = 1e9, arriba = -1e9;
+  const nx = Math.ceil((m.ancho + 0.4) / 0.6), ny = Math.ceil((m.alto + 0.4) / 0.6);
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = mundo.suelo(este - mx - 0.2 + ((m.ancho + 0.4) * i) / nx, sur - my - 0.2 + ((m.alto + 0.4) * j) / ny); if (u.orilla < COLOCAR.agua) return 'Muy cerca del agua'; abajo = Math.min(abajo, u.altura); arriba = Math.max(arriba, u.altura); }
+  if (arriba - abajo > COLOCAR.desnivel) return 'Muy empinado';
+  for (const o of obras) { const q = medidas(construccion(o.clave), o.orientacion); if (Math.abs(o.este - este) < (q.ancho + m.ancho) / 2 + 0.3 && Math.abs(o.sur - sur) < (q.alto + m.alto) / 2 + 0.3) return 'Ya hay algo ahí'; }
+  let choca = ''; const toca = (e: number, s: number, r: number) => Math.max(0, Math.abs(e - este) - mx) ** 2 + Math.max(0, Math.abs(s - sur) - my) ** 2 < r * r, lejos = Math.sqrt(mx * mx + my * my) + COLOCAR.aire;
+  mundo.duros(este, sur, lejos, (e, s, r) => { if (toca(e, s, r + COLOCAR.aire * 0.5)) choca = 'Hay un árbol o una piedra'; }); mundo.blandos(este, sur, lejos, (e, s, r, frena) => { if (frena && toca(e, s, r * 0.6)) choca = 'Hay un arbusto'; });
+  mundo.troncos(este, sur, lejos, (cruza, ne, ns) => { if (toca(este - cruza * ne, sur - cruza * ns, 0.3)) choca = 'Hay un tronco caído'; });
+  if (choca) return choca;
+  return toca(quien.este, quien.sur, 0.3) ? 'Estás parado ahí' : null;
+}

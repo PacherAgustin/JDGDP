@@ -1,0 +1,7 @@
+[
+  { "clave": "ramas", "nombre": "Ramas", "icono": "madera", "peso": 0.8, "tope": 10, "lena": 1, "detalle": "Hay bajo los árboles. Sirven para construir, para el hacha y para el fuego." },
+  { "clave": "piedra", "nombre": "Piedras", "icono": "piedra", "peso": 1.1, "tope": 10, "detalle": "Sueltas en el suelo, más cerca del agua." },
+  { "clave": "fibras", "nombre": "Fibras", "icono": "fibras", "peso": 0.15, "tope": 20, "detalle": "De los juncos de la orilla. Para atar y para techar." },
+  { "clave": "bayas", "nombre": "Bayas", "icono": "bayas", "peso": 0.05, "tope": 20, "alimento": 4, "bebida": 1, "detalle": "De los arbustos. En invierno no hay." },
+  { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "peso": 1.4, "tope": 1, "herramienta": "hacha", "detalle": "Con el hacha en la mano, el joystick derecho tala." }
+]

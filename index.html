@@ -14,12 +14,22 @@
   <canvas id="escena"></canvas>
   <div id="hud">
     <div id="cuadros" hidden></div>
-    <div id="centro"><button id="arco" class="caja" aria-label="Estación"></button><div id="fecha" class="caja" hidden></div><div id="vuelta" class="caja" hidden></div></div>
+    <div id="centro"><button id="arco" class="caja" aria-label="Estación"></button><div id="fecha" class="caja" hidden></div><div id="vuelta" class="caja" hidden></div><div id="bulto" class="caja" hidden></div></div>
+    <div id="cuerpo"></div>
     <button id="abrir" class="caja" aria-label="Opciones"></button>
     <div id="andar" class="joystick" hidden><i></i></div>
-    <div id="mirar" class="joystick" aria-label="Asomar la vista"><i></i></div>
+    <div id="mirar" class="joystick" aria-label="Usar lo que se tiene en la mano o asomar la vista"><i></i></div>
     <button id="correr" aria-label="Correr"></button>
+    <button id="mano" aria-label="Usar la mano" hidden></button>
+    <div id="mochila"><div id="lugares"></div><button id="armar" aria-label="Hacer"></button></div>
+    <div id="lugar" class="caja" hidden></div>
+    <div id="colocar" hidden><button id="girar-obra" aria-label="Girar"></button><button id="poner-obra" aria-label="Poner"></button><button id="cancelar-obra" aria-label="Cancelar"></button><span id="motivo" class="caja" hidden></span></div>
+    <div id="fabricar" class="caja" hidden></div>
+    <div id="guardado" class="caja" hidden></div>
     <div id="aviso" class="caja" hidden></div>
+    <div id="sueno" hidden></div>
+    <div id="muerte" hidden></div>
+    <div id="fin" hidden></div>
     <div id="opciones" class="caja" hidden>
       <h3>Opciones</h3><button class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
       <small>Gráficos. Alto y Ultra calientan más el teléfono y gastan más batería</small><div id="graficos" class="grilla cinco"></div>
@@ -30,7 +40,7 @@
       <small>Para probar. <span id="donde"></span></small>
       <div class="grilla"><button id="medir">Medir</button><button id="registro">Copiar registro</button><button id="comienzo">Flecha al comienzo</button><button id="estacion"></button><button id="girar">Girar cámara</button></div>
     </div>
-    <div id="elegir" hidden><h1>¿Con quién vas a jugar?</h1><div><button data-sexo="mujer">Mujer</button><button data-sexo="hombre">Hombre</button></div></div>
+    <div id="elegir" hidden><h1>¿Cómo y con quién vas a jugar?</h1><div id="modos"></div><div class="quien"><button data-sexo="mujer">Mujer</button><button data-sexo="hombre">Hombre</button></div></div>
   </div>
   <div id="resultado" hidden></div>
   <div id="carga"><p>Preparando el mundo…</p><div><span id="avance"></span></div></div>

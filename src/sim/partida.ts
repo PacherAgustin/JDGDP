@@ -1,14 +1,16 @@
 import { type Foto, Juego } from './juego';
+import { VIDA } from './cosas';
 import type { Mundo } from './mundo';
 
 /**
  * Partidas guardadas: la semilla, el lugar, la fecha y lo que cambió. El mundo no se guarda, sale de la semilla.
  * Cuando cambie la forma de los datos: subir VERSION y agregar la migración desde la anterior.
  */
-export const VERSION = 3;
+export const VERSION = 4;
 type Guardada = Record<string, unknown> & { version?: number };
-/** La clave es la versión de la que se parte. La 2 agrega hacia dónde se pidió mirar; la 3, si va nadando. */
-export const MIGRACIONES: Record<number, (vieja: Guardada) => Guardada> = { 1: (v) => ({ ...v, version: 2, apunta: null }), 2: (v) => ({ ...v, version: 3, persona: { ...(v.persona as object), nada: false } }) };
+/** La clave es la versión de la que se parte. La 2 agrega hacia dónde se pidió mirar; la 3, si va nadando; la 4, todo lo de sobrevivir. */
+export const MIGRACIONES: Record<number, (vieja: Guardada) => Guardada> = { 1: (v) => ({ ...v, version: 2, apunta: null }), 2: (v) => ({ ...v, version: 3, persona: { ...(v.persona as object), nada: false } }),
+  3: (v) => ({ ...v, version: 4, modo: 'normal', usa: null, cuerpo: { salud: 100, comida: 80, agua: 75, calor: 100, energia: 100, mojado: 0, veneno: 0 }, mochila: Array.from({ length: VIDA.mochila }, () => null), mano: null, accion: null, duerme: null, obras: [], bultos: [], siguiente: 1, seco: v.inicio, nota: null, danos: {}, hechos: [], cuenta: {}, murio: null, fin: null, cambios: {} }) };
 
 export const guardar = (j: Juego): string => JSON.stringify({ version: VERSION, ...j.foto() });
 export function abrir(texto: string, mundo?: Mundo, migraciones = MIGRACIONES, version = VERSION): Juego {

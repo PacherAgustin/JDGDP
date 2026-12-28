@@ -4,10 +4,9 @@ Nada de esta carpeta entra en el juego ni se compila. Son partes del prototipo a
 
 | Archivo | Para qué | Etapa |
 |---|---|---|
-| `aldea.ts`, `aldea.json`, `frio` en `src/sim/frio.ts` | Cuentas y números de hambre, frío, salud, fogata y cuánto da cada cosa. Ojo: contaban 10 ticks por segundo y ahora son 30 | S1b |
-| `obras.ts`, `edificios.ts`, `pisadas.ts`, `receta.test.ts` | Obras pieza por pieza, cómo se dibujan, tierra pisada alrededor, y la prueba de que lo que se ve es lo que cuesta | S1b y S4 |
-| `gente.ts` | Posturas de juntar, talar, pescar, comer, dormir y cavar. El cuerpo ya está en `src/vista/personaje.ts` | S1b a S3 |
+| `aldea.ts`, `aldea.json` | Cuentas y números de pesca, comida que se pudre y puestos de trabajo. Ojo: contaban 10 ticks por segundo y ahora son 30 | S3 |
+| `galpon.ts` | Dibujo del galpón y de la baranda para guardar. Usa las mismas piezas que `src/vista/obras.ts` | S3 y S4 |
+| `pisadas.ts` | Tierra pisada alrededor de lo construido | S4 |
+| `gente.ts` | Postura de pescar, con su caña. Lo demás ya está en `src/vista/personaje.ts` | S3 |
 | `peces.ts` | Peces en el río | S3 |
 | `minimapa.ts` | Mapa girado como la vista | S5 |
-
-El árbol que se vuelca al talarlo está en `caer()`, en la versión anterior de `plantas.ts`: `git show 0026427:src/vista/plantas.ts`.

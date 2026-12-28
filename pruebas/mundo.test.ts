@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { claveDe, Mundo, type Zona, ZONA } from '../src/sim/mundo';
 
-const TIPOS = ['arboles', 'arbustos', 'piedras', 'caidos', 'tocones', 'juncos'] as const;
+const TIPOS = ['arboles', 'arbustos', 'piedras', 'caidos', 'tocones', 'juncos', 'ramas'] as const;
 const todo = (z: Zona) => JSON.stringify([z, Array.from(z.duros)]);
 const cosas = (m: Mundo, x0: number, y0: number, n: number) => { const l: { tipo: string; este: number; sur: number; radio: number; escala: number; zona: string }[] = []; for (let y = y0; y < y0 + n; y++) for (let x = x0; x < x0 + n; x++) { const z = m.zona(x, y); for (const t of TIPOS) for (const c of z[t]) l.push({ ...c, tipo: t, zona: claveDe(x, y) }); } return l; };
 
@@ -59,6 +59,6 @@ describe('mundo por zonas', () => {
   // Antes de cambiar estos números: subir GENERADOR en src/sim/mundo.ts y decidir qué pasa con las partidas viejas.
   it('el mundo de una semilla no cambia de una versión del juego a otra', () => {
     const huella = (s: number) => { const m = new Mundo(s); let h = 2166136261, n = 0; const suma = (x: number) => { h = Math.imul(h ^ Math.round(x * 100), 16777619) >>> 0; }; for (const [x, y] of [[0, 0], [-3, 2], [7, -9], [40, 40]]) { const z = m.zona(x, y); for (const t of TIPOS) for (const c of z[t]) { n++; suma(c.id); suma(c.este); suma(c.escala); } for (let i = 0; i < ZONA; i += 3) suma(m.altura(x * ZONA + i, y * ZONA + i)); } return `${n}-${h.toString(16)}`; };
-    expect([7, 54].map(huella)).toEqual(['420-7986660d', '358-a9265890']);
+    expect([7, 54].map(huella)).toEqual(['525-88342a39', '488-fafc010']);
   });
 });

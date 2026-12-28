@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { claveDe, type Mundo, type Zona, ZONA, zonaDe } from '../sim/mundo';
+import { claveDe, type Mundo, type Planta, type Zona, ZONA, zonaDe } from '../sim/mundo';
 import type { Agua } from './agua';
 import { Campo, PASO, PUNTOS, VUELTA } from './campo';
 import { Pies } from './pies';
@@ -13,7 +13,10 @@ const DE_A_POCO = 1.6, APURO = 6;
 /** Tope de partes por cuadro: el reloj de Safari solo cuenta milisegundos enteros. */
 const PARTES = 14;
 
-interface Puesta { zx: number; zy: number; terreno: THREE.Mesh | null; agua: THREE.Mesh | null; lista: boolean }
+interface Puesta { zx: number; zy: number; terreno: THREE.Mesh | null; agua: THREE.Mesh | null; lista: boolean; /** Cómo estaba lo que cambia cuando se la dibujó. */ firmas?: Firmas }
+interface Firmas { plantas: string; piedras: string; brotes: string }
+/** Cómo está cada zona en la partida: lo que se juntó o se taló ya no se dibuja. */
+export interface Vista { ver(z: Zona): Zona; bayas(clave: string, p: Planta): number; /** Hacia dónde cae un árbol recién talado, o nada si no hay nadie cerca. */ cae(este: number, sur: number): [number, number] | null }
 interface Trabajo { p: Puesta; partes: Generator<void>; ms: number; peor: number; n: number }
 
 /** Prepara las zonas cercanas de a partes cortas, antes de que se vean, y suelta las que quedaron lejos. */
@@ -22,7 +25,7 @@ export class Zonas {
   private g = new Float32Array(PUNTOS * PUNTOS * 4); private alturas = new Float32Array((PUNTOS + 2) ** 2);
   /** Lo que se anota en el registro. "tarde" son las que se empezaron a ver sin estar listas. */
   cuenta = { hechas: 0, ms: 0, peorZona: 0, peorParte: 0, tarde: 0 }; private tardias = new Set<string>();
-  constructor(private mundo: Mundo, readonly campo: Campo, private terreno: Terreno, private agua: Agua, private plantas: Plantas, private piedras: Piedras, private brotes: Brotes) {}
+  constructor(private mundo: Mundo, readonly campo: Campo, private terreno: Terreno, private agua: Agua, private plantas: Plantas, private piedras: Piedras, private brotes: Brotes, private vista: Vista) {}
 
   get cuantas(): number { return this.puestas.size; }
   private distancia(zx: number, zy: number, e: number, s: number): number { const x = Math.max(zx * ZONA - e, 0, e - (zx + 1) * ZONA), y = Math.max(zy * ZONA - s, 0, s - (zy + 1) * ZONA); return Math.hypot(x, y); }
@@ -88,6 +91,21 @@ export class Zonas {
     for (const z of vecinas) { for (const a of z.arboles) { oscurecer(a.este, a.sur, 3.1 * a.escala, 0.42); if (++n % 60 === 0) yield; } for (const a of z.arbustos) oscurecer(a.este, a.sur, 1.2 * a.escala + 0.3, 0.45); for (const a of z.piedras) oscurecer(a.este, a.sur, 0.75 * a.escala + 0.5, 0.5); }
     yield; this.campo.poner(zx, zy, g); yield; p.terreno = this.terreno.poner(zx, zy, g, alturas); yield; p.agua = this.agua.poner(zx, zy, g); yield;
     if (this.pies) { yield* this.pies.poner(zx, zy, vecinas); yield; }
-    yield* this.plantas.poner(propia, m); yield; yield* this.piedras.poner(propia, m); yield; this.brotes.poner(propia, m); p.lista = true;
+    const v = this.vista.ver(propia), k = claveDe(zx, zy); yield* this.plantas.poner(v, m); yield; yield* this.piedras.poner(v, m); yield; this.brotes.poner(v, m, (x) => this.vista.bayas(k, x)); p.firmas = this.firmar(v, k); p.lista = true;
   }
+  private firmar(v: Zona, k: string): Firmas { return { plantas: `${v.arboles.length},${v.arbustos.length}`, piedras: `${v.piedras.length},${v.tocones.length},${v.ramas.length}`, brotes: `${v.juncos.length},${v.arbustos.map((p) => Math.ceil(this.vista.bayas(k, p) * 14)).join('')}` }; }
+  /** Vuelve a dibujar lo que cambió en una zona. Devuelve si cambió algo. */
+  refrescar(k: string): boolean {
+    const p = this.puestas.get(k); if (!p?.lista) return false; const m = this.mundo, z = m.zona(p.zx, p.zy), v = this.vista.ver(z), f = this.firmar(v, k), antes = p.firmas!, todo = (g: Generator<void>) => { for (const _ of g); }; let cambio = false;
+    if (f.plantas !== antes.plantas) {
+      const quedan = new Set(v.arboles.map((a) => a.id)); let cae = this.plantas.cayendoEn(k);
+      for (const a of z.arboles) if (!quedan.has(a.id)) { const h = this.vista.cae(a.este, a.sur); if (h && this.plantas.tumbar(k, a.este, a.sur, ...h)) cae = true; }
+      if (cae) f.plantas = antes.plantas; else { this.plantas.sacar(k); todo(this.plantas.poner(v, m)); cambio = true; }
+    }
+    if (f.piedras !== antes.piedras) { this.piedras.sacar(k); todo(this.piedras.poner(v, m)); cambio = true; } if (f.brotes !== antes.brotes) { this.brotes.poner(v, m, (x) => this.vista.bayas(k, x)); cambio = true; }
+    p.firmas = f; return cambio;
+  }
+  /** Terminó de caer un árbol: se lo saca. */
+  cayo(k: string) { const p = this.puestas.get(k); if (!p?.lista) return; const v = this.vista.ver(this.mundo.zona(p.zx, p.zy)); this.plantas.sacar(k); for (const _ of this.plantas.poner(v, this.mundo)); p.firmas = this.firmar(v, k); }
+  claves(): string[] { return [...this.puestas.keys()]; }
 }

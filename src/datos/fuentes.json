@@ -1,0 +1,11 @@
+{
+  "nota": "De dónde sale cada material. 'unidades': cuántas da, más 'porEscala' por cada unidad de tamaño desde 'desde'. 'repone': en cuántos días vuelve a dar. 'estaciones': cuánto da en primavera, verano, otoño e invierno. 'golpes': hachazos.",
+  "ramas": { "nombre": "una rama", "da": "ramas", "unidades": 1, "segundos": 0.5, "repone": 6 },
+  "piedras": { "nombre": "una piedra", "da": "piedra", "unidades": 1, "desde": 0.3, "porEscala": 4, "hastaEscala": 0.8, "segundos": 0.55 },
+  "arbustos": { "nombre": "bayas", "da": "bayas", "unidades": 3, "desde": 0.6, "porEscala": 4, "segundos": 0.4, "repone": 3, "estaciones": [1, 1.25, 0.8, 0], "queda": true },
+  "juncos": { "nombre": "juncos", "da": "fibras", "unidades": 2, "segundos": 0.45, "repone": 4 },
+  "talar": {
+    "arboles": { "golpes": 5, "golpesPorEscala": 4, "da": { "ramas": 3 }, "porEscala": { "ramas": 6 } },
+    "arbustos": { "golpes": 2, "golpesPorEscala": 1, "da": { "ramas": 1 }, "porEscala": { "ramas": 1 } }
+  }
+}

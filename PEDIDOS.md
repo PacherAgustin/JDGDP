@@ -114,14 +114,30 @@ Al probarlo otra vez (28/12/2026, con video):
 - Botón de la mano: un solo botón, que cambia de dibujo según lo que hay cerca. Sin nada cerca, no molesta.
 - Abajo, una fila de lugares con lo que se lleva; se toca uno para tenerlo en la mano. Con la forma y los colores del juego, no una grilla de cuadrados. Es la mochila de la S1b.
 
-- [ ] Joystick derecho para usar lo que se tiene en la mano.
-- [ ] Botón de la mano, con el dibujo de lo que se puede hacer.
-- [ ] Inventario abajo.
-- [ ] Empezar en un mundo vacío, sin nada construido. Las primeras ramas se encuentran tiradas bajo los árboles.
-- [ ] Con esas ramas se marca un lugar provisorio para guardar en el suelo.
-- [ ] Hambre, sed y frío.
-- [ ] Modo normal (al morir despierta en su refugio y pierde lo que llevaba) y modo muerte permanente.
-- [ ] Días de 24 minutos, una sola velocidad, y el tiempo se acelera al dormir.
+- [x] Joystick derecho para usar lo que se tiene en la mano.
+- [x] Botón de la mano, con el dibujo de lo que se puede hacer.
+- [x] Inventario abajo.
+- [x] Empezar en un mundo vacío, sin nada construido. Las primeras ramas se encuentran tiradas bajo los árboles.
+- [x] Con esas ramas se marca un lugar provisorio para guardar en el suelo.
+- [x] Hambre, sed y frío.
+- [x] Modo normal (al morir despierta en su refugio y pierde lo que llevaba) y modo muerte permanente.
+- [x] Días de 24 minutos, una sola velocidad, y el tiempo se acelera al dormir.
+
+Sumados mientras se hacía la etapa:
+
+> Círculos de vida, hambre, sed, frío y cansancio; como el medidor de combustible y estado del motor de gta6, desde la mitad de arriba del círculo, con iconos de cada uno y con su propio color; no molestos a la vista y bien pequeños
+
+> Los medidores de salud etc tiene que ser el círculo entero no un medio circulo
+
+> También agrega un medidor igual que los de la vida, que sea de envenenamiento, porque tomar agua del río o lago envenena.
+
+- [x] Los medidores, como anillos completos que arrancan desde arriba.
+- [x] El medidor de envenenamiento. Los lagos llegan en la S5: ahí también tiene que envenenar.
+- [x] Charcos y ojos de agua, sin marcas en la pantalla.
+- [x] Lo que se llevaba al morir queda tirado ahí y se puede ir a buscar.
+- [x] Mojarse da frío, y el fuego seca.
+
+Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone.
 
 ## Etapa S2: cuerpo y movimientos
 

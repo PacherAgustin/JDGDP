@@ -19,6 +19,17 @@ const I: Record<string, string> = {
   hambre: '<path d="M7 3v7a4 4 0 0 0 8 0V3M11 3v26" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 29V3c-4 2-5 8-4.500 15H23" fill="currentColor" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>',
   frio: '<path d="M16 3v26M4.700 9.500l22.600 13M27.300 9.500l-22.600 13M12.500 5l3.500 3.500L19.500 5M12.500 27l3.500-3.500 3.500 3.500M4 14l4.800-1.300L7.500 8M28 18l-4.800 1.300L24.500 24M28 14l-4.800-1.300L24.500 8M4 18l4.800 1.300L7.500 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/>',
   salud: '<path d="M16 28C6 20 3 15 4 10c1-6 9-7 12-1 3-6 11-5 12 1 1 5-2 10-12 18z" fill="currentColor"/><path d="M17 8l-3 6 5 3-4 7" fill="none" stroke="#5a1a14" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>',
+  // El cuerpo.
+  vida: '<path d="M16 28C6 20 3 15 4 10c1-6 9-7 12-1 3-6 11-5 12 1 1 5-2 10-12 18z" fill="currentColor"/>',
+  sed: '<path d="M16 2c5 8 9 12 9 18a9 9 0 0 1-18 0c0-6 4-10 9-18z" fill="currentColor"/>',
+  rayo: '<path d="M19 2 6 18h8l-2 12 14-17h-8z" fill="currentColor"/>',
+  // Lo que se puede hacer con la mano.
+  mano: '<path d="M10 17V7.500a2.200 2.200 0 0 1 4.400 0V14 5a2.200 2.200 0 0 1 4.400 0v9-7a2.200 2.200 0 0 1 4.400 0v9-4.500a2 2 0 0 1 4 0V20c0 6-4 10-9.500 10-4 0-6.500-2-8.500-5.500L4.600 18a2.200 2.200 0 0 1 3.600-2.400z" fill="#e2ab7c" stroke="#5b3318" stroke-width="1.700" stroke-linejoin="round"/>',
+  beber: '<path d="M16 1.500c3.500 5.500 6 8.300 6 12a6 6 0 0 1-12 0c0-3.700 2.500-6.500 6-12z" fill="#58b4ef"/><path d="M12.500 13.500a3.600 3.600 0 0 0 3 4" fill="none" stroke="#dcf3ff" stroke-width="1.800" stroke-linecap="round"/><path d="M3 19c3 6 7 9 13 9s10-3 13-9c-3 1-5 2.500-7 3.500-4 1.500-8 1.500-12 0-2-1-4-2.500-7-3.500z" fill="#e2ab7c" stroke="#5b3318" stroke-width="1.600" stroke-linejoin="round"/>',
+  turbia: '<path d="M16 1.500c3.500 5.500 6 8.300 6 12a6 6 0 0 1-12 0c0-3.700 2.500-6.500 6-12z" fill="#93b83c"/><circle cx="14.300" cy="12.500" r="1.300" fill="#33420f"/><circle cx="18" cy="15" r="1.500" fill="#33420f"/><path d="M3 19c3 6 7 9 13 9s10-3 13-9c-3 1-5 2.500-7 3.500-4 1.500-8 1.500-12 0-2-1-4-2.500-7-3.500z" fill="#e2ab7c" stroke="#5b3318" stroke-width="1.600" stroke-linejoin="round"/>',
+  veneno: '<path fill-rule="evenodd" d="M16 3c7 0 12 5 12 11 0 4-2 6-4 7.500V27a2 2 0 0 1-2 2h-2v-3h-2v3h-4v-3h-2v3h-2a2 2 0 0 1-2-2v-5.500C6 20 4 18 4 14 4 8 9 3 16 3zm-5 9a3 3.300 0 1 0 0 6.600A3 3.300 0 0 0 11 12zm10 0a3 3.300 0 1 0 0 6.600A3 3.300 0 0 0 21 12z" fill="currentColor"/>',
+  dormir: '<path d="M18 3A11.500 11.500 0 1 0 27 19 9.500 9.500 0 0 1 18 3z" fill="#f2d680"/><path d="M21 4h7l-7 8h7" fill="none" stroke="#fff4d6" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
+  hacha: '<path d="M8 29 20 7" stroke="#8a5a2c" stroke-width="3.600" stroke-linecap="round"/><path d="M14 5l5-2.500 9 6.500c1 4-.5 8-3 10-1.500-3.500-5-6.500-9.500-8z" fill="#8b959c"/><path d="M14 5l5-2.500 9 6.500-9.500-1z" fill="#d5dce0"/><path d="M15.500 7l5.500 4.500M14.500 10l5 4" stroke="#d9be84" stroke-width="2" stroke-linecap="round"/>',
   caido: '<circle cx="6.500" cy="20" r="4.500" fill="currentColor"/><path d="M12 17h10l7 5v4H12z" fill="currentColor"/><path d="M17 3v7M17 13.200v.300" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/>',
   lena: '<g fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"><path d="M4 27l24-7M4 20l24 7"/></g><path d="M16 3c1 5 6 6 6 11 0 3-3 4.500-6 4.500S10 17 10 14c0-2 1-3 2-5 1 1 2 1.500 2 3 1.500-2.500 2-5 2-9z" fill="currentColor"/>',
   descanso: '<path d="M20 4A12.500 12.500 0 1 0 28 21 10.500 10.500 0 0 1 20 4z" fill="#f2d680"/>',
@@ -44,6 +55,6 @@ const I: Record<string, string> = {
   arbol2: arbol('#a8481c', '#d9772a', '#f4b244', puntos('#d9772a', [[5, 27], [24, 28], [27, 25]], 1.3)),
   arbol3: '<g stroke="#8a6a4e" fill="none" stroke-linecap="round"><path d="M16 29V14" stroke-width="4"/><path d="M16 19 8 11M16 16l8-8M16 15 14 5M9 12H4M22 10l5 2" stroke-width="2.200"/></g><path d="M5 29q11-5 22 0z" fill="#f4f8fb"/><path d="M4 10.500h5M12 4h4M22 6.500h5" stroke="#f4f8fb" stroke-width="2.400" stroke-linecap="round"/>',
 };
-I.refugio = I.vivienda; I.almacen = I.acopio = I.guardar; I.fogata = I.fuego;
+I.refugio = I.vivienda; I.almacen = I.acopio = I.guardar; I.fogata = I.fuego; I.comer = I.bayas;
 /** El dibujo, listo para poner en la página. Lo que no tiene uno propio sale como una bolsa. */
 export const ico = (nombre: string, tamano = 24): string => `<svg class="ico" viewBox="0 0 32 32" width="${tamano}" height="${tamano}" aria-hidden="true">${I[nombre] ?? I.otro}</svg>`;

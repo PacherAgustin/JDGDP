@@ -9,19 +9,23 @@ import { azarEn, ruido, ruidoCapas, seno } from './azar';
  */
 export const ZONA = 32;
 /** Cambia cuando cambia cómo se arma el mundo. Va en cada partida guardada: lo cuida una prueba. */
-export const GENERADOR = 1;
+export const GENERADOR = 2;
 
 export interface Cosa { /** Número de su celda dentro de la zona: hay una sola por celda. */ id: number; este: number; sur: number; giro: number; escala: number; /** Cuánto ocupa su parte dura; 0 si se puede pisar. */ radio: number }
 export interface Planta extends Cosa { especie: string; variante: number; /** En los arbustos, cuál de las cuatro bayas da. */ baya: number }
 export interface Piedra extends Cosa { modelo: number; /** Cuántas piedras se le pueden sacar. */ da: number }
+/** Una rama en el suelo. */
+export interface Rama extends Cosa { modelo: number }
 export interface Zona {
-  zx: number; zy: number; arboles: Planta[]; arbustos: Planta[]; piedras: Piedra[]; caidos: Cosa[]; tocones: Cosa[]; juncos: Cosa[];
+  zx: number; zy: number; arboles: Planta[]; arbustos: Planta[]; piedras: Piedra[]; caidos: Cosa[]; tocones: Cosa[]; juncos: Cosa[]; ramas: Rama[];
   /** Todo lo que no se puede atravesar, como círculos: este, sur y radio, de a tres. */ duros: Float64Array;
   /** Lo que se atraviesa: este, sur, radio y cuánto frena (0 las piedras chicas, que solo se esquivan con el pie). De a cuatro. */ blandos: Float64Array;
 }
 export interface Suelo { altura: number; /** Distancia a la orilla: negativa adentro del agua. */ orilla: number; bosque: number }
 
-type Tipo = 'arboles' | 'arbustos' | 'piedras' | 'caidos' | 'tocones' | 'juncos';
+type Tipo = 'arboles' | 'arbustos' | 'piedras' | 'caidos' | 'tocones' | 'juncos' | 'ramas';
+/** Las listas de una zona. */
+export type Lista = Tipo;
 /** Algo que quiere estar en un lugar. Se queda si nadie con un número de orden más bajo lo molesta. */
 interface Candidato { tipo: Tipo; orden: number; grupo: number; este: number; sur: number; giro: number; escala: number; radio: number; modelo: number; especie: string; baya: number }
 
@@ -46,7 +50,7 @@ const LARGO_CAIDO = 1.75;
 const TRONCO = { largo: 1.95, ancho: 0.15, alto: 0.28 };
 
 export class Mundo {
-  private zonas = new Map<string, Zona>(); private rios = new Map<string, Float64Array>(); private s: Suelo = { altura: 0, orilla: 0, bosque: 0 };
+  private zonas = new Map<string, Zona>(); private charcas = new Map<number, Float64Array | null>(); private rios = new Map<string, Float64Array>(); private s: Suelo = { altura: 0, orilla: 0, bosque: 0 };
   constructor(readonly semilla: number) {}
 
   // --- El río ---
@@ -63,9 +67,37 @@ export class Mundo {
     }
     this.rios.set(clave, d); return d;
   }
+  /** Si el agua de ahí es de un ojo de agua, que brota limpia. La del río y la de los charcos envenena. */
+  aguaLimpia(e: number, s: number): boolean {
+    const C = datos.charcas, m = C.ojo[1] * 3; for (let gy = Math.floor((s - m) / C.cada); gy <= Math.floor((s + m) / C.cada); gy++) for (let gx = Math.floor((e - m) / C.cada); gx <= Math.floor((e + m) / C.cada); gx++) { const c = this.charca(gx, gy); if (!c || c[9] === 1) continue; for (let i = 0; i < 9; i += 3) { const x = e - c[i], y = s - c[i + 1], r = c[i + 2] + 1; if (x * x + y * y < r * r) return true; } }
+    return false;
+  }
   private ultimoVado = 0;
-  /** Distancia a la orilla más cercana, y en "ultimoVado" cuánto es vado ahí. */
+  // --- Charcos y ojos de agua ---
+  /** El agua quieta de un cuadro grande, si hay: tres círculos pegados (este, sur y radio) y cuánto es vado. Junta agua donde el terreno es bajo, y solo lejos del río. */
+  private charca(gx: number, gy: number): Float64Array | null {
+    const clave = (gx + 1048576) * 2097152 + gy + 1048576, hecha = this.charcas.get(clave); if (hecha !== undefined) return hecha;
+    if (this.charcas.size > 400) this.charcas.clear();
+    const C = datos.charcas, az = azarEn(this.semilla + 44, gx, gy), hay = az.sig() < C.hay, e = (gx + az.entre(0.12, 0.88)) * C.cada, s = (gy + az.entre(0.12, 0.88)) * C.cada, ojo = az.sig() < C.ojos; let r: Float64Array | null = null;
+    if (hay && ruidoCapas(this.semilla + 9, e * 0.0085, s * 0.0085, 2) < C.bajo && this.rioEn(e, s) >= LEJOS_DEL_RIO) {
+      const [a, b] = ojo ? C.ojo : C.charco, radio = az.entre(a, b), g = az.entre(0, 6.283); r = new Float64Array(10); r.set([e, s, radio, 0, 0, 0, 0, 0, 0, ojo ? C.vadoOjo : 1]);
+      for (const k of [1, 2]) { const q = g + (k - 1) * az.entre(1.9, 3.6), l = radio * az.entre(0.55, 0.95); r.set([e + seno(q + 1.5708) * l, s + seno(q) * l, radio * az.entre(0.5, 0.8)], k * 3); }
+    }
+    this.charcas.set(clave, r); return r;
+  }
+  /** Distancia a la orilla más cercana, sea de un río o de un charco, y en "ultimoVado" cuánto es vado ahí. */
   private orillaEn(e: number, s: number): number {
+    const d = this.rioEn(e, s), C = datos.charcas, m = LEJOS_DEL_RIO + C.ojo[1] * 1.8; let mejor = LEJOS_DEL_RIO, vado = 0;
+    for (let gy = Math.floor((s - m) / C.cada); gy <= Math.floor((s + m) / C.cada); gy++) for (let gx = Math.floor((e - m) / C.cada); gx <= Math.floor((e + m) / C.cada); gx++) {
+      const c = this.charca(gx, gy); if (!c || Math.abs(c[0] - e) > m || Math.abs(c[1] - s) > m) continue;
+      for (let i = 0; i < 9; i += 3) { const x = e - c[i], y = s - c[i + 1], q = Math.sqrt(x * x + y * y) - c[i + 2]; if (q < mejor) { mejor = q; vado = c[9]; } }
+    }
+    if (mejor >= LEJOS_DEL_RIO) return d;
+    mejor += (ruidoCapas(this.semilla + 6, e * 0.35, s * 0.35, 2) - 0.5) * 0.9 * suave(LEJOS_DEL_RIO, LEJOS_DEL_RIO - 8, mejor); if (mejor >= d) return d;
+    this.ultimoVado = vado; return mejor;
+  }
+  /** Distancia a la orilla del río más cercano, y en "ultimoVado" cuánto es vado ahí. */
+  private rioEn(e: number, s: number): number {
     const { separacion, corrimiento, vaiven } = datos.rio, n0 = Math.floor(s / PASO_RIO), alcance = corrimiento + vaiven / 2 + 22 + 14 + DE_COSTADO; let mejor = LEJOS_DEL_RIO; this.ultimoVado = 0;
     for (let k = Math.ceil((e - alcance) / separacion); k <= Math.floor((e + alcance) / separacion); k++) {
       if (azarEn(this.semilla + 74, k, 0).sig() < datos.rio.faltan) continue; // algunos no existen: así no quedan todos a la misma distancia
@@ -116,7 +148,7 @@ export class Mundo {
     // Para no comparar todos con todos, cada uno se anota en su celda.
     const ancho = ZONA + 2 * MARGEN, celdas: Candidato[][] = Array.from({ length: ancho * ancho }, () => []), celda = (c: Candidato) => (Math.floor(c.sur) - y0 + MARGEN) * ancho + Math.floor(c.este) - x0 + MARGEN;
     for (const c of l) celdas[celda(c)].push(c);
-    const z: Zona = { zx, zy, arboles: [], arbustos: [], piedras: [], caidos: [], tocones: [], juncos: [], duros: new Float64Array(0), blandos: new Float64Array(0) }, duros: number[] = [], blandos: number[] = [];
+    const z: Zona = { zx, zy, arboles: [], arbustos: [], piedras: [], caidos: [], tocones: [], juncos: [], ramas: [], duros: new Float64Array(0), blandos: new Float64Array(0) }, duros: number[] = [], blandos: number[] = [];
     let n = 0;
     for (const c of l) {
       const cx = Math.floor(c.este) - x0, cy = Math.floor(c.sur) - y0; if (cx < 0 || cy < 0 || cx >= ZONA || cy >= ZONA) continue;
@@ -127,21 +159,35 @@ export class Mundo {
       const cosa: Cosa = { id: cy * ZONA + cx, este: c.este, sur: c.sur, giro: c.giro, escala: c.escala, radio: c.radio };
       if (c.tipo === 'arboles' || c.tipo === 'arbustos') z[c.tipo].push({ ...cosa, especie: c.especie, variante: c.modelo, baya: c.baya });
       else if (c.tipo === 'piedras') { const { unidades: [a, b], porEscala } = datos.piedras; z.piedras.push({ ...cosa, modelo: c.modelo, da: a + (Math.floor(c.orden * 1e6) % (b - a + 1)) + Math.floor(Math.max(0, c.escala - 0.5) * porEscala) }); }
+      else if (c.tipo === 'ramas') z.ramas.push({ ...cosa, modelo: c.modelo });
       else z[c.tipo].push(cosa);
       if (c.tipo === 'caidos') continue; // se pasa por arriba: ver "troncos"
       if (c.tipo === 'arbustos') blandos.push(c.este, c.sur, datos.arbusto.copa * c.escala, 1);
       else if (c.tipo === 'piedras' && c.escala < datos.piedraPasable) blandos.push(c.este, c.sur, c.escala * 0.4, 0);
       else if (c.radio) duros.push(c.este, c.sur, c.radio);
     }
-    z.duros = Float64Array.from(duros); z.blandos = Float64Array.from(blandos); this.zonas.set(clave, z); return z;
+    z.duros = Float64Array.from(duros); z.blandos = Float64Array.from(blandos); const f = this.faltan.get(clave); if (f) this.despejar(z, f); this.zonas.set(clave, z); return z;
   }
+  // --- Lo que cambió ---
+  /** Lo que se taló, por zona: el número de su celda. Lo anota el juego; al rehacer la zona, ya sale sin eso. */
+  private faltan = new Map<string, Set<number>>(); /** Lo construido que no se puede atravesar, por zona. */ private puestos = new Map<string, number[]>();
+  /** Deja de estorbar, ahora y cuando la zona se vuelva a armar. */
+  quitar(clave: string, id: number) { let f = this.faltan.get(clave); if (!f) this.faltan.set(clave, (f = new Set())); f.add(id); const z = this.zonas.get(clave); if (z) this.despejar(z, f); }
+  private despejar(z: Zona, f: Set<number>) {
+    const x0 = z.zx * ZONA, y0 = z.zy * ZONA, sin = (l: Float64Array, de: number) => { const r: number[] = []; for (let i = 0; i < l.length; i += de) if (!f.has((Math.floor(l[i + 1]) - y0) * ZONA + Math.floor(l[i]) - x0)) for (let k = 0; k < de; k++) r.push(l[i + k]); return Float64Array.from(r); };
+    z.duros = sin(z.duros, 3); z.blandos = sin(z.blandos, 4);
+  }
+  /** Vuelve a como sale de la semilla y pone lo construido: círculos de este, sur y radio. */
+  empezarDeNuevo() { if (this.faltan.size) this.zonas.clear(); this.faltan.clear(); this.puestos.clear(); }
+  construido(circulos: number[]) { this.puestos.clear(); for (let i = 0; i < circulos.length; i += 3) { const k = claveDe(zonaDe(circulos[i]), zonaDe(circulos[i + 1])); let l = this.puestos.get(k); if (!l) this.puestos.set(k, (l = [])); l.push(circulos[i], circulos[i + 1], circulos[i + 2]); } }
+
   /** Olvida lo que quedó lejos: si se vuelve, sale igual. */
   olvidar(este: number, sur: number, radio: number) { for (const [k, z] of this.zonas) if (Math.abs((z.zx + 0.5) * ZONA - este) > radio || Math.abs((z.zy + 0.5) * ZONA - sur) > radio) this.zonas.delete(k); }
   get enMemoria(): number { return this.zonas.size; }
 
   /** Todo lo que podría haber en un rectángulo. Lo que propone cada lugar no depende del rectángulo pedido. */
   private *proponer(x0: number, y0: number, x1: number, y1: number, l: Candidato[]): Generator<void> {
-    const { bosque: B, piedras: P, matas: M, juncos: J } = datos, S = this.semilla;
+    const { bosque: B, piedras: P, matas: M, juncos: J, ramas: R0 } = datos, S = this.semilla;
     const poner = (c: Omit<Candidato, 'baya' | 'grupo' | 'especie'> & Partial<Candidato>) => { if (c.este >= x0 && c.sur >= y0 && c.este < x1 && c.sur < y1) l.push({ baya: 0, grupo: 0, especie: '', ...c }); };
     const piedra = (rango: number, este: number, sur: number, escala: number, az: ReturnType<typeof azarEn>, grupo = 0) => poner({ tipo: 'piedras', orden: rango + az.sig(), grupo, este, sur, giro: az.entre(0, 6.283), escala, radio: escala > 0.5 ? escala * 0.4 : 0, modelo: az.entero(7) });
     // Piedras en grupos: una grande y varias chicas alrededor. Se miran también los cuadros de al lado, por si su grupo llega hasta acá.
@@ -175,7 +221,9 @@ export class Mundo {
           continue;
         }
         const b = this.bosqueEn(e, s, d), claro = suave(0.4, 0.56, this.espesura(e, s));
-        if (t < b * B.densidad + B.sueltos * claro) { const p = this.especie(e, s, d, az), n = datos.especies[p]; const escala = az.entre(n.escala[0], n.escala[1]); poner({ tipo: 'arboles', orden: 3 + u, este: e, sur: s, giro: az.entre(0, 6.283), escala, radio: n.tronco * escala, especie: n.clave, modelo: az.entero(n.variantes) }); }
+        if (t < b * B.densidad + B.sueltos * claro) { const p = this.especie(e, s, d, az), n = datos.especies[p]; const escala = az.entre(n.escala[0], n.escala[1]); poner({ tipo: 'arboles', orden: 3 + u, este: e, sur: s, giro: az.entre(0, 6.283), escala, radio: n.tronco * escala, especie: n.clave, modelo: az.entero(n.variantes) });
+          // Lo que se le cayó: una rama a uno o dos pasos del tronco.
+          if (az.sig() < R0.porArbol) { const g = az.entre(0, 6.283), l = az.entre(R0.lejos[0], R0.lejos[1]), re = e + seno(g + 1.5708) * l, rs = s + seno(g) * l; if (this.orillaEn(re, rs) > 0.6) poner({ tipo: 'ramas', orden: 8 + az.sig(), este: re, sur: rs, giro: az.entre(0, 6.283), escala: az.entre(0.85, 1.15), radio: 0, modelo: az.entero(3) }); } }
         else if (b > 0.15 && b < 0.95 && u < datos.caidos) poner({ tipo: 'caidos', orden: 2 + az.sig(), este: e, sur: s, giro: az.entre(0, 6.283), escala: az.entre(0.8, 1.25), radio: LARGO_CAIDO, modelo: 0 });
         else if (b > 0.15 && u < datos.caidos + datos.tocones) { const escala = az.entre(0.8, 1.3); poner({ tipo: 'tocones', orden: 2 + az.sig(), este: e, sur: s, giro: az.entre(0, 6.283), escala, radio: 0.42 * escala, modelo: 0 }); }
         else if (u > 1 - P.sueltas) piedra(4, e, s, az.entre(P.suelta[0], P.suelta[1]), az);
@@ -197,7 +245,7 @@ export class Mundo {
   inicio(): { este: number; sur: number } {
     const I = datos.inicio; let mejor = { este: 0, sur: 0 }, nota = -1;
     for (let i = 0; i < 6000; i++) {
-      const r = 9 * Math.sqrt(i), g = i * 2.399963, e = Math.round(seno(g + 1.5708) * r) + 0.5, s = Math.round(seno(g) * r) + 0.5, d = this.orillaEn(e, s); if (d < I.alRio[0] || d > I.alRio[1]) continue;
+      const r = 9 * Math.sqrt(i), g = i * 2.399963, e = Math.round(seno(g + 1.5708) * r) + 0.5, s = Math.round(seno(g) * r) + 0.5, d = this.rioEn(e, s); if (d < I.alRio[0] || d > I.alRio[1] || this.orillaEn(e, s) < I.alRio[0]) continue;
       let limpio = true, arboles = 0; for (let k = 0; k < 16; k++) { const a = k * 0.3927, c = seno(a + 1.5708), q = seno(a); if (k % 2 && this.bosque(e + c * I.claro, s + q * I.claro) > 0.15) { limpio = false; break; } if (this.bosque(e + c * I.arboles * 0.75, s + q * I.arboles * 0.75) > 0.5) arboles++; }
       if (!limpio || this.cercaDeAlgo(e, s, 1.2)) continue;
       const h = this.altura(e, s); for (let k = 0; k < 8; k++) if (Math.abs(this.altura(e + seno(k * 0.785 + 1.5708) * I.claro, s + seno(k * 0.785) * I.claro) - h) > I.desnivel) { limpio = false; break; } if (!limpio) continue;
@@ -206,8 +254,7 @@ export class Mundo {
     }
     return mejor;
   }
-  /** Si hay algo duro a menos de cierta distancia de su borde. */
-  /** Lo mismo con lo que se atraviesa. "frena" es 0 para las piedras chicas. */
+  /** Recorre lo que se atraviesa. "frena" es 0 para las piedras chicas. */
   blandos(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, frena: number) => void) {
     const m = radio + 1.2; for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) { const l = this.zona(zx, zy).blandos; for (let i = 0; i < l.length; i += 4) { const x = l[i] - e, y = l[i + 1] - s, r = l[i + 2] + radio; if (x * x + y * y < r * r) hacer(l[i], l[i + 1], l[i + 2], l[i + 3]); } }
   }
@@ -226,11 +273,15 @@ export class Mundo {
     }
   }
   sobreTronco(e: number, s: number): boolean { let si = false; this.troncos(e, s, 0.2, () => { si = true; }); return si; }
+  /** Si hay algo duro a menos de cierta distancia de su borde. */
   cercaDeAlgo(e: number, s: number, radio: number): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }); return hay; }
   /** Recorre lo duro que está a menos de "radio" de un punto, en las zonas que hagan falta. */
   duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) {
     const m = radio + 2.2; // lo más grande que hay, de su centro a su borde
-    for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) { const l = this.zona(zx, zy).duros; for (let i = 0; i < l.length; i += 3) { const x = l[i] - e, y = l[i + 1] - s, r = l[i + 2] + radio; if (x * x + y * y < r * r) hacer(l[i], l[i + 1], l[i + 2]); } }
+    for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) {
+      const ver = (l: ArrayLike<number>) => { for (let i = 0; i < l.length; i += 3) { const x = l[i] - e, y = l[i + 1] - s, r = l[i + 2] + radio; if (x * x + y * y < r * r) hacer(l[i], l[i + 1], l[i + 2]); } };
+      ver(this.zona(zx, zy).duros); if (this.puestos.size) { const p = this.puestos.get(claveDe(zx, zy)); if (p) ver(p); }
+    }
   }
 }
 

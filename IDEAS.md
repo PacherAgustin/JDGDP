@@ -22,5 +22,6 @@ Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están 
 | Nieve sobre los techos | S6 | Bajo | En invierno el suelo y los árboles ya se cubren |
 | Fuego, humo y juncos más detallados para los gráficos altos | S2 en adelante | Bajo | Árboles, plantas y río ya están |
 | Mostrar para cuántos días alcanza la comida | S3 | Bajo | Importa antes del invierno |
-| Mojarse da frío, y el fuego seca | S1b | Bajo | Le da sentido a elegir entre nadar y buscar un vado. Hoy la ropa mojada solo se ve |
+| Hervir agua para limpiarla, y llevarla encima | S3 | Bajo | Hace falta un recipiente. Hoy la única agua limpia es la de los ojos de agua |
+| Una planta o un té que saque el veneno más rápido | S3 o S6 | Bajo | Hoy se va solo, de a poco |
 | Sonido: pasos, ramas y hojas, chapoteo según la profundidad, viento, fuego | Después de la PUERTA A, todo junto (elegido por la persona dueña) | Medio | Hoy el juego es mudo. Safari pide un toque antes de dejar sonar algo |

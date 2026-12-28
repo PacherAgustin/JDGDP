@@ -19,11 +19,12 @@ interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: nu
  */
 export class Controles {
   /** Mientras se elige el personaje no se mueve nada. */ activo = false; /** Estación que se muestra a la fuerza, para probar. */ mirando: () => number | null = () => null; alCambiarGraficos: () => void = () => {};
-  private anda: Dedo | null = null; private sueltos = new Map<number, Dedo>(); private mira: Dedo | null = null; private teclas = new Set<string>(); private corre = false; private puesto: Record<string, string> = {}; private espera = 0; private flecha = false; private cartel = 0;
+  /** Avisa que se tocó el mundo: se cierran los paneles. */ alTocar: () => void = () => {};
+  private reloj = 0; private anda: Dedo | null = null; private sueltos = new Map<number, Dedo>(); private mira: Dedo | null = null; private teclas = new Set<string>(); private corre = false; private puesto: Record<string, string> = {}; private espera = 0; private flecha = false; private cartel = 0;
   constructor(private juego: () => Juego, private cam: Camara, private grafs: Graficos, lienzo: HTMLElement) {
     const dedo = (e: PointerEvent): Dedo => ({ id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp });
     lienzo.addEventListener('pointerdown', (e) => {
-      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); this.panel(false); const d = dedo(e), a = this.anda;
+      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); this.panel(false); this.alTocar(); const d = dedo(e), a = this.anda;
       // Un segundo dedo enseguida del primero, sin haber movido todavía, es para acercar o alejar.
       if (a && !this.sueltos.size && e.timeStamp - a.t < 350 && Math.hypot(a.x - a.x0, a.y - a.y0) < MUERTO) { this.anda = null; this.sueltos.set(a.id, a).set(d.id, d); }
       else if (!a && !this.sueltos.size && e.clientX < innerWidth / 2) this.anda = d; else this.sueltos.set(d.id, d);
@@ -47,7 +48,7 @@ export class Controles {
     addEventListener('keydown', (e) => { if (e.key === 'Shift') { if (!e.repeat) this.correr(!this.corre); } else this.teclas.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.teclas.delete(e.key.toLowerCase()));
 
     $('correr').innerHTML = ico('correr', 34); $('correr').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.correr(!this.corre); });
-    $('mirar').querySelector('i')!.innerHTML = ico('ojo', 26); $('abrir').innerHTML = ico('engranaje', 22); $('cerrar-opciones').innerHTML = ico('mal', 18);
+    $('abrir').innerHTML = ico('engranaje', 22); $('cerrar-opciones').innerHTML = ico('mal', 18);
     $('abrir').onclick = () => this.panel(!!$('opciones').hidden); $('cerrar-opciones').onclick = () => this.panel(false);
     $('arco').onclick = () => { this.cartel = $('fecha').hidden ? 3500 : 0; this.espera = 0; };
     for (const b of document.querySelectorAll<HTMLElement>('[data-estilo-boton]')) b.onclick = () => this.estilo(b.dataset.estiloBoton!); this.estilo(leer(ESTILO) ?? leer('aldea-estilo') ?? 'oscuro');
@@ -81,10 +82,14 @@ export class Controles {
       const lento = fuerza < DESPACIO - (antes.paso === 1 ? 0 : 0.06) + (antes.paso === 1 && antes.rumbo !== null ? 0.06 : 0); o = { tipo: 'mover', rumbo, paso: lento ? 1 : this.corre ? 3 : 2 };
     }
     if (o.rumbo !== antes.rumbo || (o.rumbo !== null && o.paso !== antes.paso)) j.ordenar(o);
-    const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), mira = l < MUERTO ? null : this.rumbo(x, y, j.apunta); if (mira !== j.apunta) j.ordenar({ tipo: 'mirar', rumbo: mira });
-    this.cam.asomar(l < MUERTO ? 0 : x / Math.max(l, RADIO), l < MUERTO ? 0 : y / Math.max(l, RADIO));
+    const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), tira = l < MUERTO ? null : this.rumbo(x, y, j.usa ?? j.apunta), con = j.herramienta;
+    // Con una herramienta en la mano la usa hacia ese lado; si no, mira y asoma la vista.
+    const usa = con ? tira : null, mira = con ? null : tira; if (usa !== j.usa) j.ordenar({ tipo: 'usar', rumbo: usa }); if (mira !== j.apunta) j.ordenar({ tipo: 'mirar', rumbo: mira });
+    if (con !== this.con) { this.con = con; $('mirar').querySelector('i')!.innerHTML = ico(con ?? 'ojo', con ? 34 : 26); }
+    this.cam.asomar(mira === null ? 0 : x / Math.max(l, RADIO), mira === null ? 0 : y / Math.max(l, RADIO));
     this.dibujar();
   }
+  private con: string | null | undefined = undefined;
   private dibujar() {
     const a = this.anda, base = $('andar'), bola = (de: HTMLElement, d: Dedo | null) => { const x = d ? d.x - d.x0 : 0, y = d ? d.y - d.y0 : 0, k = Math.min(1, RADIO / (Math.hypot(x, y) || 1)); (de.querySelector('i') as HTMLElement).style.transform = `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`; };
     base.hidden = !a; if (a) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; bola(base, a); } bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira);
@@ -104,5 +109,5 @@ export class Controles {
     const tramo = (k0: number, k1: number, clase: string) => `<path class="${clase}" d="M${punto(k0, 32)} A32,32 0 0 1 ${punto(k1, 32)}"/>`, paso = Math.round(va * 56) / 56;
     this.poner('arco', `<svg class="curva" viewBox="0 0 88 46" width="74" height="39">${tramo(0, 1, 'fondo')}${paso > 0 ? tramo(0, paso, 'hecho') : ''}${Array.from({ length: D - 1 }, (_, i) => `<path class="raya" d="M${punto((i + 1) / D, 27.5)} L${punto((i + 1) / D, 36.5)}"/>`).join('')}<path class="flecha" d="M${punto(paso, 29)} L${punto(paso - 0.045, 42)} L${punto(paso + 0.045, 42)} Z"/></svg>${ico(`arbol${estacion}`, 27)}`);
   }
-  avisar(texto: string, ms = 3500) { const a = $('aviso'); a.textContent = texto; a.hidden = false; setTimeout(() => { a.hidden = true; }, ms); }
+  avisar(texto: string, ms = 3500) { const a = $('aviso'); a.textContent = texto; a.hidden = false; clearTimeout(this.reloj); this.reloj = window.setTimeout(() => { a.hidden = true; }, ms); }
 }
