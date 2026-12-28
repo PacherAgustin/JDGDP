@@ -3,16 +3,28 @@
 ## Estado actual
 
 - Etapa 0: terminada. La página se vio en el iPhone.
-- **Etapa 1: publicada en el enlace. Falta jugar una partida completa en el iPhone y pegar el registro en el chat.**
-- Después sigue la puerta 1. No empezar la etapa 2 sin aprobarla.
+- **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
+- **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
+- **Falta aprobar el cambio de plan de abajo antes de empezar la etapa 2.**
+
+## Cambio de plan propuesto (sin aprobar)
+
+Llegar antes a algo que se vea vivo, en lugar de hacer primero toda la simulación sin imagen.
+
+| Etapa | Contenido |
+|---|---|
+| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista con río y árboles, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan madera y piedra de a 1, la llevan y hacen una fogata. Pausa y velocidades. Debajo, la simulación con ticks y semilla. Medir en el iPhone |
+| 3 | Primer año jugable: comida, frío, refugio, almacén, día y noche, estaciones y guardado |
+| Puerta 1 nueva | Jugar el primer año en días distintos: ¿las decisiones son interesantes y da gusto mirar la aldea? |
+| 4 en adelante | Como estaba, sin lo que ya se haya hecho |
 
 ## Lista de etapas
 
 | Etapa | Contenido | Estado |
 |---|---|---|
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
-| 1 | Prototipo con botones, sin 3D | Publicado; falta probarlo en el iPhone |
-| **PUERTA 1** | **Prueba personal** | Pendiente |
+| 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
+| **PUERTA 1** | **Prueba personal** | No aprobada; se propone una nueva |
 | 2 | Simulación: grilla, ticks, guardado, 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
 | 3 | Pradera 3D con cámara fija y colocación táctil. Botón interno que gira la cámara 90° | Pendiente |
 | 4 | Dos aldeanos, recolección, fogata, refugio, leñador, caminos, almacén, carga a mano y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |

@@ -19,6 +19,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 2. Tiempo
 
+- [C] Tiempo real, nunca por turnos. Se ve a los aldeanos caminar, trabajar, volver a su casa y hacer su vida, como en Age of Empires o Anno 1800.
 - [C] Un día de 24 horas del juego dura 24 minutos reales a x1.
 - [C] Año de **28 días**: 4 meses de 7 días, uno por estación. Reemplaza al plan original de 84 días.
 - [C] Velocidades: pausa, x1, x2, x3, x4 y x5.
@@ -109,6 +110,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 8. Transporte y abastecimiento
 
+- [C] Los materiales se juntan de a 1, a la vista. Cuanta más habilidad, menos tarda cada unidad.
 - [C] Cada trabajador lleva lo que produce. Al llenar el almacenamiento interno (por ejemplo, 20 maderas), lo lleva al almacén y mientras tanto no produce.
 - [C] También entrega al final de la jornada, y hay un botón "Llevar ahora".
 - [C] Los trabajadores buscan en el almacén los materiales que necesitan. Cada aldeano busca ahí su comida y su leña.
@@ -123,6 +125,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 10. Imagen y cámara
 
+- [C] Se juega con el iPhone en horizontal. Safari no deja girar la pantalla desde la página: si está en vertical, se muestra un aviso para girarlo.
 - [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
 - [H] Falta decidir cómo lograrlo y hasta dónde llega el iPhone. Se decide al empezar la etapa 3 con una escena de prueba en el teléfono. Hasta entonces, el punto siguiente queda en revisión.
 - [C, en revisión] 3D low-poly (modelos con pocas caras), estilo **sobrio y realista**: colores apagados, sombras marcadas, ropa gastada visible.
@@ -161,6 +164,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Etapa 1: con salud cero se muere enseguida | Elección directa. Se compensa con daño gradual y avisos, para que un solo error no termine la partida | [C] |
 | Etapa 1: para la meta cuentan también niños y bebés | Deja dos caminos para crecer: viajeros y familias | [C] |
 | Etapa 1: el azar siempre se avisa un turno antes | Partidas distintas sin perder por mala suerte | [C] |
+| Se descartan los turnos | La persona dueña probó el prototipo de la etapa 1 y no le resultó divertido. Lo que busca es ver vivir la aldea en tiempo real | [C] |
+| El juego es horizontal | Pedido directo | [C] |
 | Animales que atacan: solo idea | Mantener el foco del MVP | [C] |
 
 ## 14. Tensiones abiertas
