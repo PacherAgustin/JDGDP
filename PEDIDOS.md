@@ -52,9 +52,27 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 
 > Generación de personajes 3D hiperrealistas (aldeanos y trabajadores) integrados estrictamente con la dirección artística, texturas y físicas del juego existente: proporciones humanas realistas con rostros muy básicos, limpios y uniformes (sin rasgos exagerados ni diferencias faciales marcadas), piel con shaders PBR y subsurface scattering sutil, y cabello/vello con respuesta a la iluminación solar dinámica y clima del entorno. Vestimenta y calzado modulares creados y equipados dinámicamente dentro del propio juego (sin ropa predefinida fija en el modelo base), con telas, cuero y costuras de alta resolución consistentes con el nivel de detalle del resto de assets, integrando simulación física realista (ropa, capas, herramientas colgadas y cabello reaccionando al viento, gravedad e inercia del movimiento). Aplicar ensuciamiento progresivo coherente con el terreno (barro, polvo o humedad en botas y bajos según la superficie y lluvia), compatibilidad total con rigging, movimientos y animaciones fieles al ritmo, escala y estilo de simulación del juego (caminar, cargar peso, talar, construir, descansar con IK en pies), y optimización mediante LODs e instancing sin perder fidelidad visual respecto al juego ya creado.
 
+## Pedido G: comida de animales
+
+> Pesca de momento, luego agregamos animales y carne, más adelante animales de granja, etc
+
+## Pedido H: velocidad
+
+> En la velocidad x1 lo siento lento y uso todo el rato la velocidad máxima. Pero tampoco quiero que todo sea tan rápido, la idea es que sea un poco lento, no quiero cambiar las horas del juego
+
 ---
 
 ## Al empezar la etapa 3b
+
+**Respuestas al empezar (3b):**
+- Salud cero: cae y se lo puede salvar durante un día, si fue solo por hambre o solo por frío. Por las dos cosas, muere.
+- Invierno: se vive de la pesca (pedido G).
+- Sin comida guardada: come del arbusto solo si ya le baja la salud.
+- Roles: se deja la regla. El trabajo lo elige quien juega.
+- Orden: primero el invierno, se prueba, y después el cuerpo y los movimientos.
+- El año no cambia. Un atajo de prueba arranca en otoño con la aldea empezada.
+- Velocidad: pedido H. La gente camina algo más rápido; las horas quedan igual.
+- Puerta 1: el criterio es **"quiero jugar otra vez"**, y que el comienzo con 2 personas no se haga lento.
 
 - [ ] **Del A, los movimientos:** arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno. Junto con los codos y rodillas ya previstos.
 - [ ] **Del F, el cuerpo:** proporciones reales, cara simple y pareja, piel, pelo y un esqueleto con codos, rodillas y pies. Va con los movimientos: por separado habría que armar el esqueleto dos veces. La ropa que ya llevan pasa a ser piezas sueltas sobre el cuerpo, que siempre tiene algo puesto. Menos detalle de lejos.
@@ -91,6 +109,8 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 - [ ] **Del F, la ropa:** lo que se fabrica en el taller se ve puesto, pieza por pieza: tela, cuero, calzado y herramientas colgadas. Ver en `IDEAS.md` cómo empiezan vestidos los fundadores.
 - [ ] **Del F, la suciedad:** barro, polvo y humedad en botas y bajos, según el suelo y la lluvia.
 
+- [ ] **G, la carne:** animales para cazar y carne.
+
 **Hay que decidir:** si el clima es solo para mirar o cambia algo (cultivos, fuego al aire libre, ritmo de trabajo). Recomendada: que afecte cultivos y fuego, con aviso previo.
 
 ## Al empezar la etapa 6
@@ -100,6 +120,7 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 ## Al empezar la etapa 9
 
 - [ ] **Del E:** los troncos van primero al aserradero y salen tablas.
+- [ ] **G, los animales de granja.** La etapa es una propuesta: confirmarla antes de hacerlo.
 
 ## Al empezar la etapa 11
 
