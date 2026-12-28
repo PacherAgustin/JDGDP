@@ -9,40 +9,62 @@ export const ALCANCE_SOMBRA = 189;
  * "shadowRadius" trae cuánto del mapa ocupa un metro.
  */
 const SUAVE = /* glsl */ `
-  #ifdef SOMBRA_LIVIANA // las hojas, que se tapan unas a otras muchas veces y no muestran la diferencia
-  #define BUSCA 5
-  #define MUESTRAS 4
-  #else
-  #define BUSCA 10
-  #define MUESTRAS 9
-  #endif
   // Cada cuadradito de 2 × 2 puntos comparte el azar, y cada uno de los cuatro mira un cuarto de vuelta más allá: juntos ven cuatro veces más.
   float giroDe(vec2 p) { vec2 par = mod(floor(p), 2.0); return fract(52.9829189*fract(dot(floor(p*0.5), vec2(0.06711056, 0.00583715))))*6.2831853 + (par.x + par.y*2.0)*1.5707963; }
-  vec2 disco(int i, float cuantos, float giro) { float a = float(i)*2.3999632 + giro; return vec2(cos(a), sin(a))*sqrt((float(i) + 0.5)/cuantos); }
+  // Los puntos se reparten como las semillas de un girasol. Cada uno está a este mismo giro del anterior, así que alcanza con un seno y un coseno para todos.
+  const mat2 SIGUE = mat2(-0.7373688, 0.6754903, -0.6754903, -0.7373688);
   float pasa(sampler2D mapa, vec2 uv, vec2 tam, float z) {
     vec2 q = uv*tam - 0.5, f = fract(q); ivec2 i = ivec2(floor(q)), tope = ivec2(tam) - 1;
     vec4 d = vec4(texelFetch(mapa, clamp(i, ivec2(0), tope), 0).r, texelFetch(mapa, clamp(i + ivec2(1,0), ivec2(0), tope), 0).r, texelFetch(mapa, clamp(i + ivec2(0,1), ivec2(0), tope), 0).r, texelFetch(mapa, clamp(i + ivec2(1,1), ivec2(0), tope), 0).r);
     d = step(vec4(z), d); return mix(mix(d.x, d.y, f.x), mix(d.z, d.w, f.x), f.y);
   }
   float deUnPunto(sampler2D mapa, vec2 tam, float fuerza, float metro, vec3 c) {
+    if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
+    float giro = giroDe(gl_FragCoord.xy); vec2 d0 = vec2(cos(giro), sin(giro));
+    #ifdef SOMBRA_LIVIANA // las hojas, que se tapan unas a otras muchas veces: tres lecturas por punto, doce entre los cuatro
+      float luz = 0.0, r = 0.11*metro + 0.5/tam.x;
+      for (int i = 0; i < 3; i++) { luz += step(c.z, textureLod(mapa, c.xy + d0*r*sqrt((float(i) + 0.5)/3.0), 0.0).r); d0 = SIGUE*d0; }
+      return mix(1.0, luz/3.0, fuerza);
+    #else
     // Cuánto cambia la profundidad de esta superficie al correrse por el mapa: evita que se haga sombra a sí misma sin tener que despegar la sombra del objeto.
     vec3 dx = dFdx(c), dy = dFdy(c); float det = dx.x*dy.y - dx.y*dy.x; vec2 cuesta = abs(det) > 1e-12 ? vec2(dy.y*dx.z - dx.y*dy.z, dx.x*dy.z - dy.x*dx.z)/det : vec2(0.0);
     float largo = length(cuesta), tope = 2.5/(metro*${ALCANCE_SOMBRA.toFixed(1)}); cuesta *= min(1.0, tope/max(largo, 1e-9));
-    if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
-    float giro = giroDe(gl_FragCoord.xy), busca = 0.30*metro, suma = 0.0, tapan = 0.0;
-    for (int i = 0; i < BUSCA; i++) { vec2 o = disco(i, float(BUSCA), giro)*busca; float d = textureLod(mapa, c.xy + o, 0.0).r, z = c.z + min(dot(cuesta, o), 0.0) - 0.00004; if (d < z) { suma += d; tapan++; } }
+    float busca = 0.30*metro, suma = 0.0, tapan = 0.0; vec2 e = d0;
+    for (int i = 0; i < 8; i++) { vec2 o = e*busca*sqrt((float(i) + 0.5)/8.0); e = SIGUE*e; float d = textureLod(mapa, c.xy + o, 0.0).r, z = c.z + min(dot(cuesta, o), 0.0) - 0.00004; if (d < z) { suma += d; tapan++; } }
     if (tapan < 0.5) return 1.0;
     float lejos = max(c.z - suma/tapan, 0.0)*${ALCANCE_SOMBRA.toFixed(1)}; // metros entre lo que tapa y lo tapado
-    if (tapan > float(BUSCA) - 0.5 && lejos > 0.6) return 1.0 - fuerza;
+    if (tapan > 7.5 && lejos > 0.6) return 1.0 - fuerza;
     float radio = clamp(lejos*0.030, 0.0, 0.30)*metro + 0.75/tam.x, luz = 0.0;
-    for (int i = 0; i < MUESTRAS; i++) { vec2 o = disco(i, float(MUESTRAS), giro)*radio; luz += pasa(mapa, c.xy + o, tam, c.z + min(dot(cuesta, o), 0.0)); }
-    return mix(1.0, luz/float(MUESTRAS), fuerza);
+    // Con el borde ancho alcanza una lectura por muestra. Con el borde angosto se verían los cuadraditos del mapa: ahí van menos muestras, cada una promediada entre cuatro.
+    if (radio*tam.x > 3.0) { for (int i = 0; i < 10; i++) { vec2 o = d0*radio*sqrt((float(i) + 0.5)*0.1); d0 = SIGUE*d0; luz += step(c.z + min(dot(cuesta, o), 0.0), textureLod(mapa, c.xy + o, 0.0).r); } luz *= 0.1; }
+    else { for (int i = 0; i < 4; i++) { vec2 o = d0*radio*sqrt((float(i) + 0.5)*0.25); d0 = SIGUE*d0; luz += pasa(mapa, c.xy + o, tam, c.z + min(dot(cuesta, o), 0.0)); } luz *= 0.25; }
+    return mix(1.0, luz, fuerza);
+    #endif
   }
   float getShadow(sampler2D mapa, vec2 tam, float fuerza, float corrido, float metro, vec4 lugar) {
     vec3 c = lugar.xyz/lugar.w; c.z += corrido; float s = deUnPunto(mapa, tam, fuerza, metro, c); vec2 par = 0.5 - mod(floor(gl_FragCoord.xy), 2.0);
     // El promedio de los cuatro, sin volver a leer el mapa.
     s += dFdx(s)*par.x; s += dFdy(s)*par.y; return clamp(s, 0.0, 1.0);
   }`;
+/**
+ * El pasto: son cientos de miles de hojitas más finas que un punto. La sombra se busca en cada punta de la hojita y no en cada punto de la imagen.
+ * Con las sombras comunes ("SHADOWMAP_TYPE_PCF") sigue todo como en three.js.
+ */
+export const SOMBRA_EN_PUNTAS = {
+  declara: '\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined(SHADOWMAP_TYPE_PCF)\n#define EN_PUNTAS\nvarying float vLuz;\n#endif\n',
+  mapa: '\n#ifdef EN_PUNTAS\nuniform sampler2D directionalShadowMap[NUM_DIR_LIGHT_SHADOWS];\n#endif\n',
+  /** Va después de "shadowmap_vertex". "azar" es un número de 0 a 1 propio de cada mata. */
+  busca: (azar: string, sirve: string) => /* glsl */ `
+    #ifdef EN_PUNTAS
+      vLuz = 1.0;
+      if (${sirve}) {
+        vec3 c = vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w; c.z += directionalLightShadows[0].shadowBias; float giro = ${azar}*6.2831853, luz = 0.0; vec2 d = vec2(cos(giro), sin(giro))*0.16*directionalLightShadows[0].shadowRadius;
+        if (all(equal(c.xy, clamp(c.xy, 0.0, 1.0)))) { for (int i = 0; i < 4; i++) { luz += step(c.z, textureLod(directionalShadowMap[0], c.xy + d*(0.35 + 0.2*float(i)), 0.0).r); d = vec2(-d.y, d.x); } vLuz = mix(1.0, luz*0.25, directionalLightShadows[0].shadowIntensity); }
+      }
+    #endif`,
+  /** Reemplaza a "lights_fragment_begin". */
+  usa: () => { const t = THREE.ShaderChunk.lights_fragment_begin, n = t.replace(/getShadow\( directionalShadowMap\[ i \][^;]*\) : 1\.0;/, 'vLuz : 1.0;'); if (n === t) throw new Error('three.js cambió cómo aplica las sombras'); return `#ifdef EN_PUNTAS\n${n}\n#else\n${t}\n#endif`; },
+};
 const trozo = THREE.ShaderChunk.shadowmap_pars_fragment, desde = trozo.lastIndexOf('float getShadow(');
 /** Cambia la función una sola vez, antes de armar los materiales. */
 export function prepararSombras() {

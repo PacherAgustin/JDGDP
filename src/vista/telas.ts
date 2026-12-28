@@ -17,7 +17,7 @@ export function materialPiezas(r: Recursos): THREE.MeshLambertMaterial {
   const mat = (hecho = new THREE.MeshLambertMaterial({ vertexColors: true }));
   mat.customProgramCacheKey = () => 'piezas';
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uReal: U.uReal, tCorteza: { value: r.tex.corteza }, tRoca: { value: r.tex.roca }, tTierra: { value: r.tex.bosque }, tMadera: { value: r.tex.caido } });
+    Object.assign(s.uniforms, { uRuido: U.uRuido, uReal: U.uReal, tCorteza: { value: r.tex.corteza }, tRoca: { value: r.tex.roca }, tTierra: { value: r.tex.bosque }, tMadera: { value: r.tex.caido } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tela; varying float vTela; varying vec3 vLocal, vCara;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       // En metros y pegado a la pieza, aunque esté estirada: así el dibujo no se deforma ni se corre.

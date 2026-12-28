@@ -1,23 +1,25 @@
 import type { Camara } from './camara';
 import { copiar } from './registro';
 
+/** Algo del dibujo que se puede apagar un momento, para saber cuánto pesa. */
+export interface Parte { nombre: string; apagar: (si: boolean) => void }
 interface Estado { triangulos: number; llamadas: number; dibujo: string }
 const TRAMOS = [{ nombre: 'Cerca', distancia: 16 }, { nombre: 'Media', distancia: 42 }, { nombre: 'Lejos', distancia: 78 }];
-const SEGUNDOS = 7;
+const SEGUNDOS = 7, POR_PARTE = 1.5;
 
-/** Muestra los cuadros por segundo y hace una medición de 21 segundos moviendo la cámara sola. */
+/** Muestra los cuadros por segundo y hace una medición moviendo la cámara sola: 21 segundos a tres distancias y después, quieta, apagando el dibujo de a una parte. */
 export class Medidor {
   private caja = document.getElementById('cuadros')!;
   private panel = document.getElementById('resultado')!;
   private ventana: number[] = []; private acumulado = 0; private lento = 0;
-  private midiendo: { t: number; tiempos: number[][]; trabajo: number[]; triangulos: number[]; antes: { x: number; z: number; d: number } } | null = null;
-  constructor(private cam: Camara, private mapa: { ancho: number; alto: number }, private estado: () => Estado, private aliviar: () => void, private alMedir: (texto: string) => void, private registro: () => string) {
+  private midiendo: { t: number; tiempos: number[][]; trabajo: number[]; triangulos: number[]; partes: number[][]; antes: { x: number; z: number; d: number } } | null = null;
+  constructor(private cam: Camara, private mapa: { ancho: number; alto: number }, private estado: () => Estado, private aliviar: () => void, private alMedir: (texto: string) => void, private registro: () => string, private partes: Parte[]) {
     this.panel.onclick = (e) => { if ((e.target as HTMLElement).id === 'copiar') void this.copiar(e.target as HTMLElement); else this.panel.hidden = true; };
   }
   medir() {
     if (this.midiendo) return;
     this.panel.hidden = true; this.cam.activa = false;
-    this.midiendo = { t: 0, tiempos: TRAMOS.map(() => []), trabajo: [], triangulos: [], antes: { x: this.cam.centro.x, z: this.cam.centro.z, d: this.cam.distancia } };
+    this.midiendo = { t: 0, tiempos: TRAMOS.map(() => []), trabajo: [], triangulos: [], partes: [[], ...this.partes.map(() => [])], antes: { x: this.cam.centro.x, z: this.cam.centro.z, d: this.cam.distancia } };
   }
   cuadro(ms: number) {
     if (ms > 1000) { this.ventana = []; this.acumulado = 0; return; } // la página estuvo en segundo plano
@@ -25,7 +27,7 @@ export class Medidor {
     this.ventana.push(ms); this.acumulado += ms;
     if (this.acumulado > 700) {
       const fps = (1000 * this.ventana.length) / this.acumulado;
-      const parte = this.midiendo ? `Midiendo ${Math.min(99, Math.floor((this.midiendo.t / (SEGUNDOS * TRAMOS.length)) * 100))}% · ` : '';
+      const parte = this.midiendo ? `Midiendo ${Math.min(99, Math.floor((this.midiendo.t / (SEGUNDOS * TRAMOS.length + POR_PARTE * (this.partes.length + 1))) * 100))}% · ` : '';
       this.caja.textContent = `${parte}${Math.round(fps)} cuadros/s`;
       // Si el teléfono no llega, se baja la calidad un escalón, salvo que la haya elegido quien juega.
       this.lento = fps < 34 && !this.midiendo && document.body.classList.contains('lista') ? this.lento + 1 : 0;
@@ -37,11 +39,20 @@ export class Medidor {
   private avanzar(ms: number) {
     const m = this.midiendo!; m.t += ms / 1000;
     const tramo = Math.floor(m.t / SEGUNDOS);
-    if (tramo >= TRAMOS.length) return this.terminar();
+    if (tramo >= TRAMOS.length) return this.porPartes(ms, m.t - SEGUNDOS * TRAMOS.length);
     const local = m.t - tramo * SEGUNDOS, a = (m.t / (SEGUNDOS * TRAMOS.length)) * Math.PI * 2;
     this.cam.distancia = TRAMOS[tramo].distancia;
     this.cam.centro.x = this.mapa.ancho * (0.5 + 0.3 * Math.sin(a)); this.cam.centro.z = this.mapa.alto * (0.5 + 0.3 * Math.sin(a * 2));
     if (local > 1) m.tiempos[tramo].push(ms);
+  }
+  /** Cuando es cierto, el dibujo no se alivia solo: se estaría midiendo otra cosa. */
+  get fijo(): boolean { return !!this.midiendo && this.midiendo.t >= SEGUNDOS * TRAMOS.length; }
+  private apagada = -1;
+  private porPartes(ms: number, t: number) {
+    const cual = Math.floor(t / POR_PARTE), m = this.midiendo!; this.cam.distancia = TRAMOS[1].distancia; this.cam.centro.x = this.mapa.ancho * 0.5; this.cam.centro.z = this.mapa.alto * 0.5;
+    if (cual - 1 !== this.apagada) { this.partes[this.apagada]?.apagar(false); this.apagada = cual - 1; this.partes[this.apagada]?.apagar(true); }
+    if (cual > this.partes.length) { this.apagada = -1; return this.terminar(); }
+    if (t - cual * POR_PARTE > 0.5) m.partes[cual].push(ms);
   }
   private terminar() {
     const m = this.midiendo!; this.midiendo = null;
@@ -51,7 +62,7 @@ export class Medidor {
       const o = [...m.tiempos[i]].sort((a, b) => a - b), peores = o.slice(Math.floor(o.length * 0.95)); // el 5% más lento
       return { nombre: t.nombre, promedio: Math.round(1000 / (prom(o) || 1000)), peor: Math.round(1000 / (prom(peores) || 1000)) };
     });
-    this.texto = `Medición: ${datos.map((d) => `${d.nombre} ${d.promedio}/${d.peor}`).join(', ')}. ${e.dibujo}, ${innerWidth}x${innerHeight}, procesador ${prom(m.trabajo).toFixed(1)} ms, triángulos ${Math.round(prom(m.triangulos) / 1000)} mil (máximo ${Math.round(Math.max(0, ...m.triangulos) / 1000)} mil).`;
+    this.texto = `Medición: ${datos.map((d) => `${d.nombre} ${d.promedio}/${d.peor}`).join(', ')}. ${e.dibujo}, ${innerWidth}x${innerHeight}, procesador ${prom(m.trabajo).toFixed(1)} ms, triángulos ${Math.round(prom(m.triangulos) / 1000)} mil (máximo ${Math.round(Math.max(0, ...m.triangulos) / 1000)} mil). Partes, en ms por cuadro: todo ${prom(m.partes[0]).toFixed(1)}, ${this.partes.map((p, i) => `sin ${p.nombre} ${prom(m.partes[i + 1]).toFixed(1)}`).join(', ')}.`;
     this.alMedir(this.texto);
     this.panel.innerHTML = `<h2>Medición</h2><table><tr><th>Cámara</th><th>Promedio</th><th>Peores momentos</th></tr>${datos.map((d) => `<tr><td>${d.nombre}</td><td>${d.promedio}</td><td>${d.peor}</td></tr>`).join('')}</table>
       <p>Cuadros por segundo</p><button id="copiar">Copiar registro completo</button><p>Tocá afuera del botón para cerrar.</p>`;

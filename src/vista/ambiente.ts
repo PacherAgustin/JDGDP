@@ -4,8 +4,23 @@ import datos from '../datos/estaciones-vista.json';
 import luz from '../datos/luz.json';
 import type { Mezcla } from '../sim/reloj';
 
+const AZAR = new Float32Array(256 * 256);
+/** Los mismos valores que da "azar2", ya calculados. */
+function tablaDeRuido(): THREE.DataTexture {
+  const N = 256, d = new Uint16Array(N * N), f = Math.fround, fr = (x: number) => f(x - Math.floor(x));
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    let x = fr(f(i * f(123.34))), y = fr(f(j * f(456.21))); const s = f(f(x * f(x + f(45.32))) + f(y * f(y + f(45.32)))); x = f(x + s); y = f(y + s); d[j * N + i] = THREE.DataUtils.toHalfFloat((AZAR[j * N + i] = fr(f(x * y))));
+  }
+  const t = new THREE.DataTexture(d, N, N, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}
+/** Lo mismo que "ruido2" en la tarjeta gráfica, para decidir cosas de antemano. */
+export function ruidoEn(x: number, y: number): number {
+  const i = Math.floor(x), j = Math.floor(y), s = (t: number) => t * t * (3 - 2 * t), u = s(x - i), v = s(y - j), en = (a: number, b: number) => AZAR[(b & 255) * 256 + (a & 255)];
+  return (en(i, j) * (1 - u) + en(i + 1, j) * u) * (1 - v) + (en(i, j + 1) * (1 - u) + en(i + 1, j + 1) * u) * v;
+}
 /** Valores que comparten todos los materiales. Cambian de a poco con la estación y con la hora. */
 export const U = {
+  /** Tabla con el azar de 256 × 256 cruces: ver RUIDO. */ uRuido: { value: tablaDeRuido() },
   /** Tierra pisada (rojo) y quemada (verde) por los edificios: lo pinta `pisadas.ts`. La caja es este, sur, ancho y alto. */
   uPisadas: { value: null as THREE.Texture | null }, uPisadasCaja: { value: new THREE.Vector4(0, 0, 1, 1) },
   /** En 1, los gráficos mejorados: texturas en las piezas y movimiento sin escalones. */ uReal: { value: 0 },
@@ -63,8 +78,10 @@ export class Ambiente {
     const paso = Math.floor(this.reloj * 9); this.reloj += dt * ritmo; U.uTiempo.value = U.uReal.value ? this.reloj : Math.floor(this.reloj * 9) / 9; this.hora = hora;
     const m = this.forzada === null ? mezcla : { de: this.forzada, a: this.forzada, k: 1 }, v = this.mezcla, estacion = m.de !== v.de || m.a !== v.a || Math.abs(m.k - v.k) > 0.004;
     if (estacion) { this.mezcla = m; this.mezclar(); }
-    return { estacion, sol: this.iluminar(ritmo, !!U.uReal.value || paso !== Math.floor(this.reloj * 9)) };
+    this.desde += dt; const sol = this.iluminar(ritmo, U.uReal.value ? this.desde >= luz.sombra.cada : paso !== Math.floor(this.reloj * 9)); if (sol) this.desde = 0;
+    return { estacion, sol };
   }
+  /** Segundos de verdad desde que se movió la sombra: en los gráficos altos, dibujarla cuesta casi tanto como toda la imagen. */ private desde = 0;
   /** Con píxeles, la sombra se corre en el mismo cuadro en que se mueven las hojas: si no, se la ve titilar. */
   private iluminar(ritmo: number, puede = true): boolean {
     // El largo del día también cambia de a poco.
@@ -117,7 +134,8 @@ export class Ambiente {
 
 /** Ruido barato para los materiales. */
 export const RUIDO = /* glsl */ `
+uniform sampler2D uRuido;
 float azar2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float ruido2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-  return mix(mix(azar2(i), azar2(i+vec2(1,0)), f.x), mix(azar2(i+vec2(0,1)), azar2(i+vec2(1,1)), f.x), f.y); }
+/** Manchas suaves. Los valores de cada cruce vienen de una tabla y la mezcla la hace la tarjeta gráfica: una lectura en vez de cuatro cuentas largas. */
+float ruido2(vec2 p){ vec2 i = floor(p), f = p - i; return textureLod(uRuido, (i + f*f*(3.0-2.0*f) + 0.5)*0.00390625, 0.0).r; }
 `;

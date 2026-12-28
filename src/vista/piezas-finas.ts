@@ -107,7 +107,7 @@ export function materialFino(r: Recursos): THREE.MeshStandardMaterial {
   const mat = (hecho = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })), t = (k: string) => ({ value: r.tex[k] });
   mat.customProgramCacheKey = () => 'piezasFinas';
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uZoom: U.uZoom, tCorteza: t('corteza'), tCortezaN: t('corteza_n'), tPiedra: t('piedra'), tPiedraN: t('piedra_n'), tPaja: t('paja'), tPajaN: t('paja_n'), tVeta: t('veta') });
+    Object.assign(s.uniforms, { uRuido: U.uRuido, uZoom: U.uZoom, tCorteza: t('corteza'), tCortezaN: t('corteza_n'), tPiedra: t('piedra'), tPiedraN: t('piedra_n'), tPaja: t('paja'), tPajaN: t('paja_n'), tVeta: t('veta') });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tela; attribute vec3 uvh; flat varying float vTela; flat varying vec3 vCual; varying vec2 vEn;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       vTela = tela; vCual = vec3(0.5); vec2 estira = vec2(1.0);

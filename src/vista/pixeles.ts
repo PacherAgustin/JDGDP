@@ -43,8 +43,7 @@ export class Pixeles {
         void main(){
           ivec2 p = clamp(ivec2(floor(vUv*uTam + uCorre)), ivec2(0), ivec2(uTam)-1);
           vec3 c = uReal > 0.5 ? texture2D(tColor, vUv + uCorre/uTam).rgb : texelFetch(tColor, p, 0).rgb;
-          float d = fondo(p), salto = max(max(fondo(p+ivec2(1,0)), fondo(p-ivec2(1,0))), max(fondo(p+ivec2(0,1)), fondo(p-ivec2(0,1)))) - d;
-          if (uReal < 0.5) c *= mix(1.0, uContorno, smoothstep(0.9, 1.5, salto)); // contorno: lo que tapa a algo que está más atrás
+          if (uReal < 0.5) { float salto = max(max(fondo(p+ivec2(1,0)), fondo(p-ivec2(1,0))), max(fondo(p+ivec2(0,1)), fondo(p-ivec2(0,1)))) - fondo(p); c *= mix(1.0, uContorno, smoothstep(0.9, 1.5, salto)); } // contorno: lo que tapa a algo que está más atrás
           if (uOclusion > 0.0) {
             // Se promedian los vecinos que están a la misma profundidad. Oscurece menos donde ya da el sol, y deja la sombra un poco fría.
             vec2 q = (vec2(p) + 0.5)*0.5 - 0.5; ivec2 b = ivec2(floor(q + 0.5)), tope = textureSize(tOclusion, 0) - 1; float z = texelFetch(tFondo, p, 0).r, suma = 0.0, peso = 0.0;
@@ -83,10 +82,12 @@ export class Pixeles {
     const l = fuegos.length > FUEGOS ? [...fuegos].sort((a, b) => a.distanceToSquared(cerca) - b.distanceToSquared(cerca)) : fuegos;
     this.u.uFuegos.value.forEach((v, i) => { const f = l[i]; if (f) v.set(f.x, f.y + 0.6, f.z, vaiven); else v.w = 0; });
   }
+  /** Se apaga un momento al medir. */ set contacto(si: boolean) { this.apagada = !si; this.u.uOclusion.value = this.fina && si ? 1 : 0; }
+  private apagada = false;
   dibujar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, corre: THREE.Vector2) {
     this.u.uCorre.value.copy(corre); this.u.uInversa.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); this.u.uRango.value = cam.far - cam.near;
     gl.setRenderTarget(this.destino); gl.clear(); gl.render(escena, cam);
-    if (this.fina) this.oclusion.dibujar(gl, this.destino.depthTexture!, cam);
+    if (this.fina && !this.apagada) this.oclusion.dibujar(gl, this.destino.depthTexture!, cam);
     gl.setRenderTarget(null); gl.render(this.escena, this.cam);
   }
 }

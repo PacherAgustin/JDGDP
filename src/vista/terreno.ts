@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import type { Mapa } from '../sim/mapa';
 import { Azar } from '../sim/azar';
 import type { Recursos } from './recursos';
-import { RUIDO, U } from './ambiente';
+import { RUIDO, U, ruidoEn } from './ambiente';
 import { OLAS } from './olas';
+import { SOMBRA_EN_PUNTAS } from './sombras';
 
 const PASO = 0.75;
 
@@ -126,10 +127,25 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
   return grupo;
 }
 
+interface Parcela { malla: THREE.Mesh; normal: number; /** Qué número tenía cada mata en el molde: con menos pasto quedan las primeras. */ orden: number[]; x: number; z: number; lado: number; esfera: THREE.Sphere }
 /** Lo más que puede crecer el pasto en la mejor calidad. */
 const MAS_PASTO = 1.7;
-/** Pasto: matas que acompañan a la cámara. La tarjeta gráfica las ubica y las apoya en el suelo. */
-export function crearPasto() {
+/**
+ * Pasto: matas fijas en el mapa, repartidas en parcelas. La tarjeta gráfica las apoya en el suelo y las mece.
+ * Donde no crece nada (agua, sombra del bosque, claros de tierra) la mata ni se manda a dibujar: son más de la mitad.
+ */
+export function crearPasto(m: Mapa, c: Campo) {
+  /** Un dato del campo entre los cuatro puntos vecinos, igual que lo lee la tarjeta gráfica. */
+  const campoEn = (e: number, z: number, k: number) => {
+    const x = Math.min(c.nx - 1, Math.max(0, (e + m.borde) / PASO)), y = Math.min(c.ny - 1, Math.max(0, (z + m.borde) / PASO)), i = Math.min(c.nx - 2, Math.floor(x)), j = Math.min(c.ny - 2, Math.floor(y)), u = x - i, v = y - j, en = (a: number, b: number) => c.d[(b * c.nx + a) * 4 + k];
+    return (en(i, j) * (1 - u) + en(i + 1, j) * u) * (1 - v) + (en(i, j + 1) * (1 - u) + en(i + 1, j + 1) * u) * v;
+  };
+  const sube = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  /** La misma cuenta que decide en el sombreador si la mata crece, con un poco de margen. */
+  const crece = (e: number, z: number, cual: number) => {
+    const n = ruidoEn(e * 0.55 + 9, z * 0.55 + 9), hay = sube(1.3, 3.2, campoEn(e, z, 1) + (n - 0.5) * 2) * (1 - 0.85 * sube(0.25, 0.75, campoEn(e, z, 2))) * (1 - 0.75 * sube(0.6, 0.8, ruidoEn(e * 0.17 + 50, z * 0.17 + 50) * 0.72 + n * 0.26));
+    return cual <= hay * (0.45 + ruidoEn(e * 0.23 + 31, z * 0.23 + 31)) + 0.02;
+  };
   const grupo = new THREE.Group();
   const capa = (lado: number, cuantas: number, hojas: number, detalle: boolean, alto: number, semilla: number) => {
     const az = new Azar(semilla), pos: number[] = [], dato: number[] = [], idx: number[] = [];
@@ -148,16 +164,16 @@ export function crearPasto() {
       Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform sampler2D uPisadas; uniform vec4 uPisadasCaja; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
-        uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO}`)
+        uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO} ${SOMBRA_EN_PUNTAS.declara} ${SOMBRA_EN_PUNTAS.mapa}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <begin_vertex>', `
-        vec2 lugar = mata.xy + uLado*floor((uCentro - mata.xy)/uLado + 0.5);
+        vec2 lugar = mata.xy;
         vec4 campo = texture2D(uCampo, (lugar - uCampoCaja.xy)/uCampoCaja.zw);
         float gr = ruido2(lugar*0.09), nn = ruido2(lugar*0.55+9.0), hierba = ruido2(lugar*0.23+31.0);
         float hay = smoothstep(1.3, 3.2, campo.g + (nn-0.5)*2.0) * (1.0 - 0.85*smoothstep(0.25, 0.75, campo.b)) * (1.0 - 0.75*smoothstep(0.60, 0.80, ruido2(lugar*0.17+50.0)*0.72 + nn*0.26));
         float medio = length(lugar - uCentro)/(uLado*0.5);
         float tam = step(mata.w, hay*(0.45+hierba)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
-        ${detalle ? 'tam *= smoothstep(46.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
+        ${detalle ? 'tam *= smoothstep(41.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
         tam *= 1.0 - 0.45*uNieve;
         vec2 enMapa = (lugar - uPisadasCaja.xy)/uPisadasCaja.zw;
         if (all(equal(enMapa, clamp(enMapa, 0.0, 1.0)))) tam *= smoothstep(0.72, 0.98, texture2D(uPisadas, enMapa).r*2.0);
@@ -174,34 +190,35 @@ export function crearPasto() {
         vCol = mix(vCol, vec3(0.8,0.84,0.9), uNieve*smoothstep(0.35, 1.0, punta)*0.55);
         vCol *= mix(0.5, 1.0, campo.a);`)
         .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix*vec4(transformed, 1.0); gl_Position = projectionMatrix*mvPosition;')
-        .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('#include <map_fragment>', 'diffuseColor.rgb = vCol;')
+        .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);')
+        .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>\n${SOMBRA_EN_PUNTAS.busca('fract(mata.w*51.3)', 'tam > 0.02')}`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vCol; ${SOMBRA_EN_PUNTAS.declara}`).replace('#include <lights_fragment_begin>', SOMBRA_EN_PUNTAS.usa()).replace('#include <map_fragment>', 'diffuseColor.rgb = vCol;')
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
-    // Se reparte en parcelas para dibujar solo las que caen en la pantalla.
+    // Un cuadrado de pasto que se repite por todo el mapa, partido en parcelas para dibujar solo las que caen en la pantalla.
     const N = 7, paso = lado / N, normal = Math.round(cuantas / (N * N)), porParcela = Math.ceil(normal * MAS_PASTO);
-    return Array.from({ length: N * N }, (_, q) => {
-      const x0 = (q % N) * paso, z0 = Math.floor(q / N) * paso, inst = new Float32Array(porParcela * 4);
-      for (let i = 0; i < porParcela; i++) inst.set([x0 + az.sig() * paso, z0 + az.sig() * paso, az.sig() * 6.283, az.sig()], i * 4);
+    const molde = Array.from({ length: N * N }, (_, q) => { const x0 = (q % N) * paso, z0 = Math.floor(q / N) * paso, d = new Float32Array(porParcela * 4); for (let i = 0; i < porParcela; i++) d.set([x0 + az.sig() * paso, z0 + az.sig() * paso, az.sig() * 6.283, az.sig()], i * 4); return d; });
+    const l: Parcela[] = [], desde = Math.floor(-m.borde / paso);
+    for (let pz = desde; pz * paso < m.alto + m.borde; pz++) for (let px = desde; px * paso < m.ancho + m.borde; px++) {
+      const mx = ((px % N) + N) % N, mz = ((pz % N) + N) % N, d = molde[mz * N + mx], cx = (px - mx) * paso, cz = (pz - mz) * paso, inst: number[] = [], orden: number[] = [];
+      for (let i = 0; i < porParcela; i++) { const x = d[i * 4] + cx, z = d[i * 4 + 1] + cz; if (!crece(x, z, d[i * 4 + 3])) continue; inst.push(x, z, d[i * 4 + 2], d[i * 4 + 3]); orden.push(i); }
+      if (!orden.length) continue;
       const b = new THREE.InstancedBufferGeometry(); b.index = forma.index;
       for (const k of ['position', 'normal', 'punta']) b.setAttribute(k, forma.getAttribute(k));
-      b.setAttribute('mata', new THREE.InstancedBufferAttribute(inst, 4)); b.instanceCount = normal;
-      const malla = new THREE.Mesh(b, mat); malla.frustumCulled = false; malla.receiveShadow = true; grupo.add(malla);
-      return { malla, normal, x: x0 + paso / 2, z: z0 + paso / 2, lado, radio: paso * 0.71 + 1.5 };
-    });
+      b.setAttribute('mata', new THREE.InstancedBufferAttribute(new Float32Array(inst), 4));
+      const malla = new THREE.Mesh(b, mat), x = (px + 0.5) * paso, z = (pz + 0.5) * paso; malla.frustumCulled = false; malla.receiveShadow = true; malla.visible = false; grupo.add(malla);
+      l.push({ malla, normal, orden, x, z, lado, esfera: new THREE.Sphere(new THREE.Vector3(x, m.altura(x, z), z), paso * 0.71 + 1.5) });
+    }
+    return l;
   };
   const cerca = capa(48, 17000, 6, true, 0.42, 11), lejos = capa(118, 26000, 6, false, 0.46, 12);
-  const frustum = new THREE.Frustum(), esfera = new THREE.Sphere();
-  const elegir = (cam: THREE.OrthographicCamera, zoom: number, altura: (e: number, s: number) => number) => {
+  const frustum = new THREE.Frustum();
+  const elegir = (cam: THREE.OrthographicCamera, zoom: number) => {
     frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    const c = U.uCentro.value;
-    for (const [parcelas, sirve] of [[cerca, zoom < 46], [lejos, true]] as const) for (const p of parcelas) {
-      const x = p.x + p.lado * Math.floor((c.x - p.x) / p.lado + 0.5), z = p.z + p.lado * Math.floor((c.y - p.z) / p.lado + 0.5);
-      esfera.center.set(x, altura(x, z), z); esfera.radius = p.radio;
-      p.malla.visible = sirve && frustum.intersectsSphere(esfera);
-    }
+    const o = U.uCentro.value;
+    for (const [parcelas, sirve] of [[cerca, zoom < 40], [lejos, true]] as const) for (const p of parcelas) p.malla.visible = sirve && Math.hypot(p.x - o.x, p.z - o.y) < p.lado * 0.5 + p.esfera.radius && frustum.intersectsSphere(p.esfera); // más allá de medio lado ya no crece: ver "medio"
   };
   /** Cuánto pasto se ve, comparado con el normal. */
-  const cantidad = (k: number) => { for (const p of [...cerca, ...lejos]) (p.malla.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.round(p.normal * Math.min(MAS_PASTO, k)); };
+  const cantidad = (k: number) => { for (const p of [...cerca, ...lejos]) { const tope = Math.round(p.normal * Math.min(MAS_PASTO, k)), n = p.orden.findIndex((i) => i >= tope); (p.malla.geometry as THREE.InstancedBufferGeometry).instanceCount = n < 0 ? p.orden.length : n; } };
   return { grupo, elegir, cantidad };
 }

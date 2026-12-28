@@ -11,8 +11,8 @@
     { "clave": "minima", "sombra": 768, "pasto": 0.25, "detalle": [0, 26], "reflejo": 0, "punto": 1, "suavizado": 0, "fino": false },
     { "clave": "baja", "sombra": 1024, "pasto": 0.55, "detalle": [22, 42], "reflejo": 0.7, "punto": 0.8333, "suavizado": 0, "fino": false },
     { "clave": "media", "sombra": 1536, "pasto": 1, "detalle": [30, 55], "reflejo": 1, "punto": 0.6667, "suavizado": 2, "fino": false },
-    { "clave": "alta", "sombra": 2048, "pasto": 1.3, "detalle": [38, 58], "reflejo": 1.5, "punto": 0.5, "suavizado": 4, "fino": true },
-    { "clave": "ultra", "sombra": 3072, "pasto": 1.7, "detalle": [52, 72], "reflejo": 2, "punto": 0.3333, "suavizado": 4, "fino": true }
+    { "clave": "alta", "sombra": 2048, "pasto": 1.3, "detalle": [32, 54], "reflejo": 1.5, "punto": 0.5, "suavizado": 4, "fino": true },
+    { "clave": "ultra", "sombra": 2048, "pasto": 1.7, "detalle": [36, 58], "reflejo": 1.5, "punto": 0.4, "suavizado": 2, "fino": true }
   ],
   "alEmpezar": "bajo"
 }

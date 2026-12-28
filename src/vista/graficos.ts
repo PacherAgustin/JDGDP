@@ -32,15 +32,17 @@ export class Graficos {
 
 /** Cuánto más grueso se dibuja para no perder fluidez: 1 es lo elegido y 1,6 lo máximo. Baja rápido y sube despacio, para no ir y venir. */
 export class Alivio {
-  cuanto = 1; private suma = 0; private n = 0; private firme = 0; private antes = 0; private espera = 0;
+  cuanto = 1; private suma = 0; private n = 0; private firme = 0; private antes = 0; private espera = 0; private previo = 1;
+  empezar() { this.cuanto = 1; this.suma = this.n = this.firme = this.antes = this.espera = 0; }
   /** Recibe cuánto tardó cada cuadro. Verdadero si hay que cambiar el tamaño del dibujo. */
   cuadro(ms: number): boolean {
     if (ms > 200) return false; // volvió de otra aplicación
     this.suma += ms; if (++this.n < 45) return false; const medio = this.suma / this.n; this.suma = this.n = 0;
     // Si achicar no sirvió, el límite es otro, como el ahorro de batería: se vuelve atrás y no se insiste por un rato.
-    if (this.antes) { const sirvio = medio < this.antes * 0.96; this.antes = 0; if (!sirvio) { this.cuanto = Math.max(1, this.cuanto / 1.12); this.espera = 60; return true; } }
+    if (this.antes) { const sirvio = medio < this.antes * 0.96; this.antes = 0; if (!sirvio) { this.cuanto = this.previo; this.espera = 60; return true; } }
     if (this.espera) { this.espera--; return false; }
-    if (medio > 23 && this.cuanto < 1.59) { this.cuanto = Math.min(1.6, this.cuanto * 1.12); this.antes = medio; this.firme = -12; return true; }
+    // Cuanto más lejos está de llegar, más grande es el paso: así no se pasa un rato entero a los tirones.
+    if (medio > 23 && this.cuanto < 1.59) { this.previo = this.cuanto; this.cuanto = Math.min(1.6, this.cuanto * Math.min(1.3, Math.max(1.12, Math.sqrt(medio / 22)))); this.antes = medio; this.firme = -12; return true; }
     if (medio < 17.6 && this.cuanto > 1 && ++this.firme > 8) { this.cuanto = Math.max(1, this.cuanto / 1.12); this.firme = 0; return true; }
     return false;
   }
