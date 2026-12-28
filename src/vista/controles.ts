@@ -26,6 +26,8 @@ interface Puesto { clave: string; este: number; sur: number; orientacion: Orient
 /** Botones, paneles y toques. Solo da órdenes; nunca cambia la aldea por su cuenta. */
 export class Controles {
   elegido: number | null = null; edificio: number | null = null; velocidad = 1; puesto: Puesto | null = null;
+  /** Estación que se está mirando con el botón de prueba, o nada si es la de la partida. */
+  mirando: () => number | null = () => null;
   private lista = false; private grupo: string | null = null; private plegada = false; private seccion: string | null = null; private confirmar = ''; private anterior = 1; private espera = 0; private escrito = new Map<string, string>(); private cierre = 0; private pulsando = false; private minimapa: Minimapa; private material = ''; private placa = 0; private candado = 0; private cerrada = '';
   /** Último aviso contado, y si algo importante cortó la noche acelerada. */
   private avisado: number; private desvelo = false;
@@ -178,7 +180,7 @@ export class Controles {
     this.poner('medallas1', medallas.slice(0, medio).join('')); this.poner('medallas2', medallas.slice(medio).join('')); pedir('reserva').hidden = !this.grupo;
     if (this.grupo) { const m = this.material && material(this.material); this.poner('reserva-nombre', m ? `${m.nombre}: ${al.guardado(m.clave)} de ${tope}${m.alimento ? ` · ${al.diasDeComida().toFixed(1).replace('.', ',')} días` : ''}` : GRUPOS.find((g) => g.clave === this.grupo)!.nombre); this.poner('cosas', del(this.grupo).map((m) => { const n = al.guardado(m.clave); return boton(`material:${m.clave}`, `${ico(m.clave, 24)}<b>${n}</b>`, `${n >= tope ? 'lleno' : ''}${this.material === m.clave ? ' si' : ''}`, ` aria-label="${m.nombre}"`); }).join('')); }
     pedir('barra-obras').hidden = this.plegada; this.poner('pestana', ico('martillo', 20)); this.poner('cerrar-opciones', ico('mal', 15)); if (!pedir('opciones').hidden) { this.poner('graficos', OPCIONES.map((o) => boton(`graficos:${o.clave}`, o.nombre, o === this.grafs.opcion ? 'si' : '')).join('')); } this.poner('ver-mapa', ico('mapa', 26));
-    this.poner('estacion-nombre', this.placa > Date.now() ? `Día ${f.dia} de ${calendario.diasPorEstacion}` : ESTACIONES[f.estacion].nombre); this.arco(f);
+    const estacion = this.mirando() ?? f.estacion; this.poner('estacion-nombre', `${ESTACIONES[estacion].nombre}${this.placa > Date.now() ? `, día ${f.dia} de ${calendario.diasPorEstacion}` : ''}`); this.arco(f, estacion);
     this.poner('tiempo', `${[0, ...VELOCIDADES].map((v, i) => boton(`v:${v}`, i ? ico(`andar${i}`, 21) : ico('pausa', 16), v === this.velocidad ? 'si' : '', ` aria-label="${v ? `Velocidad ${v}` : 'Pausa'}"`)).join('')}${boton('opciones', ico('engranaje', 20), '', ' aria-label="Opciones"')}`);
     pedir('noche').hidden = this.ritmo === this.velocidad; this.poner('noche', ico('descanso', 18));
     this.poner('avisos', this.porIcono().map(([i, l]) => boton(`problema:${i}`, `${ico(i, 21)}${l.length > 1 ? `<i>${l.length}</i>` : ''}`, l.some((p) => p.grave) ? 'poco' : '', ` aria-label="${l.map((p) => p.texto).join('. ')}"`)).join(''));
@@ -190,10 +192,10 @@ export class Controles {
   }
   private costo(c: Cantidades) { return `<em class="costo">${Object.entries(c).map(([m, n]) => `<span class="${this.aldea.guardado(m) < n ? 'falta' : ''}">${ico(m, 18)}${n}</span>`).join('')}</em>`; }
   /** El arco de la estación: una marca por día y una flecha que avanza hasta el cambio. */
-  private arco(f: ReturnType<typeof fechaDe>) {
+  private arco(f: ReturnType<typeof fechaDe>, estacion: number) {
     const D = calendario.diasPorEstacion, va = (f.dia - 1 + f.hora / 24) / D, punto = (k: number, r: number) => { const g = Math.PI * (1 - k); return `${(44 + Math.cos(g) * r).toFixed(1)},${(42 - Math.sin(g) * r).toFixed(1)}`; };
     const tramo = (k0: number, k1: number, clase: string) => `<path class="${clase}" d="M${punto(k0, 32)} A32,32 0 0 1 ${punto(k1, 32)}"/>`, paso = Math.round(va * 56) / 56;
-    this.poner('arco', `<svg class="curva" viewBox="0 0 88 46" width="74" height="39">${tramo(0, 1, 'fondo')}${paso > 0 ? tramo(0, paso, 'hecho') : ''}${Array.from({ length: D - 1 }, (_, i) => `<path class="raya" d="M${punto((i + 1) / D, 27.5)} L${punto((i + 1) / D, 36.5)}"/>`).join('')}<path class="flecha" d="M${punto(paso, 29)} L${punto(paso - 0.045, 42)} L${punto(paso + 0.045, 42)} Z"/></svg>${ico(`arbol${f.estacion}`, 27)}`);
+    this.poner('arco', `<svg class="curva" viewBox="0 0 88 46" width="74" height="39">${tramo(0, 1, 'fondo')}${paso > 0 ? tramo(0, paso, 'hecho') : ''}${Array.from({ length: D - 1 }, (_, i) => `<path class="raya" d="M${punto((i + 1) / D, 27.5)} L${punto((i + 1) / D, 36.5)}"/>`).join('')}<path class="flecha" d="M${punto(paso, 29)} L${punto(paso - 0.045, 42)} L${punto(paso + 0.045, 42)} Z"/></svg>${ico(`arbol${estacion}`, 27)}`);
   }
   /** Solo quién es, qué hace y qué trabajo tiene. Cómo está no se muestra con números: avisan los íconos de la izquierda. */
   private panelPersona(g: Aldeano) {

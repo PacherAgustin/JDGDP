@@ -121,6 +121,7 @@ async function empezar() {
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
   controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que), grafs, () => { registro.evento(`gráficos: ${grafs.texto}`); aplicar(); });
   registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
+  controles.mirando = () => amb.forzada;
   if (vuelve.aviso) controles.avisar(vuelve.aviso, 4000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardado.ya(a); }); addEventListener('pagehide', () => guardado.ya(a));
 

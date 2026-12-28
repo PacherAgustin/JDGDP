@@ -139,6 +139,7 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] Los materiales ya no se apilan como una torre: base ancha y capas cada vez más chicas. En el almacén, cada uno tiene su lugar y todo queda bajo el techo, que ahora cubre el edificio entero.
 - [x] El fondo del refugio es un triángulo de hojas que cierra debajo del techo. Los techos de hojas y de paja se hacen con hojas y briznas sueltas, no con paños cuadrados; tampoco se ven cuadrados durante la obra.
 - [x] Una sola lista de gráficos, con cinco opciones.
+- [x] El cartel y el árbol de arriba muestran siempre la estación que se ve, también con el botón de prueba "Ver". Al tocarlos se agrega el día.
 - [x] Fuera del panel de la gente la alimentación, cómo durmió y las habilidades. Ícono de hambre y cámara que va hasta la persona.
 
 ### Falta probar en el iPhone
