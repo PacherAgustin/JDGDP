@@ -67,7 +67,7 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - [x] Mapa con semilla y celdas, sin gráficos (`src/sim/mapa.ts`), con pruebas automáticas.
 - [x] Escena quieta: río con reflejos, bosque, pasto, piedras, sombras y las cuatro estaciones. Código en `src/vista/`; origen y licencia de cada recurso en `herramientas/LEEME.md`.
 - [x] Cámara con uno y dos dedos, botones de prueba para girar y cambiar de estación, y aviso para girar el teléfono.
-- [x] Botón "Medir": 21 segundos con la cámara sola, de cerca, a media distancia y de lejos.
+- [x] Botón "Medir": 21 segundos (32 desde la 3a) con la cámara sola, de cerca, a media distancia y de lejos.
 - [x] Primera medición en el iPhone, versión realista: promedio 43 cerca, 49 media y 40 lejos; peores momentos 26, 23 y 20. No cumple "estables": al rehacer las sombras, un solo cuadro llega a 5,8 millones de triángulos.
 - [x] Estilo elegido entre cuatro muestras: píxel fino con los colores vivos de la muestra ilustrada. La paleta de 72 colores está en `src/datos/paleta.json`.
 - [x] Alivianado: sombras y reflejos con menos detalle, y solo se dibuja lo que cae en la pantalla. El cuadro más pesado bajó de 5,8 a 2,1 millones de triángulos.
@@ -157,7 +157,20 @@ Pedidos directos, hechos después de la segunda prueba. Todo lo de imagen se ve 
 - [x] Rendimiento: menos detalle a la distancia, cambiando de a pocas plantas; solo se dibuja lo que se ve; las fotos que usan solo los altos se bajan al elegirlos; y si el teléfono no llega, baja un poco la nitidez en lugar de trabarse (`Alivio` en `graficos.ts`). En esta máquina, un cuadro en alto con 20 edificios pasó de 770 a 390 milisegundos de cerca, de 1.300 a 660 a media distancia y de 1.300 a 970 de lejos; en bajo, de 290 a 230. **No dice cuánto rinde el iPhone**: acá se dibuja sin placa gráfica. En alto cuesta unas tres veces más que en bajo.
 - Dos cosas pedidas no convienen en Safari: que la placa arme sola la lista de lo que dibuja ("indirect draw", no existe ahí) y descartar lo tapado preguntándole a la placa (llega tarde y titila). En su lugar se dibuja por grupos y de adelante hacia atrás.
 
+### Segunda pasada de rendimiento, con el registro del iPhone 14 Plus
+Con la versión anterior, "Medir" dio en cuadros por segundo (promedio/peores momentos, de cerca, a media distancia y de lejos): **alto 41/28, 38/32 y 36/29** y **ultra 25/17, 18/15 y 19/17**, los dos ya con la nitidez al mínimo. El tiempo subía junto con la cantidad de puntos pintados: frenaba la tarjeta gráfica, no el procesador.
+- [x] El último paso (color, sombra de contacto, bruma) se calculaba en los 3,5 millones de puntos de la pantalla, fuera cual fuera el dibujo. En alto y ultra ahora se hace en el tamaño del dibujo y lo agranda el navegador (`ajustar` en `main.ts`).
+- [x] Pasto: fijo en el mapa, y las matas que no crecen ya no se mandan a dibujar. La sombra se busca en cada punta de la hojita y no en cada punto de la imagen (`terreno.ts`, `SOMBRA_EN_PUNTAS`).
+- [x] Sombras suaves con menos lecturas; las hojas usan una versión corta. Ultra pasa de un mapa de 3072 a 2048.
+- [x] Copas ordenadas de afuera hacia adentro: lo tapado no se calcula. Bayas y troncos más simples a la distancia.
+- [x] Las manchas del suelo y del agua salen de una tabla en vez de calcularse (RUIDO en `ambiente.ts`).
+- [x] La nitidez se ajusta en uno o dos pasos y no en cinco, y arranca de nuevo al cambiar de gráficos: antes, lo que se bajaba en ultra quedaba pegado en alto.
+- [x] "Medir" suma unos 10 segundos: con la cámara quieta apaga de a una parte y anota cuánto pesa cada una.
+
+En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23% de cerca, 33% a media distancia y 35% de lejos; ultra, la mitad a media distancia y 60% de lejos, y sus sombras, entre la mitad y un tercio. Acá dibuja el procesador y no una tarjeta gráfica: **no dice cuántos cuadros va a dar el iPhone.** Titila igual o menos que antes.
+
 ### Falta probar en el iPhone
+- [ ] "Medir" en alto y en ultra, y mandar el registro: ahora dice qué parte pesa más.
 - [ ] Alto y ultra: si van fluidos, si el teléfono se calienta y si se nota el cambio de detalle al alejarse.
 - [ ] Que la partida guardada abra bien, sobre todo con una obra a medio hacer.
 - [ ] Que siga fluido, con "Medir" en bajo. Se calcula una sombra en vez de dos, pero se la dibuja más seguido.

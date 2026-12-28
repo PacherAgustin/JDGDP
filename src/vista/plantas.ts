@@ -178,7 +178,8 @@ function troncoFino(especie: string, r: Recursos): THREE.Material {
 /** Cada ramita del modelo pasa a ser dos racimos más chicos, girados y corridos. No hace falta bajar otro modelo: se arma en el teléfono. */
 function copaDensa(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const az = new Azar(g.index!.count), de = (n: string, i: number) => new THREE.Vector3().fromBufferAttribute(g.getAttribute(n) as THREE.BufferAttribute, i), uv = g.getAttribute('uv'), col = g.getAttribute('color');
-  const pos: number[] = [], nor: number[] = [], uvs: number[] = [], cols: number[] = [], idx: number[] = [], ix = g.index!, q = new THREE.Quaternion(), eje = new THREE.Vector3();
+  const pos: number[] = [], nor: number[] = [], uvs: number[] = [], cols: number[] = [], idx: number[] = [], ix = ordenadas.get(g) ?? g.index!, // en el orden del archivo: de ahí sale el azar de cada racimo
+    q = new THREE.Quaternion(), eje = new THREE.Vector3();
   const giro = () => eje.set(az.entre(-1, 1), az.entre(-1, 1), az.entre(-1, 1)).normalize();
   for (let t = 0; t + 5 < ix.count; t += 6) {
     const caras = [0, 1, 2, 3, 4, 5].map((k) => ix.getX(t + k)), v = [...new Set(caras)]; if (v.length !== 4) throw new Error('las hojas no vienen de a cuatro puntas');
@@ -197,10 +198,10 @@ function copaDensa(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return b;
 }
 
-const ordenadas = new WeakSet<THREE.BufferGeometry>();
+const ordenadas = new WeakMap<THREE.BufferGeometry, THREE.BufferAttribute>();
 /** Ordena los racimos de la copa: primero los de afuera y los de arriba, que son los que se ven. Los de adentro quedan tapados y no se calculan. */
 function deAfueraAdentro(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  if (ordenadas.has(g)) return g; ordenadas.add(g);
+  if (ordenadas.has(g)) return g; ordenadas.set(g, g.index!);
   const ix = g.index!, p = g.getAttribute('position'), c = new THREE.Vector3(), v = new THREE.Vector3(), l: { d: number; caras: number[]; m: THREE.Vector3 }[] = [];
   for (let t = 0; t + 5 < ix.count; t += 6) { const caras = [0, 1, 2, 3, 4, 5].map((k) => ix.getX(t + k)), m = new THREE.Vector3(); for (const i of caras) m.add(v.fromBufferAttribute(p, i)); m.divideScalar(6); c.add(m); l.push({ d: 0, caras, m }); }
   if (l.length * 6 !== ix.count) throw new Error('las hojas no vienen de a dos triángulos'); c.divideScalar(l.length);
@@ -233,8 +234,10 @@ function hojasDeFondo(g: THREE.BufferGeometry, arbol: string): THREE.BufferGeome
 /** Desde qué distancia de la cámara se usa cada nivel de detalle. */
 const NIVELES = [30, 55]; /** Lo mismo para los arbustos detallados: son chicos y enseguida deja de notarse. */
 const MATAS = [15, 32];
+/** Desde acá, en los gráficos altos, quedan solo las hojas que más se ven. */
+const MUY_LEJOS = 63;
 export const detalleDeArboles = (l: number[]) => { NIVELES.splice(0, NIVELES.length, ...l); };
-interface Grupo { /** En 0, la planta ya no está. */ vive: Uint8Array; lista: Planta[]; matriz: Float32Array; esfera: Float32Array; pierdeHojas: boolean; niveles: THREE.InstancedMesh[][]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[]; /** El tronco a media distancia en los gráficos altos: con hojas, que lo tapan casi entero, y pelado. */ troncos?: [THREE.BufferGeometry, THREE.BufferGeometry]; /** Las hojas que hacen sombra en los gráficos altos: de cerca y de lejos. */ lejos?: [THREE.BufferGeometry, THREE.BufferGeometry] }
+interface Grupo { /** En 0, la planta ya no está. */ vive: Uint8Array; lista: Planta[]; matriz: Float32Array; esfera: Float32Array; pierdeHojas: boolean; niveles: THREE.InstancedMesh[][]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[]; /** El tronco a media distancia en los gráficos altos: con hojas, que lo tapan casi entero, y pelado. */ troncos?: [THREE.BufferGeometry, THREE.BufferGeometry]; /** Las hojas de lejos en los gráficos altos, y las de más lejos todavía. */ hojasLejos?: [THREE.BufferGeometry, THREE.BufferGeometry]; /** Las hojas que hacen sombra en los gráficos altos: de cerca y de lejos. */ lejos?: [THREE.BufferGeometry, THREE.BufferGeometry] }
 
 /** Árboles y arbustos: en cada movimiento se eligen los que se ven y con cuánto detalle. */
 export class Plantas {
@@ -301,9 +304,9 @@ export class Plantas {
         const e = g.lista[0].especie, k = e + g.lista[0].variante, arb = e === 'arbusto', geo = (n: string) => this.r.geo[`${k}_${n}`]; if (!mats.has(e)) mats.set(e, [troncoFino(e, this.r), hojasFinas(e, this.r, false), hojasFinas(e, this.r, true)]);
         const pies = [conPie(geo('tronco'), true), conPie(geo('tronco_lejos'), false)], ramas = conPie(geo('tronco'), false), [mt, mh, ms] = mats.get(e)!, densa = deAfueraAdentro(copaDensa(geo('hojas'))), traje = (x: THREE.InstancedMesh, forma: THREE.BufferGeometry, mat: THREE.Material) => { const a = x.geometry, b = x.material; this.trajes.push(() => { x.geometry = this.fino ? forma : a; x.material = this.fino ? mat : b; }); };
         g.niveles.forEach((l, i) => { const h = l[l.length - 1]; traje(h, [densa, geo('hojas'), geo('hojas_lejos')][i], mh); if (l.length > 1) traje(l[0], pies[i] ?? geo('tronco_sombra'), mt); });
-        this.trajes.push(() => { g.troncos = this.fino ? [pies[1], ramas] : undefined; });
+        const deFondo = g.niveles[2][g.niveles[2].length - 1].geometry; this.trajes.push(() => { g.troncos = this.fino ? [pies[1], ramas] : undefined; g.hojasLejos = this.fino ? [geo('hojas_lejos'), deFondo] : undefined; });
         const s = g.sombra[g.sombra.length - 1], antes = s.customDepthMaterial, forma = s.geometry; this.trajes.push(() => { s.customDepthMaterial = this.fino ? ms : antes; s.geometry = this.fino ? geo('hojas_lejos') : forma; g.lejos = this.fino ? [geo('hojas_lejos'), forma] : undefined; });
-        if (!arb) { traje(g.reflejo[0], g.reflejo[0].geometry, mt); traje(g.reflejo[1], geo('hojas_lejos'), mh); }
+        if (!arb) { traje(g.reflejo[0], g.reflejo[0].geometry, mt); traje(g.reflejo[1], g.reflejo[1].geometry, mh); }
       }
     }
     for (const t of this.trajes) t();
@@ -350,6 +353,7 @@ export class Plantas {
     const nivelA = (k: number, cortes: number[]) => cortes.filter((x) => distancia >= x * k).length, corre = (i: number) => 0.9 + 0.2 * ((i * 0.618) % 1);
     for (const g of this.grupos) {
       const cortes = this.fino && g.lista[0].especie === 'arbusto' ? MATAS : NIVELES, alto = nivelA(0.9, cortes); if (g.lejos) g.sombra[g.sombra.length - 1].geometry = g.lejos[distancia > cortes[0] ? 1 : 0]; const bajo = nivelA(1.1, cortes), pelado = this.pelado(g);
+      if (g.hojasLejos) g.niveles[2][g.niveles[2].length - 1].geometry = g.hojasLejos[distancia > MUY_LEJOS ? 1 : 0];
       if (g.troncos) g.niveles[1][0].geometry = g.troncos[g.pierdeHojas && U.uCaida.value > 0.3 ? 1 : 0];
       g.niveles.forEach((l, q) => {
         const va = q >= bajo && q <= alto, n = va ? this.juntar(g, l[0].instanceMatrix, null, undefined, alto === bajo || this.preparando ? undefined : (i) => nivelA(corre(i), cortes) === q) : 0;

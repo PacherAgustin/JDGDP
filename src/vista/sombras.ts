@@ -22,7 +22,7 @@ const SUAVE = /* glsl */ `
     if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
     float giro = giroDe(gl_FragCoord.xy); vec2 d0 = vec2(cos(giro), sin(giro));
     #ifdef SOMBRA_LIVIANA // las hojas, que se tapan unas a otras muchas veces: tres lecturas por punto, doce entre los cuatro
-      float luz = 0.0, r = 0.11*metro + 0.5/tam.x;
+      float luz = 0.0, r = 0.03*metro + 0.4/tam.x;
       for (int i = 0; i < 3; i++) { luz += step(c.z, textureLod(mapa, c.xy + d0*r*sqrt((float(i) + 0.5)/3.0), 0.0).r); d0 = SIGUE*d0; }
       return mix(1.0, luz/3.0, fuerza);
     #else
@@ -53,12 +53,12 @@ const SUAVE = /* glsl */ `
 export const SOMBRA_EN_PUNTAS = {
   declara: '\n#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined(SHADOWMAP_TYPE_PCF)\n#define EN_PUNTAS\nvarying float vLuz;\n#endif\n',
   mapa: '\n#ifdef EN_PUNTAS\nuniform sampler2D directionalShadowMap[NUM_DIR_LIGHT_SHADOWS];\n#endif\n',
-  /** Va después de "shadowmap_vertex". "azar" es un número de 0 a 1 propio de cada mata. */
-  busca: (azar: string, sirve: string) => /* glsl */ `
+  /** Va después de "shadowmap_vertex". "lugar" es dónde está la punta y "azar", un número de 0 a 1 propio de cada mata. */
+  busca: (lugar: string, azar: string, sirve: string) => /* glsl */ `
     #ifdef EN_PUNTAS
       vLuz = 1.0;
       if (${sirve}) {
-        vec3 c = vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w; c.z += directionalLightShadows[0].shadowBias; float giro = ${azar}*6.2831853, luz = 0.0; vec2 d = vec2(cos(giro), sin(giro))*0.16*directionalLightShadows[0].shadowRadius;
+        vec4 donde = directionalShadowMatrix[0]*vec4(${lugar} + shadowWorldNormal*directionalLightShadows[0].shadowNormalBias, 1.0); vec3 c = donde.xyz/donde.w; c.z += directionalLightShadows[0].shadowBias; float giro = ${azar}*6.2831853, luz = 0.0; vec2 d = vec2(cos(giro), sin(giro))*0.16*directionalLightShadows[0].shadowRadius;
         if (all(equal(c.xy, clamp(c.xy, 0.0, 1.0)))) { for (int i = 0; i < 4; i++) { luz += step(c.z, textureLod(directionalShadowMap[0], c.xy + d*(0.35 + 0.2*float(i)), 0.0).r); d = vec2(-d.y, d.x); } vLuz = mix(1.0, luz*0.25, directionalLightShadows[0].shadowIntensity); }
       }
     #endif`,

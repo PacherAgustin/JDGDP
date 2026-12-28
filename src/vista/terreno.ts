@@ -180,6 +180,7 @@ export function crearPasto(m: Mapa, c: Campo) {
         float c = cos(mata.z), s = sin(mata.z);
         vec3 transformed = vec3(position.x*c - position.z*s, position.y*uAlto*tam, position.x*s + position.z*c);
         transformed.xz *= min(1.0, tam*1.6);
+        vec3 quieta = transformed + vec3(lugar.x, campo.r - 0.02, lugar.y); // sin el viento: si no, la sombra titila al mecerse
         float v = sin(uTiempo*1.7 + lugar.x*0.45 + lugar.y*0.3) + 0.5*sin(uTiempo*3.1 + lugar.x*1.7);
         transformed.xz += vec2(0.06, 0.035)*v*punta*punta*tam;
         transformed += vec3(lugar.x, campo.r - 0.02, lugar.y);
@@ -191,7 +192,7 @@ export function crearPasto(m: Mapa, c: Campo) {
         vCol *= mix(0.5, 1.0, campo.a);`)
         .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix*vec4(transformed, 1.0); gl_Position = projectionMatrix*mvPosition;')
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);')
-        .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>\n${SOMBRA_EN_PUNTAS.busca('fract(mata.w*51.3)', 'tam > 0.02')}`);
+        .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>\n${SOMBRA_EN_PUNTAS.busca('quieta', 'fract(mata.w*51.3)', 'tam > 0.02')}`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vCol; ${SOMBRA_EN_PUNTAS.declara}`).replace('#include <lights_fragment_begin>', SOMBRA_EN_PUNTAS.usa()).replace('#include <map_fragment>', 'diffuseColor.rgb = vCol;')
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };

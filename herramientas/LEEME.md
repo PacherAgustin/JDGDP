@@ -44,6 +44,7 @@ CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, 
 
 - `npx tsx herramientas/repetir-registro.ts registro.txt`: repite la partida de un registro pegado y dice si termina igual, quién esperó, si alguien quedó en un lugar bloqueado y cuáles fueron las esperas más largas sin nada para decidir.
 
-Las otras dos usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
+Las otras tres usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
 - `node herramientas/probar-toques.cjs`: elige gente, da órdenes, abre las listas, coloca y cancela un edificio, copia el registro, y cierra y vuelve a abrir la partida. Tarda cerca de un minuto y medio.
 - `node herramientas/medir-recorrido.cjs [dirección] [gráficos]`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.
+- `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.
