@@ -5,18 +5,8 @@
 - Etapa 0: terminada. La página se vio en el iPhone.
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
-- **Falta aprobar el cambio de plan de abajo antes de empezar la etapa 2.**
-
-## Cambio de plan propuesto (sin aprobar)
-
-Llegar antes a algo que se vea vivo, en lugar de hacer primero toda la simulación sin imagen.
-
-| Etapa | Contenido |
-|---|---|
-| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista con río y árboles, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan madera y piedra de a 1, la llevan y hacen una fogata. Pausa y velocidades. Debajo, la simulación con ticks y semilla. Medir en el iPhone |
-| 3 | Primer año jugable: comida, frío, refugio, almacén, día y noche, estaciones y guardado |
-| Puerta 1 nueva | Jugar el primer año en días distintos: ¿las decisiones son interesantes y da gusto mirar la aldea? |
-| 4 en adelante | Como estaba, sin lo que ya se haya hecho |
+- **Plan nuevo aprobado. Toca la etapa 2, en una sesión nueva.** Ver "Detalle de la etapa 2".
+- En el enlace sigue el prototipo por turnos hasta que lo reemplace la escena de la etapa 2.
 
 ## Lista de etapas
 
@@ -24,10 +14,10 @@ Llegar antes a algo que se vea vivo, en lugar de hacer primero toda la simulaci�
 |---|---|---|
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
-| **PUERTA 1** | **Prueba personal** | No aprobada; se propone una nueva |
-| 2 | Simulación: grilla, ticks, guardado, 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
-| 3 | Pradera 3D con cámara fija y colocación táctil. Botón interno que gira la cámara 90° | Pendiente |
-| 4 | Dos aldeanos, recolección, fogata, refugio, leñador, caminos, almacén, carga a mano y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
+| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | **Es la que sigue** |
+| 3 | Primer año jugable: comida, frío, refugio, almacén, día y noche, estaciones, colocación táctil de edificios y guardado. 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
+| **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
+| 4 | Leñador, caminos, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
 | 5 | Resto de los materiales del MVP, taller, caza, huertas, ahumado, suelo y estaciones graduales | Pendiente |
 | 6 | Crecimiento: viajeros, embarazos, niños, vejez, niveles de casa y carretilla sin ruedas | Pendiente |
 | 7 | Legibilidad, tutorial y balance. Dificultades tranquila y dura | Pendiente |
@@ -45,35 +35,51 @@ Llegar antes a algo que se vea vivo, en lugar de hacer primero toda la simulaci�
 
 **Detalle de la 12b:** los aldeanos no pagan. No hay ricos ni pobres.
 
-## Detalle de la etapa 1
+## Detalle de la etapa 2
 
-Objetivo: saber si las decisiones son interesantes antes de gastar trabajo en 3D.
+Objetivo: ver algo vivo que dé gusto mirar, y saber si el iPhone 14 Plus aguanta el estilo realista.
 
-### Reglas pedidas
-- Página simple con botones. 5 años, 8 turnos por año (2 por estación): 40 turnos.
-- Empieza con 2 personas sin nada. Meta: 12 habitantes.
-- Materiales: madera, fibras, piedra, cuero y comida, con versiones simples de sus usos.
-- Incluye recolección, fogata, refugio, cabaña, puestos, viajeros, embarazos y niños.
-- Sin transporte ni distancias.
-- Cada turno se asigna gente y se decide en qué usar los materiales.
-- La leña cortada se usa desde el turno siguiente.
-- La comida fresca se pierde; la ahumada se conserva.
-- Cazar de más reduce los animales futuros.
-- El frío y el hambre bajan la salud y el ritmo de trabajo.
-- El primer año es difícil, pero un solo error no termina la partida.
-- Mejora decorativa: juntar flores y teñir la ropa. No da ventajas. Se registra si se usa.
-- Un dibujo simple de la aldea crece con cada construcción.
-- Cada turno explica qué pasó y por qué, con nombres.
-- Solo dificultad normal.
-- Si muere un fundador se sigue con el otro. Perder es definitivo.
+### Qué incluye
+- Horizontal. Si el teléfono está en vertical, un aviso pide girarlo.
+- Paisaje visto en diagonal desde arriba: río, árboles, pasto, piedras y sombras. Referencias en `IDEAS.md`.
+- Mover la cámara con un dedo y acercar o alejar con dos. Sin giro para el jugador; un botón interno de prueba la gira 90°.
+- Hombre y mujer caminan esquivando obstáculos, juntan madera y piedra de a 1 y la llevan a un lugar de acopio. Con más habilidad, cada unidad tarda menos.
+- Construyen una fogata a la vista.
+- Pausa y velocidades x1 a x5.
+- Muestra de las cuatro estaciones con un botón de prueba.
 
-### Decisiones tomadas al empezar la etapa
-- Para la meta cuentan todos: adultos, niños y bebés nacidos.
-- Cumplir la meta no corta la partida. Si termina el año 5 sin llegar, se muestra "meta no cumplida" y se puede seguir.
-- Salud cero: muere enseguida. Para que un solo error no termine la partida, desde salud llena nadie muere en un solo turno, y el juego avisa antes de pasar un turno en el que alguien moriría.
-- El clima, los animales y los viajeros cambian de una partida a otra, y se avisan un turno antes.
-- Dificultad: jugando con cuidado se llega a la meta en unas 2 de cada 3 partidas.
-- Sin vejez en esta etapa.
+### Qué no incluye
+Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
+
+### Cómo se hace
+- La simulación nueva va con ticks, celdas y semilla, y se prueba sin gráficos. De la etapa 1 se aprovechan los datos, no la lógica por turnos.
+- Primero una escena chica y quieta para aprobar el estilo en el iPhone. Recién después, aldeanos y trabajo.
+- Los modelos y texturas de terceros tienen que ser de uso libre. Anotar de dónde sale cada uno.
+
+### Para preguntar al empezar
+- Cómo se les da órdenes a los aldeanos: tocarlos y tocar el destino, o asignarles un trabajo que sigan solos.
+- Cuándo se suma cada unidad: al juntarla o al dejarla en el acopio.
+- 3D con materiales realistas o imágenes ya hechas. Recomendado: 3D.
+
+### Queda lista cuando
+- Se ve y se maneja bien en Safari del iPhone, en horizontal.
+- Se midieron los cuadros por segundo en el iPhone. Objetivo: 30 o más, estables.
+- La persona dueña aprueba el estilo.
+
+## Puerta 1
+
+Se juega el primer año en tiempo real, en días distintos. Los criterios finales se acuerdan al empezar la etapa 3. Punto de partida:
+
+- [ ] Da gusto mirar la aldea.
+- [ ] Se usó un mismo material para cosas distintas según la partida.
+- [ ] Se puede nombrar una decisión que costó.
+- [ ] El inicio con 2 personas no se hace lento.
+
+**Cuidado:** un año dura 11 h 12 min a x1 y 2 h 14 min a x5. Hay que revisar si es demasiado para probarlo varias veces.
+
+## Etapa 1, terminada
+
+Prototipo por turnos para medir si las decisiones eran interesantes. Se descartó: el formato no resultó divertido y no mostraba la aldea viva. No se llegó a saber si las decisiones con los materiales interesan. El detalle está en el historial de cambios del repositorio.
 
 ### Balance medido
 200 partidas automáticas de 5 años por estrategia. Se repite con `npm run balance`.
@@ -94,35 +100,8 @@ Objetivo: saber si las decisiones son interesantes antes de gastar trabajo en 3D
 
 Son jugadores automáticos, no personas: sirven para comparar estrategias, no para saber si divierte ni qué porcentaje va a ganar una persona.
 
-### Pruebas y registro
-- Probar el balance con partidas automáticas de estrategias distintas: ninguna debe ganar siempre.
-- Guardar un registro de decisiones, resultado y turnos jugados después de la meta. Queda en el iPhone, incluso si se pierde la partida, y tiene un botón para copiarlo y pegarlo en el chat.
-- El registro no lleva datos personales.
-
-### Queda listo cuando
-- Se puede jugar una partida completa en Safari del iPhone desde el enlace.
-- Las partidas automáticas terminan sin errores y muestran qué porcentaje gana cada estrategia.
-- El registro se copia y se pega bien.
-
-## Antes de empezar la etapa 3
-
-El dibujo de la etapa 1 es provisorio y se descarta. Primero se hace una escena chica (río, árboles, pasto, una cabaña, una persona y las cuatro estaciones) con el estilo realista pedido, y se mira y se mide en el iPhone. Recién con el estilo aprobado se programa el resto. Ver `IDEAS.md`.
-
-## Puerta 1
-
-Se juegan 5 partidas en días distintos. Se aprueba si:
-
-- [ ] Se usan al menos 2 estrategias, dándole prioridades distintas a un mismo material.
-- [ ] En al menos 3 partidas se sigue jugando después de la meta.
-- [ ] Después de cada partida se puede nombrar una decisión que costó.
-- [ ] El inicio con 2 personas no se hace lento.
-- [ ] No se puede pasar un año entero sin mover a nadie de puesto.
-
-Hay que decir si el registro contradice lo que se cuenta. Si no se cumple, se proponen cambios de reglas, no más contenido.
-
-**Cuidado:** para seguir jugando después de la meta en 3 partidas, primero hay que llegar a la meta en 3 de 5. Con derrota definitiva, un balance muy duro haría fallar la puerta por dificultad y no por falta de interés. Al analizar los resultados hay que separar las dos cosas.
-
 ## Historial
 
 - **Etapa 0:** tres rondas de preguntas, documentos y página de prueba.
 - **Etapa 1:** cuatro decisiones, prototipo con botones, 26 pruebas automáticas y balance por estrategia.
+- **Cambio de plan:** se descartaron los turnos, el juego pasa a ser horizontal y la escena viva se adelanta a la etapa 2.

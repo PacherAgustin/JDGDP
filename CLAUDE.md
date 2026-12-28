@@ -1,6 +1,6 @@
 # Juego de gestión de aldeas
 
-Juego web de gestión de aldeas, pausado y 3D low-poly, pensado para Safari en iPhone.
+Juego web de gestión de aldeas en tiempo real, de ritmo pausado, en 3D y en horizontal, pensado para Safari en iPhone. Nunca por turnos.
 
 **Al empezar cada sesión leé `ETAPAS.md`** (estado actual y qué toca hacer). Leé `DISENO.md` antes de decidir algo sobre el juego. Las ideas sueltas van en `IDEAS.md`.
 
@@ -21,7 +21,7 @@ Juego web de gestión de aldeas, pausado y 3D low-poly, pensado para Safari en i
 - Al terminar: actualizá `ETAPAS.md` (y `DISENO.md` si cambió una decisión), guardá los cambios, recomendá abrir otra sesión y decí qué modelo y esfuerzo usar.
 
 ## Reglas técnicas permanentes
-- TypeScript, Vite y Three.js (Three.js recién desde la etapa 3).
+- TypeScript, Vite y Three.js (Three.js desde la etapa 2).
 - La simulación funciona sin gráficos. El render solo la lee, nunca la modifica.
 - Ticks de paso fijo y azar con semilla: misma semilla y mismas órdenes dan el mismo resultado a cualquier velocidad. En la simulación no se usan `Math.random` ni la hora del teléfono.
 - Las decisiones de los aldeanos se reparten entre ticks.
@@ -29,8 +29,8 @@ Juego web de gestión de aldeas, pausado y 3D low-poly, pensado para Safari en i
 - Materiales, recetas, edificios, cultivos, edades, calendario, clima y dificultad van en archivos de datos. Agregar un material o una receta no debe requerir tocar el código de la simulación.
 - Las partidas guardadas llevan versión y migraciones.
 - Todo edificio tiene orientación, punto de acceso y cara trasera.
-- Cámara fija hasta la etapa 8. Desde la etapa 3, un botón interno de prueba la gira 90°; no es una función para el jugador.
-- Desde la etapa 4, medí el ritmo: a x1, más de 5 minutos sin nada útil que decidir es una falla.
+- La cámara se mueve y se acerca, pero no gira hasta la etapa 8. Desde la etapa 2, un botón interno de prueba la gira 90°; no es una función para el jugador.
+- Desde la etapa 3, medí el ritmo: a x1, más de 5 minutos sin nada útil que decidir es una falla.
 - El juego nunca reasigna aldeanos solo.
 
 ## Publicación

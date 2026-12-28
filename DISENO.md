@@ -24,7 +24,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Año de **28 días**: 4 meses de 7 días, uno por estación. Reemplaza al plan original de 84 días.
 - [C] Velocidades: pausa, x1, x2, x3, x4 y x5.
 - [C] Cultivos, embarazo y edades se miden en estaciones; comida y sueño, en días.
-- [C] A x1 no deben pasar más de 5 minutos sin nada útil que decidir. Se mide desde la etapa 4.
+- [C] A x1 no deben pasar más de 5 minutos sin nada útil que decidir. Se mide desde la etapa 3.
 
 | Duración real | a x1 | a x5 |
 |---|---|---|
@@ -55,7 +55,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Los fundadores mueren como cualquier otro. Si muere uno, se sigue con el que queda.
 - [C] Cuando la salud llega a cero, morir o sobrevivir depende de qué le pasó, no de una regla única.
 - [C] Más adelante hay centros de salud. Con ellos se salvan las lesiones que no son mortales; las mortales siguen matando.
-- [C] En el prototipo de la etapa 1, salud cero es muerte inmediata, siempre con aviso previo. Antes de la etapa 4 hay que decidir si eso reemplaza a la tabla de abajo.
+- [C] En el prototipo de la etapa 1, salud cero es muerte inmediata, siempre con aviso previo. Antes de la etapa 3 hay que decidir si eso reemplaza a la tabla de abajo.
 - [H] Cómo se cumple eso, sin azar, para que se pueda entender y evitar:
 
 | Gravedad | Sin centro de salud | Con centro de salud |
@@ -127,11 +127,11 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Se juega con el iPhone en horizontal. Safari no deja girar la pantalla desde la página: si está en vertical, se muestra un aviso para girarlo.
 - [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
-- [H] Falta decidir cómo lograrlo y hasta dónde llega el iPhone. Se decide al empezar la etapa 3 con una escena de prueba en el teléfono. Hasta entonces, el punto siguiente queda en revisión.
+- [H] Falta decidir cómo lograrlo y hasta dónde llega el iPhone. Se decide al empezar la etapa 2 con una escena de prueba en el teléfono. Hasta entonces, el punto siguiente queda en revisión.
 - [C, en revisión] 3D low-poly (modelos con pocas caras), estilo **sobrio y realista**: colores apagados, sombras marcadas, ropa gastada visible.
-- [C] Vista aérea diagonal. Cámara fija hasta la etapa 8.
+- [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
-- [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, colores en lugar de texturas pesadas, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 3 y 4; si no rinde, se simplifican primero las sombras.
+- [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, colores en lugar de texturas pesadas, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
 
 ## 11. Reglas técnicas
 
