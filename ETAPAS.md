@@ -7,7 +7,8 @@
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
-- **Etapa 3, partida en dos.** La 3a se probó dos veces en el iPhone y se corrigió lo que falló; falta probar esa tercera versión. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
+- **Etapa 3a: terminada**, cerrada por pedido de la persona dueña del proyecto. En el iPhone 14 Plus, los gráficos medios dan 54 cuadros por segundo. Quedaron cosas sin confirmar a mano: están en "Sin confirmar al cerrar la 3a".
+- **Sigue la etapa 3b.** No empezarla sin su aprobación. Ver "Para empezar la etapa 3b".
 
 ## Lista de etapas
 
@@ -16,7 +17,7 @@
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
 | 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | Terminada |
-| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Corregida tras la segunda prueba en el iPhone; falta la tercera |
+| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Terminada |
 | 3b | Frío, salud y muerte, invierno, comida para el invierno, movimientos más naturales y 100 partidas automáticas de un año sin errores | Pendiente |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
 | 4 | Leñador, caminos de tierra que hay que tener para usar los edificios, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones. Ver "Detalle de la etapa 4" | Pendiente |
@@ -175,7 +176,8 @@ En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23%
 **Medio en el iPhone 14 Plus, jugando 30 segundos (sin "Medir"):** 54 cuadros por segundo, el peor tardó 36 ms y hubo un solo cuadro lento, incluso a x7.
 - [x] Frenazo de 340 ms al acercar la cámara después de cambiar de gráficos: lo que se dibujaba por primera vez se preparaba solo al abrir la página. Ahora también al cambiar de gráficos (`cambiar` en `main.ts`); la espera queda en el momento del cambio, con el menú abierto.
 
-### Falta probar en el iPhone
+### Sin confirmar al cerrar la 3a
+No se sabe que fallen: nadie avisó que las haya probado en el iPhone. Se piden de nuevo con la primera prueba de la 3b.
 - [ ] "Medir" en bajo y en medio con las tres distancias. Medio ya fue bien jugando; bajo no quedó medido aparte.
 - [ ] Alto o ultra en un teléfono más potente o en una computadora. Con mouse y pantalla grande no se probó nunca a mano.
 - [ ] Que una obra a medio hacer siga igual al cerrar y volver a abrir. (La partida común ya abrió bien, también al cambiar de versión.)
@@ -185,7 +187,7 @@ En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23%
 - [ ] Que el atardecer y el amanecer se vean graduales.
 - [ ] Darle trabajo de noche a alguien que duerme.
 - [ ] Que la noche no quede ni muy oscura ni muy larga.
-- [ ] Cerrar Safari, volver a abrir y encontrar la aldea igual.
+- [x] Cerrar Safari, volver a abrir y encontrar la aldea igual. Lo muestran los registros: la misma partida siguió en tres versiones.
 - [ ] Qué se siente con el ritmo a x1.
 
 ### Lo que se sabe que falta
@@ -195,7 +197,7 @@ En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23%
 
 ## Para empezar la etapa 3b
 
-Primero, los pedidos de la 3b en `PEDIDOS.md`.
+Primero, los pedidos de la 3b en `PEDIDOS.md`. La lista "Sin confirmar al cerrar la 3a" va junto con lo primero que haya que probar en el iPhone.
 
 La salud y el frío de cada persona tampoco se muestran con barras ni números: avisan con un ícono a la izquierda, como el hambre.
 
@@ -279,4 +281,4 @@ Son jugadores automáticos, no personas: sirven para comparar estrategias, no pa
 - **Etapa 1:** cuatro decisiones, prototipo con botones, 26 pruebas automáticas y balance por estrategia.
 - **Cambio de plan:** se descartaron los turnos, el juego pasa a ser horizontal y la escena viva se adelanta a la etapa 2.
 - **Etapa 2:** escena 3D con píxeles finos, dos aldeanos que juntan, llevan y construyen, y registro para copiar. En cuatro mediciones en el iPhone, los peores momentos de lejos pasaron de 20 a 32 cuadros por segundo.
-- **Etapa 3a:** días y noches, comida, sueño, tres edificios que se construyen pieza por pieza donde uno quiera, HUD al estilo de Anno 1800 y partida guardada.
+- **Etapa 3a:** días y noches, comida, sueño, tres edificios que se construyen pieza por pieza donde uno quiera, HUD al estilo de Anno 1800 y partida guardada. Cinco niveles de gráficos, con río, árboles, sombras y edificios detallados en los dos más altos.
