@@ -115,7 +115,7 @@ export function crearPasto() {
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
+        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform vec3 uPisos[6]; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
         uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <begin_vertex>', `
@@ -127,6 +127,7 @@ export function crearPasto() {
         float tam = step(mata.w, hay*(0.45+hierba)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
         ${detalle ? 'tam *= smoothstep(46.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
         tam *= 1.0 - 0.45*uNieve;
+        for (int i = 0; i < 6; i++) tam *= smoothstep(uPisos[i].z*0.8, uPisos[i].z*1.05 + 0.001, length(lugar - uPisos[i].xy));
         float c = cos(mata.z), s = sin(mata.z);
         vec3 transformed = vec3(position.x*c - position.z*s, position.y*uAlto*tam, position.x*s + position.z*c);
         transformed.xz *= min(1.0, tam*1.6);

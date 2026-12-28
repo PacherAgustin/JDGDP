@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import datos from '../datos/estaciones-vista.json';
 
 /** Valores que comparten todos los materiales. Cambian de a poco al pasar de una estación a otra. */
+/** Lugares sin pasto (este, sur, radio): los pisos de los edificios. */
+export const PISOS = 6;
 export const U = {
+  uPisos: { value: Array.from({ length: PISOS }, () => new THREE.Vector3(0, 0, 0)) },
   uTiempo: { value: 0 }, uOjo: { value: new THREE.Vector3(0, 1, 0) }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
   uPasto: { value: new THREE.Color() }, uPastoSeco: { value: new THREE.Color() },
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },

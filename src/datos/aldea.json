@@ -1,0 +1,29 @@
+{
+  "ticksPorSegundo": 10,
+  "decidirCada": 5,
+  "velocidades": [1, 2, 3, 4, 5],
+  "caminar": 1.55,
+  "ritmoCargado": 0.8,
+  "cargaMaxima": 4,
+  "segundosDejar": 0.7,
+  "habilidad": { "maxima": 10, "porUnidad": 0.08, "rapidezMaxima": 3.2 },
+  "nombresHabilidades": { "madera": "Leñador", "recoleccion": "Recolección", "construccion": "Construcción" },
+  "fundadores": [{ "sexo": "mujer", "edad": 20 }, { "sexo": "hombre", "edad": 21 }],
+  "materiales": [
+    { "clave": "madera", "nombre": "Madera" },
+    { "clave": "piedra", "nombre": "Piedra" }
+  ],
+  "faenas": [
+    { "clave": "madera", "nombre": "Juntar madera", "haciendo": "Junta madera", "material": "madera", "habilidad": "madera", "segundos": 8, "fuentes": ["arbol", "tronco"] },
+    { "clave": "piedra", "nombre": "Juntar piedra", "haciendo": "Junta piedra", "material": "piedra", "habilidad": "recoleccion", "segundos": 9, "fuentes": ["piedra"] }
+  ],
+  "fuentes": {
+    "arbol": { "nombre": "Árbol", "unidad": "ramas secas", "unidades": [4, 8], "porEscala": 0, "seAgota": false },
+    "tronco": { "nombre": "Tronco caído", "unidad": "maderas", "unidades": [14, 20], "porEscala": 0, "seAgota": true },
+    "piedra": { "nombre": "Piedra", "unidad": "piedras", "unidades": [1, 3], "porEscala": 6, "seAgota": true }
+  },
+  "edificios": [
+    { "clave": "acopio", "nombre": "Acopio", "ancho": 3, "alto": 2, "orientacion": "sur", "costo": {}, "segundos": 0, "alEmpezar": true, "corrimiento": [0, 0] },
+    { "clave": "fogata", "nombre": "Fogata", "ancho": 1, "alto": 1, "orientacion": "sur", "costo": { "madera": 5, "piedra": 6 }, "segundos": 30, "habilidad": "construccion", "corrimiento": [-1, 5] }
+  ]
+}

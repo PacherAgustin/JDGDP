@@ -12,13 +12,17 @@ export class Camara {
   distancia = 50; giro = Math.PI / 4;
   /** Cuando es falso, los dedos no hacen nada (se usa al medir). */
   activa = true;
+  /** Se llama al tocar sin arrastrar, con el punto de la pantalla. */
+  alTocar: (x: number, y: number) => void = () => {};
+  private toque: { x: number; y: number; t: number } | null = null;
   private giroPedido = Math.PI / 4;
   private dedos = new Map<number, { x: number; y: number }>();
   private impulso = new THREE.Vector2();
   private rayo = new THREE.Raycaster(); private plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
   constructor(private lienzo: HTMLElement, private limite: { ancho: number; alto: number }, private altura: (e: number, s: number) => number) {
-    lienzo.addEventListener('pointerdown', (e) => { lienzo.setPointerCapture(e.pointerId); this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.impulso.set(0, 0); });
+    lienzo.addEventListener('pointerdown', (e) => { lienzo.setPointerCapture(e.pointerId); this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.impulso.set(0, 0); this.toque = this.dedos.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
+    lienzo.addEventListener('pointerup', (e) => { const t = this.toque; this.toque = null; if (t && this.activa && e.timeStamp - t.t < 500) this.alTocar(t.x, t.y); });
     lienzo.addEventListener('pointermove', (e) => this.mover(e));
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) lienzo.addEventListener(t, (e) => this.dedos.delete(e.pointerId));
     lienzo.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
@@ -49,6 +53,8 @@ export class Camara {
   }
   private mover(e: PointerEvent) {
     const d = this.dedos.get(e.pointerId); if (!d || !this.activa) return;
+    // Un dedo nunca está del todo quieto: hasta 9 puntos sigue siendo un toque.
+    if (this.toque) { if (Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) < 9) return; this.toque = null; }
     const otros = [...this.dedos].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
     if (!otros.length) this.arrastrar(d.x, d.y, e.clientX, e.clientY);
     else {
@@ -58,6 +64,13 @@ export class Camara {
       if (ahora > 10 && antes > 10) this.zoom(antes / ahora, nx, ny);
     }
     d.x = e.clientX; d.y = e.clientY;
+  }
+  /** Mitad del ancho y del fondo de suelo que entran en la pantalla, en metros. */
+  vista(): { ancho: number; fondo: number } { const h = this.distancia * 0.268; return { ancho: h * this.aspecto, fondo: h / Math.sin(INCLINACION) }; }
+  /** Lugar de la pantalla donde cae un punto del mundo. */
+  aPantalla(p: THREE.Vector3): { x: number; y: number } {
+    const r = this.lienzo.getBoundingClientRect(), v = p.clone().project(this.cam);
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
   }
   colocar() {
     const c = this.centro, m = 4;

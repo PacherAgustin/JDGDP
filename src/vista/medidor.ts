@@ -1,4 +1,5 @@
 import type { Camara } from './camara';
+import { copiar } from './registro';
 
 interface Estado { triangulos: number; llamadas: number; pixel: number }
 const TRAMOS = [{ nombre: 'Cerca', distancia: 16 }, { nombre: 'Media', distancia: 42 }, { nombre: 'Lejos', distancia: 78 }];
@@ -10,7 +11,7 @@ export class Medidor {
   private panel = document.getElementById('resultado')!;
   private ventana: number[] = []; private acumulado = 0; private lento = 0;
   private midiendo: { t: number; tiempos: number[][]; trabajo: number[]; triangulos: number[]; antes: { x: number; z: number; d: number } } | null = null;
-  constructor(private cam: Camara, private mapa: { ancho: number; alto: number }, private estado: () => Estado, private agrandarPixel: (n: number) => void) {
+  constructor(private cam: Camara, private mapa: { ancho: number; alto: number }, private estado: () => Estado, private agrandarPixel: (n: number) => void, private alMedir: (texto: string) => void, private registro: () => string) {
     this.panel.onclick = (e) => { if ((e.target as HTMLElement).id === 'copiar') void this.copiar(e.target as HTMLElement); else this.panel.hidden = true; };
   }
   medir() {
@@ -51,18 +52,13 @@ export class Medidor {
       return { nombre: t.nombre, promedio: Math.round(1000 / (prom(o) || 1000)), peor: Math.round(1000 / (prom(peores) || 1000)) };
     });
     this.texto = `Medición: ${datos.map((d) => `${d.nombre} ${d.promedio}/${d.peor}`).join(', ')}. Píxel ${e.pixel}, ${innerWidth}x${innerHeight}, procesador ${prom(m.trabajo).toFixed(1)} ms, triángulos ${Math.round(prom(m.triangulos) / 1000)} mil (máximo ${Math.round(Math.max(0, ...m.triangulos) / 1000)} mil).`;
+    this.alMedir(this.texto);
     this.panel.innerHTML = `<h2>Medición</h2><table><tr><th>Cámara</th><th>Promedio</th><th>Peores momentos</th></tr>${datos.map((d) => `<tr><td>${d.nombre}</td><td>${d.promedio}</td><td>${d.peor}</td></tr>`).join('')}</table>
-      <p>Cuadros por segundo</p><button id="copiar">Copiar resultado</button><p>Tocá afuera del botón para cerrar.</p>`;
+      <p>Cuadros por segundo</p><button id="copiar">Copiar registro completo</button><p>Tocá afuera del botón para cerrar.</p>`;
     this.panel.hidden = false;
   }
   private texto = '';
   /** Tiempo que le llevó al procesador preparar un cuadro. */
   trabajo(ms: number) { if (this.midiendo) { this.midiendo.trabajo.push(ms); this.midiendo.triangulos.push(this.estado().triangulos); } }
-  private async copiar(boton: HTMLElement) {
-    let bien = true;
-    try { await navigator.clipboard.writeText(this.texto); } catch {
-      const a = document.createElement('textarea'); a.value = this.texto; document.body.append(a); a.select(); bien = document.execCommand('copy'); a.remove();
-    }
-    boton.textContent = bien ? 'Copiado' : 'No se pudo copiar';
-  }
+  private async copiar(boton: HTMLElement) { boton.textContent = (await copiar(this.registro())) ? 'Copiado' : 'No se pudo copiar'; }
 }

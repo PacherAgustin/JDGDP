@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Aldea } from '../sim/aldea';
 import type { Mapa, Piedra, Planta } from '../sim/mapa';
 import type { Recursos } from './recursos';
 import { HOJAS, RUIDO, U } from './ambiente';
@@ -81,6 +82,12 @@ function materialPiedra(nombre: string, r: Recursos, musgo: number): THREE.Mater
   return mat;
 }
 
+/**
+ * three.js dibuja la escena entera después de hacer las sombras. Acá esa segunda vuelta no sirve para nada:
+ * apenas una malla dejó su sombra se la vacía, y así el trabajo se hace una sola vez.
+ */
+export const soloSombra = (x: THREE.InstancedMesh) => { x.onAfterShadow = () => { x.userData.eran = x.count; x.count = 0; }; };
+
 interface Grupo { lista: Planta[]; matriz: Float32Array; esfera: Float32Array; cerca: THREE.InstancedMesh[]; lejos: THREE.InstancedMesh[]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[] }
 
 /** Árboles y arbustos: en cada movimiento se eligen los que se ven y con cuánto detalle. */
@@ -106,6 +113,7 @@ export class Plantas {
       });
       const hacer = (g: string, mat: THREE.Material, padre: THREE.Group, sombra: THREE.Material | null) => {
         const x = new THREE.InstancedMesh(r.geo[g], mat, n); x.frustumCulled = false; x.receiveShadow = !sombra; x.castShadow = !!sombra; x.count = 0;
+        if (sombra) soloSombra(x);
         if (sombra && sombra !== nada) x.customDepthMaterial = sombra;
         padre.add(x); return x;
       };
@@ -135,10 +143,10 @@ export class Plantas {
     }
   }
   /** Los que pueden dar sombra en lo que se ve: un poco más que los visibles, y con menos detalle. */
-  elegirSombras(caja: THREE.Matrix4) { this.elegirPara(caja, (g) => g.sombra, null); }
+  elegirSombras(caja: THREE.Matrix4, llega: (x: number, z: number, radio: number) => boolean) { this.elegirPara(caja, (g) => g.sombra, null, llega); }
   /** Solo los de la orilla se reflejan en el río. */
   elegirReflejo(caja: THREE.Matrix4) { this.elegirPara(caja, (g) => g.reflejo, (g) => g.enOrilla); }
-  private elegirPara(caja: THREE.Matrix4, mallas: (g: Grupo) => THREE.InstancedMesh[], cuales: ((g: Grupo) => number[]) | null) {
+  private elegirPara(caja: THREE.Matrix4, mallas: (g: Grupo) => THREE.InstancedMesh[], cuales: ((g: Grupo) => number[]) | null, llega?: (x: number, z: number, radio: number) => boolean) {
     this.frustum.setFromProjectionMatrix(caja);
     for (const g of this.grupos) {
       const lista = mallas(g), indices = cuales?.(g); let n = 0;
@@ -146,7 +154,7 @@ export class Plantas {
       for (let j = 0; j < (indices?.length ?? g.lista.length); j++) {
         const i = indices ? indices[j] : j, e = g.esfera, k = i * 4;
         this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
-        if (!this.frustum.intersectsSphere(this.esf)) continue;
+        if (!this.frustum.intersectsSphere(this.esf) || (llega && !llega(e[k], e[k + 2], e[k + 3]))) continue;
         for (const x of lista) (x.instanceMatrix.array as Float32Array).set(g.matriz.subarray(i * 16, i * 16 + 16), n * 16);
         n++;
       }
@@ -155,9 +163,9 @@ export class Plantas {
   }
 }
 
-export function crearPiedras(m: Mapa, r: Recursos): THREE.Group {
-  const grupo = new THREE.Group();
-  const poner = (lista: Piedra[], modelo: string, mat: THREE.Material, hundir: number, achatar: number) => {
+export function crearPiedras(m: Mapa, r: Recursos) {
+  const grupo = new THREE.Group(), usables = new Map<string, { malla: THREE.InstancedMesh; i: number; matriz: THREE.Matrix4 }>();
+  const poner = (tipo: string, todas: Piedra[], lista: Piedra[], modelo: string, mat: THREE.Material, hundir: number, achatar: number) => {
     if (!lista.length) return;
     const x = new THREE.InstancedMesh(r.geo[modelo], mat, lista.length), o = new THREE.Object3D();
     const n = new THREE.Vector3(), arriba = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
@@ -167,12 +175,24 @@ export function crearPiedras(m: Mapa, r: Recursos): THREE.Group {
       o.position.set(p.este, h(0, 0) - hundir * p.escala, p.sur);
       o.quaternion.setFromUnitVectors(arriba, n).multiply(q.setFromAxisAngle(arriba, p.giro));
       o.scale.set(p.escala, p.escala * achatar, p.escala); o.updateMatrix(); x.setMatrixAt(i, o.matrix);
+      usables.set(`${tipo}${todas.indexOf(p)}`, { malla: x, i, matriz: o.matrix.clone() });
     });
-    x.castShadow = x.receiveShadow = true; x.frustumCulled = false; grupo.add(x);
+    soloSombra(x); x.castShadow = x.receiveShadow = true; x.frustumCulled = false; grupo.add(x);
   };
   const mat = materialPiedra('roca', r, 0.7);
-  for (let i = 0; i < 7; i++) poner(m.piedras.filter((p) => p.modelo === i), `roca${i}`, mat, 0.12, 1);
-  poner(m.caidos, 'caido0', materialPiedra('caido', r, 0.55), 0.04, 1.15);
-  poner(m.tocones, 'tocon0', materialPiedra('tocon', r, 0.3), 0.05, 1);
-  return grupo;
+  for (let i = 0; i < 7; i++) poner('piedra', m.piedras, m.piedras.filter((p) => p.modelo === i), `roca${i}`, mat, 0.12, 1);
+  poner('tronco', m.caidos, m.caidos, 'caido0', materialPiedra('caido', r, 0.55), 0.04, 1.15);
+  poner('tocon', m.tocones, m.tocones, 'tocon0', materialPiedra('tocon', r, 0.3), 0.05, 1);
+  const vistos = new Map<number, number>(), M = new THREE.Matrix4();
+  /** Lo que se va juntando se achica, y lo agotado desaparece. */
+  const actualizar = (a: Aldea) => {
+    for (const f of a.fuentes) {
+      const u = usables.get(f.tipo + f.indice); if (!u || (vistos.get(f.id) ?? f.total) === f.queda) continue;
+      vistos.set(f.id, f.queda);
+      const k = f.queda ? 0.55 + (0.45 * f.queda) / f.total : 0; u.malla.setMatrixAt(u.i, M.copy(u.matriz).scale(new THREE.Vector3(k, k, k))); u.malla.instanceMatrix.needsUpdate = true;
+    }
+  };
+  /** Vuelven a verse después de haber hecho las sombras. */
+  const reponer = () => { for (const x of grupo.children as THREE.InstancedMesh[]) if (!x.count) x.count = x.userData.eran as number; };
+  return { grupo, actualizar, reponer };
 }

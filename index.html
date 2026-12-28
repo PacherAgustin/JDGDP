@@ -12,12 +12,15 @@
 </head>
 <body>
   <canvas id="escena"></canvas>
-  <div id="cuadros"></div>
-  <div class="barra">
-    <button id="estacion"></button>
-    <button id="girar">Girar (prueba)</button>
-    <button id="medir">Medir</button>
+  <div id="arriba"><div id="cuadros"></div><div id="acopio"></div></div>
+  <div id="prueba">
+    <button id="abrir-prueba">Prueba</button>
+    <div id="opciones" hidden><button id="estacion"></button><button id="girar">Girar cámara</button><button id="medir">Medir</button><button id="registro">Copiar registro</button></div>
   </div>
+  <div id="gente"></div>
+  <div id="ordenes" hidden></div>
+  <div id="aviso" hidden></div>
+  <div id="tiempo"></div>
   <div id="resultado" hidden></div>
   <div id="carga"><p>Preparando la pradera…</p><div><span id="avance"></span></div></div>
   <div id="vertical">

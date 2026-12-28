@@ -5,8 +5,7 @@
 - Etapa 0: terminada. La página se vio en el iPhone.
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
-- **Etapa 2: en curso.** La escena quieta está hecha con el estilo elegido; falta confirmarla y medirla en el iPhone. Ver "Avance de la etapa 2".
-- En el enlace sigue el prototipo por turnos hasta que lo reemplace la escena de la etapa 2.
+- **Etapa 2: en curso.** Está todo programado: escena, aldeanos, órdenes, fogata y velocidades. Falta que la persona dueña lo pruebe en el iPhone y pegue el registro. Ver "Avance de la etapa 2".
 
 ## Lista de etapas
 
@@ -70,9 +69,13 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - [x] Estilo elegido entre cuatro muestras: píxel fino con los colores vivos de la muestra ilustrada. La paleta de 72 colores está en `src/datos/paleta.json`.
 - [x] Alivianado: sombras y reflejos con menos detalle, y solo se dibuja lo que cae en la pantalla. El cuadro más pesado bajó de 5,8 a 2,1 millones de triángulos.
 - [x] Botón para copiar el resultado de "Medir" como texto.
-- [ ] **La persona dueña confirma el estilo en el iPhone y repite la medición.** Los peores momentos tienen que llegar a 30.
-- [ ] Aldeanos que caminan esquivando obstáculos, órdenes, recolección de a 1, acopio, habilidad, fogata, pausa y velocidades.
-- [ ] Borrar la simulación por turnos (`src/sim` viejo, sus pruebas y `npm run balance`) cuando la nueva la reemplace.
+- [x] Estilo aprobado en el iPhone. Medición: promedio 55 cerca, 55 media y 40 lejos; peores momentos 36, 38 y 26. De lejos todavía no llega a 30.
+- [x] Alivianado de la vista lejana: las sombras se dibujaban dos veces e incluían árboles fuera de la pantalla. El cuadro más pesado bajó de 2,1 a 0,9 millones de triángulos sin cambiar la imagen.
+- [x] Aldeanos que caminan esquivando obstáculos, órdenes de las dos formas, recolección de a 1, acopio, habilidad, fogata, pausa y velocidades. Reglas en `src/sim/aldea.ts` y números en `src/datos/aldea.json`.
+- [x] Detrás de un árbol, el aldeano se ve como una silueta tramada.
+- [x] Registro para copiar (menú "Prueba" o al terminar de medir): aparato, tirones y su causa, errores, estado de la aldea y órdenes. Con la semilla y las órdenes se repite la partida. Si la página se cierra de golpe, el registro anterior aparece la vez siguiente.
+- [ ] **La persona dueña prueba los aldeanos en el iPhone, mide y pega el registro.** Los peores momentos tienen que llegar a 30.
+- [ ] Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`). Se hace en la etapa 3, cuando sus reglas de comida, frío y clima pasen a la nueva.
 
 ### Queda lista cuando
 - Se ve y se maneja bien en Safari del iPhone, en horizontal.
