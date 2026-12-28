@@ -61,10 +61,13 @@ export class Edificios {
   }
   /** El fuego se arma una sola vez y después solo se ubica: armarlo cada vez trababa el juego. */
   private armarFuego() {
-    const rojo = new THREE.MeshBasicMaterial({ color: '#e8561c' }), naranja = new THREE.MeshBasicMaterial({ color: '#ff9a26' }), claro = new THREE.MeshBasicMaterial({ color: '#ffe27a' });
-    const cono = (r: number, h: number, mat: THREE.Material, y: number, giro = -1) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6).translate(0, h / 2, 0), mat); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.27, y, giro < 0 ? 0 : Math.sin(giro) * 0.27); m.renderOrder = 1; this.fuego.add(m); this.llamas.push(m); };
-    cono(0.4, 0.95, rojo, 0.12); cono(0.29, 0.72, naranja, 0.16); cono(0.16, 0.45, claro, 0.2);
-    for (let i = 0; i < 3; i++) cono(0.13, 0.5, i % 2 ? naranja : rojo, 0.14, i * 2.1);
+    // Las llamas claras están adentro de la roja: se adelantan un poco para que se vean.
+    const color = (c: string, adelante: number) => new THREE.MeshBasicMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -adelante });
+    const rojo = color('#e8561c', 0), naranja = color('#ff9a26', 24000), claro = color('#ffe27a', 40000);
+    const forma = [[0.6, 0], [1, 0.15], [0.84, 0.38], [0.4, 0.7], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y));
+    const llama = (r: number, h: number, mat: THREE.Material, y: number, giro = -1) => { const m = new THREE.Mesh(new THREE.LatheGeometry(forma, 7).scale(r, h, r), mat); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.27, y, giro < 0 ? 0 : Math.sin(giro) * 0.27); m.renderOrder = 1; this.fuego.add(m); this.llamas.push(m); };
+    llama(0.4, 1.05, rojo, 0.1); llama(0.27, 0.72, naranja, 0.12); llama(0.15, 0.42, claro, 0.14);
+    for (let i = 0; i < 3; i++) llama(0.14, 0.55, i % 2 ? naranja : rojo, 0.12, i * 2.1);
     this.resplandor.position.y = 0.12; this.resplandor.renderOrder = 3; this.humo.position.y = 1; this.humo.frustumCulled = false;
     this.fuego.add(this.resplandor, this.humo); this.fuego.visible = false;
   }
@@ -74,7 +77,7 @@ export class Edificios {
   animar(reloj: number) {
     if (!this.fuego.visible) return;
     const t = Math.floor(reloj * 9) / 9, o = new THREE.Object3D();
-    this.llamas.forEach((m, fase) => { const k = Math.sin(t * 9 + fase * 2.3) * 0.5 + Math.sin(t * 5.3 + fase) * 0.5; m.scale.set(1 + k * 0.1, 1 + k * 0.24, 1 + k * 0.1); m.rotation.y = t * 2 + fase; });
+    this.llamas.forEach((m, fase) => { const k = Math.sin(t * 9 + fase * 2.3) * 0.5 + Math.sin(t * 5.3 + fase) * 0.5; m.scale.set(1 + k * 0.1, 1 + k * 0.24, 1 + k * 0.1); m.rotation.set(k * 0.1, 0, Math.sin(t * 7 + fase * 1.7) * 0.13); });
     this.resplandor.material.uniforms.f.value = 1 + 0.14 * Math.sin(t * 8);
     for (let i = 0; i < 9; i++) { const k = (t * 0.22 + i / 9) % 1; o.position.set(Math.sin(k * 5 + i) * 0.16 + k * 0.9, k * 3.4, k * 0.25); o.rotation.y = i; o.scale.setScalar((0.5 + k * 1.5) * Math.min(1, (1 - k) * 3)); o.updateMatrix(); this.humo.setMatrixAt(i, o.matrix); }
     this.humo.instanceMatrix.needsUpdate = true;
