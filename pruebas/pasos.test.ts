@@ -2,29 +2,30 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Juego, type Orden, RUMBOS } from '../src/sim/juego';
 import { TICKS } from '../src/sim/reloj';
-import { BOLA, CANILLA, ESCALA, MUSLO, Pasos, type Pie, TALON, TOBILLO } from '../src/vista/pasos';
+import { MEDIDAS } from '../src/vista/cuerpo';
+import { Pasos, type Pie } from '../src/vista/pasos';
 
 const FPS = 50, DT = 1 / FPS;
 /** Un punto de la suela, en el mundo, a partir de lo que se dibuja. */
-const suela = (p: Pie, z: number) => new THREE.Vector3(0, -TOBILLO, z).multiplyScalar(ESCALA).applyQuaternion(p.giro).add(p.tobillo);
+const suela = (p: Pie, tobillo: number, z: number) => new THREE.Vector3(0, -tobillo, z).applyQuaternion(p.giro).add(p.tobillo);
 const plano = (a: THREE.Vector3, b: THREE.Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
 /** El rumbo con más camino libre desde el comienzo. */
 const libre = (j: Juego) => { let mejor = 0, largo = 0; for (let r = 0; r < RUMBOS; r += 4) { const g = (r / RUMBOS) * 2 * Math.PI; let d = 0; while (d < 60 && j.libre(j.persona.este + Math.sin(g) * d, j.persona.sur - Math.cos(g) * d)) d += 0.4; if (d > largo) { largo = d; mejor = r; } } return mejor; };
 interface Nota { corre: number; dobla: number; estira: number; hunde: number; salto: number; cadera: number; pasos: number; aire: number; cuadros: number; metros: number }
 /** Camina con esas órdenes, dibujando a 50 cuadros por segundo sobre una simulación de 30, y anota lo peor de cada cosa. */
 function andar(j: Juego, guion: [segundo: number, orden: Orden][], segundos: number, altura = (e: number, s: number) => j.mundo.altura(e, s), troncos = false): Nota & { pasos_: Pasos } {
-  const pasos = new Pasos({ altura, duros: (e, s, r, f) => j.mundo.duros(e, s, r, f), ...(troncos && { troncos: (e, s, m, f) => j.mundo.troncos(e, s, m, f) }) }), n: Nota = { corre: 0, dobla: 0, estira: 0, hunde: 0, salto: 0, cadera: 0, pasos: 0, aire: 0, cuadros: 0, metros: j.persona.andado }, lista = [...guion];
+  const m = MEDIDAS[j.persona.sexo].pierna, pasos = new Pasos({ altura, duros: (e, s, r, f) => j.mundo.duros(e, s, r, f), ...(troncos && { troncos: (e, s, mar, f) => j.mundo.troncos(e, s, mar, f) }) }, m), n: Nota = { corre: 0, dobla: 0, estira: 0, hunde: 0, salto: 0, cadera: 0, pasos: 0, aire: 0, cuadros: 0, metros: j.persona.andado }, lista = [...guion];
   let resto = 1, antes: { ap: boolean; bola: THREE.Vector3; talon: THREE.Vector3; tob: THREE.Vector3; giro: THREE.Quaternion }[] = [], cad = 0;
   for (let i = 0; i < segundos * FPS; i++) {
     while (lista.length && lista[0][0] <= i * DT) j.ordenar(lista.shift()![1]); resto += DT * TICKS; while (resto >= 1) { j.avanzar(); resto--; }
     const p = j.persona, e = p.antesEste + (p.este - p.antesEste) * resto, s = p.antesSur + (p.sur - p.antesSur) * resto; pasos.actualizar(DT, e, s, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS, p.antesMira + (p.mira - p.antesMira) * resto);
-    const ahora = pasos.pies.map((q) => ({ ap: q.apoyado, bola: suela(q, BOLA), talon: suela(q, TALON), tob: q.tobillo.clone(), giro: q.giro.clone() })), mira = p.antesMira + (p.mira - p.antesMira) * resto;
+    const ahora = pasos.pies.map((q) => ({ ap: q.apoyado, bola: suela(q, m.tobillo, m.bola), talon: suela(q, m.tobillo, m.talon), tob: q.tobillo.clone(), giro: q.giro.clone() })), mira = p.antesMira + (p.mira - p.antesMira) * resto;
     if (antes.length) pasos.pies.forEach((q, k) => {
       const a = antes[k], b = ahora[k]; if (a.ap && !b.ap) n.pasos++;
       // Apoyado: el talón o la punta tiene que haberse quedado quieto.
       if (a.ap && b.ap) n.corre = Math.max(n.corre, Math.min(plano(a.bola, b.bola), plano(a.talon, b.talon)));
       n.salto = Math.max(n.salto, a.tob.distanceTo(b.tob)); n.dobla = Math.max(n.dobla, a.giro.angleTo(b.giro));
-      if (b.ap) n.estira = Math.max(n.estira, Math.hypot(b.tob.x - pasos.cadera.x - Math.cos(mira) * q.lado * 0.112, b.tob.y - pasos.cadera.y, b.tob.z - pasos.cadera.z + Math.sin(mira) * q.lado * 0.112) / ((MUSLO + CANILLA) * ESCALA));
+      if (b.ap) n.estira = Math.max(n.estira, Math.hypot(b.tob.x - pasos.cadera.x - Math.cos(mira) * q.lado * m.ancho, b.tob.y - pasos.cadera.y, b.tob.z - pasos.cadera.z + Math.sin(mira) * q.lado * m.ancho) / (m.muslo + m.canilla));
       const bajo = b.bola.y < b.talon.y ? b.bola : b.talon; n.hunde = Math.max(n.hunde, altura(bajo.x, bajo.z) - bajo.y);
     });
     if (i > 2) n.cadera = Math.max(n.cadera, Math.abs(pasos.cadera.y - altura(e, s) - cad)); cad = pasos.cadera.y - altura(e, s); n.cuadros++; if (!pasos.pies[0].apoyado && !pasos.pies[1].apoyado) n.aire++; antes = ahora;

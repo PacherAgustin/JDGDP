@@ -181,7 +181,57 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 
 **Cómo entenderlo:** en la S2 se hace con la ropa que ya lleva puesta (la falda es lo primero: hoy es rígida y solo se abre con la zancada); la ropa fabricada de la S3 usa lo mismo. La tela, el pelo y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, no con una simulación física completa. Con un solo personaje hay más margen que antes para el detalle.
 
-**Hay que decidir:** si el sendero marcado por el paso es solo un dibujo (recomendada) o si también se camina más rápido por ahí.
+### Los cuerpos base (pedido el 28/12/2026, al empezar la S2)
+
+> Diseño de personajes jugables base (hombre y mujer) evolucionados a partir del prototipo visual del juego, presentados en estado semidesnudo (sin vestimenta modular, capas ni mochilas equipadas, únicamente con cobertura mínima neutra/básica de supervivencia y anatomía humana realista limpia) para servir como base de equipamiento dinámico dentro del juego. Escala y proporciones estrictamente calibradas a tamaños reales y coherentes con el mundo: si los árboles, arbustos, troncos o rocas del prototipo presentan desproporciones, reajustar la escala relativa del entorno a medidas reales (altura humana de ~1,70–1,80 m frente a troncos, arbustos de cintura/rodilla, flores a ras de suelo y árboles adultos de gran porte), manteniendo rostros básicos, limpios y uniformes (sin rasgos exagerados ni diferencias marcadas), piel con shaders PBR, subsurface scattering sutil y ensuciamiento progresivo por barro, polvo, humedad o agua.
+>
+> - **Personaje masculino (base semidesnuda):** complexión atlética y funcional de trabajador rural, hombros y extremidades proporcionadas a escala real, cabello corto oscuro, rostro uniforme de facciones suaves y piel con respuesta realista al sol, sombra y clima.
+> - **Personaje femenino (base semidesnuda):** complexión ágil y proporcionada con la misma escala humana real, cabello oscuro recogido o en trenza corta, rostro básico de líneas limpias y coherente con la estética del juego.
+> - **Compatibilidad modular:** cuerpo base preparado para recibir ropa, cinturones, bolsillos, calzado y mochilas generados y equipados en el juego sin clips ni deformaciones.
+> - **Recolección y guardado físico:** animaciones con IK de manos para agarrar piedras, ramas o bayas desde el suelo o arbustos, flexionando rodillas y espalda, y llevar el objeto al bolsillo o a la mochila cuando estén equipados.
+> - **Tala de árboles:** postura firme con transferencia de peso en la cadera, agarre a dos manos del hacha, arco de golpe con inercia real e impacto sincronizado en el tronco con vibración y astillas.
+> - **Construcción manual:** arrodillarse o agacharse junto a la estructura con ambas manos posicionadas con precisión sobre troncos, tablas o herramientas, simulando encaje, amarre y martilleo real.
+> - **Natación y locomoción biomecánica:** pasos sin deslizamiento (zero foot-sliding) con trayectoria completa de cada pisada adaptada a pendientes, arbustos atravesables y agua, pasando de vadeo con resistencia a natación con brazadas, pataleo e inmersión proporcional a la profundidad.
+
+Lo que agregó mientras se hacían, el 28/12/2026:
+
+> Los modelos están muy mal hecho, mira ejemplos en internet y cálcalos o hazlos muy fieles sin perder fidelidad del juego
+
+> La mujer con el pelo suelto; el pelo de la mujer va a tener físicas también para que se mueva con el movimiento del personaje, agua, viento, etc
+
+> El hombre lo mismo, con físicas, pero no tanto como al mujer
+
+> Este pelo me parece buen candidato
+
+(Es el largo, oscuro y suelto de puntas desparejas, `sonntag78_junglebook_hair`, que marcó en una foto de los peinados libres.)
+
+> Hacemos un poco más pixelart, la idea es que sea fiel al juego ya hecho
+
+(Lo dijo al ver los cuerpos nuevos de cerca: tenían que dejar de parecer un muñeco 3D aparte. Se les da una paleta propia de pocos colores, luz en escalones, manchas limpias y contorno, sin perder las proporciones reales.)
+
+Lo que decidió al preguntarle, el 28/12/2026:
+- En el juego se ve el cuerpo base desde ya; se viste recién en la S3, con lo que fabrique.
+- Árboles "Grandes, pero con el grosor real de los árboles": de 12 a 17 metros.
+- La ropa que se mueve, las huellas y los senderos van después, en otra sesión.
+- "No importa que afecte a mi partida guardada, lo importante es que quede bien hecho."
+
+### El sol en la piel (pedido el 28/12/2026, mientras se hacían los cuerpos)
+
+> Sistema realista de exposición solar acumulativa sobre la piel (quemadura solar aguda y bronceado/oscurecimiento progresivo) integrado con el shader PBR, la ropa modular y el ciclo día/noche del juego:
+>
+> - **Máscaras de exposición exactas:** calcular la radiación acumulada por píxel/vértice según la orientación normal de la piel hacia el sol, la hora del día, la estación, la nubosidad/lluvia, la sombra de árboles o estructuras y la oclusión de la ropa modular o mochilas equipadas (generando cortes nítidos y realistas de "marca de ropa/tirantes" al quitarse prendas).
+> - **Dos vías diferenciadas y acumulativas:**
+>   - *Bronceado / oscurecimiento progresivo:* adaptación gradual con exposición moderada y sostenida, desplazando el albedo hacia tonos cálidos/tostados coherentes con el tono base del personaje, reduciendo ligeramente el subsurface scattering y conservando la textura de poros.
+>   - *Quemadura solar (eritema y daño):* activación por exposición intensa o prolongada sin aclimatación, aplicando enrojecimiento progresivo, aumento de calor superficial, mayor brillo/tensión en zonas críticas (hombros, nuca, pómulos, nariz, empeines) y, en fases severas, descamación localizada o ampollas sutiles mediante mapas de detalle/roughness.
+> - **Recuperación, secuelas y compatibilidad:** permitir que el eritema remita con sombra, agua, reposo o remedios, dejando un remanente de bronceado o hiperpigmentación temporal según la gravedad; mantener todo en parámetros globales de shader y texturas de máscara de bajo costo (sin duplicar mallas), respetando la suciedad por barro/polvo, la humedad por lluvia/agua y los LODs del juego.
+
+Lo que agregó enseguida, el 28/12/2026:
+
+> Las quemaduras tienen que ser sin ropa también, no hace falta ropa para quemarse
+
+**Cómo entenderlo:** se hace en la S2 sobre la piel descubierta, con lo que el juego ya tiene: sol, hora, estación, nubes, lluvia, sombra de árboles y techos, y agua. La ropa de hoy (calzón y banda) ya tapa. Las marcas al sacarse prendas y los remedios van en la S3, cuando existan.
+
+**Decidido el 28/12/2026:** el sendero marcado por el paso es solo un dibujo; no se camina más rápido por ahí.
 
 ## Etapa S3: fabricar
 
@@ -194,6 +244,12 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 - [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
 
 **Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
+
+### Lo que falta del sol en la piel
+
+El pedido textual está en la S2, donde se hizo la parte de la piel descubierta. Acá quedan:
+- [ ] Las marcas nítidas de la ropa, los tirantes y la mochila al sacárselos.
+- [ ] Los remedios que alivian la quemadura.
 
 ### La flora (pedido el 28/12/2026)
 

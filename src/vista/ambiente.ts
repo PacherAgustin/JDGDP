@@ -32,7 +32,7 @@ export const U = {
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },
   uCielo: { value: new THREE.Color() }, uBruma: { value: new THREE.Color() }, uSol: { value: new THREE.Color() },
   uDirSol: { value: new THREE.Vector3(-0.95, 1.05, 0.18).normalize() },
-  uPies: { value: null as THREE.Texture | null }, uPiesCaja: { value: new THREE.Vector4() }, uCentro: { value: new THREE.Vector2() }, uZoom: { value: 40 },
+  uPies: { value: null as THREE.Texture | null }, uPiesCaja: { value: new THREE.Vector4() }, uCentro: { value: new THREE.Vector2() }, uZoom: { value: 40 }, /** Cuántos metros mide cada punto del dibujo. */ uPunto: { value: 0.03 },
   uCampo: { value: null as THREE.Texture | null }, uCampoCaja: { value: new THREE.Vector4() },
 };
 type Especie = keyof (typeof datos)[0]['hojas'];

@@ -30,7 +30,7 @@ import { Zonas } from './zonas';
 
 const pedir = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const parametros = new URLSearchParams(location.search);
-const QUIETA = new THREE.Vector2();
+const QUIETA = new THREE.Vector2(), TODO = new THREE.Vector4(0, 0, 1, 1);
 /** Cuántas veces más rápido pasa el tiempo mientras duerme. */
 const SUENO = 30;
 /** Estación sin bayas en los arbustos. */
@@ -164,9 +164,9 @@ async function empezar() {
   const guardarYa = () => { if (elegida) guardado.ya(j); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarYa(); }); addEventListener('pagehide', guardarYa);
 
-  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, sombraVieja = false, ultimaSombra = -99, antesTri = 0, antesCpu = 0, antesDibujo = 0, antesZona = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, alto = 0, termino = false, reflejoViejo = true, ultimoReflejo = -9, vistas = 0, revisado = 0, bayas = -1;
+  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, sombraVieja = false, ultimaSombra = -99, antesTri = 0, antesCpu = 0, antesDibujo = 0, antesZona = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, termino = false, reflejoViejo = true, ultimoReflejo = -9, vistas = 0, revisado = 0, bayas = -1;
   const ubicar = () => {
-    cam.colocar(); cam.cam.getWorldDirection(U.uOjo.value).negate(); U.uZoom.value = cam.distancia;
+    cam.colocar(); cam.cam.getWorldDirection(U.uOjo.value).negate(); U.uZoom.value = cam.distancia; U.uPunto.value = (cam.distancia * 0.536) / pix.destino.height;
     U.uCentro.value.set(cam.centro.x - Math.sin(cam.giro) * cam.distancia * 0.09, cam.centro.z - Math.cos(cam.giro) * cam.distancia * 0.09);
   };
   /** Hasta dónde llega la vista, en metros, contando lo que asoma por abajo de los árboles altos. */
@@ -189,11 +189,11 @@ async function empezar() {
     let ticks = 0; reloj += dt;
     if (elegida) { controles.mandar(); const rapido = j.dormido, tope = rapido ? 40 : 6; resto += dt * TICKS * (rapido ? SUENO : 1); while (resto >= 1 && ticks < tope) { j.avanzar(); resto--; ticks++; } if (rapido && !j.dormido) resto = 0; if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.fin && !termino) { termino = true; guardarYa(); /* una sola vida: recargar la página no la devuelve */ } if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
     controles.actualizar(ms);
-    if (elegida) { personaje.dibujar(j, resto, dt, reloj, alto); alto = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); hud.actualizar(ms); } else personaje.mostrar(parejas(), cam.giro, reloj);
+    if (elegida) { obras.poniendo(j, personaje.lugar, j.persona.mira, resto); personaje.dibujar(j, resto, dt, reloj); hud.actualizar(ms); } else personaje.mostrar(parejas(), cam.giro, reloj, dt);
     if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.fin ? 0 : personaje.nota.nubla, reloj); }
     const cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
     if (elegida && Math.hypot(personaje.lugar.x - cam.centro.x, personaje.lugar.z - cam.centro.z) > 60 && cam.activa) saltarA(j.persona.este, j.persona.sur);
-    const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); personaje.sombrear(amb.directa);
+    const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir();
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt);
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
     const tz = zonas.trabajar(cam.centro.x, cam.centro.z, dt ? (cam.centro.x - xx) / dt : 0, dt ? (cam.centro.z - zz) / dt : 0, alcance(), ms > 24), pastoNuevo = tz.ms < 1 && pasto.trabajar(cam.distancia); if (tz.cambio) sombraVieja = true;
@@ -208,6 +208,7 @@ async function empezar() {
     pix.iluminar(amb.tinte, amb.noche, amb.sol.color, amb.bruma, obras.encendidos, cam.centro, 1 + 0.07 * Math.sin(reloj * 9) + 0.05 * Math.sin(reloj * 5.3));
     // Lo que sobró al ajustar la cámara a la grilla: en los gráficos altos se corre la imagen ya hecha, así no pierde nitidez.
     if (grafs.mejorado) { const k = grosor / (devicePixelRatio || 1); lienzo.style.transform = `translate3d(${(-cam.corre.x * k).toFixed(3)}px, ${(cam.corre.y * k).toFixed(3)}px, 0)`; }
+    if (elegida) pix.enfocar(personaje.caja(cam.cam), grafs.mejorado ? 1.1 / (grosor / (devicePixelRatio || 1)) : 1); else pix.enfocar(TODO, grafs.mejorado ? 1.1 / (grosor / (devicePixelRatio || 1)) : 1);
     const pinta = performance.now(); pix.dibujar(gl, escena, cam.cam, grafs.mejorado ? QUIETA : cam.corre); antesDibujo = performance.now() - pinta;
     antesCpu = performance.now() - inicio; antesTri = gl.info.render.triangles; antesZona = tz.ms; previoSombras = huboSombras; previoReflejo = huboReflejo; previoTicks = ticks; previoMovio = movio; vistas++;
     medidor.trabajo(antesCpu);
