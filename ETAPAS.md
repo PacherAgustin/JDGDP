@@ -3,7 +3,7 @@
 ## Estado actual
 
 - **Etapa S1a terminada el 28/12/2026** y probada por la persona dueña en su iPhone.
-- **Etapa S1b programada el 28/12/2026. Falta que la persona dueña apruebe pasarla a `main` y la pruebe en su iPhone.**
+- **Etapa S1b programada el 28/12/2026. Publicada con su aprobación. Falta que la persona dueña la pruebe en su iPhone.**
 - **Sigue la PUERTA A.** No pasarla ni empezar la S2 hasta que juegue unos días y diga si quiere volver a jugar.
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
