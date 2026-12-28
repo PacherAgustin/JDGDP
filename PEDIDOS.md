@@ -191,6 +191,46 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 
 **Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
 
+### La flora (pedido el 28/12/2026)
+
+> Sistema masivo y modular de generación e integración de flora (cientos de especies reales de plantas, hierbas, hongos, arbustos y flores) con propiedades botánicas, biológicas y de supervivencia diferenciadas, basado en referencias fotográficas reales y totalmente integrado con la dirección artística y optimización del juego:
+>
+> - **Base de datos botánica estructurada (Data-Driven):** crear cientos de especies únicas mediante archivos de configuración (JSON/ScriptableObjects/DataTables) con nombre común/científico, bioma, estación de floración/cosecha, tipo de suelo, rangos de humedad y luz requeridos, altura, escala, probabilidad de aparición y propiedades mecánicas exactas.
+> - **Generación y spawneo condicionado por humedad y luz:** distribuir cada especie únicamente en zonas que cumplan sus umbrales ambientales (humedad del suelo, proximidad a agua/lluvia, exposición solar directa, sombra de copa o nivel de luz), evaluando mapas ambientales/splatmaps y máscaras de oclusión lumínica del terreno, con transiciones suaves de densidad en los bordes y reevaluación dinámica ante cambios climáticos o estacionales (por ejemplo, hongos en sombra húmeda, líquenes en zonas rocosas iluminadas o plantas ribereñas junto a cauces).
+> - **Clasificación y efectos reales diferenciados:**
+>   - *Medicinales / beneficiosas para la salud:* cicatrizantes, analgésicas, antiinflamatorias, antídotos contra venenos específicos o recuperadoras graduales de salud (en crudo, infusión o emplasto).
+>   - *Tóxicas / perjudiciales:* venenos de distinta potencia y tiempo de incubación (náuseas, fiebre, deshidratación, daño continuo o confusión), incluyendo especies que se parezcan visualmente a otras comestibles para premiar la observación del jugador.
+>   - *Estimulantes / buenas para la resistencia y energía:* plantas que reducen la fatiga temporal, mejoran la recuperación de estamina, hidratan o ayudan a regular la temperatura corporal (frío/calor).
+>   - *Comestibles / nutritivas:* raíces, hojas, bayas y semillas con valores reales de calorías, agua y tiempo de descomposición.
+>   - *Puramente estéticas / ambientales:* especies sin utilidad mecánica directa que aportan biodiversidad, densidad visual y realismo al ecosistema.
+> - **Usos múltiples y procesamiento:** definir para cada especie sus posibles usos (consumo directo, cocción, infusión, tinte para la ropa modular, veneno para herramientas/armas, combustible seco, material de construcción ligero o abono), integrados con el sistema de supervivencia y economía de los aldeanos.
+> - **Búsqueda y fidelidad a referencias reales:** consultar en internet fotografías botánicas de alta resolución y referencias reales de cada especie (morfología exacta de hojas, venación, forma de flores, disposición de tallos, frutos/bayas y raíces) para modelar y texturizar cada planta con rigor botánico real, evitando diseños genéricos o inventados.
+> - **Coherencia visual con las texturas del juego:** procesar y adaptar todas las referencias y texturas obtenidas (Albedo sin iluminación horneada/delit, Normal Map, Roughness, Translucency/Subsurface Scattering y Alpha Mask) al pipeline PBR existente del juego para que compartan exactamente el mismo nivel de nitidez, paleta natural, respuesta a la iluminación solar dinámica, humedad por lluvia y cambios estacionales (brote, floración, marchitamiento y caída de hojas).
+> - **Optimización y rendimiento a gran escala:** implementar la flora mediante GPU Instancing, atlas de texturas compartidos, shaders unificados de vegetación (con viento e interacción física al atravesar), LODs progresivos e impostores/billboards a larga distancia y culling agresivo para renderizar miles de ejemplares en pantalla manteniendo altos FPS.
+> - **Físicas e interacción fieles al juego:** comportarse según el tipo y tamaño de cada especie respetando el sistema de colisiones selectivas del motor. Las flores, hierbas bajas, helechos y hongos se pueden pisar y pasar por encima sin generar colisión ni fricción (aplastándose o inclinándose suavemente vía vértice-shader al paso del personaje); los arbustos y maleza densa se pueden traspasar mediante volúmenes trigger aplicando resistencia progresiva al movimiento, desplazamiento dinámico de ramas, partículas sutiles y sonido de roce; y las especies con tallos gruesos o troncos leñosos mantienen únicamente el bloqueador físico correspondiente.
+
+**Cómo entenderlo:** va por tandas, porque cada especie hay que buscarla, modelarla y probarla. Se empieza en la S3, que es cuando recolectar sirve para algo, y sigue en las etapas de abajo.
+
+- Hoy hay cuatro árboles (roble, fresno, álamo y pino), arbustos con bayas, juncos y pasto. Ya existen el atravesarlas con ramas que se apartan, dibujarlas por grupos y cambiarlas con la estación: se reutiliza.
+- Cada especie es una entrada en un archivo de datos, con nombre común y científico, dónde crece, cuándo da, qué hace y cuánto tarda. Agregar una no toca el código de la simulación.
+- Los modelos salen de familias (roseta, mata, tallo con flor, helecho, trepadora, hongo) con medidas propias de cada especie real. Así "cientos" es posible sin cientos de modelos hechos de cero. Las que hay que reconocer para comerlas o evitarlas van con detalle propio.
+- Las fotos se usan como referencia. Si una foto o textura entra al juego, tiene que ser de uso libre, y se anota de dónde salió.
+- Cada especie nueva pesa en la descarga y en la memoria del iPhone: medir en cada tanda. De lejos, solo se dibujan las que cambian el paisaje.
+- No es parte de este juego "la economía de los aldeanos": hay un solo personaje. Los usos se conectan con lo que fabrica él.
+- Las parecidas y venenosas tienen que tener una diferencia que se vea en la pantalla del iPhone, y ninguna mata sin aviso ni tiempo de reaccionar.
+- Los efectos son los del juego, inspirados en los reales: no es una guía para comer plantas de verdad.
+- Las especies nuevas se ubican con su propio azar, para no mover lo que ya existe en las partidas empezadas. Hay que comprobarlo.
+
+Por tandas:
+- [ ] **S3:** archivo de especies, dónde crece cada una según luz, humedad y suelo, y la primera tanda: comestibles, medicinales, tóxicas que se parecen a otras, estimulantes y de adorno. Comer, cocinar, infusión y emplasto. Tinte para la ropa.
+- [ ] **S5:** la tanda grande, repartida en los biomas nuevos.
+- [ ] **S6:** más o menos humedad según la lluvia (hongos después de llover), brote y marchitado, plantas mojadas, y las que curan heridas, infecciones y fiebre.
+- [ ] **S7:** veneno para armas.
+- [ ] **S8:** cultivar y abonar.
+- [ ] El sonido de roce, con todos los demás sonidos.
+
+**Hay que decidir:** cuántas especies en la primera tanda. Recomendada: unas 20 bien hechas, para ver si recolectar divierte y cuánto le cuesta al iPhone, y después crecer. Y si el juego dice el nombre de la planta desde el principio o recién cuando se la conoce.
+
 ## Etapa S4: la casa
 
 - [ ] Pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles.
@@ -207,6 +247,7 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 
 - [ ] Biomas distintos, costas y lagos, montañas y cañones, y pendientes pronunciadas donde no se construye.
 - [ ] Materiales que solo están lejos.
+- [ ] La tanda grande de especies de plantas y hongos, según el bioma (pedido textual en la S3).
 - [ ] Mapa que se va descubriendo.
 - [ ] Arbustos nuevos que nacen de las bayas que caen, al lado de los que ya hay, con un límite.
 
@@ -226,6 +267,7 @@ El sol y sus colores ya están. Falta el clima.
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia.
 - [ ] Heridas y cómo curarlas.
+- [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
 - [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
 
 **Hay que decidir:** cuánto afecta la lluvia al fuego al aire libre y a la madera guardada en el suelo. Recomendada: que lo haga, con aviso previo.
@@ -234,6 +276,7 @@ El sol y sus colores ya están. Falta el clima.
 
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
+- [ ] Veneno de plantas para las armas (flora, textual en la S3).
 - [ ] Mordeduras que lastiman y pueden infectarse (pedido del metabolismo, textual en la S1b).
 
 **Hay que decidir:** cómo es la pelea o la forma de evitarla.
@@ -242,4 +285,5 @@ El sol y sus colores ya están. Falta el clima.
 ## Etapa S8: cultivos y granja
 
 - [ ] Cultivos que cambian de a poco con el suelo, la estación y el clima.
+- [ ] Cultivar las especies que ya existen y hacer abono (flora, textual en la S3).
 - [ ] Animales de granja.
