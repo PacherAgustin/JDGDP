@@ -148,6 +148,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Las sombras se mueven con el sol, sin fundirse unas en otras. Las estaciones cambian el paisaje de a poco, con el punto máximo a los 2 días y medio.
 - [C] Los edificios se ven bien armados desde todos lados, también a medio construir. Los materiales guardados se ven acomodados y bajo techo, nunca en torres.
 - [C] Cada edificio tiene diez variantes que cambian forma, medidas y lugar de las piezas, con los mismos materiales y la misma cantidad. Es solo aspecto.
+- [C] Alto y ultra son para teléfonos más potentes o computadora: no se les pone tope de cuadros ni se les saca detalle para que entren en un iPhone 14 Plus. La fluidez en ese teléfono se cuida en bajo y medio.
 - [C] Alto y ultra tienen río, árboles, plantas, edificios y sombras detallados, fieles a especies y objetos reales. El sol sigue un recorrido real según la hora y la estación en todos los gráficos.
 - [C] La cámara no tiene perspectiva: lo lejano se ve del mismo tamaño que lo cercano, como en los juegos clásicos de gestión.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.

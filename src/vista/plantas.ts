@@ -234,6 +234,8 @@ function hojasDeFondo(g: THREE.BufferGeometry, arbol: string): THREE.BufferGeome
 /** Desde qué distancia de la cámara se usa cada nivel de detalle. */
 const NIVELES = [30, 55]; /** Lo mismo para los arbustos detallados: son chicos y enseguida deja de notarse. */
 const MATAS = [15, 32];
+/** Desde acá la sombra de cada copa se hace con menos hojas: el borde suave no deja ver la diferencia. */
+const SOMBRA_SIMPLE = 24;
 /** Desde acá, en los gráficos altos, quedan solo las hojas que más se ven. */
 const MUY_LEJOS = 63;
 export const detalleDeArboles = (l: number[]) => { NIVELES.splice(0, NIVELES.length, ...l); };
@@ -352,7 +354,7 @@ export class Plantas {
     // Cada planta pasa a tener menos detalle a una distancia apenas distinta: al alejarse cambian de a pocas, y no todas de golpe.
     const nivelA = (k: number, cortes: number[]) => cortes.filter((x) => distancia >= x * k).length, corre = (i: number) => 0.9 + 0.2 * ((i * 0.618) % 1);
     for (const g of this.grupos) {
-      const cortes = this.fino && g.lista[0].especie === 'arbusto' ? MATAS : NIVELES, alto = nivelA(0.9, cortes); if (g.lejos) g.sombra[g.sombra.length - 1].geometry = g.lejos[distancia > cortes[0] ? 1 : 0]; const bajo = nivelA(1.1, cortes), pelado = this.pelado(g);
+      const cortes = this.fino && g.lista[0].especie === 'arbusto' ? MATAS : NIVELES, alto = nivelA(0.9, cortes); if (g.lejos) g.sombra[g.sombra.length - 1].geometry = g.lejos[distancia > SOMBRA_SIMPLE ? 1 : 0]; const bajo = nivelA(1.1, cortes), pelado = this.pelado(g);
       if (g.hojasLejos) g.niveles[2][g.niveles[2].length - 1].geometry = g.hojasLejos[distancia > MUY_LEJOS ? 1 : 0];
       if (g.troncos) g.niveles[1][0].geometry = g.troncos[g.pierdeHojas && U.uCaida.value > 0.3 ? 1 : 0];
       g.niveles.forEach((l, q) => {

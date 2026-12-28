@@ -169,11 +169,13 @@ Con la versión anterior, "Medir" dio en cuadros por segundo (promedio/peores mo
 
 En esta máquina, contra la versión publicada (imagen / sombras): alto baja 23% de cerca, 33% a media distancia y 35% de lejos; ultra, la mitad a media distancia y 60% de lejos, y sus sombras, entre la mitad y un tercio. Acá dibuja el procesador y no una tarjeta gráfica: **no dice cuántos cuadros va a dar el iPhone.** Titila igual o menos que antes.
 
+**Resultado en el iPhone 14 Plus:** ultra pasó a 31/23, 33/25 y 31/24, y se ve más nítido. Alto no mejoró: 39/23, 31/22 y 35/23, apenas más nítido. Por partes, en alto lo que más pesa son los árboles: 31 ms por cuadro con ellos y 18 sin ellos. La pantalla va a 60: lo que no llega a tiempo espera al siguiente y el promedio cae cerca de 30. No se les pone un tope de 30 porque alto y ultra son para equipos mejores (ver `DISENO.md`).
+- [x] Las sombras de media distancia se hacen con 40% menos de trabajo y se rehacen menos veces al mover el mapa: eran la causa más anotada de los tirones.
+
 ### Falta probar en el iPhone
-- [ ] "Medir" en alto y en ultra, y mandar el registro: ahora dice qué parte pesa más.
-- [ ] Alto y ultra: si van fluidos, si el teléfono se calienta y si se nota el cambio de detalle al alejarse.
-- [ ] Que la partida guardada abra bien, sobre todo con una obra a medio hacer.
-- [ ] Que siga fluido, con "Medir" en bajo. Se calcula una sombra en vez de dos, pero se la dibuja más seguido.
+- [ ] "Medir" en bajo y en medio, que son los que tienen que ir fluidos en este teléfono.
+- [ ] Alto o ultra en un teléfono más potente o en una computadora. Con mouse y pantalla grande no se probó nunca a mano.
+- [ ] Que una obra a medio hacer siga igual al cerrar y volver a abrir. (La partida común ya abrió bien, también al cambiar de versión.)
 - [ ] Ver pasar un final de estación.
 - [ ] Tocar a alguien en la lista y tocar el ícono de hambre: que la cámara llegue bien y no moleste que lo siga.
 - [ ] Abrir la lista de la gente, el mapa y las flechas de velocidad.

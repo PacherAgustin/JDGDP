@@ -69,7 +69,7 @@ async function empezar() {
   /** Dibuja la sombra si la cámara se salió de su margen, o siempre si se lo fuerza. */
   const sombras = (forzar: boolean) => {
     const dir = amb.dir;
-    const fino = grafs.mejorado && grafs.trabajo.fino, lado = Math.min(62, 9 + cam.distancia * 0.74), margen = lado * 0.12;
+    const fino = grafs.mejorado && grafs.trabajo.fino, lado = Math.min(62, 9 + cam.distancia * 0.74), margen = lado * (fino ? 0.2 : 0.12); // con más margen se rehace menos veces al mover el mapa
     const giro = cam.giro, adelante = cam.distancia * 0.1;
     const x = cam.centro.x - Math.sin(giro) * adelante, z = cam.centro.z - Math.cos(giro) * adelante;
     if (!forzar && Math.hypot(x - ultimo.x, z - ultimo.z) < margen && Math.abs(lado / ultimo.lado - 1) < 0.07 && Math.abs(giro - ultimo.giro) < 0.1) return false;
