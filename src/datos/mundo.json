@@ -15,6 +15,8 @@
     { "clave": "alamo", "variantes": 2, "peso": 2, "escala": [0.8, 1.15], "tronco": 0.3, "cercaDelRio": true },
     { "clave": "pino", "variantes": 2, "peso": 3, "escala": [0.7, 1.15], "tronco": 0.32, "enLomas": true }
   ],
-  "arbusto": { "clave": "arbusto", "variantes": 2, "escala": [0.6, 1.25], "tronco": 0.24 },
+  "arbusto": { "clave": "arbusto", "variantes": 2, "escala": [0.6, 1.25], "tronco": 0.24, "copa": 0.72 },
+  "notaPasables": "Las piedras de menos de esta escala no frenan a nadie; los arbustos se atraviesan, más lento.",
+  "piedraPasable": 0.8,
   "inicio": { "alRio": [9, 20], "claro": 8, "desnivel": 1.6, "matas": 24, "arboles": 30 }
 }

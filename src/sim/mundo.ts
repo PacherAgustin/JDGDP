@@ -17,6 +17,7 @@ export interface Piedra extends Cosa { modelo: number; /** Cuántas piedras se l
 export interface Zona {
   zx: number; zy: number; arboles: Planta[]; arbustos: Planta[]; piedras: Piedra[]; caidos: Cosa[]; tocones: Cosa[]; juncos: Cosa[];
   /** Todo lo que no se puede atravesar, como círculos: este, sur y radio, de a tres. */ duros: Float64Array;
+  /** Lo que se atraviesa: este, sur, radio y cuánto frena (0 las piedras chicas, que solo se esquivan con el pie). De a cuatro. */ blandos: Float64Array;
 }
 export interface Suelo { altura: number; /** Distancia a la orilla: negativa adentro del agua. */ orilla: number; bosque: number }
 
@@ -113,7 +114,7 @@ export class Mundo {
     // Para no comparar todos con todos, cada uno se anota en su celda.
     const ancho = ZONA + 2 * MARGEN, celdas: Candidato[][] = Array.from({ length: ancho * ancho }, () => []), celda = (c: Candidato) => (Math.floor(c.sur) - y0 + MARGEN) * ancho + Math.floor(c.este) - x0 + MARGEN;
     for (const c of l) celdas[celda(c)].push(c);
-    const z: Zona = { zx, zy, arboles: [], arbustos: [], piedras: [], caidos: [], tocones: [], juncos: [], duros: new Float64Array(0) }, duros: number[] = [];
+    const z: Zona = { zx, zy, arboles: [], arbustos: [], piedras: [], caidos: [], tocones: [], juncos: [], duros: new Float64Array(0), blandos: new Float64Array(0) }, duros: number[] = [], blandos: number[] = [];
     let n = 0;
     for (const c of l) {
       const cx = Math.floor(c.este) - x0, cy = Math.floor(c.sur) - y0; if (cx < 0 || cy < 0 || cx >= ZONA || cy >= ZONA) continue;
@@ -125,9 +126,12 @@ export class Mundo {
       if (c.tipo === 'arboles' || c.tipo === 'arbustos') z[c.tipo].push({ ...cosa, especie: c.especie, variante: c.modelo, baya: c.baya });
       else if (c.tipo === 'piedras') { const { unidades: [a, b], porEscala } = datos.piedras; z.piedras.push({ ...cosa, modelo: c.modelo, da: a + (Math.floor(c.orden * 1e6) % (b - a + 1)) + Math.floor(Math.max(0, c.escala - 0.5) * porEscala) }); }
       else z[c.tipo].push(cosa);
-      if (c.tipo === 'caidos') for (const t of [-1, -0.5, 0, 0.5, 1]) duros.push(...puntoDeCaido(c, t), GRUESO_CAIDO * c.escala); else if (c.radio) duros.push(c.este, c.sur, c.radio);
+      if (c.tipo === 'caidos') for (const t of [-1, -0.5, 0, 0.5, 1]) duros.push(...puntoDeCaido(c, t), GRUESO_CAIDO * c.escala);
+      else if (c.tipo === 'arbustos') blandos.push(c.este, c.sur, datos.arbusto.copa * c.escala, 1);
+      else if (c.tipo === 'piedras' && c.escala < datos.piedraPasable) blandos.push(c.este, c.sur, c.escala * 0.4, 0);
+      else if (c.radio) duros.push(c.este, c.sur, c.radio);
     }
-    z.duros = Float64Array.from(duros); this.zonas.set(clave, z); return z;
+    z.duros = Float64Array.from(duros); z.blandos = Float64Array.from(blandos); this.zonas.set(clave, z); return z;
   }
   /** Olvida lo que quedó lejos: si se vuelve, sale igual. */
   olvidar(este: number, sur: number, radio: number) { for (const [k, z] of this.zonas) if (Math.abs((z.zx + 0.5) * ZONA - este) > radio || Math.abs((z.zy + 0.5) * ZONA - sur) > radio) this.zonas.delete(k); }
@@ -201,6 +205,12 @@ export class Mundo {
     return mejor;
   }
   /** Si hay algo duro a menos de cierta distancia de su borde. */
+  /** Lo mismo con lo que se atraviesa. "frena" es 0 para las piedras chicas. */
+  blandos(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, frena: number) => void) {
+    const m = radio + 1.2; for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) { const l = this.zona(zx, zy).blandos; for (let i = 0; i < l.length; i += 4) { const x = l[i] - e, y = l[i + 1] - s, r = l[i + 2] + radio; if (x * x + y * y < r * r) hacer(l[i], l[i + 1], l[i + 2], l[i + 3]); } }
+  }
+  /** Cuánta planta hay que apartar para estar ahí: 0 en lo abierto, 1 en el medio de un arbusto. */
+  maleza(e: number, s: number): number { let k = 0; this.blandos(e, s, 0.12, (x, y, r, frena) => { const d = Math.sqrt((x - e) * (x - e) + (y - s) * (y - s)) / (r + 0.12); k = Math.max(k, frena * Math.min(1, (1 - d) * 1.6)); }); return k; }
   cercaDeAlgo(e: number, s: number, radio: number): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }); return hay; }
   /** Recorre lo duro que está a menos de "radio" de un punto, en las zonas que hagan falta. */
   duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) {

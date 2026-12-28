@@ -3,6 +3,7 @@ import { ZONA } from '../sim/mundo';
 import { PASO, POR_ZONA, PUNTOS } from './campo';
 import type { Recursos } from './recursos';
 import { RUIDO, U } from './ambiente';
+import { ESTELA } from './estela';
 import { OLAS } from './olas';
 
 export const NIVEL = 0;
@@ -23,13 +24,13 @@ export class Agua {
       vertexShader: /* glsl */ `attribute float prof; varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ; uniform mat4 uEspejo;
         void main(){ vProf = prof; vP = position; vR = uEspejo*vec4(position,1.0); vec4 mv = modelViewMatrix*vec4(position,1.0); vZ = -mv.z; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: /* glsl */ `varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ;
-        uniform sampler2D tOndas, tReflejo; uniform float uTiempo, uNieve; uniform vec2 uOnda; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO}
+        uniform sampler2D tOndas, tReflejo; uniform float uTiempo, uNieve; uniform vec2 uOnda; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO} ${ESTELA}
         void main(){
-          vec2 p = vP.xz; float t = uTiempo;
+          vec2 p = vP.xz; float t = uTiempo; vec3 ondas = estela(p);
           vec3 a = texture2D(tOndas, p*vec2(0.16,0.10) + vec2(0.0,-t*0.045)).xyz*2.0-1.0;
           vec3 b = texture2D(tOndas, p*vec2(0.37,0.27) + vec2(t*0.012,-t*0.085)).xyz*2.0-1.0;
           float hondo = smoothstep(0.0, 1.15, vProf);
-          vec3 n = normalize(vec3(a.x*0.6+b.x*0.5, 5.2, a.y*0.6+b.y*0.5));
+          vec3 n = normalize(vec3(a.x*0.6+b.x*0.5 + ondas.x*40.0, 5.2, a.y*0.6+b.y*0.5 + ondas.y*40.0));
           vec3 ojo = uOjo;
           float fr = 0.035 + 0.965*pow(1.0 - max(dot(ojo, n), 0.0), 5.0); fr = clamp(fr*2.4 + 0.34*smoothstep(0.02, 0.5, vProf), 0.0, 0.85);
           vec2 uvR = vR.xy/vR.w + n.xz*uOnda;
@@ -42,10 +43,12 @@ export class Agua {
           col += uSol*brillo*0.55*(1.0-re.a);
           float borde = vProf + (ruido2(p*2.6 + vec2(0.0,-t*0.5))-0.5)*0.12;
           float espuma = smoothstep(0.075, 0.015, borde)*0.30;
+          espuma = max(espuma, smoothstep(0.10, 0.26, (abs(ondas.x) + abs(ondas.y) + max(ondas.z, 0.0)*0.2)*(0.35 + 1.1*ruido2(p*4.5 + vec2(0.0, -t))))*0.5);
           col = mix(col, vec3(0.72,0.76,0.76), espuma);
           float hielo = uNieve*smoothstep(0.34, 0.16, vProf + (ruido2(p*0.5)-0.45)*0.7 + (ruido2(p*2.1)-0.5)*0.16);
           col = mix(col, vec3(0.42,0.52,0.60)*(0.8+0.4*ruido2(p*3.0)), hielo*0.8);
           float alfa = mix(smoothstep(-0.02, 0.10, vProf)*mix(0.42, 0.94, hondo), 0.85, hielo) + fr*0.25;
+          alfa *= 1.0 - 0.45*uEstelaCaja.z*smoothstep(1.5, 0.5, distance(p, uEstelaCaja.xy)); // cerca del cuerpo se ve lo que está bajo el agua
           gl_FragColor = vec4(col, clamp(alfa*smoothstep(-0.03,0.05,vProf), 0.0, 1.0));
         }`,
     });
@@ -74,7 +77,7 @@ export class Agua {
   private detallada(uniforms: Record<string, THREE.IUniform>, vertexShader: string): THREE.Material {
     return new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthWrite: false, fog: false, uniforms, vertexShader,
       fragmentShader: /* glsl */ `varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ;
-        uniform sampler2D tReflejo; uniform float uTiempo, uNieve, uZoom; uniform vec2 uOnda; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO} ${OLAS}
+        uniform sampler2D tReflejo; uniform float uTiempo, uNieve, uZoom; uniform vec2 uOnda; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO} ${OLAS} ${ESTELA}
         /** Cielo con nubes hacia donde rebota la vista. */
         vec3 cieloEn(vec3 r, vec2 p, float t){
           vec3 c = mix(uBruma*1.05, uCielo*vec3(0.42,0.66,0.94), smoothstep(0.05, 0.75, r.y));
@@ -92,10 +95,10 @@ export class Agua {
           // En la orilla el agua está más quieta. De lejos, las ondas más chicas se apagan antes de volverse puntos sueltos.
           float calma = mix(0.35, 1.0, smoothstep(0.0, 0.45, prof)), lejos = smoothstep(24.0, 70.0, uZoom);
           vec2 grandes = olas(p, t)*calma, chicas = rizos(p, t)*calma, micro = (capa(p, 2.2, 2.9, vec2(-t*0.21, -t*0.27)) + capa(p, -1.4, 4.3, vec2(t*0.33, -t*0.24)))*0.035*calma*(1.0 - lejos);
-          vec2 inclina = grandes + chicas*(1.0 - lejos*0.45) + micro; vec3 n = normalDe(inclina), ojo = uOjo;
+          vec3 ondas = estela(p); vec2 inclina = grandes + chicas*(1.0 - lejos*0.45) + micro + ondas.xy/(0.055 + length(ondas.xy)*1.9); vec3 n = normalDe(inclina), ojo = uOjo;
           float mira = max(dot(n, ojo), 0.0), fresnel = 0.02 + 0.98*pow(1.0 - mira, 5.0), fr = clamp(0.10 + fresnel*2.5, 0.0, 0.85)*smoothstep(0.0, 0.16, prof);
           // Reflejo: árboles, piedras y edificios con borde nítido; donde no hay nada, el cielo.
-          vec3 rebote = reflect(-ojo, n); vec4 re = texture2D(tReflejo, vR.xy/vR.w + (grandes + chicas*0.6 + micro*0.4)*uOnda*3.1, 0.2);
+          vec3 rebote = reflect(-ojo, n); vec4 re = texture2D(tReflejo, vR.xy/vR.w + (grandes + chicas*0.6 + micro*0.4 + ondas.xy*1.4)*uOnda*3.1, 0.2);
           vec3 reflejo = cieloEn(vec3(rebote.x, abs(rebote.y), rebote.z), p, t)*1.12*(1.0 - re.a) + re.rgb*1.7;
           // Dentro del agua: lo que devuelve hacia arriba la luz que entró, más cuanto más hondo.
           float turbia = 0.62*(1.0 - exp(-prof*1.0)); vec3 dentro = mix(uAguaBaja*vec3(0.55,1.05,0.95), uAgua*vec3(0.75,1.7,2.1), smoothstep(0.1, 1.2, prof))*(0.80 + 0.35*ruido2(p*vec2(0.21,0.10)));
@@ -113,6 +116,8 @@ export class Agua {
             float junta = max(smoothstep(0.10, 0.0, borde)*(0.30 + 0.62*smoothstep(0.30, 0.72, ruido2(q*0.8 + 4.0))), mancha), trama = encaje(q*3.4 + chicas*3.0)*0.62 + encaje(q*7.9 + 5.0)*0.20 + ruido2(q*13.0)*0.18;
             espuma = smoothstep(0.98 - junta, 1.62 - junta, trama + junta*0.20)*smoothstep(0.02, 0.25, junta);
           }
+          // Espuma del cuerpo: solo donde la onda es empinada, deshecha en burbujas.
+          float bate = smoothstep(0.07, 0.24, abs(ondas.x) + abs(ondas.y) + max(ondas.z, 0.0)*0.3); if (bate > 0.01) espuma = max(espuma, bate*smoothstep(1.05 - bate*0.7, 1.35 - bate*0.5, encaje(p*17.0 + chicas*4.0)*0.35 + ruido2(p*7.0)*0.55 + ruido2(p*23.0)*0.45));
           vec3 blanca = vec3(0.50,0.56,0.58) + uSol*0.34; col = mix(col, blanca, espuma*0.72); alfa = mix(alfa, 1.0, espuma*0.72);
           float hielo = uNieve*smoothstep(0.34, 0.16, vProf + (ruido2(p*0.5)-0.45)*0.7 + (ruido2(p*2.1)-0.5)*0.16)*0.85;
           col = mix(col, vec3(0.42,0.52,0.60)*(0.8+0.4*ruido2(p*3.0)), hielo); alfa = mix(alfa, 1.0, hielo);

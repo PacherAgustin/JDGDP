@@ -17,7 +17,7 @@ export interface Pie {
   /** De dónde salió, cuánto del vuelo hizo (de 0 a 1) y hace cuánto que apoyó. */ sale: Huella & { tobillo: THREE.Vector3; cabeceo: number }; vuelo: number; hace: number;
   /** Lo que se dibuja: el tobillo en el mundo y cómo está girado el pie. */ tobillo: THREE.Vector3; giro: THREE.Quaternion;
 }
-export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) => void }
+export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number }
 
 const huella = (): Huella => ({ punto: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), rumbo: 0 });
 const copiar = (a: Huella, b: Huella) => { a.punto.copy(b.punto); a.normal.copy(b.normal); a.rumbo = b.rumbo; };
@@ -39,7 +39,7 @@ export class Pasos {
   private vel = new THREE.Vector2(); private dir = new THREE.Vector2(0, 1); private antes = new THREE.Vector2(); private mira = 0; private listo = false; private largo = 1; private apoyo = 0.6; private contacto = 0.4;
   constructor(private suelo: Terreno) {}
 
-  /** "ve" y "vs" es la velocidad con que de verdad se mueve, en metros por segundo. */
+  /** "ve" y "vs" es la velocidad con que de verdad se mueve, en metros por segundo. "agua" es cuánto cuesta el paso, por el agua o por las plantas: de 0 a 1, levanta más los pies. */
   actualizar(dt: number, e: number, s: number, ve: number, vs: number, mira: number, agua = 0) {
     if (!this.listo || Math.hypot(e - this.antes.x, s - this.antes.y) > 1.5 + 8 * dt) { this.parar(e, s, mira); }
     // Con pocos cuadros por segundo, cada uno se hace en partes: si no, los pasos rápidos saldrían a los saltos.
@@ -115,7 +115,7 @@ export class Pasos {
     this.pisar(m, mezcla(m.punto.x, l.x + this.dir.x * va, k), mezcla(m.punto.z, l.y + this.dir.y * va, k), m.rumbo + vuelta(mira + p.lado * mezcla(0.1, 0.05, this.anda) - m.rumbo) * k);
     const w = p.vuelo, golpe = this.golpe(corre), va2 = w * w * (3 - 2 * w), aire = Math.sin(Math.PI * Math.pow(w, 0.8)); apoyar(m, golpe, this.fin.tobillo, this.fin.giro);
     p.cabeceo = mezcla(p.sale.cabeceo, golpe, suave(w, 0.12, 0.88)) + (0.18 * this.anda + 0.55 * corre) * Math.max(0, this.frente) * Math.sin(Math.PI * Math.min(1, w * 1.35)) ** 2;
-    const alto = mezcla(0.045, mezcla(0.1, 0.36, suave(v, 2, 6.6)) * (1 - 0.45 * Math.abs(this.costado)), this.anda) + 0.1 * agua, t = p.tobillo; t.lerpVectors(p.sale.tobillo, this.fin.tobillo, va2); t.y += alto * E * Math.pow(aire, 1.25);
+    const alto = mezcla(0.045, mezcla(0.1, 0.36, suave(v, 2, 6.6)) * (1 - 0.45 * Math.abs(this.costado)), this.anda) + 0.19 * agua, t = p.tobillo; t.lerpVectors(p.sale.tobillo, this.fin.tobillo, va2); t.y += alto * E * Math.pow(aire, 1.25);
     // Nunca raspa una loma ni una piedra a mitad de camino.
     const gira = p.cabeceo, minimo = this.suelo.altura(t.x, t.z) + E * (TOBILLO * Math.cos(gira) + (gira > 0 ? BOLA : -TALON) * Math.abs(Math.sin(gira))) + 0.03 * Math.sin(Math.PI * w); if (w < 1) t.y = Math.max(t.y, mezcla(p.sale.tobillo.y, minimo, suave(w, 0, 0.12)));
     const h = p.huella; h.punto.lerpVectors(p.sale.punto, m.punto, va2); h.normal.lerpVectors(p.sale.normal, m.normal, va2).normalize(); h.rumbo = p.sale.rumbo + vuelta(m.rumbo - p.sale.rumbo) * va2; acostado(h, p.giro).multiply(Q2.setFromAxisAngle(X, gira));

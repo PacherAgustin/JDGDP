@@ -17,16 +17,20 @@ export function materialPiezas(r: Recursos): THREE.MeshLambertMaterial {
   const mat = (hecho = new THREE.MeshLambertMaterial({ vertexColors: true }));
   mat.customProgramCacheKey = () => 'piezas';
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uRuido: U.uRuido, uReal: U.uReal, tCorteza: { value: r.tex.corteza }, tRoca: { value: r.tex.roca }, tTierra: { value: r.tex.bosque }, tMadera: { value: r.tex.caido } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tela; varying float vTela; varying vec3 vLocal, vCara;')
+    Object.assign(s.uniforms, { uRuido: U.uRuido, uReal: U.uReal, uMojado: U.uMojado, tCorteza: { value: r.tex.corteza }, tRoca: { value: r.tex.roca }, tTierra: { value: r.tex.bosque }, tMadera: { value: r.tex.caido } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tela; varying float vTela, vAltura; varying vec3 vLocal, vCara;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       // En metros y pegado a la pieza, aunque esté estirada: así el dibujo no se deforma ni se corre.
       vec3 estira = vec3(1.0), corre = vec3(0.0);
       #ifdef USE_INSTANCING
         estira = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); corre = fract(vec3(float(gl_InstanceID)*0.37, float(gl_InstanceID)*0.61, float(gl_InstanceID)*0.83));
       #endif
+      vAltura = position.y;
+      #ifdef USE_INSTANCING
+        vAltura = (instanceMatrix*vec4(position, 1.0)).y;
+      #endif
       vTela = tela; vLocal = position*estira + corre; vCara = normal;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vTela; varying vec3 vLocal, vCara; uniform float uReal; uniform sampler2D tCorteza, tRoca, tTierra, tMadera; ${RUIDO}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vTela, vAltura; varying vec3 vLocal, vCara; uniform float uReal; uniform vec3 uMojado; uniform sampler2D tCorteza, tRoca, tTierra, tMadera; ${RUIDO}
       /** Cuánto más clara u oscura que su promedio es la foto en ese punto. */
       float relieve(sampler2D t, vec2 p){ vec3 k = vec3(0.3,0.55,0.15); return dot(texture2D(t, p).rgb, k)/max(0.02, dot(texture2D(t, p, 9.0).rgb, k)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -44,7 +48,9 @@ export function materialPiezas(r: Recursos): THREE.MeshLambertMaterial {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33)))*vec3(1.22, 1.02, 0.62), 0.45);
         }
         diffuseColor.rgb *= clamp(k, 0.25, 1.75);
-      }`);
+      }
+      // Mojado se ve más oscuro y de color más vivo, con un borde desparejo.
+      float moja = uMojado.z*smoothstep(0.05, -0.05, vAltura - uMojado.x - uMojado.y - (ruido2(vLocal.xz*14.0 + vLocal.y*9.0) - 0.5)*0.12); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*diffuseColor.rgb*0.4 + diffuseColor.rgb*0.4, moja*(vTela < 0.5 ? 0.45 : 1.0)); // la piel y el cuero cambian menos que la tela`);
   };
   return mat;
 }

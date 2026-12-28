@@ -12,6 +12,8 @@ import { Controles } from './controles';
 import { Alivio, Graficos } from './graficos';
 import { Guardado } from './guardado';
 import { Medidor, type Parte } from './medidor';
+import { Estela } from './estela';
+import { Roce } from './roce';
 import { Personaje } from './personaje';
 import { Pixeles } from './pixeles';
 import { Brotes, detalleDeArboles, Piedras, Plantas } from './plantas';
@@ -53,13 +55,13 @@ async function empezar() {
   const campo = new Campo(), terreno = new Terreno(r), agua = new Agua(r), plantas = new Plantas(r), piedras = new Piedras(r), brotes = new Brotes(r), zonas = new Zonas(mundo, campo, terreno, agua, plantas, piedras, brotes), pasto = crearPasto(campo, zonas.lista);
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
-  const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => mundo.duros(e, s, radio, hacer) }, r), cam = new Camara(altura);
-  escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, personaje.grupo, personaje.siluetas);
+  const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => { mundo.duros(e, s, radio, hacer); mundo.blandos(e, s, radio, (x, y, r2, frena) => { if (!frena) hacer(x, y, r2); }); }, maleza: (e, s) => mundo.maleza(e, s) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
+  escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, personaje.grupo, personaje.siluetas, estela.gotas);
   let preparando = false, elegida = false;
   const apagado = new Set<string>(); // solo al medir por partes
   /** Qué se dibuja en cada pasada: la pantalla, las sombras o el reflejo. */
   const mostrar = (que: 'todo' | 'sombra' | 'reflejo') => {
-    const todo = que === 'todo'; brotes.grupo.visible = terreno.grupo.visible = personaje.grupo.visible = personaje.siluetas.visible = todo;
+    const todo = que === 'todo'; brotes.grupo.visible = terreno.grupo.visible = estela.gotas.visible = personaje.grupo.visible = personaje.siluetas.visible = todo;
     pasto.grupo.visible = todo && !apagado.has('pasto'); plantas.visibles.visible = todo && !apagado.has('hojas') && (elegida || preparando); /* al elegir, ningún árbol tapa los cuerpos */ agua.grupo.visible = todo && !apagado.has('río');
     plantas.sombras.visible = que === 'sombra'; plantas.reflejos.visible = que === 'reflejo'; piedras.grupo.visible = que !== 'reflejo' || !!U.uRio.value; // el río detallado también refleja las piedras
     if (que !== 'sombra') piedras.reponer();
@@ -175,6 +177,7 @@ async function empezar() {
     if (elegida) { controles.mandar(); resto += dt * TICKS; while (resto >= 1 && ticks < 6) { j.avanzar(); resto--; ticks++; } if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
     controles.actualizar(ms);
     if (elegida) personaje.dibujar(j.persona, resto, dt, reloj, j.apunta !== null); else personaje.mostrar(parejas(), cam.giro, reloj);
+    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.pasos.rapidez); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); }
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); personaje.sombrear(amb.directa);
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt);
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
@@ -198,7 +201,7 @@ async function empezar() {
   const parejas = () => ([['mujer', -1.15], ['hombre', 1.15]] as [Sexo, number][]).map(([sexo, x]) => { const d = cam.alMundo(x, 0); return { sexo, este: j.persona.este + d.este, sur: j.persona.sur + d.sur }; });
   // Lo que se dibuja por primera vez siempre tarda más: se hace una pasada por todo detrás de la pantalla de carga, una cosa de cada tipo aunque no haya cerca.
   const preparar = () => {
-    const d = cam.distancia, zx = zonaDe(cam.centro.x), zy = zonaDe(cam.centro.z), secar = agua.muestra(zx, zy); preparando = plantas.preparando = piedras.preparando = brotes.preparando = true; personaje.mostrar(parejas(), cam.giro, 0); gl.compile(escena, cam.cam);
+    const d = cam.distancia, zx = zonaDe(cam.centro.x), zy = zonaDe(cam.centro.z), secar = agua.muestra(zx, zy); preparando = plantas.preparando = piedras.preparando = brotes.preparando = true; personaje.mostrar(parejas(), cam.giro, 0); estela.calentar(gl); gl.compile(escena, cam.cam);
     for (const x of [14, 30, 48]) { cam.distancia = x; ubicar(); while (pasto.trabajar(x)); elegir(true); sombras(true); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
     preparando = plantas.preparando = piedras.preparando = brotes.preparando = false; secar(); cam.distancia = d; ubicar(); elegir(true); reflejoViejo = true; antes = '';
   };

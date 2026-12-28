@@ -3,7 +3,8 @@
 ## Estado actual
 
 - **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
-- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. La probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto, después que los árboles se abran para ver al personaje y que los pies no patinen: están hechos (ver `PEDIDOS.md`) y publicados, también con su aprobación. Falta que diga si ahora da gusto moverse y que mande el registro de un bosque cerrado en Ultra.
+- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. La probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto, después que los árboles se abran para ver al personaje y que los pies no patinen: están hechos (ver `PEDIDOS.md`) y publicados, también con su aprobación.
+- Tercera tanda, del mismo día: pasto parejo, arbustos y piedras chicas que se atraviesan, y agua en la que se camina y se nada. Hecha en la rama de trabajo; **falta su aprobación para publicarla**. Después falta que diga si da gusto moverse.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
@@ -51,7 +52,8 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - El joystick aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí.
 - Se corre desde ahora, sin límite. El límite llega con el cansancio, en la S1b.
 - El joystick derecho, fijo, asoma la vista. Lo de usar herramientas, el botón de la mano y el inventario van en la S1b.
-- En lo hondo del río no se entra: se cruza por los vados. Propuesta sin confirmar.
+- El río se cruza nadando por cualquier lado, o caminando por los vados para mojarse solo las botas.
+- El sonido va todo junto después de la PUERTA A.
 
 ### Queda lista cuando
 - Se camina varios minutos en línea recta en el iPhone sin tirones que molesten. Objetivo: 30 cuadros por segundo o más, estables, en gráficos medios.
@@ -62,17 +64,20 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Misma zona en cualquier orden, bordes que coinciden, posiciones negativas y lejanas (60 km), y misma partida con las mismas órdenes.
 - Al ir lejos y volver, el lugar se ve igual. Al cerrar y abrir, se sigue en el mismo lugar.
 - Caminata de 8,9 km en el navegador: 1563 zonas nuevas, ninguna llegó tarde y la memoria no creció.
-- Ocho partidas automáticas de 15 minutos: entre 4,9 y 5,9 km cada una, y nunca más de 13 segundos trabado contra algo, caminando a ciegas.
+- Ocho partidas automáticas de 15 minutos: entre 5,7 y 6 km cada una, y nunca más de 5 segundos trabado contra algo, caminando a ciegas.
+- El río se cruza nadando y por los vados sin nadar, y los arbustos se atraviesan: lo cuida `pruebas/juego.test.ts`. El mundo no cambió de lugar y las partidas guardadas se abren.
+- El pasto nuevo y el agua que se mueve cuestan acá lo mismo que la versión anterior, dentro de lo que varía la medición.
 - El pie apoyado no se corre: menos de 1 milímetro caminando o corriendo, y menos de 5 al pivotar en un giro en seco. Lo cuida `pruebas/pasos.test.ts`.
 - Los árboles que se abren cuestan algo más de dibujar en el bosque (entre 10 y 20 % acá). Hay que mirarlo en el iPhone, donde el bosque cerrado ya era lo más lento.
 - Joysticks, dos dedos, opciones, "Medir", registro y los cinco niveles de gráficos, con toques simulados.
 
 ### Qué no se pudo comprobar
 - Cuántos cuadros por segundo da el iPhone y si se sienten tirones. A media distancia se dibuja más que en el prototipo: hay que mirar "medio".
+- En su registro de Ultra (40 a 42 cuadros por segundo) los tirones más largos, de 60 a 97 ms, fueron casi todos al mandar a dibujar y mientras medía. Sospecha sin confirmar: la subida de datos a la placa cuando llega una zona.
 - Si los joysticks quedan cómodos en la mano y si da gusto moverse.
 
 ### Para tener en cuenta en la S1b
-- Yendo siempre para el mismo lado, corriendo, se puede pasar casi 6 minutos sin ver el río. Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
+- Yendo siempre para el mismo lado, corriendo, se puede pasar más de 8 minutos sin ver el río. Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
 - Correr sin límite cruza una zona cada 5 segundos.
 
 ## Detalle de la etapa S1b

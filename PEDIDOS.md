@@ -77,6 +77,23 @@ Después de probarla por primera vez en el iPhone (28/12/2026):
 
 - [x] Pasos sin deslizar, con el pie apoyado en el terreno. Adelantado de la S2 porque es parte de que dé gusto moverse.
 
+**Pasto, plantas que se atraviesan y agua (28/12/2026).** Hecho, falta que lo pruebe en el iPhone.
+
+> El pasto se ve raro, te paso el video para que veas cómo se ve.
+
+> Sistema de colisiones selectivas e interacción física con el terreno y la vegetación baja: desactivar por completo las colisiones sólidas en piedras pequeñas, guijarros, raíces finas, flores, helechos y maleza para que los personajes y animales puedan atravesarlos sin atascos ni vibraciones de cámara. Para arbustos y vegetación densa, sustituir el bloqueador sólido por volúmenes trigger/sensor que permitan el paso aplicando una resistencia progresiva (reducción temporal de velocidad de movimiento y mayor esfuerzo en la animación según la densidad del arbusto). Integrar feedback visual y sonoro ligero al atravesarlos: desplazamiento/inclinación dinámica de ramas
+
+> Sistema de interacción física y simulación de agua al atravesarla para personajes y fauna: permitir el vadeo en zonas poco profundas sin colisiones rígidas de bloqueador, aplicando resistencia progresiva según la profundidad (reducción gradual de velocidad, mayor arrastre en cadera/piernas y esfuerzo en la animación) y transición automática a nado. Generar ondas concéntricas, estelas en V y salpicaduras proporcionales a la velocidad y masa al entrar, caminar o salir, junto con espuma y refracción localizadas. Aplicar humedecimiento progresivo y oscurecimiento PBR en botas, ropa y piel (con goteo temporal al salir), audio adaptativo de chapoteo según profundidad, y optimización mediante render target/ripple buffer de baja resolución, LODs y límite de fuentes de ondas para mantener altos FPS.
+
+Lo que decidió al preguntarle:
+> Ahora, el río se tiene que poder cruzar nadando, pero deja los vados para tener opción de cruzar sin mojarse mucho, solo las botas
+
+- [x] Pasto: suelo parejo, sin manchas, y hojas que se distinguen sobre él.
+- [x] Las piedras chicas no frenan; los arbustos se atraviesan más lento, con más esfuerzo, y se apartan. También el pasto y los juncos. Troncos, tocones, árboles caídos y piedras grandes siguen siendo duros.
+- [x] El agua frena de a poco, y donde no se hace pie se nada. Ondas, estela, salpicaduras, espuma, ropa mojada que gotea y se seca.
+- [ ] El sonido de las ramas y del chapoteo va con todos los demás sonidos juntos, después de la PUERTA A (elegido por la persona dueña; ver `IDEAS.md`).
+- [ ] Los animales usan estas mismas reglas cuando existan, en la S7.
+
 ## Etapa S1b: sobrevivir
 
 > Para atacar, pegar, talar un árbol, picar piedra con algún pico, etc, tiene que ser con otro joystick (esta vez fijo) en la parte derecha de la pantalla. Para interactuar con cosas un botón con un icono que va cambiando según lo que se pueda hacer con la mano en ese momento, por ejemplo agarrar una piedra del suelo (un dibujo de una mano), abrir un cofre o un taller (un dibujo de otra cosa)
@@ -168,6 +185,7 @@ El sol y sus colores ya están. Falta el clima.
 - [ ] Algunos peligrosos, como lobos.
 
 **Hay que decidir:** cómo es la pelea o la forma de evitarla.
+- [ ] Los animales pasan por piedras chicas y arbustos, vadean, nadan y hacen ondas igual que el personaje (`Mundo.maleza`, `src/vista/roce.ts` y `src/vista/estela.ts`; pedido textual en la S1a).
 
 ## Etapa S8: cultivos y granja
 

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { Azar } from '../sim/azar';
 import { ZONA } from '../sim/mundo';
+import { ESTELA } from './estela';
+import { DECLARA_ROCE, ROCE } from './roce';
 import { type Campo, PASO, POR_ZONA, PUNTOS } from './campo';
 import type { Recursos } from './recursos';
 import { RUIDO, U, ruidoEn } from './ambiente';
@@ -38,14 +40,14 @@ function materialSuelo(r: Recursos): THREE.Material {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = suelo; vMundo = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSuelo; varying vec3 vMundo;
-      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca; 
+      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca, uReal; 
       uniform sampler2D uPies; uniform vec4 uPiesCaja; uniform float uRio, uTiempo, uZoom; uniform vec3 uOjo, uDirSol; uniform vec4 uCorte; uniform vec2 uClaroBosque;
-      float gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS}`)
+      float gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS} ${ESTELA}`)
       .replace('#include <map_fragment>', `
       // Bajo el agua no se ve el punto que está justo detrás, sino el que alcanza la luz doblada por las olas.
       gP = vMundo.xz; gHondo = uRio*max(-vMundo.y, 0.0); gVista = gSol = 0.0;
       if (gHondo > 0.0) {
-        vec2 sup = gP + uOjo.xz*(gHondo/uOjo.y); vec3 dobla = refract(-uOjo, normalDe((olas(sup, uTiempo) + rizos(sup, uTiempo)*0.55)*1.5), 0.75);
+        vec2 sup = gP + uOjo.xz*(gHondo/uOjo.y); vec3 dobla = refract(-uOjo, normalDe((olas(sup, uTiempo) + rizos(sup, uTiempo)*0.55)*1.5 + estela(sup).xy*9.0), 0.75);
         gP = sup - dobla.xz*(gHondo/dobla.y); gVista = -gHondo/dobla.y; gSol = -gHondo/refract(-uDirSol, vec3(0.0, 1.0, 0.0), 0.75).y;
       }
       vec2 p = gP; float orilla = vSuelo.x, bosque = vSuelo.y;
@@ -54,6 +56,8 @@ function materialSuelo(r: Recursos): THREE.Material {
       float lp = dot(tp, vec3(0.3,0.55,0.15));
       vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (g-0.5)*0.8 + (n-0.5)*0.35, 0.0, 1.0));
       vec3 pasto = mix(tp*0.9, tono*(0.62+lp*0.75), 0.95) * (0.93+0.04*step(0.40,n+(f-0.5)*0.2)+0.09*step(0.64,n+(f-0.5)*0.35));
+      // Sin píxeles, un verde parejo con el grano fino del pasto: las manchas grandes se veían como una alfombra sucia. Queda apenas más oscuro que las hojas, que asoman por encima.
+      if (uReal > 0.5) { float grano = dot(texture2D(tPasto, p*1.05).rgb, vec3(0.3,0.55,0.15))/0.235; pasto = tono*0.60*(0.30 + 0.70*clamp(grano, 0.25, 2.0))*(0.95 + 0.10*n); }
       vec3 tb = mix(texture2D(tBosque, p*0.24).rgb, texture2D(tBosque, p.yx*0.083+0.2).rgb, 0.4);
       float lb = dot(tb, vec3(0.3,0.55,0.15));
       vec3 piso = mix(mix(vec3(lb), tb, 0.55)*vec3(0.86,0.82,0.7), tb*vec3(1.25,0.85,0.5), uHojarasca*0.55);
@@ -119,7 +123,7 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
   /** La misma cuenta que decide en el sombreador si la mata crece, con un poco de margen. */
   const crece = (e: number, z: number, cual: number) => {
     const n = ruidoEn(e * 0.55 + 9, z * 0.55 + 9), hay = sube(1.3, 3.2, c.en(e, z, 1) + (n - 0.5) * 2) * (1 - 0.85 * sube(0.25, 0.75, c.en(e, z, 2))) * (1 - 0.75 * sube(0.6, 0.8, ruidoEn(e * 0.17 + 50, z * 0.17 + 50) * 0.72 + n * 0.26));
-    return cual <= hay * (0.45 + ruidoEn(e * 0.23 + 31, z * 0.23 + 31)) + 0.02;
+    const h = ruidoEn(e * 0.23 + 31, z * 0.23 + 31); return cual <= hay * (U.uReal.value ? 0.72 + 0.55 * h : 0.45 + h) + 0.02;
   };
   const grupo = new THREE.Group();
   const capa = (lado: number, cuantas: number, hojas: number, detalle: boolean, alto: number, semilla: number, sirve: (zoom: number) => boolean): Capa => {
@@ -139,7 +143,7 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
       Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca, uReal;
-        uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO} ${SOMBRA_EN_PUNTAS.declara} ${SOMBRA_EN_PUNTAS.mapa}`)
+        uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${DECLARA_ROCE} ${ROCE} ${RUIDO} ${SOMBRA_EN_PUNTAS.declara} ${SOMBRA_EN_PUNTAS.mapa}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <begin_vertex>', `
         vec2 lugar = mata.xy;
@@ -147,21 +151,22 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
         float gr = ruido2(lugar*0.09), nn = ruido2(lugar*0.55+9.0), hierba = ruido2(lugar*0.23+31.0);
         float hay = smoothstep(1.3, 3.2, campo.g + (nn-0.5)*2.0) * (1.0 - 0.85*smoothstep(0.25, 0.75, campo.b)) * (1.0 - 0.75*smoothstep(0.60, 0.80, ruido2(lugar*0.17+50.0)*0.72 + nn*0.26));
         float medio = length(lugar - uCentro)/(uLado*0.5);
-        float tam = step(mata.w, hay*(0.45+hierba)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
+        float tam = step(mata.w, hay*mix(0.45+hierba, 0.72+0.55*hierba, uReal)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
         ${detalle ? 'tam *= smoothstep(41.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
         tam *= 1.0 - 0.45*uNieve;
         // Sin píxeles, las hojas son más finas y se acortan hacia el borde de cada mancha, y las gruesas de fondo se achican al acercarse: si no, parecen púas.
-        float borde = smoothstep(0.0, 0.30, hay*(0.45+hierba) - mata.w); tam *= mix(1.0, 0.45 + 0.55*borde, uReal);
+        float borde = smoothstep(0.0, 0.30, hay*(0.72+0.55*hierba) - mata.w); tam *= mix(1.0, 0.55 + 0.45*borde, uReal);
         ${detalle ? '' : 'tam *= mix(1.0, smoothstep(12.0, 44.0, uZoom)*0.45 + 0.55, uReal);'}
-        float c = cos(mata.z), s = sin(mata.z); vec3 hoja = position - normal*(uReal*${detalle ? '0.25' : '0.46'});
+        float c = cos(mata.z), s = sin(mata.z); vec3 hoja = position + normal*(uReal*${detalle ? 'mix(-0.35, 0.30, smoothstep(12.0, 34.0, uZoom))' : 'mix(-0.50, -0.05, smoothstep(24.0, 50.0, uZoom))'});
         vec3 transformed = vec3(hoja.x*c - hoja.z*s, hoja.y*uAlto*tam, hoja.x*s + hoja.z*c);
         transformed.xz *= min(1.0, tam*1.6);
         vec3 quieta = transformed + vec3(lugar.x, campo.r - 0.02, lugar.y); // sin el viento: si no, la sombra titila al mecerse
         float v = sin(uTiempo*1.7 + lugar.x*0.45 + lugar.y*0.3) + 0.5*sin(uTiempo*3.1 + lugar.x*1.7);
         transformed.xz += vec2(0.06, 0.035)*v*punta*punta*tam;
         transformed += vec3(lugar.x, campo.r - 0.02, lugar.y);
+        if (distance(lugar, uCuerpo.xy) < 1.4) transformed += roce(transformed, punta*min(tam, 1.0)*0.55);
         vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (gr-0.5)*0.9 + (nn-0.5)*0.55 + (fract(mata.w*13.7)-0.5)*0.35, 0.0, 1.0));
-        vCol = tono * mix(mix(0.34, 0.98, punta) * (0.84+0.3*nn), mix(0.62, 1.06, punta) * (0.92+0.14*nn), uReal);
+        vCol = tono * mix(mix(0.34, 0.98, punta) * (0.84+0.3*nn), mix(0.66, 1.26, punta) * (0.88+0.10*nn+0.16*fract(mata.w*29.3)), uReal);
         float flor = step(0.972, fract(mata.w*91.7)) * step(0.45, hierba) * uFlores;
         vCol = mix(vCol, fract(mata.w*37.0) < 0.5 ? vec3(0.9,0.86,0.72) : (fract(mata.w*37.0) < 0.8 ? vec3(0.85,0.62,0.08) : vec3(0.42,0.25,0.55)), flor*step(0.9, punta)*mix(0.9, 0.5, uReal));
         vCol = mix(vCol, vec3(0.8,0.84,0.9), uNieve*smoothstep(0.35, 1.0, punta)*0.55);

@@ -10,7 +10,7 @@ export class Caminante {
   segundo() {
     this.pedir(this.rumbo + this.desvio); for (let i = 0; i < TICKS; i++) this.j.avanzar();
     const p = this.j.persona, fue = Math.hypot(p.este - this.antes.e, p.sur - this.antes.s); this.antes = { e: p.este, s: p.sur };
-    // Contra el río va por la orilla hasta que encuentra un vado: mientras avance, sigue; si se frena, prueba con otro desvío.
+    // Mientras avance, sigue, también nadando; si se frena, prueba con otro desvío.
     if (fue < 1.2) { this.trabado++; this.peorTrabado = Math.max(this.peorTrabado, this.trabado); if (this.trabado % 12 === 0) this.lado = -this.lado; this.desvio = this.lado * this.az.entre(20, 52); }
     else { if (fue > 2) this.trabado = 0; if (this.az.sig() < 0.25) this.desvio *= 0.6; if (Math.abs(this.desvio) < 6) this.desvio = 0; }
   }

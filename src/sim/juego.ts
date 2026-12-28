@@ -13,11 +13,11 @@ export interface Mirar { tipo: 'mirar'; rumbo: number | null }
 export type Orden = Mover | Mirar;
 export interface Persona {
   sexo: Sexo; este: number; sur: number; /** Dónde estaba en el tick anterior, para dibujar el movimiento de corrido. */ antesEste: number; antesSur: number;
-  ve: number; vs: number; /** Hacia dónde mira, en radianes: 0 es el sur y crece hacia el este. */ mira: number; antesMira: number; /** Metros caminados en total. */ andado: number;
+  ve: number; vs: number; /** Hacia dónde mira, en radianes: 0 es el sur y crece hacia el este. */ mira: number; antesMira: number; /** Metros caminados en total. */ andado: number; /** Si va nadando: ya no hace pie. */ nada: boolean;
 }
 export interface Foto { semilla: number; generador: number; tick: number; inicio: { este: number; sur: number }; persona: Persona; pide: Mover; apunta: number | null; /** Lo que cambió en el mundo, por zona. Todavía nada lo cambia. */ cambios: Record<string, never> }
 
-const P = datos.persona, DT = 1 / TICKS;
+const P = datos.persona, A = datos.agua, DT = 1 / TICKS;
 const VELOCIDAD = [0, P.despacio, P.caminar, P.correr];
 const rumboAMira = (rumbo: number) => Math.PI - (rumbo / RUMBOS) * 2 * Math.PI;
 const raiz = (x: number, y: number) => Math.sqrt(x * x + y * y);
@@ -29,7 +29,7 @@ export class Juego {
   tramos: { foto: Foto; ordenes: { tick: number; orden: Orden }[] }[] = [];
   constructor(readonly semilla: number, sexo: Sexo, mundo?: Mundo) {
     this.mundo = mundo ?? new Mundo(semilla); this.inicio = this.mundo.inicio(); const { este, sur } = this.inicio;
-    this.persona = { sexo, este, sur, antesEste: este, antesSur: sur, ve: 0, vs: 0, mira: 0.785, antesMira: 0.785, andado: 0 };
+    this.persona = { sexo, este, sur, antesEste: este, antesSur: sur, ve: 0, vs: 0, mira: 0.785, antesMira: 0.785, andado: 0, nada: false };
   }
   get hora(): number { return horaDe(this.tick); }
 
@@ -42,21 +42,23 @@ export class Juego {
 
   avanzar() {
     const p = this.persona, o = this.pide; p.antesEste = p.este; p.antesSur = p.sur; p.antesMira = p.mira;
+    // El agua frena de a poco, más cuanto más hondo. Cuando ya no hace pie, nada; y vuelve a caminar un poco antes, para no ir y venir en el borde.
+    const hondo = -this.mundo.altura(p.este, p.sur), hundido = Math.max(0, Math.min(1, hondo / A.hondo)); if (hondo > A.nada) p.nada = true; else if (hondo < A.hacePie) p.nada = false;
     let qe = 0, qs = 0;
-    if (o.rumbo !== null) { const g = (o.rumbo / RUMBOS) * 2 * Math.PI; let v = VELOCIDAD[o.paso]; if (this.mundo.altura(p.este, p.sur) < -0.04) v *= P.enAgua; if (this.apunta !== null) { const c = seno(((o.rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2); v *= P.deCostado + (c > 0 ? 1 - P.deCostado : P.deCostado - P.deEspaldas) * c; } qe = seno(g) * v; qs = -seno(g + Math.PI / 2) * v; }
-    const de = qe - p.ve, ds = qs - p.vs, falta = raiz(de, ds), puede = (o.rumbo === null ? P.frena : P.arranca) * DT, k = falta > puede ? puede / falta : 1;
+    if (o.rumbo !== null) { const g = (o.rumbo / RUMBOS) * 2 * Math.PI; let v = p.nada ? A.nado[o.paso - 1] : VELOCIDAD[o.paso] * (1 - (1 - A.lento) * hundido); v *= 1 - (1 - P.enMaleza) * (p.nada ? 0 : this.mundo.maleza(p.este, p.sur)); if (this.apunta !== null) { const c = seno(((o.rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2); v *= P.deCostado + (c > 0 ? 1 - P.deCostado : P.deCostado - P.deEspaldas) * c; } qe = seno(g) * v; qs = -seno(g + Math.PI / 2) * v; }
+    const de = qe - p.ve, ds = qs - p.vs, falta = raiz(de, ds), puede = (p.nada ? (o.rumbo === null ? A.desliza : A.brazada) : (o.rumbo === null ? P.frena : P.arranca) * (1 - 0.8 * hundido)) * DT, k = falta > puede ? puede / falta : 1;
     p.ve += de * k; p.vs += ds * k; const rapidez = raiz(p.ve, p.vs);
     if (rapidez > 1e-4) this.mover(p.ve * DT, p.vs * DT); else p.ve = p.vs = 0;
     const fe = p.este - p.antesEste, fs = p.sur - p.antesSur, paso = raiz(fe, fs), va = raiz(p.ve, p.vs); p.andado += paso;
     // Mira hacia donde se le pide. Si no, hacia donde quiere ir, sin esperar a frenar; al rodear algo, hacia donde de verdad va.
     let hacia: number | null = this.apunta !== null ? rumboAMira(this.apunta) : null;
     if (hacia === null && o.rumbo !== null) hacia = paso > 0.3 * rapidez * DT && fe * p.ve + fs * p.vs < 0.92 * paso * va ? Math.round(Math.atan2(fe, fs) * 1e6) / 1e6 : rumboAMira(o.rumbo);
-    if (hacia !== null) { let d = hacia - p.mira; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; const tope = P.gira * DT; p.mira += Math.max(-tope, Math.min(tope, d * 0.6)); }
+    if (hacia !== null) { let d = hacia - p.mira; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; const tope = (p.nada ? A.gira : P.gira) * DT; p.mira += Math.max(-tope, Math.min(tope, d * 0.6)); }
     this.tick++; if (this.tick % 300 === 0) this.mundo.olvidar(p.este, p.sur, 220);
   }
 
-  /** Si se puede estar parado ahí: ni adentro de algo ni en lo hondo del río. */
-  libre(e: number, s: number): boolean { return this.mundo.altura(e, s) > -P.hondoMaximo && !this.mundo.cercaDeAlgo(e, s, P.radio - 0.004); }
+  /** Si se puede estar parado ahí: afuera de todo lo duro. En el agua sí: se camina o se nada. */
+  libre(e: number, s: number): boolean { return !this.mundo.cercaDeAlgo(e, s, P.radio - 0.004); }
   /** Corre un punto hasta que no toque nada duro. Devuelve hacia dónde lo empujaron, si lo empujaron. */
   private empujar(e: number, s: number): { e: number; s: number; ne: number; ns: number } {
     const r = { e, s, ne: 0, ns: 0 }, cerca: number[] = []; this.mundo.duros(e, s, P.radio + 0.5, (x, y, radio) => cerca.push(x, y, radio));
@@ -67,7 +69,7 @@ export class Juego {
     }
     return r;
   }
-  /** Avanza sin atravesar nada. Contra un árbol o la orilla no se frena de golpe: se desliza por el costado. */
+  /** Avanza sin atravesar nada. Contra un árbol o una roca no se frena de golpe: se desliza por el costado. */
   private mover(de: number, ds: number) {
     const p = this.persona, largo = raiz(de, ds), ir = (e: number, s: number) => { p.este = e; p.sur = s; };
     const q = this.empujar(p.este + de, p.sur + ds), util = (e: number, s: number) => ((e - p.este) * de + (s - p.sur) * ds) / largo;

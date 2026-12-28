@@ -22,4 +22,5 @@ Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están 
 | Nieve sobre los techos | S6 | Bajo | En invierno el suelo y los árboles ya se cubren |
 | Fuego, humo y juncos más detallados para los gráficos altos | S2 en adelante | Bajo | Árboles, plantas y río ya están |
 | Mostrar para cuántos días alcanza la comida | S3 | Bajo | Importa antes del invierno |
-| Sonido: pasos, viento, fuego, agua | Después de la PUERTA A | Medio | Hoy el juego es mudo. Safari pide un toque antes de dejar sonar algo |
+| Mojarse da frío, y el fuego seca | S1b | Bajo | Le da sentido a elegir entre nadar y buscar un vado. Hoy la ropa mojada solo se ve |
+| Sonido: pasos, ramas y hojas, chapoteo según la profundidad, viento, fuego | Después de la PUERTA A, todo junto (elegido por la persona dueña) | Medio | Hoy el juego es mudo. Safari pide un toque antes de dejar sonar algo |

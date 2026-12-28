@@ -9,6 +9,7 @@ import { ABSORBE } from './olas';
 import { materialesDeMata, materialFrutos, mataDe, racimosDe } from './bayas';
 import { recortar, type Tapado } from './despeje';
 import { conPie } from './pies';
+import { apartar } from './roce';
 import { BAYAS, JUNCO } from './piezas';
 
 const VIENTO = /* glsl */ `
@@ -53,7 +54,7 @@ function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE
         reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * 0.09 * (1.0 + vPlanta.x);
       #endif`);
   };
-  if (!soloSombra && especie !== 'arbusto') recortar(mat, 'hojas');
+  if (!soloSombra && especie !== 'arbusto') recortar(mat, 'hojas'); if (especie === 'arbusto') apartar(mat);
   return mat;
 }
 const TRONCOS: Record<string, string> = { roble: '#b8a88e', fresno: '#b5ab98', alamo: '#efebe0', pino: '#b08a68', arbusto: '#a08a70' };
@@ -71,7 +72,7 @@ function materialTronco(especie: string, r: Recursos): THREE.Material {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92), uNieve*smoothstep(0.3, 0.7, inverseTransformDirection(normal, viewMatrix).y)*0.85);`);
   };
-  if (especie !== 'arbusto') recortar(mat, 'tronco');
+  if (especie !== 'arbusto') recortar(mat, 'tronco'); else apartar(mat);
   return mat;
 }
 function materialPiedra(nombre: string, r: Recursos, musgo: number): THREE.Material {
@@ -404,7 +405,7 @@ export class Brotes {
   /** Bayas simples, juncos y los cuatro racimos de los gráficos altos: cada malla con el mismo número que su lista en cada zona. */
   private mallas: THREE.InstancedMesh[]; private zonas = new Map<string, { z: Zona; m: Mundo; bola: THREE.Sphere; listas: Lugares[] }>();
   constructor(private r: Recursos) {
-    const hacer = (g: THREE.BufferGeometry, n: number) => instancias(g, new THREE.MeshLambertMaterial({ vertexColors: true }), n), frutos = materialFrutos();
+    const tallos = new THREE.MeshLambertMaterial({ vertexColors: true }), hacer = (g: THREE.BufferGeometry, n: number) => instancias(g, tallos, n), frutos = materialFrutos(); tallos.customProgramCacheKey = () => 'brotes'; apartar(tallos); apartar(frutos, true);
     this.mallas = [hacer(BAYAS, 900), hacer(JUNCO, 500), ...racimosDe(2).map((g) => instancias(g, frutos, 900))]; this.grupo.add(...this.mallas);
   }
   /** En los gráficos altos, cada arbusto muestra los racimos de su especie. */

@@ -27,7 +27,7 @@ describe('el personaje', () => {
   it('con las mismas órdenes termina en el mismo lugar', () => {
     const jugar = () => { const j = new Juego(3, 'mujer'), az = new Azar(5); for (let i = 0; i < 200; i++) { if (i % 3 === 0) j.ordenar({ tipo: 'mirar', rumbo: i % 2 ? null : az.entero(RUMBOS) }); ir(j, az.entero(RUMBOS), (1 + az.entero(3)) as 1, 12); } return guardar(j); }; expect(jugar()).toBe(jugar());
   });
-  it('nunca queda adentro de algo ni en lo hondo, y siempre puede salir', () => {
+  it('nunca queda adentro de algo, y siempre puede salir, también del agua', () => {
     for (const s of [1, 7, 54]) {
       const j = new Juego(s, 'mujer'), az = new Azar(s);
       for (let i = 0; i < 1500; i++) {
@@ -45,9 +45,30 @@ describe('el personaje', () => {
     }
     expect(probados).toBeGreaterThan(100); expect(trabados / probados).toBeLessThan(0.04);
   });
-  it('se camina varios kilómetros para el mismo lado: los ríos se cruzan por los vados y la memoria no crece', () => {
+  it('se camina varios kilómetros para el mismo lado: los ríos se cruzan y la memoria no crece', () => {
     for (const [s, rumbo] of [[7, 32], [3, 96], [50, 40]]) { const j = new Juego(s, 'hombre'), c = new Caminante(j, rumbo), x0 = j.persona.este, m = j.mundo; let zonas = 0; for (let i = 0; i < 900; i++) { c.segundo(); zonas = Math.max(zonas, m.enMemoria); } expect(Math.abs(j.persona.este - x0), `semilla ${s}`).toBeGreaterThan(900); expect(zonas).toBeLessThan(230); expect(c.peorTrabado).toBeLessThan(40); }
   }, 60000);
+  /** Alguien parado en un punto, mirando al este. */
+  const parado = (m: Mundo, e: number, s: number) => { const f = new Juego(m.semilla, 'mujer', m).foto(); Object.assign(f.persona, { este: e, sur: s, antesEste: e, antesSur: s, ve: 0, vs: 0 }); return Juego.deFoto(f, m); };
+  it('los arbustos se atraviesan, más lento, y las piedras chicas no molestan', () => {
+    const m = new Mundo(7); let matas = 0, piedras = 0;
+    for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) { const z = m.zona(zx, zy); for (const [lista, frena] of [[z.arbustos, true], [z.piedras.filter((p) => p.escala < 0.8), false]] as const) for (const a of lista) {
+      const j = parado(m, a.este - 2, a.sur); let llano = true; for (let x = -2; x <= 2; x += 0.1) { if (!j.libre(a.este + x, a.sur) || m.altura(a.este + x, a.sur) < 0.05) llano = false; if (!frena && m.maleza(a.este + x, a.sur)) llano = false; } if (!llano) continue;
+      let lento = 9; for (let i = 0; i < TICKS * 3 && j.persona.este < a.este + 1.5; i++) { ir(j, RUMBOS / 4, 2, 1); if (i > 5) lento = Math.min(lento, Math.hypot(j.persona.ve, j.persona.vs)); }
+      expect(j.persona.este).toBeGreaterThan(a.este + 1.4); expect(Math.abs(j.persona.sur - a.sur)).toBeLessThan(0.01); if (frena) { matas++; expect(lento).toBeLessThan(3); expect(lento).toBeGreaterThan(1.5); } else { piedras++; expect(lento).toBeGreaterThan(3.5); }
+    } }
+    expect(matas).toBeGreaterThan(20); expect(piedras).toBeGreaterThan(5);
+  });
+  it('el agua frena de a poco, en lo hondo se nada y por el vado no', () => {
+    const m = new Mundo(7); let hondos = 0, vados = 0;
+    for (let s = -900; s < 900; s += 4) for (let e = -300; e < 300; e += 1) {
+      if (!(m.altura(e, s) > 0.05 && m.altura(e + 1, s) <= 0.05)) continue; let ancho = 1, fondo = 0; while (ancho < 40 && m.altura(e + ancho, s) <= 0.05) { fondo = Math.max(fondo, -m.altura(e + ancho, s)); ancho++; } if (ancho >= 40 || ancho < 6) continue;
+      const vado = fondo < 0.35, hondo = fondo > 1.1; if (vado ? vados >= 6 : !hondo || hondos >= 12) continue; const j = parado(m, e, s); if (!j.libre(e, s)) continue; let nado = 0, cambios = 0, antes = false, lleno = 0;
+      for (let i = 0; i < TICKS * 40 && j.persona.este < e + ancho + 0.5; i++) { ir(j, RUMBOS / 4, 2, 1); const p = j.persona; if (p.nada) { nado++; lleno = Math.max(lleno, Math.hypot(p.ve, p.vs)); } if (p.nada !== antes) cambios++; antes = p.nada; }
+      expect(j.persona.este, `en ${e}, ${s}`).toBeGreaterThan(e + ancho); expect(j.persona.nada).toBe(false); if (vado) { vados++; expect(nado).toBe(0); } else { hondos++; expect(nado).toBeGreaterThan(10); expect(cambios).toBeLessThanOrEqual(4); expect(lleno).toBeLessThan(2.2); }
+    }
+    expect(hondos).toBeGreaterThan(5); expect(vados).toBeGreaterThan(2);
+  });
   it('a cientos de kilómetros se sigue moviendo igual', () => { const j = new Juego(7, 'mujer'), f = j.foto(); f.persona.este = -300000.5; f.persona.sur = 400000.5; const c = Juego.deFoto(f); let max = 0; for (let k = 0; k < 8; k++) { const a = { ...c.persona }; ir(c, k * 16, 2, TICKS); max = Math.max(max, Math.hypot(c.persona.este - a.este, c.persona.sur - a.sur)); } expect(max).toBeGreaterThan(1.7); });
 });
 
@@ -59,6 +80,7 @@ describe('guardar y seguir', () => {
   it('guarda poco: el mundo sale de la semilla', () => { const j = new Juego(7, 'mujer'), c = new Caminante(j, 60); for (let i = 0; i < 200; i++) c.segundo(); expect(guardar(j).length).toBeLessThan(600); expect(JSON.parse(guardar(j)).version).toBe(VERSION); });
   it('una partida de un mundo que se armaba distinto no se abre como si nada', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); expect(() => abrir(JSON.stringify({ ...v, generador: 0 }))).toThrow(); expect(() => abrir(JSON.stringify({ ...v, version: 99 }))).toThrow(); });
   it('abre las partidas de la primera versión, que no guardaban hacia dónde se mira', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); delete v.apunta; const j = abrir(JSON.stringify({ ...v, version: 1 })); expect(j.apunta).toBe(null); ir(j, 10, 3, 30); expect(Number.isFinite(j.persona.mira + j.persona.este)).toBe(true); });
+  it('abre las partidas de la segunda versión, de antes de nadar', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); delete v.persona.nada; const j = abrir(JSON.stringify({ ...v, version: 2 })); expect(j.persona.nada).toBe(false); ir(j, 10, 3, 30); });
   it('las migraciones pasan de una versión a la siguiente', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); delete v.persona; const j = abrir(JSON.stringify(v), new Mundo(7), { [VERSION]: (x) => ({ ...x, version: VERSION + 1, persona: new Juego(7, 'hombre').persona }) }, VERSION + 1); expect(j.persona.sexo).toBe('hombre'); });
   it('con el registro de órdenes se repite lo que pasó', () => {
     const j = new Juego(9, 'mujer'), az = new Azar(2); for (let i = 0; i < 1300; i++) ir(j, i % 9 ? az.entero(RUMBOS) : null, 3, 7); expect(j.tramos.length).toBe(2);

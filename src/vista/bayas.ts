@@ -1,3 +1,4 @@
+import { apartar } from './roce';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Azar } from '../sim/azar';
@@ -66,7 +67,7 @@ const VIENTO = /* glsl */ `float soplo = 0.6 + 0.4*sin(uTiempo*0.42 - instanceMa
 const listos = new Map<string, THREE.Material>();
 /** Los materiales de una mata: tallos, hojas, lo que hace sombra (el que se dibuja y el de la profundidad). */
 export function materialesDeMata(cual: number): { tallos: THREE.Material; hojas: THREE.Material; llano: THREE.Material; sombra: THREE.Material } {
-  const e = ESPECIES[cual], hacer = <M extends THREE.Material>(clave: string, mat: M, f: (s: THREE.WebGLProgramParametersWithUniforms) => void): M => { const k = clave; if (listos.has(k)) return listos.get(k) as M; mat.customProgramCacheKey = () => `mata${clave.replace(/\d/, '')}`; mat.onBeforeCompile = f; listos.set(k, mat); return mat; };
+  const e = ESPECIES[cual], hacer = <M extends THREE.Material>(clave: string, mat: M, f: (s: THREE.WebGLProgramParametersWithUniforms) => void): M => { const k = clave; if (listos.has(k)) return listos.get(k) as M; mat.customProgramCacheKey = () => `mata${clave.replace(/\d/, '')}`; mat.onBeforeCompile = f; if (clave !== 'llano') apartar(mat); listos.set(k, mat); return mat; };
   const u = { uVerde: { value: new THREE.Color(e.verde) }, uClaro: { value: new THREE.Color(e.claro) }, uOtonal: { value: new THREE.Color(e.otono) }, uGuarda: { value: e.guarda }, uBrillo: { value: e.brillo } };
   const vertice = (s: THREE.WebGLProgramParametersWithUniforms, extra: string) => { Object.assign(s.uniforms, U, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTiempo, uCaida, uGuarda; attribute vec2 uvh; attribute vec3 dato; varying vec2 vEn; varying vec4 vDato; varying vec3 vSitio;').replace('#include <begin_vertex>', `#include <begin_vertex>\n${VIENTO}\n${extra}`); };
   const cae = `vEn = uvh; vDato = vec4(dato, fract(instanceMatrix[3].x*3.7 + instanceMatrix[3].z*5.3)); vSitio = position + instanceMatrix[3].xyz; transformed += normal*sin(uTiempo*5.7 + dato.y*43.0)*0.006*soplo; if (dato.y < uCaida*1.02*(1.0 - uGuarda)) transformed = vec3(0.0, -50.0, 0.0);`;
