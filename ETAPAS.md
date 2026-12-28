@@ -4,7 +4,7 @@
 
 - **Etapa S1a terminada el 28/12/2026** y probada por la persona dueña en su iPhone.
 - **Etapa S1b programada y publicada el 28/12/2026.** La probó en su iPhone: medidores y mochila bien, y no se traba.
-- **Metabolismo, pedido después de probarla: programado el 28/12/2026.** Falta que apruebe publicarlo y que lo pruebe. La partida que tenga empezada se conserva.
+- **Metabolismo, pedido después de probarla: programado el 28/12/2026.** Publicado con su aprobación. Falta que lo pruebe en el iPhone. La partida que tenga empezada se conserva.
 - **Sigue la PUERTA A.** No pasarla ni empezar la S2 hasta que juegue unos días y diga si quiere volver a jugar.
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.

@@ -229,7 +229,9 @@ Por tandas:
 - [ ] **S8:** cultivar y abonar.
 - [ ] El sonido de roce, con todos los demás sonidos.
 
-**Hay que decidir:** cuántas especies en la primera tanda. Recomendada: unas 20 bien hechas, para ver si recolectar divierte y cuánto le cuesta al iPhone, y después crecer. Y si el juego dice el nombre de la planta desde el principio o recién cuando se la conoce.
+**Decidido el 28/12/2026:** en la S3, primero unas 20 especies bien hechas, para ver si recolectar divierte y cuánto le cuestan al iPhone. Después se crece.
+
+**Hay que decidir:** si el juego dice el nombre de la planta desde el principio o recién cuando se la conoce.
 
 ## Etapa S4: la casa
 
