@@ -1,0 +1,19 @@
+{
+  "ancho": 80,
+  "alto": 80,
+  "borde": 52,
+  "claro": { "este": 47, "sur": 42, "radio": 18 },
+  "rio": { "ancho": 4.2, "variacion": 1.3, "profundidad": 1.3, "curva": 11, "corrimiento": -17 },
+  "relieve": { "suave": 1.5, "detalle": 0.35, "lomas": 9 },
+  "bosque": { "escala": 0.043, "umbral": 0.5, "densidad": 0.4, "sueltos": 0.012, "arbustos": 0.035 },
+  "piedras": { "grupos": 15, "porGrupo": [3, 7], "orilla": 44 },
+  "caidos": 7,
+  "tocones": 6,
+  "especies": [
+    { "clave": "roble", "variantes": 3, "peso": 4, "escala": [0.8, 1.2] },
+    { "clave": "fresno", "variantes": 2, "peso": 3, "escala": [0.75, 1.1] },
+    { "clave": "alamo", "variantes": 2, "peso": 2, "escala": [0.8, 1.15], "cercaDelRio": true },
+    { "clave": "pino", "variantes": 2, "peso": 3, "escala": [0.7, 1.15], "enLomas": true }
+  ],
+  "arbusto": { "clave": "arbusto", "variantes": 2, "escala": [0.6, 1.25] }
+}

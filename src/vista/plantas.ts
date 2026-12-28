@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import type { Mapa, Piedra, Planta } from '../sim/mapa';
+import type { Recursos } from './recursos';
+import { HOJAS, RUIDO, U } from './ambiente';
+
+const VIENTO = /* glsl */ `
+  float vv = uTiempo*1.25 + instanceMatrix[3].x*0.21 + instanceMatrix[3].z*0.17;
+  transformed.xz += vec2(sin(vv), cos(vv*0.83))*0.055*color.b*color.b;`;
+
+/** Lo que queda pegado a la cámara se deshace, para que al acercar no la tape un árbol. */
+const CLARO = /* glsl */ `
+      float cercania = vViewPosition.z/uZoom + (fract(52.98*fract(dot(floor(gl_FragCoord.xy), vec2(0.0671, 0.00584))))-0.5)*0.12;
+      float claro = smoothstep(0.40, 0.50, cercania);`;
+
+function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE.Material {
+  const base = { alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true };
+  const mat = soloSombra ? new THREE.MeshDepthMaterial({ ...base, depthPacking: THREE.RGBADepthPacking, map: r.tex.hojas }) : new THREE.MeshLambertMaterial({ ...base, map: r.tex.hojas, alphaToCoverage: true });
+  mat.vertexColors = true;
+  const otono = especie !== 'pino';
+  mat.customProgramCacheKey = () => `hojas${soloSombra}${otono}`;
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, HOJAS[especie]);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      uniform float uTiempo, uCaida; varying vec3 vPlanta;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vPlanta = vec3(color.r, color.g, fract(instanceMatrix[3].x*3.7 + instanceMatrix[3].z*5.3));
+      ${VIENTO}
+      ${otono ? 'if (color.g < uCaida*1.02) transformed = vec3(0.0, -50.0, 0.0);' : ''}`);
+    if (soloSombra) return;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vPlanta; uniform vec3 uHoja; uniform float uOtono, uNieve, uZoom;`)
+      .replace('#include <map_fragment>', `
+      vec4 t = texture2D(map, vMapUv);
+      vec2 tx = vMapUv*1024.0; float lod = max(0.0, 0.5*log2(max(dot(dFdx(tx),dFdx(tx)), dot(dFdy(tx),dFdy(tx)))));
+      t.a *= 1.0 + lod*0.28; // de lejos las hojas no se afinan
+      ${CLARO}
+      t.a *= claro;
+      float l = dot(t.rgb, vec3(0.3,0.55,0.15));
+      vec3 tinte = uHoja * (0.86 + 0.28*vPlanta.z);
+      vec3 co = mix(mix(t.rgb, vec3(l)*vec3(1.0,1.08,0.62), 0.5)*tinte*1.18, (l*2.3+0.04)*uHoja*mix(vec3(1.12,0.9,0.75), vec3(0.95,1.1,1.0), fract(vPlanta.z*7.0 + vPlanta.y*0.35)), uOtono);
+      diffuseColor = vec4(co * vPlanta.x, t.a);`)
+      .replace('#include <color_fragment>', '')
+      // La luz sigue el volumen de la copa y no cada tarjeta suelta.
+      .replace('#include <normal_fragment_begin>', `vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;
+      float arriba = inverseTransformDirection(normal, viewMatrix).y;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92)*(0.55+0.45*vPlanta.x), uNieve*smoothstep(0.42, 0.86, arriba*vPlanta.x + (l-0.10)*1.8 + (vPlanta.y-0.5)*0.35)*0.72);`)
+      // Un poco de luz atraviesa las hojas.
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+        reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * 0.09 * (1.0 + vPlanta.x);
+      #endif`);
+  };
+  return mat;
+}
+const TRONCOS: Record<string, string> = { roble: '#b8a88e', fresno: '#b5ab98', alamo: '#efebe0', pino: '#b08a68', arbusto: '#a08a70' };
+function materialTronco(especie: string, r: Recursos): THREE.Material {
+  const mat = new THREE.MeshStandardMaterial({ map: r.tex.corteza, normalMap: r.tex.corteza_n, roughness: 0.95, vertexColors: true });
+  const u = { uTronco: { value: new THREE.Color(TRONCOS[especie]) }, uClaro: { value: especie === 'alamo' ? 0.75 : 0.25 } };
+  mat.customProgramCacheKey = () => 'tronco';
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTiempo;').replace('#include <begin_vertex>', `#include <begin_vertex>\n${VIENTO}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTronco; uniform float uClaro, uNieve, uZoom;')
+      .replace('#include <map_fragment>', `${CLARO}
+      if (claro < 0.5) discard;
+      vec3 t = texture2D(map, vMapUv).rgb; float l = dot(t, vec3(0.3,0.55,0.15));
+      diffuseColor.rgb = mix(t*1.5, vec3(0.16 + l*1.6), uClaro)*uTronco;`)
+      .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.r;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92), uNieve*smoothstep(0.3, 0.7, inverseTransformDirection(normal, viewMatrix).y)*0.85);`);
+  };
+  return mat;
+}
+function materialPiedra(nombre: string, r: Recursos, musgo: number): THREE.Material {
+  const mat = new THREE.MeshStandardMaterial({ map: r.tex[nombre], normalMap: r.tex[`${nombre}_n`], roughness: 0.9 });
+  mat.customProgramCacheKey = () => 'piedra';
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, { uMusgo: { value: musgo } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLugar;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLugar = (instanceMatrix*vec4(position,1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLugar; uniform float uMusgo, uNieve; ${RUIDO}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      float ar = inverseTransformDirection(normal, viewMatrix).y, rr = ruido2(vLugar.xz*3.1 + vLugar.y*2.0);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), 0.25)*1.9 + 0.012;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13,0.16,0.045)*(0.6+rr), uMusgo*smoothstep(0.45, 0.8, ar*0.7 + (rr-0.5)*0.8)*step(0.2, vLugar.y));
+      diffuseColor.rgb *= mix(0.55, 1.0, smoothstep(-0.05, 0.22, vLugar.y)); // mojada al ras del agua
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92), uNieve*smoothstep(0.35, 0.65, ar + (rr-0.5)*0.3)*0.95);`);
+  };
+  return mat;
+}
+
+interface Grupo { lista: Planta[]; matriz: Float32Array; esfera: Float32Array; cerca: THREE.InstancedMesh[]; lejos: THREE.InstancedMesh[]; sombra: THREE.InstancedMesh[] }
+
+/** Árboles y arbustos: en cada movimiento se eligen los que se ven y con cuánto detalle. */
+export class Plantas {
+  readonly visibles = new THREE.Group(); readonly sombras = new THREE.Group();
+  private grupos: Grupo[] = [];
+  private frustum = new THREE.Frustum(); private pv = new THREE.Matrix4(); private esf = new THREE.Sphere();
+  constructor(m: Mapa, r: Recursos) {
+    const todas = new Map<string, Planta[]>();
+    for (const p of [...m.arboles, ...m.arbustos, ...m.fondo]) { const k = p.especie + p.variante; todas.set(k, [...(todas.get(k) ?? []), p]); }
+    const mats = new Map<string, [THREE.Material, THREE.Material, THREE.Material]>();
+    // Al hacer sombras, three.js toma de este material el dibujo y el recorte de las hojas.
+    const nada = new THREE.MeshBasicMaterial(), nadaHojas = new THREE.MeshBasicMaterial({ map: r.tex.hojas, alphaTest: 0.42, side: THREE.DoubleSide });
+    for (const [k, lista] of todas) {
+      const e = lista[0].especie, n = lista.length;
+      if (!mats.has(e)) mats.set(e, [materialTronco(e, r), materialHojas(e, r, false), materialHojas(e, r, true)]);
+      const [mt, mh, ms] = mats.get(e)!;
+      const matriz = new Float32Array(n * 16), esfera = new Float32Array(n * 4), o = new THREE.Object3D();
+      const alto = r.geo[`${k}_hojas`].boundingSphere!;
+      lista.forEach((p, i) => {
+        o.position.set(p.este, m.altura(p.este, p.sur) - 0.06, p.sur); o.rotation.y = p.giro; o.scale.setScalar(p.escala); o.updateMatrix(); o.matrix.toArray(matriz, i * 16);
+        esfera.set([p.este, o.position.y + alto.center.y * p.escala, p.sur, (alto.radius + 0.5) * p.escala], i * 4);
+      });
+      const hacer = (g: string, mat: THREE.Material, padre: THREE.Group, sombra: THREE.Material | null) => {
+        const x = new THREE.InstancedMesh(r.geo[g], mat, n); x.frustumCulled = false; x.receiveShadow = !sombra; x.castShadow = !!sombra; x.count = 0;
+        if (sombra && sombra !== nada) x.customDepthMaterial = sombra;
+        padre.add(x); return x;
+      };
+      const arb = e === 'arbusto';
+      this.grupos.push({ lista, matriz, esfera,
+        cerca: [hacer(`${k}_tronco`, mt, this.visibles, null), hacer(`${k}_hojas`, mh, this.visibles, null)],
+        lejos: [hacer(`${k}_tronco_lejos`, mt, this.visibles, null), hacer(`${k}_hojas_lejos`, mh, this.visibles, null)],
+        sombra: [...(arb ? [] : [hacer(`${k}_tronco_lejos`, nada, this.sombras, nada)]), hacer(`${k}_hojas_lejos`, nadaHojas, this.sombras, ms)] });
+    }
+    // Las hojas van después de los troncos para aprovechar lo ya tapado.
+    for (const g of this.grupos) for (const x of [g.cerca[1], g.lejos[1]]) x.renderOrder = 2;
+  }
+  private llenar(mallas: THREE.InstancedMesh[], n: number) {
+    for (const x of mallas) { x.count = n; x.visible = n > 0; x.instanceMatrix.clearUpdateRanges(); x.instanceMatrix.addUpdateRange(0, n * 16); x.instanceMatrix.needsUpdate = true; }
+  }
+  elegir(cam: THREE.PerspectiveCamera, detalleHasta: number) {
+    this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const c = cam.position;
+    for (const g of this.grupos) {
+      let a = 0, b = 0;
+      for (let i = 0; i < g.lista.length; i++) {
+        const e = g.esfera, k = i * 4; this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
+        if (!this.frustum.intersectsSphere(this.esf)) continue;
+        const cerca = this.esf.center.distanceTo(c) < detalleHasta;
+        for (const x of cerca ? g.cerca : g.lejos) (x.instanceMatrix.array as Float32Array).set(g.matriz.subarray(i * 16, i * 16 + 16), (cerca ? a : b) * 16);
+        if (cerca) a++; else b++;
+      }
+      this.llenar(g.cerca, a); this.llenar(g.lejos, b);
+    }
+  }
+  /** Los que pueden dar sombra en lo que se ve: un poco más que los visibles. */
+  elegirSombras(caja: THREE.Matrix4) {
+    this.frustum.setFromProjectionMatrix(caja);
+    for (const g of this.grupos) {
+      let n = 0;
+      for (let i = 0; i < g.lista.length; i++) {
+        const e = g.esfera, k = i * 4; this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
+        if (!this.frustum.intersectsSphere(this.esf)) continue;
+        for (const x of g.sombra) (x.instanceMatrix.array as Float32Array).set(g.matriz.subarray(i * 16, i * 16 + 16), n * 16);
+        n++;
+      }
+      this.llenar(g.sombra, n);
+    }
+  }
+}
+
+export function crearPiedras(m: Mapa, r: Recursos): THREE.Group {
+  const grupo = new THREE.Group();
+  const poner = (lista: Piedra[], modelo: string, mat: THREE.Material, hundir: number, achatar: number) => {
+    if (!lista.length) return;
+    const x = new THREE.InstancedMesh(r.geo[modelo], mat, lista.length), o = new THREE.Object3D();
+    const n = new THREE.Vector3(), arriba = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
+    lista.forEach((p, i) => {
+      const d = 0.5 * p.escala, h = (a: number, b: number) => m.altura(p.este + a, p.sur + b);
+      n.set(h(-d, 0) - h(d, 0), 2 * d, h(0, -d) - h(0, d)).normalize();
+      o.position.set(p.este, h(0, 0) - hundir * p.escala, p.sur);
+      o.quaternion.setFromUnitVectors(arriba, n).multiply(q.setFromAxisAngle(arriba, p.giro));
+      o.scale.set(p.escala, p.escala * achatar, p.escala); o.updateMatrix(); x.setMatrixAt(i, o.matrix);
+    });
+    x.castShadow = x.receiveShadow = true; x.frustumCulled = false; grupo.add(x);
+  };
+  const mat = materialPiedra('roca', r, 0.7);
+  for (let i = 0; i < 7; i++) poner(m.piedras.filter((p) => p.modelo === i), `roca${i}`, mat, 0.12, 1);
+  poner(m.caidos, 'caido0', materialPiedra('caido', r, 0.55), 0.04, 1.15);
+  poner(m.tocones, 'tocon0', materialPiedra('tocon', r, 0.3), 0.05, 1);
+  return grupo;
+}

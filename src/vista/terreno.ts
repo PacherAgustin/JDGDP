@@ -1,0 +1,156 @@
+import * as THREE from 'three';
+import type { Mapa } from '../sim/mapa';
+import { Azar } from '../sim/azar';
+import type { Recursos } from './recursos';
+import { RUIDO, U } from './ambiente';
+
+const PASO = 0.75;
+
+/** Datos del suelo en una grilla: altura, distancia a la orilla, bosque y sombra que dejan las copas. */
+export function crearCampo(m: Mapa) {
+  const nx = Math.round((m.ancho + 2 * m.borde) / PASO) + 1, ny = Math.round((m.alto + 2 * m.borde) / PASO) + 1;
+  const d = new Float32Array(nx * ny * 4);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const e = i * PASO - m.borde, s = j * PASO - m.borde, k = (j * nx + i) * 4;
+    d[k] = m.altura(e, s); d[k + 1] = m.orilla(e, s); d[k + 2] = m.bosque(e, s); d[k + 3] = 1;
+  }
+  const oscurecer = (e: number, s: number, radio: number, fuerza: number) => {
+    const ci = (e + m.borde) / PASO, cj = (s + m.borde) / PASO, r = radio / PASO;
+    for (let j = Math.max(0, Math.floor(cj - r)); j <= Math.min(ny - 1, cj + r); j++) for (let i = Math.max(0, Math.floor(ci - r)); i <= Math.min(nx - 1, ci + r); i++) {
+      const q = Math.hypot(i - ci, j - cj) / r; if (q < 1) d[(j * nx + i) * 4 + 3] *= 1 - fuerza * (1 - q * q);
+    }
+  };
+  for (const a of [...m.arboles, ...m.fondo]) if (a.especie !== 'arbusto') oscurecer(a.este, a.sur, 3.1 * a.escala, 0.42); else oscurecer(a.este, a.sur, 1.1, 0.4);
+  for (const a of m.arbustos) oscurecer(a.este, a.sur, 1.2 * a.escala + 0.3, 0.45);
+  for (const p of m.piedras) oscurecer(p.este, p.sur, 0.75 * p.escala + 0.5, 0.5);
+  const mitad = new Uint16Array(d.length);
+  for (let i = 0; i < d.length; i++) mitad[i] = THREE.DataUtils.toHalfFloat(d[i]);
+  const t = new THREE.DataTexture(mitad, nx, ny, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+  U.uCampo.value = t; U.uCampoCaja.value.set(-m.borde + -PASO / 2, -m.borde - PASO / 2, nx * PASO, ny * PASO);
+  return { d, nx, ny };
+}
+export type Campo = ReturnType<typeof crearCampo>;
+
+export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
+  const grupo = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, normalMap: r.tex.suelo_n, normalScale: new THREE.Vector2(0.9, 0.9) });
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U, { tPasto: { value: r.tex.pasto }, tBosque: { value: r.tex.bosque }, tGuijarros: { value: r.tex.guijarros }, tGuijarrosN: { value: r.tex.guijarros_n } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suelo; varying vec3 vSuelo; varying vec3 vMundo;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = suelo; vMundo = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vSuelo; varying vec3 vMundo;
+      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca;
+      float gGuijarro, gNieve; ${RUIDO}`)
+      .replace('#include <map_fragment>', `
+      vec2 p = vMundo.xz; float orilla = vSuelo.x, bosque = vSuelo.y;
+      float g = ruido2(p*0.09), n = ruido2(p*0.55+9.0), f = ruido2(p*2.3);
+      vec3 tp = mix(texture2D(tPasto, p*0.36).rgb, texture2D(tPasto, p.yx*0.11+0.37).rgb, 0.42);
+      float lp = dot(tp, vec3(0.3,0.55,0.15));
+      vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (g-0.5)*0.9 + (n-0.5)*0.55, 0.0, 1.0));
+      vec3 pasto = mix(tp*0.9, tono*(0.22+lp*2.9), 0.86) * (0.84+0.3*n);
+      vec3 tb = mix(texture2D(tBosque, p*0.24).rgb, texture2D(tBosque, p.yx*0.083+0.2).rgb, 0.4);
+      float lb = dot(tb, vec3(0.3,0.55,0.15));
+      vec3 piso = mix(mix(vec3(lb), tb, 0.55)*vec3(0.86,0.82,0.7), tb*vec3(1.25,0.85,0.5), uHojarasca*0.55);
+      piso = mix(piso, tono*(0.25+lb*2.6), 0.32*(1.0-uHojarasca*0.6));
+      float mb = smoothstep(0.25, 0.8, bosque*1.05 + (n-0.5)*0.75 + (f-0.5)*0.25);
+      vec3 col = mix(pasto, piso, mb*0.85);
+      // Claros de tierra gastada, para que la pradera no sea un tapiz parejo.
+      float tierra = smoothstep(0.60, 0.80, ruido2(p*0.17+50.0)*0.72 + n*0.26 + (f-0.5)*0.18) * (1.0-mb);
+      col = mix(col, piso*vec3(1.05,0.95,0.8), tierra*0.7);
+      vec3 tg = texture2D(tGuijarros, p*0.42).rgb;
+      vec3 barro = piso*vec3(0.95,0.84,0.7);
+      gGuijarro = smoothstep(2.1, 0.7, orilla + (n-0.5)*2.6 + (f-0.5)*0.8);
+      col = mix(col, barro, 0.75*smoothstep(3.6, 1.2, orilla + (n-0.5)*3.0));
+      col = mix(col, tg*0.92, gGuijarro);
+      col *= mix(1.0, 0.5, smoothstep(0.75, 0.05, orilla)); // piedra mojada
+      gNieve = uNieve * smoothstep(0.5, 1.5, orilla + (n-0.5)*0.8) * smoothstep(0.08, 0.42, 0.62 - mb*0.2 + (n-0.5)*0.75 + (f-0.5)*0.35);
+      col = mix(col, vec3(0.80,0.84,0.90)*(0.93+0.1*f), gNieve*0.95);
+      diffuseColor.rgb = col * mix(vec3(0.42,0.45,0.5), vec3(1.0), vSuelo.z);`)
+      .replace('#include <normal_fragment_maps>', `
+      vec3 na = texture2D(normalMap, vMundo.xz*0.33).xyz*2.0-1.0, nb = texture2D(tGuijarrosN, vMundo.xz*0.42).xyz*2.0-1.0;
+      vec3 nm = mix(na, nb*vec3(1.5,1.5,1.0), gGuijarro); nm.xy *= 1.0-gNieve*0.75;
+      normal = normalize((viewMatrix*vec4(normalize(inverseTransformDirection(normal, viewMatrix) + vec3(nm.x, 0.0, -nm.y)*0.85), 0.0)).xyz);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, smoothstep(0.7, 0.1, vSuelo.x));');
+  };
+
+  // Se parte en trozos para no dibujar lo que queda fuera de la pantalla.
+  const T = 32;
+  const h = (i: number, j: number) => c.d[(Math.min(c.ny - 1, Math.max(0, j)) * c.nx + Math.min(c.nx - 1, Math.max(0, i))) * 4];
+  for (let tj = 0; tj < c.ny - 1; tj += T) for (let ti = 0; ti < c.nx - 1; ti += T) {
+    const w = Math.min(T, c.nx - 1 - ti), a = Math.min(T, c.ny - 1 - tj);
+    const pos = [], nor = [], uv = [], suelo = [], idx = [];
+    for (let j = 0; j <= a; j++) for (let i = 0; i <= w; i++) {
+      const gi = ti + i, gj = tj + j, k = (gj * c.nx + gi) * 4;
+      pos.push(gi * PASO - m.borde, c.d[k], gj * PASO - m.borde);
+      const n = new THREE.Vector3(h(gi - 1, gj) - h(gi + 1, gj), 2 * PASO, h(gi, gj - 1) - h(gi, gj + 1)).normalize();
+      nor.push(n.x, n.y, n.z); uv.push(0, 0); suelo.push(c.d[k + 1], c.d[k + 2], c.d[k + 3]);
+      if (i < w && j < a) { const q = j * (w + 1) + i; idx.push(q, q + w + 1, q + 1, q + 1, q + w + 1, q + w + 2); }
+    }
+    const b = new THREE.BufferGeometry();
+    b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    b.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); b.setAttribute('suelo', new THREE.Float32BufferAttribute(suelo, 3)); b.setIndex(idx);
+    const malla = new THREE.Mesh(b, mat); malla.receiveShadow = true; grupo.add(malla);
+  }
+  return grupo;
+}
+
+/** Pasto: matas que acompañan a la cámara. La tarjeta gráfica las ubica y las apoya en el suelo. */
+export function crearPasto(): THREE.Group {
+  const grupo = new THREE.Group();
+  const capa = (lado: number, cuantas: number, hojas: number, detalle: boolean, alto: number, semilla: number) => {
+    const az = new Azar(semilla), pos: number[] = [], dato: number[] = [], idx: number[] = [];
+    for (let h = 0; h < hojas; h++) {
+      const a = (h / hojas) * 6.283 + az.entre(-0.5, 0.5), r = az.entre(0.02, detalle ? 0.17 : 0.3), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const inc = az.entre(0.1, 0.42), largo = az.entre(0.6, 1), g = az.entre(0, 6.283), an = detalle ? 0.021 : 0.05, cx = Math.cos(g) * an, cz = Math.sin(g) * an, n = pos.length / 3;
+      const punto = (t: number, l: number) => { pos.push(x + Math.cos(a) * inc * t * t * 0.55 + cx * l, t * largo, z + Math.sin(a) * inc * t * t * 0.55 + cz * l); dato.push(t); };
+      if (detalle) { punto(0, -1); punto(0, 1); punto(0.55, -0.75); punto(0.55, 0.75); punto(1, 0); idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2, n + 2, n + 3, n + 4); }
+      else { punto(0, -1); punto(0, 1); punto(1, 0); idx.push(n, n + 1, n + 2); }
+    }
+    const b = new THREE.InstancedBufferGeometry();
+    b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); b.setAttribute('punta', new THREE.Float32BufferAttribute(dato, 1)); b.setIndex(idx);
+    const inst = new Float32Array(cuantas * 4);
+    for (let i = 0; i < cuantas; i++) { inst[i * 4] = az.sig() * lado; inst[i * 4 + 1] = az.sig() * lado; inst[i * 4 + 2] = az.sig() * 6.283; inst[i * 4 + 3] = az.sig(); }
+    b.setAttribute('mata', new THREE.InstancedBufferAttribute(inst, 4)); b.instanceCount = cuantas;
+    const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+    mat.customProgramCacheKey = () => 'pasto' + detalle;
+    mat.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
+        uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO}`)
+        .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
+        .replace('#include <begin_vertex>', `
+        vec2 lugar = mata.xy + uLado*floor((uCentro - mata.xy)/uLado + 0.5);
+        vec4 campo = texture2D(uCampo, (lugar - uCampoCaja.xy)/uCampoCaja.zw);
+        float gr = ruido2(lugar*0.09), nn = ruido2(lugar*0.55+9.0), hierba = ruido2(lugar*0.23+31.0);
+        float hay = smoothstep(1.3, 3.2, campo.g + (nn-0.5)*2.0) * (1.0 - 0.85*smoothstep(0.25, 0.75, campo.b)) * (1.0 - 0.75*smoothstep(0.60, 0.80, ruido2(lugar*0.17+50.0)*0.72 + nn*0.26));
+        float medio = length(lugar - uCentro)/(uLado*0.5);
+        float tam = step(mata.w, hay*(0.45+hierba)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
+        ${detalle ? 'tam *= smoothstep(46.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
+        tam *= 1.0 - 0.45*uNieve;
+        float c = cos(mata.z), s = sin(mata.z);
+        vec3 transformed = vec3(position.x*c - position.z*s, position.y*uAlto*tam, position.x*s + position.z*c);
+        transformed.xz *= min(1.0, tam*1.6);
+        float v = sin(uTiempo*1.7 + lugar.x*0.45 + lugar.y*0.3) + 0.5*sin(uTiempo*3.1 + lugar.x*1.7);
+        transformed.xz += vec2(0.06, 0.035)*v*punta*punta*tam;
+        transformed += vec3(lugar.x, campo.r - 0.02, lugar.y);
+        vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (gr-0.5)*0.9 + (nn-0.5)*0.55 + (fract(mata.w*13.7)-0.5)*0.35, 0.0, 1.0));
+        vCol = tono * mix(0.34, 0.98, punta) * (0.84+0.3*nn);
+        float flor = step(0.972, fract(mata.w*91.7)) * step(0.45, hierba) * uFlores;
+        vCol = mix(vCol, fract(mata.w*37.0) < 0.5 ? vec3(0.9,0.86,0.72) : (fract(mata.w*37.0) < 0.8 ? vec3(0.85,0.62,0.08) : vec3(0.42,0.25,0.55)), flor*step(0.9, punta)*0.9);
+        vCol = mix(vCol, vec3(0.8,0.84,0.9), uNieve*smoothstep(0.35, 1.0, punta)*0.55);
+        vCol *= mix(0.5, 1.0, campo.a);`)
+        .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix*vec4(transformed, 1.0); gl_Position = projectionMatrix*mvPosition;')
+        .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('#include <map_fragment>', 'diffuseColor.rgb = vCol;')
+        .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+    };
+    const malla = new THREE.Mesh(b, mat); malla.frustumCulled = false; malla.receiveShadow = true; grupo.add(malla);
+    return malla;
+  };
+  const cerca = capa(48, 17000, 6, true, 0.42, 11); const lejos = capa(118, 26000, 6, false, 0.46, 12);
+  grupo.userData.zoom = (z: number) => { cerca.visible = z < 46; lejos.visible = true; };
+  return grupo;
+}

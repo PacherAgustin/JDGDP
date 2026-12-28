@@ -5,7 +5,7 @@
 - Etapa 0: terminada. La página se vio en el iPhone.
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
-- **Plan nuevo aprobado. Toca la etapa 2, en una sesión nueva.** Ver "Detalle de la etapa 2".
+- **Etapa 2: en curso.** La escena quieta está hecha y falta aprobarla en el iPhone. Ver "Avance de la etapa 2".
 - En el enlace sigue el prototipo por turnos hasta que lo reemplace la escena de la etapa 2.
 
 ## Lista de etapas
@@ -14,7 +14,7 @@
 |---|---|---|
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
-| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | **Es la que sigue** |
+| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | **En curso** |
 | 3 | Primer año jugable: comida, frío, refugio, almacén, día y noche, estaciones, colocación táctil de edificios y guardado. 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
 | 4 | Leñador, caminos, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
@@ -56,10 +56,19 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - Primero una escena chica y quieta para aprobar el estilo en el iPhone. Recién después, aldeanos y trabajo.
 - Los modelos y texturas de terceros tienen que ser de uso libre. Anotar de dónde sale cada uno.
 
-### Para preguntar al empezar
-- Cómo se les da órdenes a los aldeanos: tocarlos y tocar el destino, o asignarles un trabajo que sigan solos.
-- Cuándo se suma cada unidad: al juntarla o al dejarla en el acopio.
-- 3D con materiales realistas o imágenes ya hechas. Recomendado: 3D.
+### Decidido al empezar
+- Gráficos en 3D con materiales realistas.
+- Órdenes de las dos formas: un trabajo que siguen solos y, además, tocar un árbol o una piedra puntual para que empiecen por ahí.
+- Cada unidad se suma al dejarla en el acopio.
+
+### Avance de la etapa 2
+- [x] Mapa con semilla y celdas, sin gráficos (`src/sim/mapa.ts`), con pruebas automáticas.
+- [x] Escena quieta: río con reflejos, bosque, pasto, piedras, sombras y las cuatro estaciones. Código en `src/vista/`; origen y licencia de cada recurso en `herramientas/LEEME.md`.
+- [x] Cámara con uno y dos dedos, botones de prueba para girar y cambiar de estación, y aviso para girar el teléfono.
+- [x] Botón "Medir": 21 segundos con la cámara sola, de cerca, a media distancia y de lejos.
+- [ ] **La persona dueña aprueba el estilo y manda la medición del iPhone.** Si no llega a 30 cuadros por segundo, simplificar antes de seguir.
+- [ ] Aldeanos que caminan esquivando obstáculos, órdenes, recolección de a 1, acopio, habilidad, fogata, pausa y velocidades.
+- [ ] Borrar la simulación por turnos (`src/sim` viejo, sus pruebas y `npm run balance`) cuando la nueva la reemplace.
 
 ### Queda lista cuando
 - Se ve y se maneja bien en Safari del iPhone, en horizontal.

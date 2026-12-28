@@ -1,0 +1,77 @@
+import * as THREE from 'three';
+
+const CERCA = 15, LEJOS = 78;
+const suave = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** Cámara en diagonal desde arriba: un dedo mueve, dos dedos acercan. */
+export class Camara {
+  readonly cam = new THREE.PerspectiveCamera(30, 2, 1, 420);
+  readonly centro = new THREE.Vector3();
+  distancia = 50; giro = Math.PI / 4;
+  /** Cuando es falso, los dedos no hacen nada (se usa al medir). */
+  activa = true;
+  private giroPedido = Math.PI / 4;
+  private dedos = new Map<number, { x: number; y: number }>();
+  private impulso = new THREE.Vector2();
+  private rayo = new THREE.Raycaster(); private plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+  constructor(private lienzo: HTMLElement, private limite: { ancho: number; alto: number }, private altura: (e: number, s: number) => number) {
+    lienzo.addEventListener('pointerdown', (e) => { lienzo.setPointerCapture(e.pointerId); this.dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.impulso.set(0, 0); });
+    lienzo.addEventListener('pointermove', (e) => this.mover(e));
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) lienzo.addEventListener(t, (e) => this.dedos.delete(e.pointerId));
+    lienzo.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
+    // Safari agranda la página entera con dos dedos si no se lo impide.
+    for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+  }
+  girar() { this.giroPedido += Math.PI / 2; }
+  tamano(w: number, h: number) { this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+
+  private suelo(x: number, y: number, d: THREE.Vector3): boolean {
+    const r = this.lienzo.getBoundingClientRect();
+    this.rayo.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), this.cam);
+    this.plano.constant = -this.centro.y;
+    return !!this.rayo.ray.intersectPlane(this.plano, d);
+  }
+  private arrastrar(ax: number, ay: number, bx: number, by: number) {
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    if (!this.suelo(ax, ay, a) || !this.suelo(bx, by, b)) return;
+    a.sub(b); this.centro.x += a.x; this.centro.z += a.z;
+    this.impulso.lerp(new THREE.Vector2(a.x, a.z), 0.4);
+    this.colocar();
+  }
+  private zoom(f: number, x: number, y: number) {
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    const antes = this.suelo(x, y, a);
+    this.distancia = Math.min(LEJOS, Math.max(CERCA, this.distancia * f)); this.colocar();
+    if (antes && this.suelo(x, y, b)) { this.centro.x += a.x - b.x; this.centro.z += a.z - b.z; this.colocar(); }
+  }
+  private mover(e: PointerEvent) {
+    const d = this.dedos.get(e.pointerId); if (!d || !this.activa) return;
+    const otros = [...this.dedos].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
+    if (!otros.length) this.arrastrar(d.x, d.y, e.clientX, e.clientY);
+    else {
+      const o = otros[0], antes = Math.hypot(d.x - o.x, d.y - o.y), ahora = Math.hypot(e.clientX - o.x, e.clientY - o.y);
+      const mx = (o.x + d.x) / 2, my = (o.y + d.y) / 2, nx = (o.x + e.clientX) / 2, ny = (o.y + e.clientY) / 2;
+      this.arrastrar(mx, my, nx, ny); this.impulso.set(0, 0);
+      if (ahora > 10 && antes > 10) this.zoom(antes / ahora, nx, ny);
+    }
+    d.x = e.clientX; d.y = e.clientY;
+  }
+  colocar() {
+    const c = this.centro, m = 4;
+    c.x = Math.min(this.limite.ancho - m, Math.max(m, c.x)); c.z = Math.min(this.limite.alto - m, Math.max(m, c.z));
+    const t = (this.distancia - CERCA) / (LEJOS - CERCA), alto = suave(0.6, 0.86, Math.sqrt(t));
+    const h = Math.cos(alto) * this.distancia;
+    this.cam.position.set(c.x + Math.sin(this.giro) * h, c.y + Math.sin(alto) * this.distancia, c.z + Math.cos(this.giro) * h);
+    this.cam.lookAt(c.x, c.y + 0.6, c.z); this.cam.updateMatrixWorld();
+  }
+  actualizar(dt: number) {
+    this.giro += (this.giroPedido - this.giro) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(this.giroPedido - this.giro) < 1e-4) this.giro = this.giroPedido;
+    if (!this.dedos.size && this.impulso.lengthSq() > 1e-6) {
+      this.centro.x += this.impulso.x; this.centro.z += this.impulso.y; this.impulso.multiplyScalar(Math.exp(-dt * 5.5));
+    } else if (this.dedos.size) this.impulso.multiplyScalar(Math.exp(-dt * 9));
+    this.centro.y += (Math.max(0, this.altura(this.centro.x, this.centro.z)) - this.centro.y) * (1 - Math.exp(-dt * 4));
+    this.colocar();
+  }
+}

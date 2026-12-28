@@ -1,0 +1,18 @@
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { position: fixed; inset: 0; overflow: hidden; background: #20261d; color: #f2ecdd; font: 15px/1.35 -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+#escena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.barra { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+button, #cuadros { font: inherit; color: inherit; background: rgba(28, 30, 22, .72); border: 1px solid rgba(242, 236, 221, .22); border-radius: 10px; }
+button { min-height: 44px; padding: 0 15px; touch-action: manipulation; }
+button:active { background: rgba(90, 84, 58, .85); }
+#cuadros { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 10px; padding: 5px 10px; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
+#resultado { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(24, 26, 19, .94); border-radius: 14px; padding: 16px 22px; min-width: 330px; }
+#resultado[hidden] { display: none; }
+#resultado h2 { font-size: 18px; margin-bottom: 6px; } #resultado p { margin-top: 8px; font-size: 14px; }
+#resultado table { width: 100%; border-collapse: collapse; } #resultado th { font-weight: 500; opacity: .75; font-size: 13px; }
+#resultado th, #resultado td { text-align: right; padding: 4px 0 4px 14px; } #resultado th:first-child, #resultado td:first-child { text-align: left; padding-left: 0; }
+#carga, #vertical { position: absolute; inset: 0; background: #20261d; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; }
+#carga { transition: opacity .7s; } .lista #carga { opacity: 0; pointer-events: none; }
+#carga div { width: 220px; height: 5px; border-radius: 3px; background: rgba(242, 236, 221, .16); overflow: hidden; } #avance { display: block; height: 100%; width: 0; background: #b9a567; transition: width .2s; }
+#vertical { display: none; font-size: 19px; } #vertical svg { width: 76px; }
+@media (orientation: portrait) { #vertical { display: flex; } }

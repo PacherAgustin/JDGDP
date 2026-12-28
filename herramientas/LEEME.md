@@ -1,0 +1,29 @@
+# Preparación de modelos y texturas
+
+Los archivos de `src/recursos/` ya están listos. Esto se usa solo para rehacerlos.
+
+En una carpeta de trabajo aparte (`BASE`):
+1. `npm i three@0.188.0 @dgreenheck/ez-tree@1.1.0 @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer`
+2. Bajar de Poly Haven, en 1K:
+   - modelos glTF a `BASE/src/<nombre>/`: `rock_moss_set_02`, `dead_tree_trunk`, `tree_stump_01`
+   - color y relieve (`nor_gl`) en JPG a `BASE/src/tex/<nombre>.jpg` y `<nombre>_n.jpg`: `leafy_grass`, `forrest_ground_01`, `forest_leaves_02`, `ganges_river_pebbles`, `bark_brown_02`
+3. `node herramientas/preparar-modelos.mjs BASE src/recursos/modelos.glb`
+4. `python3 herramientas/preparar-texturas.py BASE src/recursos` (necesita Pillow y NumPy)
+
+## De dónde sale cada cosa
+
+| Archivo | Origen | Licencia |
+|---|---|---|
+| Árboles y arbustos (`modelos.glb`) | Generados con [ez-tree](https://github.com/dgreenheck/ez-tree), de Daniel Greenheck | MIT |
+| `hojas.webp` | Imágenes de hojas incluidas en ez-tree, recoloreadas | MIT |
+| Piedras: `roca*`, modelos `roca0` a `roca6` | Poly Haven, [rock_moss_set_02](https://polyhaven.com/a/rock_moss_set_02) | CC0 |
+| Tronco caído: `caido*` | Poly Haven, [dead_tree_trunk](https://polyhaven.com/a/dead_tree_trunk) | CC0 |
+| Tocón: `tocon*` | Poly Haven, [tree_stump_01](https://polyhaven.com/a/tree_stump_01) | CC0 |
+| `pasto.webp` | Poly Haven, [leafy_grass](https://polyhaven.com/a/leafy_grass) | CC0 |
+| `bosque.webp` | Poly Haven, [forest_leaves_02](https://polyhaven.com/a/forest_leaves_02) | CC0 |
+| `suelo_n.webp` | Poly Haven, [forrest_ground_01](https://polyhaven.com/a/forrest_ground_01) | CC0 |
+| `guijarros*.webp` | Poly Haven, [ganges_river_pebbles](https://polyhaven.com/a/ganges_river_pebbles) | CC0 |
+| `corteza*.webp` | Poly Haven, [bark_brown_02](https://polyhaven.com/a/bark_brown_02) | CC0 |
+| `ondas_n.webp` | Hecha por `preparar-texturas.py` | Propia |
+
+CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, Copyright (c) 2024 Daniel Greenheck, MIT License*, cuyo texto completo está en `herramientas/LICENCIA-ez-tree.txt`.

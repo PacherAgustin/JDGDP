@@ -105,12 +105,14 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Al inicio se recolecta a mano, sin edificios. Los puestos aparecen al construirlos.
 - [C] MVP: leñador, caza, huerta, ahumadero y taller (ropa, herramientas y cuero).
 - [C] Al tocar un edificio se abre su menú: aldeanos libres primero, después ocupados con su puesto actual, la habilidad de cada uno para esa tarea y botones + y -. También se puede elegir a mano.
+- [C] A cada aldeano se le da un trabajo que sigue solo. También se puede tocar un árbol o una piedra puntual para que empiece por ahí.
 - [C] La asignación se mantiene hasta que el jugador la cambie. El juego nunca reasigna solo.
 - [C] Huerta: 2 cultivos en el MVP. Uno rinde mucho y muere con la helada; el otro resiste el frío y rinde poco. Si no hay nada que hacer, sus trabajadores figuran como disponibles, pero conservan su puesto.
 
 ## 8. Transporte y abastecimiento
 
 - [C] Los materiales se juntan de a 1, a la vista. Cuanta más habilidad, menos tarda cada unidad.
+- [C] Cada unidad se suma al total cuando se deja en el acopio, no al juntarla.
 - [C] Cada trabajador lleva lo que produce. Al llenar el almacenamiento interno (por ejemplo, 20 maderas), lo lleva al almacén y mientras tanto no produce.
 - [C] También entrega al final de la jornada, y hay un botón "Llevar ahora".
 - [C] Los trabajadores buscan en el almacén los materiales que necesitan. Cada aldeano busca ahí su comida y su leña.
@@ -127,11 +129,11 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Se juega con el iPhone en horizontal. Safari no deja girar la pantalla desde la página: si está en vertical, se muestra un aviso para girarlo.
 - [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
-- [H] Falta decidir cómo lograrlo y hasta dónde llega el iPhone. Se decide al empezar la etapa 2 con una escena de prueba en el teléfono. Hasta entonces, el punto siguiente queda en revisión.
-- [C, en revisión] 3D low-poly (modelos con pocas caras), estilo **sobrio y realista**: colores apagados, sombras marcadas, ropa gastada visible.
+- [C] Se hace en 3D con materiales realistas, no con imágenes ya hechas ni low-poly. Colores sobrios y sombras marcadas.
+- [H] El estilo concreto de la escena de prueba falta aprobarlo en el iPhone.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
-- [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, colores en lugar de texturas pesadas, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
+- [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, texturas chicas, menos detalle en lo que está lejos, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
 
 ## 11. Reglas técnicas
 
@@ -166,6 +168,9 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Etapa 1: el azar siempre se avisa un turno antes | Partidas distintas sin perder por mala suerte | [C] |
 | Se descartan los turnos | La persona dueña probó el prototipo de la etapa 1 y no le resultó divertido. Lo que busca es ver vivir la aldea en tiempo real | [C] |
 | El juego es horizontal | Pedido directo | [C] |
+| 3D realista en lugar de imágenes ya hechas | Con imágenes habría que rehacer todo por cada giro y estación, y se ven borrosas al acercar | [C] |
+| Órdenes de dos formas: trabajo fijo y tocar un objeto puntual | Elección directa, sabiendo que complica más que una sola | [C] |
+| Las unidades se suman al llegar al acopio | Hace que importen la distancia, los caminos y la carretilla | [C] |
 | Animales que atacan: solo idea | Mantener el foco del MVP | [C] |
 
 ## 14. Tensiones abiertas
