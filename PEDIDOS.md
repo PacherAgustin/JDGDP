@@ -60,6 +60,16 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 
 > En la velocidad x1 lo siento lento y uso todo el rato la velocidad máxima. Pero tampoco quiero que todo sea tan rápido, la idea es que sea un poco lento, no quiero cambiar las horas del juego
 
+## Pedido J: cambio de rumbo, un survival con un solo personaje
+
+Hecho después de probar el invierno. **Está por encima de los demás pedidos**, y varios pierden sentido o cambian. No programar nada hasta que responda las preguntas y apruebe el plan nuevo.
+
+> No me está gustando el juego, me gustaría que sea tipo un survival muy completo pero con los mismos gráficos. Jugable con un solo personaje y no con dos o tres ni que lleguen más aldeanos ni tener hijos.
+
+**Hay que decidir:** cómo se maneja al personaje, qué peligros hay, qué pasa al morir y cómo pasa el tiempo.
+
+**Qué pasaría con lo demás:** el pedido I encaja (empezar sin nada, herramientas y puestos que se mejoran, usados por el personaje). El F y los movimientos del A también. Perderían sentido los caminos obligatorios (D), los viajeros, los hijos, las edades y asignar trabajos.
+
 ## Pedido I: empezar sin nada y puestos de trabajo
 
 Hecho al probar el invierno, en la 3b. Los arreglos de la fogata, del aldeano que iba y venía y de los círculos de los peces eran del mismo mensaje y ya están.

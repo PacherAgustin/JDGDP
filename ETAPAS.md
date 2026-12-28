@@ -8,7 +8,8 @@
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 - **Etapa 3a: terminada**, cerrada por pedido de la persona dueña del proyecto. En el iPhone 14 Plus, los gráficos medios dan 54 cuadros por segundo. Quedaron cosas sin confirmar a mano: están en "Sin confirmar al cerrar la 3a".
-- **Etapa 3b: en curso.** Está hecha la primera mitad, el invierno, y falta que se pruebe en el iPhone. La segunda (cuerpo nuevo, movimientos y gestos sociales) empieza recién cuando la persona dueña apruebe el invierno. Ver "Detalle de la etapa 3b".
+- **CAMBIO DE RUMBO PEDIDO:** la persona dueña no está conforme con el juego y quiere un survival con un solo personaje (pedido J en `PEDIDOS.md`). La lista de etapas y la segunda mitad de la 3b quedan frenadas hasta que apruebe un plan nuevo. Los arreglos de la fogata, el vaivén y los peces están hechos, sin publicar.
+- **Etapa 3b: frenada.** Está hecha la primera mitad, el invierno, y falta que se pruebe en el iPhone. La segunda (cuerpo nuevo, movimientos y gestos sociales) empieza recién cuando la persona dueña apruebe el invierno. Ver "Detalle de la etapa 3b".
 
 ## Lista de etapas
 
