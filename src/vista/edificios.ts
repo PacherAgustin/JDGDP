@@ -51,8 +51,10 @@ export class Edificios {
   }
   private fogata(e: Edificio) {
     const t = tipoEdificio(e.clave), cx = e.este + 0.5, cz = e.sur + 0.5, y0 = this.mapa.altura(cx, cz), E = (x = 0, y = 0, z = 0) => new THREE.Euler(x, y, z);
-    const piedras = Math.round((10 * (e.puesto.piedra ?? 0)) / t.costo.piedra), palos = e.puesto.madera ?? 0;
-    for (let i = 0; i < piedras; i++) { const g = (i / 10) * 6.283, r = 0.66 + (1 - e.avance) * 0.25 * ((i * 7) % 3); this.poner(CANTO, cx + Math.cos(g) * r, cz + Math.sin(g) * r, 0.08, E(i, i * 2), 1.15); }
+    // Se ve una piedra por cada una que se llevó. El tamaño sale de cuántas pide la obra, para que entre todas cierren el aro,
+    // y el aro empieza girado para que ninguna quede justo detrás del fuego.
+    const total = t.costo.piedra, piedras = e.puesto.piedra ?? 0, palos = e.puesto.madera ?? 0, aro = 0.58, tam = (aro * 6.283) / total / 0.39;
+    for (let i = 0; i < piedras; i++) { const g = ((i + 0.5) / total) * 6.283 + 3.927, r = aro + (1 - e.avance) * 0.25 * ((i * 7) % 3); this.poner(CANTO, cx + Math.cos(g) * r, cz + Math.sin(g) * r, 0.08, E(i, i * 2), tam); }
     for (let i = 0; i < palos; i++) {
       const g = (i / t.costo.madera) * 6.283, parado = e.avance * t.costo.madera > i + 0.5;
       if (parado) this.poner(PALO, cx + Math.cos(g) * 0.2, cz + Math.sin(g) * 0.2, 0.34, E(0, -g, -1.02), 0.85, y0); else this.poner(PALO, cx - 0.1, cz + 0.95 + i * 0.13, 0.07, E(0, 0.1 * i), 0.9);
@@ -66,7 +68,7 @@ export class Edificios {
     const rojo = color('#e8561c', 0), naranja = color('#ff9a26', 24000), claro = color('#ffe27a', 40000);
     const forma = [[0.6, 0], [1, 0.15], [0.84, 0.38], [0.4, 0.7], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y));
     const llama = (r: number, h: number, mat: THREE.Material, y: number, giro = -1) => { const m = new THREE.Mesh(new THREE.LatheGeometry(forma, 7).scale(r, h, r), mat); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.27, y, giro < 0 ? 0 : Math.sin(giro) * 0.27); m.renderOrder = 1; this.fuego.add(m); this.llamas.push(m); };
-    llama(0.4, 1.05, rojo, 0.1); llama(0.27, 0.72, naranja, 0.12); llama(0.15, 0.42, claro, 0.14);
+    llama(0.36, 1, rojo, 0.1); llama(0.25, 0.7, naranja, 0.12); llama(0.14, 0.42, claro, 0.14);
     for (let i = 0; i < 3; i++) llama(0.14, 0.55, i % 2 ? naranja : rojo, 0.12, i * 2.1);
     this.resplandor.position.y = 0.12; this.resplandor.renderOrder = 3; this.humo.position.y = 1; this.humo.frustumCulled = false;
     this.fuego.add(this.resplandor, this.humo); this.fuego.visible = false;

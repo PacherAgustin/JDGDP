@@ -5,7 +5,8 @@
 - Etapa 0: terminada. La página se vio en el iPhone.
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
-- **Etapa 2: en curso.** Está todo programado: escena, aldeanos, órdenes, fogata y velocidades. Falta confirmar en el iPhone que la vista de lejos llega a 30 y que el manejo es cómodo. Ver "Avance de la etapa 2".
+- **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
+- **Sigue la etapa 3.** Empezar por "Para empezar la etapa 3".
 
 ## Lista de etapas
 
@@ -13,7 +14,7 @@
 |---|---|---|
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
-| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | **En curso** |
+| 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | Terminada |
 | 3 | Primer año jugable: comida, frío, refugio, almacén, día y noche, estaciones, colocación táctil de edificios y guardado. 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
 | 4 | Leñador, caminos, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
@@ -77,16 +78,32 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - [x] Aldeanos probados en el iPhone, con registro. Medición: promedio 55 cerca, 57 media y 42 lejos; peores momentos 39, 41 y 27. Al repetir la partida con el registro dio exactamente lo mismo, sin errores.
 - [x] Segundo alivianado de la vista lejana. Lo que frena de lejos es la cantidad de piezas, no los píxeles pintados. Ahora los árboles lejanos usan la mitad de hojas, elegidas entre las que más se ven, y el reflejo del río se renueva solo cuando la vista se sale de su margen. En el recorrido de "Medir", el promedio por cuadro bajó de 945 a 553 mil triángulos, menos que a media distancia.
 - [x] Lo que se dibuja por primera vez se prepara durante la carga: antes trababa hasta 0,35 segundos al acercar la cámara o encender la fogata.
-- [x] La tierra pisada de los edificios se pinta en el mismo suelo, con textura y borde irregular. Antes quedaban triángulos de otro color, y en otoño parecían fuego. Admite hasta 6 edificios (`PISOS` en `src/vista/ambiente.ts`): en la etapa 3 hay que pasarla a una textura.
+- [x] La tierra pisada de los edificios se pinta en el mismo suelo, con textura y borde irregular. Antes quedaban triángulos de otro color, y en otoño parecían fuego.
 - [x] La fogata muestra sus llamas claras: antes las tapaba la de afuera y se veía un triángulo liso.
-- [ ] **La persona dueña repite la medición y pega el registro.** Los peores momentos tienen que llegar a 30. Si de lejos no alcanza, lo siguiente es reemplazar los árboles lejanos por imágenes hechas al cargar: sin perspectiva, se verían casi iguales.
-- [ ] La persona dueña dice si es fácil tocar a la gente, los árboles y las piedras, si los botones tienen buen tamaño y si el ritmo a x1 le gusta.
-- [ ] Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`). Se hace en la etapa 3, cuando sus reglas de comida, frío y clima pasen a la nueva.
+- [x] Última medición en el iPhone: promedio 58 cerca, 56 media y 49 lejos; peores momentos 41, 39 y 32. Cumple. El peor tirón bajó de 350 a 47 milisegundos. Si más adelante la vista de lejos baja de 30, lo siguiente es reemplazar los árboles lejanos por imágenes hechas al cargar: sin perspectiva, se verían casi iguales.
+- [x] La persona dueña lo notó bien. De 11 toques en el mapa, 2 no dieron con nada. Falta su opinión sobre el ritmo a x1.
+- [x] La fogata muestra las piedras que se llevaron: 6, las que pide. Antes dibujaba siempre 10. Se prefirió a subir el pedido, que retrasaba unos 40 segundos el comienzo.
+- [x] Herramientas para comprobar el juego sin el iPhone: repetir una partida desde el registro, probar los toques y contar el trabajo de dibujo. Están en `herramientas/LEEME.md`.
 
 ### Queda lista cuando
 - Se ve y se maneja bien en Safari del iPhone, en horizontal.
 - Se midieron los cuadros por segundo en el iPhone. Objetivo: 30 o más, estables.
 - La persona dueña aprueba el estilo.
+
+## Para empezar la etapa 3
+
+Es la más grande hasta ahora. Conviene proponer partirla en dos sesiones.
+
+Preguntar:
+- Los criterios finales de la puerta 1, y si un año de 11 horas a x1 es demasiado para probarlo varias veces.
+- Qué pasa con salud cero: muerte inmediata, como en la etapa 1, o la tabla de gravedad de `DISENO.md`.
+- Si se hacen ahí los movimientos más naturales de los aldeanos (`IDEAS.md`).
+- Si x1 se siente lento.
+
+Tener en cuenta:
+- La tierra pisada admite hasta 6 edificios (`PISOS` en `src/vista/ambiente.ts`): hay que pasarla a una textura.
+- El registro guarda las últimas 80 órdenes. Con partidas largas no alcanza para repetirlas desde el comienzo.
+- Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`) cuando sus reglas de comida, frío y clima pasen a la nueva.
 
 ## Puerta 1
 
@@ -127,3 +144,4 @@ Son jugadores automáticos, no personas: sirven para comparar estrategias, no pa
 - **Etapa 0:** tres rondas de preguntas, documentos y página de prueba.
 - **Etapa 1:** cuatro decisiones, prototipo con botones, 26 pruebas automáticas y balance por estrategia.
 - **Cambio de plan:** se descartaron los turnos, el juego pasa a ser horizontal y la escena viva se adelanta a la etapa 2.
+- **Etapa 2:** escena 3D con píxeles finos, dos aldeanos que juntan, llevan y construyen, y registro para copiar. En cuatro mediciones en el iPhone, los peores momentos de lejos pasaron de 20 a 32 cuadros por segundo.

@@ -33,3 +33,11 @@ En una carpeta de trabajo aparte (`BASE`):
 | `ondas_n.webp` | Hecha por `preparar-texturas.py` | Propia |
 
 CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, Copyright (c) 2024 Daniel Greenheck, MIT License*, cuyo texto completo está en `herramientas/LICENCIA-ez-tree.txt`.
+
+## Comprobar el juego sin el iPhone
+
+- `npx tsx herramientas/repetir-registro.ts registro.txt`: repite la partida de un registro pegado y dice si termina igual, quién esperó y si alguien quedó en un lugar bloqueado.
+
+Las otras dos usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
+- `node herramientas/probar-toques.cjs`: elige gente, da órdenes, cambia la velocidad, arrastra y copia el registro.
+- `node herramientas/medir-recorrido.cjs`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.

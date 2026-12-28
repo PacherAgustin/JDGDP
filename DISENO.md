@@ -113,6 +113,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Los materiales se juntan de a 1, a la vista. Cuanta más habilidad, menos tarda cada unidad.
 - [C] Cada unidad se suma al total cuando se deja en el acopio, no al juntarla.
+- [H] Lo que se puede contar a simple vista coincide con la cantidad real: la fogata muestra las 6 piedras que pide.
 - [C] Cada trabajador lleva lo que produce. Al llenar el almacenamiento interno (por ejemplo, 20 maderas), lo lleva al almacén y mientras tanto no produce.
 - [C] También entrega al final de la jornada, y hay un botón "Llevar ahora".
 - [C] Los trabajadores buscan en el almacén los materiales que necesitan. Cada aldeano busca ahí su comida y su leña.

@@ -4,6 +4,12 @@ declare const __VERSION__: string;
 const LUGAR = 'aldea-registro', TOPE = 60;
 export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: boolean; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
+/** Cómo está la aldea, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
+export function partida(a: Aldea): string[] {
+  return [`partida: semilla ${a.semilla}, tick ${a.tick}, acopio ${JSON.stringify(a.acopio)}, edificios ${a.edificios.map((e) => `${e.clave}@${e.este},${e.sur} ${e.terminado ? 'listo' : `${Math.round(e.avance * 100)}%`}`).join('; ')}`,
+    ...a.gente.map((g) => `  ${g.id} ${g.nombre} (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}${g.lleva ? `, lleva ${g.lleva.cantidad} ${g.lleva.material}` : ''}, ${Object.entries(g.habilidades).map(([k, n]) => `${k} ${n.toFixed(1)}`).join(' ')}`)];
+}
+
 /**
  * Anota lo que pasa para poder revisarlo después: errores, tirones, medición y órdenes.
  * Con la semilla y las órdenes se repite la partida exacta. No guarda datos personales ni manda nada solo.
@@ -13,7 +19,7 @@ export class Registro {
   private minutos: string[] = []; private min = { n: 0, ms: 0, peor: 0, lentos: 0 }; private causas: Record<string, number> = {};
   private aparato: () => string[] = () => []; private antes: Cuadro[] = []; private toques: Record<string, number> = {};
   /** Cuadros y tiempo según la distancia de la cámara, quieta o moviéndose. */
-  private zonas = ['cerca', 'media', 'lejos'].map((nombre) => ({ nombre, quieta: { n: 0, ms: 0 }, moviendo: { n: 0, ms: 0 } })); private medicion = 'Medición: sin hacer'; private anterior = ''; private quietos = new Map<number, { x: number; y: number; desde: number }>();
+  private zonas = ['cerca', 'media', 'lejos'].map((nombre) => ({ nombre, quieta: { n: 0, ms: 0 }, moviendo: { n: 0, ms: 0 } })); private mediciones: string[] = []; private anterior = ''; private quietos = new Map<number, { x: number; y: number; desde: number }>();
   private listo = false; private avisados = new Set<string>();
   constructor(private aldea: () => Aldea | null) {
     addEventListener('error', (e) => this.error(`${e.message} @${(e.filename ?? '').split('/').pop()}:${e.lineno}:${e.colno}`));
@@ -58,7 +64,7 @@ export class Registro {
     }
   }
   private cerrarMinuto() { const m = this.min; if (m.n > 30) this.minutos.push(`${Math.round((1000 * m.n) / m.ms)}(peor ${Math.round(m.peor)}ms, lentos ${m.lentos})`); if (this.minutos.length > 20) this.minutos.shift(); this.min = { n: 0, ms: 0, peor: 0, lentos: 0 }; }
-  medido(texto: string) { this.medicion = texto; this.evento('medición terminada'); this.guardar(true); }
+  medido(texto: string) { this.mediciones = [...this.mediciones, texto].slice(-4); this.evento('medición terminada'); this.guardar(true); }
   /** Busca cosas raras en la partida, aunque no se noten en la pantalla. */
   revisar() {
     const a = this.aldea(); if (!a) return;
@@ -75,15 +81,13 @@ export class Registro {
   texto(): string {
     const a = this.aldea(), peores = [...this.tirones].sort((x, y) => y.peso - x.peso).slice(0, 12), m = this.min;
     return [
-      `REGISTRO ALDEA v${__VERSION__} · ${this.hora()} de juego abierto`, ...this.aparato(), this.medicion,
+      `REGISTRO ALDEA v${__VERSION__} · ${this.hora()} de juego abierto`, ...this.aparato(), ...(this.mediciones.length ? this.mediciones : ['Medición: sin hacer']),
       `cuadros/s por minuto: ${[...this.minutos, m.n > 30 ? `${Math.round((1000 * m.n) / m.ms)}(peor ${Math.round(m.peor)}ms, lentos ${m.lentos})` : ''].filter(Boolean).join(' · ') || '-'}`,
       `cuadros/s según distancia (cámara quieta / moviendo): ${this.zonas.map((z) => `${z.nombre} ${[z.quieta, z.moviendo].map((x) => (x.n > 30 ? Math.round((1000 * x.n) / x.ms) : '-')).join('/')}`).join(' · ')}`,
       `toques en el mapa: ${Object.entries(this.toques).map(([k, n]) => `${k} ${n}`).join(' · ') || '-'}`,
       `tirones por causa: ${Object.entries(this.causas).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || 'ninguno'}`,
       ...(peores.length ? ['peores tirones:', ...peores.map((t) => `  ${t.texto}`)] : []),
-      ...(a ? [`partida: semilla ${a.semilla}, tick ${a.tick}, acopio ${JSON.stringify(a.acopio)}, edificios ${a.edificios.map((e) => `${e.clave}@${e.este},${e.sur} ${e.terminado ? 'listo' : `${Math.round(e.avance * 100)}%`}`).join('; ')}`,
-        ...a.gente.map((g) => `  ${g.id} ${g.nombre} (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}${g.lleva ? `, lleva ${g.lleva.cantidad} ${g.lleva.material}` : ''}, ${Object.entries(g.habilidades).map(([k, n]) => `${k} ${n.toFixed(1)}`).join(' ')}`),
-        `órdenes (tick>aldeano:orden): ${a.registro.slice(-80).map((r) => `${r.tick}>${this.orden(r.orden)}`).join(' ') || '-'}`] : []),
+      ...(a ? [...partida(a), `órdenes (tick>aldeano:orden): ${a.registro.slice(-80).map((r) => `${r.tick}>${this.orden(r.orden)}`).join(' ') || '-'}`] : []),
       'eventos:', ...this.eventos.map((e) => `  ${e}`),
       ...(this.anterior ? ['LA VEZ ANTERIOR SE CERRÓ DE GOLPE. Su registro:', this.anterior.slice(0, 2500)] : []),
     ].join('\n');
