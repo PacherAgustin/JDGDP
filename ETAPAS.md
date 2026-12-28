@@ -2,16 +2,15 @@
 
 ## Estado actual
 
-- **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
-- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. La probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto, después que los árboles se abran para ver al personaje y que los pies no patinen: están hechos (ver `PEDIDOS.md`) y publicados, también con su aprobación.
-- Tercera tanda, del mismo día: pasto parejo, arbustos y piedras chicas que se atraviesan, y agua en la que se camina y se nada. Publicada con su aprobación. La probó y pidió arreglar los arbustos, que se deformaban al cruzarlos. Arreglado y publicado con su aprobación. Lo probó: **"está todo bien"**, salvo que los troncos caídos no se podían pasar por arriba. Arreglado en la rama de trabajo; **falta su aprobación para publicarlo**, y con eso se cierra la etapa.
+- **Etapa S1a terminada el 28/12/2026.** La persona dueña la probó varias veces en su iPhone, en Ultra, y dijo "está todo bien". Lo último que encontró, que los troncos caídos no se podían pasar por arriba, está corregido y publicado con su aprobación; no lo volvió a probar todavía.
+- **Sigue la S1b.** Empezarla recién cuando lo pida, en una sesión nueva.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
 
 | Etapa | Contenido | Estado |
 |---|---|---|
-| S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | Hecha, falta probarla en el iPhone |
+| S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua del río, hambre, sed y frío, hacha simple, fogata y refugio. Modo normal y modo muerte permanente | Pendiente |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
 | S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Pendiente |
@@ -64,7 +63,8 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Misma zona en cualquier orden, bordes que coinciden, posiciones negativas y lejanas (60 km), y misma partida con las mismas órdenes.
 - Al ir lejos y volver, el lugar se ve igual. Al cerrar y abrir, se sigue en el mismo lugar.
 - Caminata de 8,9 km en el navegador: 1563 zonas nuevas, ninguna llegó tarde y la memoria no creció.
-- Ocho partidas automáticas de 15 minutos: entre 5,7 y 6 km cada una, y nunca más de 5 segundos trabado contra algo, caminando a ciegas.
+- Ocho partidas automáticas de 15 minutos: entre 5,8 y 6 km cada una, caminando a ciegas: el peor momento trabado fue de 12 segundos en una, y de 2 o menos en las otras siete.
+- Los troncos caídos se cruzan en cualquier ángulo y a cualquier velocidad: 244 cruces automáticos, en `pruebas/pasos.test.ts`.
 - El río se cruza nadando y por los vados sin nadar, y los arbustos se atraviesan: lo cuida `pruebas/juego.test.ts`. El mundo no cambió de lugar y las partidas guardadas se abren.
 - El pasto nuevo y el agua que se mueve cuestan acá lo mismo que la versión anterior, dentro de lo que varía la medición.
 - El pie apoyado no se corre: menos de 1 milímetro caminando o corriendo, y menos de 5 al pivotar en un giro en seco. Lo cuida `pruebas/pasos.test.ts`.
@@ -75,7 +75,6 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Cuántos cuadros por segundo da el iPhone y si se sienten tirones. A media distancia se dibuja más que en el prototipo: hay que mirar "medio".
 - En su último registro de Ultra dio 47 a 49 cuadros por segundo jugando y 32 a 37 al medir. Con la mitad de los puntos no mejoró: ahí el freno no es la nitidez; puede ser la cantidad de triángulos o el teléfono caliente.
 - En su registro anterior de Ultra (40 a 42 cuadros por segundo) los tirones más largos, de 60 a 97 ms, fueron casi todos al mandar a dibujar y mientras medía. Sospecha sin confirmar: la subida de datos a la placa cuando llega una zona.
-- Si los joysticks quedan cómodos en la mano y si da gusto moverse.
 
 ### Para tener en cuenta en la S1b
 - Yendo siempre para el mismo lado, corriendo, se puede pasar más de 8 minutos sin ver el río. Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
