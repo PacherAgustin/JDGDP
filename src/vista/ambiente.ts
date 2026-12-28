@@ -3,7 +3,7 @@ import datos from '../datos/estaciones-vista.json';
 
 /** Valores que comparten todos los materiales. Cambian de a poco al pasar de una estación a otra. */
 export const U = {
-  uTiempo: { value: 0 }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
+  uTiempo: { value: 0 }, uOjo: { value: new THREE.Vector3(0, 1, 0) }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
   uPasto: { value: new THREE.Color() }, uPastoSeco: { value: new THREE.Color() },
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },
   uCielo: { value: new THREE.Color() }, uBruma: { value: new THREE.Color() }, uSol: { value: new THREE.Color() },
@@ -18,17 +18,17 @@ export const ESTACIONES = datos.map((e) => e.nombre);
 export class Ambiente {
   readonly sol = new THREE.DirectionalLight();
   readonly cielo = new THREE.HemisphereLight();
-  readonly bruma = new THREE.Fog(0xffffff, 60, 200);
   actual = 0;
-  private falta = 0;
+  private falta = 0; private reloj = 0;
   constructor(escena: THREE.Scene) {
-    escena.fog = this.bruma; escena.background = this.bruma.color;
+    escena.background = U.uBruma.value;
     escena.add(this.sol, this.sol.target, this.cielo);
     this.mezclar(1);
   }
   cambiar(i: number) { this.actual = i % datos.length; this.falta = 2.5; }
   actualizar(dt: number): boolean {
-    U.uTiempo.value += dt;
+    // El viento y el agua avanzan de a saltos, como en una animación dibujada.
+    this.reloj += dt; U.uTiempo.value = Math.floor(this.reloj * 9) / 9;
     if (this.falta <= 0) return false;
     this.falta -= dt;
     this.mezclar(this.falta <= 0 ? 1 : 1 - Math.exp(-dt * 2.6));
@@ -43,7 +43,6 @@ export class Ambiente {
     color(U.uCielo.value, e.cielo); color(U.uBruma.value, e.bruma); color(U.uSol.value, e.sol);
     color(this.sol.color, e.sol); this.sol.intensity += (e.fuerzaSol - this.sol.intensity) * k;
     color(this.cielo.color, e.cielo); color(this.cielo.groundColor, e.suelo); this.cielo.intensity += (e.fuerzaCielo - this.cielo.intensity) * k;
-    color(this.bruma.color, e.bruma);
     for (const [n, h] of Object.entries(HOJAS)) { color(h.uHoja.value, e.hojas[n as Especie]); num(h.uOtono, e.otono[n as Especie]); }
   }
 }

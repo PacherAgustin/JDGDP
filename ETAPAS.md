@@ -5,7 +5,7 @@
 - Etapa 0: terminada. La página se vio en el iPhone.
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
-- **Etapa 2: en curso.** La escena quieta está hecha y falta aprobarla en el iPhone. Ver "Avance de la etapa 2".
+- **Etapa 2: en curso.** La escena quieta está hecha y se está eligiendo el estilo. Ver "Avance de la etapa 2".
 - En el enlace sigue el prototipo por turnos hasta que lo reemplace la escena de la etapa 2.
 
 ## Lista de etapas
@@ -57,7 +57,7 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - Los modelos y texturas de terceros tienen que ser de uso libre. Anotar de dónde sale cada uno.
 
 ### Decidido al empezar
-- Gráficos en 3D con materiales realistas.
+- Gráficos en 3D, no imágenes ya hechas. Empezó con materiales realistas; el estilo se está cambiando.
 - Órdenes de las dos formas: un trabajo que siguen solos y, además, tocar un árbol o una piedra puntual para que empiecen por ahí.
 - Cada unidad se suma al dejarla en el acopio.
 
@@ -66,7 +66,11 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - [x] Escena quieta: río con reflejos, bosque, pasto, piedras, sombras y las cuatro estaciones. Código en `src/vista/`; origen y licencia de cada recurso en `herramientas/LEEME.md`.
 - [x] Cámara con uno y dos dedos, botones de prueba para girar y cambiar de estación, y aviso para girar el teléfono.
 - [x] Botón "Medir": 21 segundos con la cámara sola, de cerca, a media distancia y de lejos.
-- [ ] **La persona dueña aprueba el estilo y manda la medición del iPhone.** Si no llega a 30 cuadros por segundo, simplificar antes de seguir.
+- [x] Primera medición en el iPhone, versión realista: promedio 43 cerca, 49 media y 40 lejos; peores momentos 26, 23 y 20. No cumple "estables": al rehacer las sombras, un solo cuadro llega a 5,8 millones de triángulos.
+- [ ] **Elegir el estilo.** La persona dueña descartó el realista: teme que en el celular se vea de bajo presupuesto, y propuso pixel art con muchos píxeles. Hay cuatro muestras del mismo paisaje: A píxel fino, B píxel grande con contorno, C píxel oscuro y D ilustrado. Se ven agregando `?estilo=A` al enlace, pero todavía no están publicadas.
+- [ ] Alivianar: sombras con menos detalle, y no dibujar el pasto que queda fuera de la pantalla, con un margen para que no aparezcan zonas vacías (los árboles ya funcionan así).
+- [ ] Botón para copiar el resultado de "Medir" como texto.
+- [ ] Repetir la medición con el estilo elegido.
 - [ ] Aldeanos que caminan esquivando obstáculos, órdenes, recolección de a 1, acopio, habilidad, fogata, pausa y velocidades.
 - [ ] Borrar la simulación por turnos (`src/sim` viejo, sus pruebas y `npm run balance`) cuando la nueva la reemplace.
 

@@ -7,14 +7,9 @@ const VIENTO = /* glsl */ `
   float vv = uTiempo*1.25 + instanceMatrix[3].x*0.21 + instanceMatrix[3].z*0.17;
   transformed.xz += vec2(sin(vv), cos(vv*0.83))*0.055*color.b*color.b;`;
 
-/** Lo que queda pegado a la cámara se deshace, para que al acercar no la tape un árbol. */
-const CLARO = /* glsl */ `
-      float cercania = vViewPosition.z/uZoom + (fract(52.98*fract(dot(floor(gl_FragCoord.xy), vec2(0.0671, 0.00584))))-0.5)*0.12;
-      float claro = smoothstep(0.40, 0.50, cercania);`;
-
 function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE.Material {
   const base = { alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true };
-  const mat = soloSombra ? new THREE.MeshDepthMaterial({ ...base, depthPacking: THREE.RGBADepthPacking, map: r.tex.hojas }) : new THREE.MeshLambertMaterial({ ...base, map: r.tex.hojas, alphaToCoverage: true });
+  const mat = soloSombra ? new THREE.MeshDepthMaterial({ ...base, depthPacking: THREE.RGBADepthPacking, map: r.tex.hojas }) : new THREE.MeshLambertMaterial({ ...base, map: r.tex.hojas });
   mat.vertexColors = true;
   const otono = especie !== 'pino';
   mat.customProgramCacheKey = () => `hojas${soloSombra}${otono}`;
@@ -33,11 +28,11 @@ function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE
       vec4 t = texture2D(map, vMapUv);
       vec2 tx = vMapUv*1024.0; float lod = max(0.0, 0.5*log2(max(dot(dFdx(tx),dFdx(tx)), dot(dFdy(tx),dFdy(tx)))));
       t.a *= 1.0 + lod*0.28; // de lejos las hojas no se afinan
-      ${CLARO}
-      t.a *= claro;
       float l = dot(t.rgb, vec3(0.3,0.55,0.15));
-      vec3 tinte = uHoja * (0.86 + 0.28*vPlanta.z);
-      vec3 co = mix(mix(t.rgb, vec3(l)*vec3(1.0,1.08,0.62), 0.5)*tinte*1.18, (l*2.3+0.04)*uHoja*mix(vec3(1.12,0.9,0.75), vec3(0.95,1.1,1.0), fract(vPlanta.z*7.0 + vPlanta.y*0.35)), uOtono);
+      // Cada ramita tiene un solo tono: de lejos la copa se lee como manchones y no como ruido.
+      float tono = 0.62 + 0.30*floor(fract(vPlanta.y*17.0)*3.0) + (l-0.18)*0.7;
+      vec3 verde = uHoja*vec3(0.42,0.50,0.27), seco = uHoja*mix(vec3(0.66,0.5,0.4), vec3(0.52,0.6,0.55), fract(vPlanta.z*7.0 + vPlanta.y*0.35));
+      vec3 co = mix(verde, seco, uOtono)*tono*(0.88+0.24*vPlanta.z);
       diffuseColor = vec4(co * vPlanta.x, t.a);`)
       .replace('#include <color_fragment>', '')
       // La luz sigue el volumen de la copa y no cada tarjeta suelta.
@@ -61,9 +56,7 @@ function materialTronco(especie: string, r: Recursos): THREE.Material {
     Object.assign(s.uniforms, U, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTiempo;').replace('#include <begin_vertex>', `#include <begin_vertex>\n${VIENTO}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTronco; uniform float uClaro, uNieve, uZoom;')
-      .replace('#include <map_fragment>', `${CLARO}
-      if (claro < 0.5) discard;
-      vec3 t = texture2D(map, vMapUv).rgb; float l = dot(t, vec3(0.3,0.55,0.15));
+      .replace('#include <map_fragment>', `vec3 t = texture2D(map, vMapUv).rgb; float l = dot(t, vec3(0.3,0.55,0.15));
       diffuseColor.rgb = mix(t*1.5, vec3(0.16 + l*1.6), uClaro)*uTronco;`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb *= vColor.r;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -128,15 +121,13 @@ export class Plantas {
   private llenar(mallas: THREE.InstancedMesh[], n: number) {
     for (const x of mallas) { x.count = n; x.visible = n > 0; x.instanceMatrix.clearUpdateRanges(); x.instanceMatrix.addUpdateRange(0, n * 16); x.instanceMatrix.needsUpdate = true; }
   }
-  elegir(cam: THREE.PerspectiveCamera, detalleHasta: number) {
+  elegir(cam: THREE.OrthographicCamera, cerca: boolean) {
     this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    const c = cam.position;
     for (const g of this.grupos) {
       let a = 0, b = 0;
       for (let i = 0; i < g.lista.length; i++) {
         const e = g.esfera, k = i * 4; this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
         if (!this.frustum.intersectsSphere(this.esf)) continue;
-        const cerca = this.esf.center.distanceTo(c) < detalleHasta;
         for (const x of cerca ? g.cerca : g.lejos) (x.instanceMatrix.array as Float32Array).set(g.matriz.subarray(i * 16, i * 16 + 16), (cerca ? a : b) * 16);
         if (cerca) a++; else b++;
       }

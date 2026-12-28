@@ -8,8 +8,8 @@ export const NIVEL = 0;
 /** El río: transparente en la orilla, oscuro en lo hondo, con reflejo de los árboles y el cielo. */
 export class Agua {
   readonly malla: THREE.Mesh;
-  private destino = new THREE.WebGLRenderTarget(768, 384, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  private espejo = new THREE.PerspectiveCamera();
+  private destino = new THREE.WebGLRenderTarget(512, 236, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  private espejo = new THREE.OrthographicCamera();
   private matriz = { value: new THREE.Matrix4() };
   constructor(m: Mapa, c: Campo, r: Recursos) {
     const pos: number[] = [], prof: number[] = [], idx: number[] = [], indice = new Map<number, number>(), P = 0.75;
@@ -27,24 +27,24 @@ export class Agua {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('prof', new THREE.Float32BufferAttribute(prof, 1)); g.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false,
-      uniforms: { ...U, tOndas: { value: r.tex.ondas_n }, tReflejo: { value: this.destino.texture }, uEspejo: this.matriz, uFog: { value: new THREE.Vector2(60, 200) } },
+      uniforms: { ...U, tOndas: { value: r.tex.ondas_n }, tReflejo: { value: this.destino.texture }, uEspejo: this.matriz },
       vertexShader: /* glsl */ `attribute float prof; varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ; uniform mat4 uEspejo;
         void main(){ vProf = prof; vP = position; vR = uEspejo*vec4(position,1.0); vec4 mv = modelViewMatrix*vec4(position,1.0); vZ = -mv.z; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: /* glsl */ `varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ;
-        uniform sampler2D tOndas, tReflejo; uniform float uTiempo, uNieve; uniform vec3 uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; uniform vec2 uFog; ${RUIDO}
+        uniform sampler2D tOndas, tReflejo; uniform float uTiempo, uNieve; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO}
         void main(){
           vec2 p = vP.xz; float t = uTiempo;
           vec3 a = texture2D(tOndas, p*vec2(0.16,0.10) + vec2(0.0,-t*0.045)).xyz*2.0-1.0;
           vec3 b = texture2D(tOndas, p*vec2(0.37,0.27) + vec2(t*0.012,-t*0.085)).xyz*2.0-1.0;
           float hondo = smoothstep(0.0, 1.15, vProf);
           vec3 n = normalize(vec3(a.x*0.6+b.x*0.5, 5.2, a.y*0.6+b.y*0.5));
-          vec3 ojo = normalize(cameraPosition - vP);
+          vec3 ojo = uOjo;
           float fr = 0.035 + 0.965*pow(1.0 - max(dot(ojo, n), 0.0), 5.0); fr = clamp(fr*2.4 + 0.34*smoothstep(0.02, 0.5, vProf), 0.0, 0.85);
           vec2 uvR = vR.xy/vR.w + n.xz*vec2(0.10, 0.16);
           vec4 re = texture2D(tReflejo, uvR, 1.6);
-          vec3 cielo = mix(uBruma, uCielo*0.75, 0.6)*(0.42 + 0.085*a.x + 0.06*b.y);
+          vec3 cielo = mix(uBruma, uCielo*0.75, 0.6)*(0.42 + 0.085*a.x + 0.06*b.y)*vec3(0.42,0.80,1.0);
           vec3 reflejo = cielo*(1.0-re.a) + re.rgb*0.9; // el reflejo guarda cobertura, no un borde duro
-          vec3 cuerpo = mix(uAguaBaja, uAgua, hondo) * (0.55 + 0.09*(a.x+b.y) + 0.45*ruido2(p*vec2(0.22,0.09)));
+          vec3 cuerpo = mix(uAguaBaja, uAgua, hondo) * vec3(0.75,1.15,1.35)*(0.6 + 0.09*(a.x+b.y) + 0.45*ruido2(p*vec2(0.22,0.09)));
           vec3 col = mix(cuerpo, reflejo, fr);
           float brillo = pow(max(dot(reflect(-uDirSol, normalize(n*vec3(1.25,1.0,1.25))), ojo), 0.0), 420.0);
           col += uSol*brillo*0.55*(1.0-re.a);
@@ -55,28 +55,19 @@ export class Agua {
           col = mix(col, vec3(0.42,0.52,0.60)*(0.8+0.4*ruido2(p*3.0)), hielo*0.8);
           float alfa = mix(smoothstep(-0.02, 0.10, vProf)*mix(0.42, 0.94, hondo), 0.85, hielo) + fr*0.25;
           gl_FragColor = vec4(col, clamp(alfa*smoothstep(-0.03,0.05,vProf), 0.0, 1.0));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(uBruma, 1.0)).rgb, smoothstep(uFog.x, uFog.y, vZ));
         }`,
     });
     this.malla = new THREE.Mesh(g, mat); this.malla.renderOrder = 1;
   }
   /** Dibuja el paisaje dado vuelta para el reflejo. */
-  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.PerspectiveCamera, bruma: THREE.Fog) {
+  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera) {
     const e = this.espejo; e.copy(cam);
     const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
     const ojo = cam.position.clone(); const mira = ojo.clone().add(dir); ojo.y = 2 * NIVEL - ojo.y; mira.y = 2 * NIVEL - mira.y;
     e.position.copy(ojo); e.up.set(0, 1, 0); e.lookAt(mira); e.updateMatrixWorld(); e.projectionMatrix.copy(cam.projectionMatrix);
-    // Al mirar desde abajo se recorta lo que está bajo el agua (plano cercano inclinado).
-    const plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -NIVEL - 0.05).applyMatrix4(e.matrixWorldInverse);
-    const c = new THREE.Vector4(plano.normal.x, plano.normal.y, plano.normal.z, plano.constant), p = e.projectionMatrix.elements, q = new THREE.Vector4();
-    q.x = (Math.sign(c.x) + p[8]) / p[0]; q.y = (Math.sign(c.y) + p[9]) / p[5]; q.z = -1; q.w = (1 + p[10]) / p[14];
-    c.multiplyScalar(2 / c.dot(q)); p[2] = c.x; p[6] = c.y; p[10] = c.z + 1; p[14] = c.w;
     this.matriz.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(e.matrixWorldInverse);
-    ((this.malla.material as THREE.ShaderMaterial).uniforms.uFog.value as THREE.Vector2).set(bruma.near, bruma.far);
-    const fondo = escena.background, tono = gl.toneMapping; escena.background = null; gl.toneMapping = THREE.NoToneMapping;
+    const fondo = escena.background; escena.background = null;
     gl.setClearColor(0x000000, 0); gl.setRenderTarget(this.destino); gl.clear(); gl.render(escena, e); gl.setRenderTarget(null);
-    escena.background = fondo; gl.toneMapping = tono;
+    escena.background = fondo;
   }
 }

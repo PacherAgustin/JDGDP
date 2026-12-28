@@ -48,8 +48,8 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
       float g = ruido2(p*0.09), n = ruido2(p*0.55+9.0), f = ruido2(p*2.3);
       vec3 tp = mix(texture2D(tPasto, p*0.36).rgb, texture2D(tPasto, p.yx*0.11+0.37).rgb, 0.42);
       float lp = dot(tp, vec3(0.3,0.55,0.15));
-      vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (g-0.5)*0.9 + (n-0.5)*0.55, 0.0, 1.0));
-      vec3 pasto = mix(tp*0.9, tono*(0.22+lp*2.9), 0.86) * (0.84+0.3*n);
+      vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (g-0.5)*0.8 + (n-0.5)*0.35, 0.0, 1.0));
+      vec3 pasto = mix(tp*0.9, tono*(0.62+lp*0.75), 0.95) * (0.86+0.12*step(0.42,n)+0.12*step(0.62,n+(f-0.5)*0.25));
       vec3 tb = mix(texture2D(tBosque, p*0.24).rgb, texture2D(tBosque, p.yx*0.083+0.2).rgb, 0.4);
       float lb = dot(tb, vec3(0.3,0.55,0.15));
       vec3 piso = mix(mix(vec3(lb), tb, 0.55)*vec3(0.86,0.82,0.7), tb*vec3(1.25,0.85,0.5), uHojarasca*0.55);
@@ -58,7 +58,7 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
       vec3 col = mix(pasto, piso, mb*0.85);
       // Claros de tierra gastada, para que la pradera no sea un tapiz parejo.
       float tierra = smoothstep(0.60, 0.80, ruido2(p*0.17+50.0)*0.72 + n*0.26 + (f-0.5)*0.18) * (1.0-mb);
-      col = mix(col, piso*vec3(1.05,0.95,0.8), tierra*0.7);
+      col = mix(col, piso*vec3(1.05,0.95,0.8), tierra*0.5);
       vec3 tg = texture2D(tGuijarros, p*0.42).rgb;
       vec3 barro = piso*vec3(0.95,0.84,0.7);
       gGuijarro = smoothstep(2.1, 0.7, orilla + (n-0.5)*2.6 + (f-0.5)*0.8);

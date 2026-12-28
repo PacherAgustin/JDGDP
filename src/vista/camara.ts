@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 
-const CERCA = 15, LEJOS = 78;
-const suave = (a: number, b: number, k: number) => a + (b - a) * k;
+const CERCA = 18, LEJOS = 74, INCLINACION = 0.72;
 
 /** Cámara en diagonal desde arriba: un dedo mueve, dos dedos acercan. */
 export class Camara {
-  readonly cam = new THREE.PerspectiveCamera(30, 2, 1, 420);
+  readonly cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 260);
+  /** Resto que queda al ajustar la cámara a la grilla, en píxeles: así el paisaje se desliza sin temblar. */
+  readonly corre = new THREE.Vector2();
+  private filas = 321; private aspecto = 2;
   readonly centro = new THREE.Vector3();
   distancia = 50; giro = Math.PI / 4;
   /** Cuando es falso, los dedos no hacen nada (se usa al medir). */
@@ -24,7 +26,7 @@ export class Camara {
     for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   }
   girar() { this.giroPedido += Math.PI / 2; }
-  tamano(w: number, h: number) { this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  tamano(w: number, h: number) { this.aspecto = w / h; this.filas = h; }
 
   private suelo(x: number, y: number, d: THREE.Vector3): boolean {
     const r = this.lienzo.getBoundingClientRect();
@@ -60,10 +62,14 @@ export class Camara {
   colocar() {
     const c = this.centro, m = 4;
     c.x = Math.min(this.limite.ancho - m, Math.max(m, c.x)); c.z = Math.min(this.limite.alto - m, Math.max(m, c.z));
-    const t = (this.distancia - CERCA) / (LEJOS - CERCA), alto = suave(0.6, 0.86, Math.sqrt(t));
-    const h = Math.cos(alto) * this.distancia;
-    this.cam.position.set(c.x + Math.sin(this.giro) * h, c.y + Math.sin(alto) * this.distancia, c.z + Math.cos(this.giro) * h);
-    this.cam.lookAt(c.x, c.y + 0.6, c.z); this.cam.updateMatrixWorld();
+    const alto = this.distancia * 0.536, px = alto / this.filas, k = this.cam;
+    k.top = alto / 2; k.bottom = -k.top; k.right = k.top * this.aspecto; k.left = -k.right; k.updateProjectionMatrix();
+    const h = Math.cos(INCLINACION) * 130, atras = new THREE.Vector3(Math.sin(this.giro) * h, Math.sin(INCLINACION) * 130, Math.cos(this.giro) * h);
+    k.position.copy(c).add(atras); k.lookAt(c.x, c.y, c.z); k.updateMatrixWorld();
+    const der = new THREE.Vector3().setFromMatrixColumn(k.matrixWorld, 0), arr = new THREE.Vector3().setFromMatrixColumn(k.matrixWorld, 1);
+    const a = k.position.dot(der) / px, b = k.position.dot(arr) / px;
+    this.corre.set(a - Math.round(a), b - Math.round(b));
+    k.position.addScaledVector(der, -this.corre.x * px).addScaledVector(arr, -this.corre.y * px); k.updateMatrixWorld();
   }
   actualizar(dt: number) {
     this.giro += (this.giroPedido - this.giro) * (1 - Math.exp(-dt * 7));

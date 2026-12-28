@@ -129,8 +129,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Se juega con el iPhone en horizontal. Safari no deja girar la pantalla desde la página: si está en vertical, se muestra un aviso para girarlo.
 - [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
-- [C] Se hace en 3D con materiales realistas, no con imágenes ya hechas ni low-poly. Colores sobrios y sombras marcadas.
-- [H] El estilo concreto de la escena de prueba falta aprobarlo en el iPhone.
+- [C] Se hace en 3D, no con imágenes ya hechas. El aspecto realista se descartó al verlo en el iPhone.
+- [H] Estilo nuevo a elegir entre muestras. Pedido: pixel art con muchos píxeles.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
 - [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, texturas chicas, menos detalle en lo que está lejos, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
