@@ -1,12 +1,12 @@
-import type { Foto, Juego, Orden } from '../sim/juego';
+import type { Foto, Juego, Mover, Orden } from '../sim/juego';
 
 declare const __VERSION__: string;
 const LUGAR = 'survival-registro', TOPE = 60;
-export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: boolean; /** Milisegundos que llevó preparar zonas. */ zona: number; ticks: number; movio: boolean; zoom: number; triangulos: number }
+export interface Cuadro { ms: number; cpu: number; /** De eso, lo que llevó mandar a dibujar. */ dibujo: number; sombras: boolean; reflejo: boolean; /** Milisegundos que llevó preparar zonas. */ zona: number; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
 /** Una orden en pocas letras, y de vuelta. */
-export const escribirOrden = (o: Orden): string => `${o.rumbo ?? 'x'}.${o.paso}`;
-export function leerOrden(t: string): Orden { const [r, p] = t.split('.'); return { tipo: 'mover', rumbo: r === 'x' ? null : Number(r), paso: Number(p) as Orden['paso'] }; }
+export const escribirOrden = (o: Orden): string => o.tipo === 'mirar' ? `m${o.rumbo ?? 'x'}` : `${o.rumbo ?? 'x'}.${o.paso}`;
+export function leerOrden(t: string): Orden { const [r, p] = t.replace('m', '').split('.'), rumbo = r === 'x' ? null : Number(r); return t[0] === 'm' ? { tipo: 'mirar', rumbo } : { tipo: 'mover', rumbo, paso: Number(p) as Mover['paso'] }; }
 /** Cómo está la partida, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
 export const partida = (f: Foto): string => { const p = f.persona; return `partida: semilla ${f.semilla}, generador ${f.generador}, tick ${f.tick}, ${p.sexo} en (${p.este.toFixed(3)}, ${p.sur.toFixed(3)}), caminó ${p.andado.toFixed(1)} m, empezó en (${f.inicio.este}, ${f.inicio.sur})`; };
 
@@ -58,7 +58,7 @@ export class Registro {
       const pesado = (x: Cuadro) => [x.sombras && 'sombras', x.reflejo && 'reflejo', x.zona > 4 && 'zona', x.cpu > 12 && 'procesador'].filter(Boolean).join(' '), atras = previos.map(pesado).find(Boolean);
       const causa = pesado(c) || (atras ? `después de ${atras}` : c.movio ? 'cámara' : 'sin causa clara');
       this.causas[causa] = (this.causas[causa] ?? 0) + 1;
-      this.tirones.push({ peso: c.ms, texto: `${this.hora()} ${Math.round(c.ms)}ms cpu${c.cpu.toFixed(0)} tri${Math.round(c.triangulos / 1000)}k zoom${Math.round(c.zoom)} ticks${c.ticks} zona${c.zona.toFixed(0)} [${causa}]` });
+      this.tirones.push({ peso: c.ms, texto: `${this.hora()} ${Math.round(c.ms)}ms cpu${c.cpu.toFixed(0)}(dibujo ${c.dibujo.toFixed(0)}) tri${Math.round(c.triangulos / 1000)}k zoom${Math.round(c.zoom)} ticks${c.ticks} zona${c.zona.toFixed(0)} [${causa}]` });
       if (this.tirones.length > 40) this.tirones.sort((a, b) => b.peso - a.peso).length = 20;
     }
   }
@@ -79,7 +79,7 @@ export class Registro {
       `zonas: ${this.zonasTexto()}`,
       `tirones por causa: ${Object.entries(this.causas).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || 'ninguno'}`,
       ...(peores.length ? ['peores tirones:', ...peores.map((t) => `  ${t.texto}`)] : []),
-      ...(j ? [partida(j.foto()), 'para repetir (foto, y tick>rumbo.paso):', ...j.tramos.flatMap((t) => [JSON.stringify(t.foto), t.ordenes.map((o) => `${o.tick}>${escribirOrden(o.orden)}`).join(' ')])] : []),
+      ...(j ? [partida(j.foto()), 'para repetir (foto, y tick>rumbo.paso, o tick>m y hacia dónde mira):', ...j.tramos.flatMap((t) => [JSON.stringify(t.foto), t.ordenes.map((o) => `${o.tick}>${escribirOrden(o.orden)}`).join(' ')])] : []),
       'eventos:', ...this.eventos.map((e) => `  ${e}`),
       ...(this.anterior ? ['LA VEZ ANTERIOR SE CERRÓ DE GOLPE. Su registro:', this.anterior.slice(0, 2500)] : []),
     ].join('\n');

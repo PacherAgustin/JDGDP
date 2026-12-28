@@ -53,6 +53,20 @@ Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone:
 
 - [x] Se fue la barra de abajo de fogata y refugio. El inventario que la reemplaza va en la S1b.
 
+Después de probarla por primera vez en el iPhone (28/12/2026):
+
+> El personaje es muy tosco, se mueve muy lento y tarda en girarse, el joystick derecho tiene que ser no solamente para que se mueva así la cámara sino para que el personaje mire hacia esa dirección también.
+> El movimiento de la cámara como está ahora está bien, pero que no sea tan bestia lo lejos que llega la cámara, el personaje siempre tiene que ser visible en cámara.
+
+> También quiero que si con el joystick derecho estoy mirando hacia un lado, no solamente mueva la cabeza o el torso, sino que mueva todo su cuerpo y camine hacia la dirección que hago que se mueva, por ejemplo si miro hacia la derecha y camino hacia arriba, camina de costado hacia su izquierda hasta que suelto el joystick.
+
+> El pasto se ve como con demasiada nitidez y se ve raro.
+
+- [x] Más rápido, y gira y arranca enseguida.
+- [x] Rodillas, codos y tobillos, con pasos naturales al caminar, correr, ir de costado y para atrás. Se adelantó de la S2 porque hace falta para que dé gusto moverse.
+- [x] El joystick derecho hace mirar con todo el cuerpo, y la vista se asoma menos y nunca pierde al personaje.
+- [x] Pasto más fino y suave en Alto y Ultra.
+
 ## Etapa S1b: sobrevivir
 
 > Para atacar, pegar, talar un árbol, picar piedra con algún pico, etc, tiene que ser con otro joystick (esta vez fijo) en la parte derecha de la pantalla. Para interactuar con cosas un botón con un icono que va cambiando según lo que se pueda hacer con la mano en ese momento, por ejemplo agarrar una piedra del suelo (un dibujo de una mano), abrir un cofre o un taller (un dibujo de otra cosa)
@@ -77,7 +91,7 @@ Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone:
 ## Etapa S2: cuerpo y movimientos
 
 - [ ] **Cuerpo:** proporciones humanas reales, cara muy simple y limpia, piel y pelo que responden a la luz, y un esqueleto con codos, rodillas y pies. La ropa va en piezas sueltas sobre el cuerpo, que siempre tiene algo puesto.
-- [ ] **Movimientos:** arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno.
+- [ ] **Movimientos** (caminar y correr con rodillas y codos ya están desde la S1a; falta el resto): arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno.
 - [ ] **Gestos de construir detallados:** cavar, cargar piedras, martillar, subirse a poner el techo.
 - [ ] **Huellas:** pisadas según el suelo (barro, tierra, pasto aplastado, nieve), senderos que se forman donde más se pasa y que se borran con el tiempo. Con un límite de memoria.
 
@@ -101,6 +115,11 @@ Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone:
 - [ ] Pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles.
 - [ ] Empezar con un refugio de ramas y mejorarlo hasta tener una casa completa.
 - [ ] Cada pieza se ve poner; nada aparece de golpe.
+- [ ] Ver solo lo que el personaje puede ver:
+
+> Más adelante también quiero hacer que el personaje vea solo lo que puede llegar a ver, si hay algo detrás de una puerta no se ve, sale como un vacío o una sombra muy oscura.
+
+**Hay que decidir:** si vale solo para paredes y puertas (recomendada: es lo que se pidió, y alcanza para que haya misterio al entrar a un lugar) o también al aire libre, detrás de árboles, rocas y lomas (cuesta más y oscurecería buena parte del paisaje). Para los animales que se esconden, volver a mirarlo en la S7.
 
 ## Etapa S5: explorar
 

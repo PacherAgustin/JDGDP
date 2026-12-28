@@ -121,22 +121,22 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
   };
   const grupo = new THREE.Group();
   const capa = (lado: number, cuantas: number, hojas: number, detalle: boolean, alto: number, semilla: number, sirve: (zoom: number) => boolean): Capa => {
-    const az = new Azar(semilla), pos: number[] = [], dato: number[] = [], idx: number[] = [];
+    const az = new Azar(semilla), pos: number[] = [], dato: number[] = [], /** Hacia dónde se ensancha la hoja en cada punto: deja afinarla. */ ancho: number[] = [], idx: number[] = [];
     for (let h = 0; h < hojas; h++) {
       const a = (h / hojas) * 6.283 + az.entre(-0.5, 0.5), r = az.entre(0.02, detalle ? 0.17 : 0.3), x = Math.cos(a) * r, z = Math.sin(a) * r;
       const inc = az.entre(0.1, 0.42), largo = az.entre(0.6, 1), g = az.entre(0, 6.283), an = detalle ? 0.021 : 0.05, cx = Math.cos(g) * an, cz = Math.sin(g) * an, n = pos.length / 3;
-      const punto = (t: number, l: number) => { pos.push(x + Math.cos(a) * inc * t * t * 0.55 + cx * l, t * largo, z + Math.sin(a) * inc * t * t * 0.55 + cz * l); dato.push(t); };
+      const punto = (t: number, l: number) => { pos.push(x + Math.cos(a) * inc * t * t * 0.55 + cx * l, t * largo, z + Math.sin(a) * inc * t * t * 0.55 + cz * l); dato.push(t); ancho.push(cx * l, 0, cz * l); };
       if (detalle) { punto(0, -1); punto(0, 1); punto(0.55, -0.75); punto(0.55, 0.75); punto(1, 0); idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2, n + 2, n + 3, n + 4); }
       else { punto(0, -1); punto(0, 1); punto(1, 0); idx.push(n, n + 1, n + 2); }
     }
     const forma = new THREE.BufferGeometry();
-    forma.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); forma.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); forma.setAttribute('punta', new THREE.Float32BufferAttribute(dato, 1)); forma.setIndex(idx);
+    forma.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); forma.setAttribute('normal', new THREE.Float32BufferAttribute(ancho, 3)); forma.setAttribute('punta', new THREE.Float32BufferAttribute(dato, 1)); forma.setIndex(idx);
     const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
     mat.customProgramCacheKey = () => 'pasto' + detalle;
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca;
+        attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca, uReal;
         uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${RUIDO} ${SOMBRA_EN_PUNTAS.declara} ${SOMBRA_EN_PUNTAS.mapa}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <begin_vertex>', `
@@ -148,17 +148,20 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
         float tam = step(mata.w, hay*(0.45+hierba)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
         ${detalle ? 'tam *= smoothstep(41.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
         tam *= 1.0 - 0.45*uNieve;
-        float c = cos(mata.z), s = sin(mata.z);
-        vec3 transformed = vec3(position.x*c - position.z*s, position.y*uAlto*tam, position.x*s + position.z*c);
+        // Sin píxeles, las hojas son más finas y se acortan hacia el borde de cada mancha, y las gruesas de fondo se achican al acercarse: si no, parecen púas.
+        float borde = smoothstep(0.0, 0.30, hay*(0.45+hierba) - mata.w); tam *= mix(1.0, 0.45 + 0.55*borde, uReal);
+        ${detalle ? '' : 'tam *= mix(1.0, smoothstep(12.0, 44.0, uZoom)*0.45 + 0.55, uReal);'}
+        float c = cos(mata.z), s = sin(mata.z); vec3 hoja = position - normal*(uReal*${detalle ? '0.25' : '0.46'});
+        vec3 transformed = vec3(hoja.x*c - hoja.z*s, hoja.y*uAlto*tam, hoja.x*s + hoja.z*c);
         transformed.xz *= min(1.0, tam*1.6);
         vec3 quieta = transformed + vec3(lugar.x, campo.r - 0.02, lugar.y); // sin el viento: si no, la sombra titila al mecerse
         float v = sin(uTiempo*1.7 + lugar.x*0.45 + lugar.y*0.3) + 0.5*sin(uTiempo*3.1 + lugar.x*1.7);
         transformed.xz += vec2(0.06, 0.035)*v*punta*punta*tam;
         transformed += vec3(lugar.x, campo.r - 0.02, lugar.y);
         vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (gr-0.5)*0.9 + (nn-0.5)*0.55 + (fract(mata.w*13.7)-0.5)*0.35, 0.0, 1.0));
-        vCol = tono * mix(0.34, 0.98, punta) * (0.84+0.3*nn);
+        vCol = tono * mix(mix(0.34, 0.98, punta) * (0.84+0.3*nn), mix(0.62, 1.06, punta) * (0.92+0.14*nn), uReal);
         float flor = step(0.972, fract(mata.w*91.7)) * step(0.45, hierba) * uFlores;
-        vCol = mix(vCol, fract(mata.w*37.0) < 0.5 ? vec3(0.9,0.86,0.72) : (fract(mata.w*37.0) < 0.8 ? vec3(0.85,0.62,0.08) : vec3(0.42,0.25,0.55)), flor*step(0.9, punta)*0.9);
+        vCol = mix(vCol, fract(mata.w*37.0) < 0.5 ? vec3(0.9,0.86,0.72) : (fract(mata.w*37.0) < 0.8 ? vec3(0.85,0.62,0.08) : vec3(0.42,0.25,0.55)), flor*step(0.9, punta)*mix(0.9, 0.5, uReal));
         vCol = mix(vCol, vec3(0.8,0.84,0.9), uNieve*smoothstep(0.35, 1.0, punta)*0.55);
         vCol *= mix(0.5, 1.0, campo.a);`)
         .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix*vec4(transformed, 1.0); gl_Position = projectionMatrix*mvPosition;')

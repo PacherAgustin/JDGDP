@@ -16,8 +16,16 @@ describe('el personaje', () => {
     const recorre = (paso: 1 | 2 | 3) => { const j = new Juego(7, 'hombre'); ir(j, 0, paso, TICKS); return j.persona.andado; }; expect(recorre(1)).toBeLessThan(recorre(2)); expect(recorre(2) * 1.6).toBeLessThan(recorre(3));
     const j = new Juego(7, 'hombre'); ir(j, 0, 3, TICKS); ir(j, null, 2, Math.round(TICKS * 0.35)); const a = j.persona.andado; ir(j, null, 2, TICKS); expect(j.persona.andado - a).toBeLessThan(0.02);
   });
+  it('se da vuelta enseguida, aunque venga corriendo para el otro lado', () => {
+    const j = new Juego(7, 'mujer'); ir(j, 0, 3, TICKS); ir(j, RUMBOS / 2, 3, Math.round(TICKS * 0.25)); expect(Math.abs(Math.sin(j.persona.mira / 2))).toBeLessThan(0.05); expect(j.persona.vs).toBeGreaterThan(0);
+  });
+  it('mira hacia donde se le pide aunque camine para otro lado, y de espaldas va más lento', () => {
+    const j = new Juego(7, 'mujer'), k = new Juego(7, 'mujer'); j.ordenar({ tipo: 'mirar', rumbo: RUMBOS / 2 }); ir(j, 0, 2, TICKS); ir(k, 0, 2, TICKS);
+    expect(Math.abs(Math.sin(j.persona.mira / 2))).toBeLessThan(0.05); expect(j.persona.vs).toBeLessThan(0); expect(j.persona.andado).toBeLessThan(k.persona.andado * 0.8);
+    j.ordenar({ tipo: 'mirar', rumbo: null }); ir(j, 0, 2, 10); expect(Math.cos(j.persona.mira)).toBeLessThan(-0.99);
+  });
   it('con las mismas órdenes termina en el mismo lugar', () => {
-    const jugar = () => { const j = new Juego(3, 'mujer'), az = new Azar(5); for (let i = 0; i < 200; i++) ir(j, az.entero(RUMBOS), (1 + az.entero(3)) as 1, 12); return guardar(j); }; expect(jugar()).toBe(jugar());
+    const jugar = () => { const j = new Juego(3, 'mujer'), az = new Azar(5); for (let i = 0; i < 200; i++) { if (i % 3 === 0) j.ordenar({ tipo: 'mirar', rumbo: i % 2 ? null : az.entero(RUMBOS) }); ir(j, az.entero(RUMBOS), (1 + az.entero(3)) as 1, 12); } return guardar(j); }; expect(jugar()).toBe(jugar());
   });
   it('nunca queda adentro de algo ni en lo hondo, y siempre puede salir', () => {
     for (const s of [1, 7, 54]) {
@@ -50,7 +58,8 @@ describe('guardar y seguir', () => {
   });
   it('guarda poco: el mundo sale de la semilla', () => { const j = new Juego(7, 'mujer'), c = new Caminante(j, 60); for (let i = 0; i < 200; i++) c.segundo(); expect(guardar(j).length).toBeLessThan(600); expect(JSON.parse(guardar(j)).version).toBe(VERSION); });
   it('una partida de un mundo que se armaba distinto no se abre como si nada', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); expect(() => abrir(JSON.stringify({ ...v, generador: 0 }))).toThrow(); expect(() => abrir(JSON.stringify({ ...v, version: 99 }))).toThrow(); });
-  it('las migraciones pasan de una versión a la siguiente', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); delete v.persona; const j = abrir(JSON.stringify(v), new Mundo(7), { 1: (x) => ({ ...x, version: 2, persona: new Juego(7, 'hombre').persona }) }, 2); expect(j.persona.sexo).toBe('hombre'); });
+  it('abre las partidas de la primera versión, que no guardaban hacia dónde se mira', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); delete v.apunta; const j = abrir(JSON.stringify({ ...v, version: 1 })); expect(j.apunta).toBe(null); ir(j, 10, 3, 30); expect(Number.isFinite(j.persona.mira + j.persona.este)).toBe(true); });
+  it('las migraciones pasan de una versión a la siguiente', () => { const v = JSON.parse(guardar(new Juego(7, 'mujer'))); delete v.persona; const j = abrir(JSON.stringify(v), new Mundo(7), { [VERSION]: (x) => ({ ...x, version: VERSION + 1, persona: new Juego(7, 'hombre').persona }) }, VERSION + 1); expect(j.persona.sexo).toBe('hombre'); });
   it('con el registro de órdenes se repite lo que pasó', () => {
     const j = new Juego(9, 'mujer'), az = new Azar(2); for (let i = 0; i < 1300; i++) ir(j, i % 9 ? az.entero(RUMBOS) : null, 3, 7); expect(j.tramos.length).toBe(2);
     const t = j.tramos[0], b = Juego.deFoto(t.foto); for (const { tick, orden } of j.tramos.flatMap((x) => x.ordenes)) { while (b.tick < tick) b.avanzar(); b.ordenar(orden); } while (b.tick < j.tick) b.avanzar(); expect(guardar(b)).toBe(guardar(j));

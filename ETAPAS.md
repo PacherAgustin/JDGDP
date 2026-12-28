@@ -3,7 +3,7 @@
 ## Estado actual
 
 - **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
-- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. Falta el resultado de "Medir" en gráficos medios y si da gusto moverse.
+- Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. Se probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto: están hechos (ver `PEDIDOS.md`) y falta que diga si ahora da gusto moverse.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
@@ -61,8 +61,8 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 ### Qué se comprobó acá
 - Misma zona en cualquier orden, bordes que coinciden, posiciones negativas y lejanas (60 km), y misma partida con las mismas órdenes.
 - Al ir lejos y volver, el lugar se ve igual. Al cerrar y abrir, se sigue en el mismo lugar.
-- Caminata de 5,4 km en el navegador: 987 zonas nuevas, ninguna llegó tarde y la memoria no creció.
-- Ocho partidas automáticas de 15 minutos: entre 3,1 y 4,1 km cada una, y nunca más de 12 segundos trabado contra algo, caminando a ciegas.
+- Caminata de 8,9 km en el navegador: 1563 zonas nuevas, ninguna llegó tarde y la memoria no creció.
+- Ocho partidas automáticas de 15 minutos: entre 4,9 y 5,9 km cada una, y nunca más de 13 segundos trabado contra algo, caminando a ciegas.
 - Joysticks, dos dedos, opciones, "Medir", registro y los cinco niveles de gráficos, con toques simulados.
 
 ### Qué no se pudo comprobar
@@ -70,8 +70,8 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Si los joysticks quedan cómodos en la mano y si da gusto moverse.
 
 ### Para tener en cuenta en la S1b
-- Yendo siempre para el mismo lado se puede pasar 14 minutos sin ver el río (semilla 7). Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
-- Correr sin límite cruza una zona cada 7 segundos.
+- Yendo siempre para el mismo lado, corriendo, se puede pasar casi 6 minutos sin ver el río. Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
+- Correr sin límite cruza una zona cada 5 segundos.
 
 ## Detalle de la etapa S1b
 
@@ -103,6 +103,7 @@ Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas gua
 
 ## Lo que ya se aprendió
 
+- **S1a en el iPhone 14 Plus, en Ultra** (promedio/peores momentos de cerca, a media distancia y de lejos): 48/24, 49/21 y 53/27 en zona abierta; 46/22, 35/16 y 35/17 en bosque cerrado. Ninguna zona llegó tarde. Hubo unos 50 tirones de 50 a 100 milisegundos marcados como "procesador": el registro ahora separa cuánto de eso es mandar a dibujar, para encontrar la causa. En Medio no se midió.
 - **Cuadros por segundo en el iPhone 14 Plus** (promedio/peores momentos de cerca, a media distancia y de lejos): alto 39/23, 31/22 y 35/23; ultra 31/23, 33/25 y 31/24. Medio, jugando: 54, con el peor cuadro en 36 milisegundos. Lo que más pesa son los árboles.
 - **Lo que se dibuja por primera vez traba el juego** si no se preparó antes. Con zonas nuevas a cada rato, es el punto a cuidar.
 - Acá no hay tarjeta gráfica: medir en esta máquina sirve para comparar versiones, no para saber cuánto rinde el iPhone.

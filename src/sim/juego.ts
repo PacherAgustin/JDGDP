@@ -7,19 +7,23 @@ import { horaDe, TICKS } from './reloj';
 export const RUMBOS = 128;
 export type Sexo = 'mujer' | 'hombre';
 /** Hacia dónde ir: 0 es el norte y sigue como un reloj, en RUMBOS partes. Sin rumbo, se queda quieto. */
-export interface Orden { tipo: 'mover'; rumbo: number | null; paso: 1 | 2 | 3 }
+export interface Mover { tipo: 'mover'; rumbo: number | null; paso: 1 | 2 | 3 }
+/** Hacia dónde mirar, aunque camine para otro lado. Sin rumbo, mira hacia donde va. */
+export interface Mirar { tipo: 'mirar'; rumbo: number | null }
+export type Orden = Mover | Mirar;
 export interface Persona {
   sexo: Sexo; este: number; sur: number; /** Dónde estaba en el tick anterior, para dibujar el movimiento de corrido. */ antesEste: number; antesSur: number;
   ve: number; vs: number; /** Hacia dónde mira, en radianes: 0 es el sur y crece hacia el este. */ mira: number; antesMira: number; /** Metros caminados en total. */ andado: number;
 }
-export interface Foto { semilla: number; generador: number; tick: number; inicio: { este: number; sur: number }; persona: Persona; pide: Orden; /** Lo que cambió en el mundo, por zona. Todavía nada lo cambia. */ cambios: Record<string, never> }
+export interface Foto { semilla: number; generador: number; tick: number; inicio: { este: number; sur: number }; persona: Persona; pide: Mover; apunta: number | null; /** Lo que cambió en el mundo, por zona. Todavía nada lo cambia. */ cambios: Record<string, never> }
 
 const P = datos.persona, DT = 1 / TICKS;
 const VELOCIDAD = [0, P.despacio, P.caminar, P.correr];
+const rumboAMira = (rumbo: number) => Math.PI - (rumbo / RUMBOS) * 2 * Math.PI;
 const raiz = (x: number, y: number) => Math.sqrt(x * x + y * y);
 
 export class Juego {
-  tick = 0; inicio: { este: number; sur: number }; persona: Persona; pide: Orden = { tipo: 'mover', rumbo: null, paso: 2 };
+  tick = 0; inicio: { este: number; sur: number }; persona: Persona; pide: Mover = { tipo: 'mover', rumbo: null, paso: 2 }; /** Hacia dónde se le pidió mirar. */ apunta: number | null = null;
   readonly mundo: Mundo;
   /** Órdenes desde que se abrió, con su tick, y cómo estaba todo antes de la primera: con eso se repite lo que pasó. */
   tramos: { foto: Foto; ordenes: { tick: number; orden: Orden }[] }[] = [];
@@ -32,20 +36,22 @@ export class Juego {
   ordenar(orden: Orden) {
     const t = this.tramos[this.tramos.length - 1];
     // Se guardan pocas: las de los últimos minutos. Cada tramo empieza con una foto, así se puede tirar el más viejo.
-    if (!t || t.ordenes.length >= 500) { this.tramos.push({ foto: this.foto(), ordenes: [{ tick: this.tick, orden }] }); if (this.tramos.length > 2) this.tramos.shift(); } else t.ordenes.push({ tick: this.tick, orden });
-    this.pide = { ...orden };
+    if (!t || t.ordenes.length >= 800) { this.tramos.push({ foto: this.foto(), ordenes: [{ tick: this.tick, orden }] }); if (this.tramos.length > 2) this.tramos.shift(); } else t.ordenes.push({ tick: this.tick, orden });
+    if (orden.tipo === 'mirar') this.apunta = orden.rumbo; else this.pide = { ...orden };
   }
 
   avanzar() {
     const p = this.persona, o = this.pide; p.antesEste = p.este; p.antesSur = p.sur; p.antesMira = p.mira;
     let qe = 0, qs = 0;
-    if (o.rumbo !== null) { const g = (o.rumbo / RUMBOS) * 2 * Math.PI; let v = VELOCIDAD[o.paso]; if (this.mundo.altura(p.este, p.sur) < -0.04) v *= P.enAgua; qe = seno(g) * v; qs = -seno(g + Math.PI / 2) * v; }
+    if (o.rumbo !== null) { const g = (o.rumbo / RUMBOS) * 2 * Math.PI; let v = VELOCIDAD[o.paso]; if (this.mundo.altura(p.este, p.sur) < -0.04) v *= P.enAgua; if (this.apunta !== null) { const c = seno(((o.rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2); v *= P.deCostado + (c > 0 ? 1 - P.deCostado : P.deCostado - P.deEspaldas) * c; } qe = seno(g) * v; qs = -seno(g + Math.PI / 2) * v; }
     const de = qe - p.ve, ds = qs - p.vs, falta = raiz(de, ds), puede = (o.rumbo === null ? P.frena : P.arranca) * DT, k = falta > puede ? puede / falta : 1;
     p.ve += de * k; p.vs += ds * k; const rapidez = raiz(p.ve, p.vs);
     if (rapidez > 1e-4) this.mover(p.ve * DT, p.vs * DT); else p.ve = p.vs = 0;
-    const fe = p.este - p.antesEste, fs = p.sur - p.antesSur, paso = raiz(fe, fs); p.andado += paso;
-    // Mira hacia donde quiere ir; al rodear algo, hacia donde de verdad va.
-    if (o.rumbo !== null) { const [me, ms] = paso > 0.3 * rapidez * DT ? [fe, fs] : [qe, qs]; let d = Math.round(Math.atan2(me, ms) * 1e6) / 1e6 - p.mira; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; const tope = P.gira * DT; p.mira += Math.abs(d) < 0.5 ? d * 0.4 : Math.max(-tope, Math.min(tope, d)); }
+    const fe = p.este - p.antesEste, fs = p.sur - p.antesSur, paso = raiz(fe, fs), va = raiz(p.ve, p.vs); p.andado += paso;
+    // Mira hacia donde se le pide. Si no, hacia donde quiere ir, sin esperar a frenar; al rodear algo, hacia donde de verdad va.
+    let hacia: number | null = this.apunta !== null ? rumboAMira(this.apunta) : null;
+    if (hacia === null && o.rumbo !== null) hacia = paso > 0.3 * rapidez * DT && fe * p.ve + fs * p.vs < 0.92 * paso * va ? Math.round(Math.atan2(fe, fs) * 1e6) / 1e6 : rumboAMira(o.rumbo);
+    if (hacia !== null) { let d = hacia - p.mira; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; const tope = P.gira * DT; p.mira += Math.max(-tope, Math.min(tope, d * 0.6)); }
     this.tick++; if (this.tick % 300 === 0) this.mundo.olvidar(p.este, p.sur, 220);
   }
 
@@ -77,7 +83,7 @@ export class Juego {
     p.ve *= 0.5; p.vs *= 0.5;
   }
 
-  foto(): Foto { return JSON.parse(JSON.stringify({ semilla: this.semilla, generador: GENERADOR, tick: this.tick, inicio: this.inicio, persona: this.persona, pide: this.pide, cambios: {} })) as Foto; }
+  foto(): Foto { return JSON.parse(JSON.stringify({ semilla: this.semilla, generador: GENERADOR, tick: this.tick, inicio: this.inicio, persona: this.persona, pide: this.pide, apunta: this.apunta, cambios: {} })) as Foto; }
   static deFoto(f: Foto, mundo?: Mundo): Juego {
     if (f.generador !== GENERADOR) throw new Error('El mundo de esta partida se armaba de otra manera');
     const j = Object.create(Juego.prototype) as Juego; return Object.assign(j, { ...(JSON.parse(JSON.stringify(f)) as Foto), mundo: mundo ?? new Mundo(f.semilla), tramos: [] }) as Juego;

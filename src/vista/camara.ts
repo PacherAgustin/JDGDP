@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 
 const CERCA = 14, LEJOS = 48, INCLINACION = 0.72;
-/** Cuánto se puede correr la vista con el joystick derecho, como parte de la distancia. */
-const ASOMA = 0.4;
+/** Cuánto se puede correr la vista con el joystick derecho, como parte de media pantalla. */
+const ASOMA = 0.42;
+/** Hasta dónde puede quedar el personaje del centro, como parte de media pantalla: siempre se lo ve entero. */
+const BORDE_X = 0.58, BORDE_Y = 0.72, ESTATURA = 1.6;
 
 /** Cámara en diagonal desde arriba. Sigue al personaje; se acerca y se asoma hacia un lado, pero no gira. */
 export class Camara {
@@ -24,7 +26,7 @@ export class Camara {
   /** Pasa una dirección de la pantalla (derecha, abajo) a una del mundo (este, sur). El suelo se ve achatado: se corrige, para ir justo hacia donde apunta el dedo. */
   alMundo(x: number, y: number): { este: number; sur: number } { const b = y / Math.sin(INCLINACION), c = Math.cos(this.giro), s = Math.sin(this.giro); return { este: x * c + b * s, sur: -x * s + b * c }; }
   /** Asomarse: x e y van de -1 a 1, en la pantalla. */
-  asomar(x: number, y: number) { const d = this.alMundo(x, y), k = this.zoomPedido * ASOMA; this.asoma.set(d.este * k, d.sur * k); }
+  asomar(x: number, y: number) { const k = this.zoomPedido * 0.268 * ASOMA, d = this.alMundo(x * k * this.aspecto, y * k); this.asoma.set(d.este, d.sur); }
   /** Lleva la vista a un lugar de una vez. */
   irA(este: number, sur: number) { this.sigue.set(este, sur); this.corrida.set(0, 0); this.adelanto.set(0, 0); this.centro.set(este, Math.max(0, this.altura(este, sur)), sur); }
   /** Mitad del ancho y del fondo de suelo que entran en la pantalla, en metros. */
@@ -39,6 +41,12 @@ export class Camara {
     this.corre.set(a - Math.round(a), b - Math.round(b));
     k.position.addScaledVector(der, -this.corre.x * px).addScaledVector(arr, -this.corre.y * px); k.updateMatrixWorld();
   }
+  /** Corre la vista lo justo para que el personaje nunca salga de la pantalla, tampoco en una ladera. */
+  private encuadrar(este: number, sur: number) {
+    const x = este - this.centro.x, z = sur - this.centro.z, y = Math.max(0, this.altura(este, sur)) - this.centro.y, c = Math.cos(this.giro), s = Math.sin(this.giro), media = this.distancia * 0.268;
+    const px = x * c - z * s, py = (x * s + z * c) * Math.sin(INCLINACION) - y * Math.cos(INCLINACION), tx = media * this.aspecto * BORDE_X, ty = media * BORDE_Y; // py crece hacia abajo
+    const m = this.alMundo(px - THREE.MathUtils.clamp(px, -tx, tx), py - THREE.MathUtils.clamp(py, ESTATURA - ty, ty)); this.centro.x += m.este; this.centro.z += m.sur;
+  }
   /** Sigue a alguien que está en (este, sur) y va a cierta velocidad. */
   actualizar(dt: number, este: number, sur: number, ve: number, vs: number) {
     const k = (n: number) => 1 - Math.exp(-dt * n);
@@ -51,5 +59,6 @@ export class Camara {
       this.centro.x = this.sigue.x + this.adelanto.x + this.corrida.x; this.centro.z = this.sigue.y + this.adelanto.y + this.corrida.y;
     }
     this.centro.y += (Math.max(0, this.altura(this.centro.x, this.centro.z)) - this.centro.y) * k(3);
+    if (this.activa) this.encuadrar(este, sur);
   }
 }

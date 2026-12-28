@@ -1,5 +1,5 @@
 import calendario from '../datos/calendario.json';
-import { type Juego, type Orden, RUMBOS } from '../sim/juego';
+import { type Juego, type Mover, RUMBOS } from '../sim/juego';
 import { estacionDe, fechaDe } from '../sim/reloj';
 import { ESTACIONES } from './ambiente';
 import type { Camara } from './camara';
@@ -15,7 +15,7 @@ interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: nu
 
 /**
  * Joysticks, botones y paneles. A la izquierda, el joystick aparece donde se apoya el dedo y queda fijo ahí hasta soltarlo.
- * El de la derecha está siempre en el mismo lugar y, con las manos vacías, asoma la vista. Dos dedos fuera de los joysticks acercan y alejan.
+ * El de la derecha está siempre en el mismo lugar y, con las manos vacías, hace mirar hacia ese lado y asoma la vista. Dos dedos fuera de los joysticks acercan y alejan.
  */
 export class Controles {
   /** Mientras se elige el personaje no se mueve nada. */ activo = false; /** Estación que se muestra a la fuerza, para probar. */ mirando: () => number | null = () => null; alCambiarGraficos: () => void = () => {};
@@ -66,18 +66,23 @@ export class Controles {
     const a = this.anda; if (a) { const x = a.x - a.x0, y = a.y - a.y0, l = Math.hypot(x, y); return l < MUERTO ? null : { x: x / Math.max(l, RADIO), y: y / Math.max(l, RADIO) }; }
     const t = this.teclas, x = Number(t.has('d') || t.has('arrowright')) - Number(t.has('a') || t.has('arrowleft')), y = Number(t.has('s') || t.has('arrowdown')) - Number(t.has('w') || t.has('arrowup')), l = Math.hypot(x, y); return l ? { x: x / l, y: y / l } : null;
   }
+  /** Pasa una dirección de la pantalla a un rumbo del mundo. Con el dedo apenas inquieto, deja el que estaba. */
+  private rumbo(x: number, y: number, antes: number | null): number {
+    const m = this.cam.alMundo(x, y), exacto = (Math.atan2(m.este, -m.sur) / (2 * Math.PI)) * RUMBOS;
+    if (antes !== null) { let d = exacto - antes; d -= Math.round(d / RUMBOS) * RUMBOS; if (Math.abs(d) < 0.8) return antes; }
+    return ((Math.round(exacto) % RUMBOS) + RUMBOS) % RUMBOS;
+  }
   /** En cada cuadro, antes de avanzar la simulación: pasa los joysticks a órdenes. Solo anota una cuando algo cambió. */
   mandar() {
-    const j = this.juego(), p = this.activo ? this.pedido() : null, antes = j.pide; let o: Orden;
+    const j = this.juego(), p = this.activo ? this.pedido() : null, antes = j.pide; let o: Mover;
     if (!p) o = { ...antes, rumbo: null };
     else {
-      const m = this.cam.alMundo(p.x, p.y), exacto = (Math.atan2(m.este, -m.sur) / (2 * Math.PI)) * RUMBOS, fuerza = Math.hypot(p.x, p.y); let rumbo = ((Math.round(exacto) % RUMBOS) + RUMBOS) % RUMBOS;
-      // Con el dedo apenas inquieto no cambia nada.
-      if (antes.rumbo !== null) { let d = exacto - antes.rumbo; d -= Math.round(d / RUMBOS) * RUMBOS; if (Math.abs(d) < 0.8) rumbo = antes.rumbo; }
+      const rumbo = this.rumbo(p.x, p.y, antes.rumbo), fuerza = Math.hypot(p.x, p.y);
       const lento = fuerza < DESPACIO - (antes.paso === 1 ? 0 : 0.06) + (antes.paso === 1 && antes.rumbo !== null ? 0.06 : 0); o = { tipo: 'mover', rumbo, paso: lento ? 1 : this.corre ? 3 : 2 };
     }
     if (o.rumbo !== antes.rumbo || (o.rumbo !== null && o.paso !== antes.paso)) j.ordenar(o);
-    const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y); this.cam.asomar(l < MUERTO ? 0 : x / Math.max(l, RADIO), l < MUERTO ? 0 : y / Math.max(l, RADIO));
+    const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), mira = l < MUERTO ? null : this.rumbo(x, y, j.apunta); if (mira !== j.apunta) j.ordenar({ tipo: 'mirar', rumbo: mira });
+    this.cam.asomar(l < MUERTO ? 0 : x / Math.max(l, RADIO), l < MUERTO ? 0 : y / Math.max(l, RADIO));
     this.dibujar();
   }
   private dibujar() {

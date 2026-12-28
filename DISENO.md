@@ -27,6 +27,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Se maneja con joystick y botones.
 - [C] Se elige hombre o mujer al empezar.
+- [C] Se mueve ágil: gira y arranca enseguida. [H] Camina a 3,8 metros por segundo y corre a 6,8.
 - [C] Puede correr. [H] El cansancio, desde la S1b, le pone límite.
 - [H] Necesidades: hambre, sed, frío y cansancio. Bajan de a poco, frenan al personaje y, en cero, le sacan salud.
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
@@ -108,12 +109,14 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Alto y ultra son para equipos más potentes. La fluidez en el iPhone 14 Plus se cuida en bajo y medio.
 - [C] El sol sigue un recorrido real según la hora y la estación, y las sombras se mueven con él. Las estaciones cambian el paisaje de a poco.
 - [C] Plantas, animales y objetos se basan en especies y cosas reales.
+- [C] Se ve solo lo que el personaje puede llegar a ver: lo que está detrás de una puerta o una pared se ve vacío o como una sombra muy oscura. Desde la S4, con la casa.
 - [H] Cuando algo tapa al personaje, se lo ve igual, con su silueta.
 
 ## 11. Controles y pantalla
 
 - [C] Joystick izquierdo para moverse: aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí, sin seguir al dedo. Inclinarlo poco es ir despacio.
-- [C] Joystick derecho, siempre en el mismo lugar: usa lo que se tiene en la mano hacia ese lado (talar, picar, pegar). Con las manos vacías, asoma la vista hacia ese lado; al soltarlo, vuelve.
+- [C] Joystick derecho, siempre en el mismo lugar: usa lo que se tiene en la mano hacia ese lado (talar, picar, pegar). Con las manos vacías, asoma la vista hacia ese lado; al soltarlo, vuelve. El personaje siempre queda a la vista.
+- [C] Mientras se usa el joystick derecho, todo el cuerpo mira hacia ese lado, aunque camine para otro: va de costado o para atrás hasta que se lo suelta. [H] De costado y de espaldas va un poco más lento.
 - [C] Un botón de la mano cuyo dibujo cambia según lo que se puede hacer cerca: agarrar, abrir, tomar agua.
 - [C] Abajo, un inventario como el de Minecraft, con la forma y los colores del juego.
 - [H] Correr es un botón que se prende y se apaga. Con dos dedos se acerca o se aleja la vista.

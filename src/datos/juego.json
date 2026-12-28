@@ -1,5 +1,5 @@
 {
-  "nota": "Velocidades en metros por segundo. 'frena' y 'arranca', en metros por segundo cada segundo. 'gira', en radianes por segundo.",
+  "nota": "Velocidades en metros por segundo. 'frena' y 'arranca', en metros por segundo cada segundo. 'gira', en radianes por segundo. 'deCostado' y 'deEspaldas', qué parte de la velocidad queda al ir para un lado mirando para otro.",
   "ticksPorSegundo": 30,
-  "persona": { "radio": 0.28, "despacio": 1.1, "caminar": 2.3, "correr": 4.7, "arranca": 13, "frena": 18, "gira": 11, "enAgua": 0.55, "hondoMaximo": 0.36 }
+  "persona": { "radio": 0.28, "despacio": 1.7, "caminar": 3.8, "correr": 6.8, "arranca": 48, "frena": 45, "gira": 24, "deCostado": 0.85, "deEspaldas": 0.65, "enAgua": 0.55, "hondoMaximo": 0.36 }
 }

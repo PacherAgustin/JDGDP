@@ -149,7 +149,7 @@ async function empezar() {
   const guardarYa = () => { if (elegida) guardado.ya(j); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarYa(); }); addEventListener('pagehide', guardarYa);
 
-  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, sombraVieja = false, ultimaSombra = -99, antesTri = 0, antesCpu = 0, antesZona = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, reflejoViejo = true, ultimoReflejo = -9, vistas = 0, revisado = 0, bayas = -1;
+  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, sombraVieja = false, ultimaSombra = -99, antesTri = 0, antesCpu = 0, antesDibujo = 0, antesZona = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, reflejoViejo = true, ultimoReflejo = -9, vistas = 0, revisado = 0, bayas = -1;
   const ubicar = () => {
     cam.colocar(); cam.cam.getWorldDirection(U.uOjo.value).negate(); U.uZoom.value = cam.distancia;
     U.uCentro.value.set(cam.centro.x - Math.sin(cam.giro) * cam.distancia * 0.09, cam.centro.z - Math.cos(cam.giro) * cam.distancia * 0.09);
@@ -164,13 +164,13 @@ async function empezar() {
     const ms = ahora - previo, dt = Math.min(0.1, ms / 1000); previo = ahora; cuadro++;
     const inicio = performance.now(); gl.info.reset();
     // El tiempo entre cuadros corresponde al trabajo del cuadro anterior.
-    registro.cuadro({ ms, cpu: antesCpu, sombras: previoSombras, reflejo: previoReflejo, zona: antesZona, ticks: previoTicks, movio: previoMovio, zoom: cam.distancia, triangulos: antesTri });
+    registro.cuadro({ ms, cpu: antesCpu, dibujo: antesDibujo, sombras: previoSombras, reflejo: previoReflejo, zona: antesZona, ticks: previoTicks, movio: previoMovio, zoom: cam.distancia, triangulos: antesTri });
     medidor.cuadro(ms); if (grafs.mejorado && !preparando && !medidor.fijo && !parametros.has('graficos') && alivio.cuadro(ms)) ajustar();
     // La simulación avanza de a ticks enteros; el dibujo completa el movimiento entre uno y otro.
     let ticks = 0; reloj += dt;
     if (elegida) { controles.mandar(); resto += dt * TICKS; while (resto >= 1 && ticks < 6) { j.avanzar(); resto--; ticks++; } if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
     controles.actualizar(ms);
-    if (elegida) personaje.dibujar(j.persona, resto, dt, reloj); else personaje.mostrar(parejas(), cam.giro, reloj);
+    if (elegida) personaje.dibujar(j.persona, resto, dt, reloj, j.apunta !== null); else personaje.mostrar(parejas(), cam.giro, reloj);
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); personaje.sombrear(amb.directa);
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar();
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
@@ -186,7 +186,7 @@ async function empezar() {
     pix.iluminar(amb.tinte, amb.noche, amb.sol.color, amb.bruma, [], cam.centro, 1);
     // Lo que sobró al ajustar la cámara a la grilla: en los gráficos altos se corre la imagen ya hecha, así no pierde nitidez.
     if (grafs.mejorado) { const k = grosor / (devicePixelRatio || 1); lienzo.style.transform = `translate3d(${(-cam.corre.x * k).toFixed(3)}px, ${(cam.corre.y * k).toFixed(3)}px, 0)`; }
-    pix.dibujar(gl, escena, cam.cam, grafs.mejorado ? QUIETA : cam.corre);
+    const pinta = performance.now(); pix.dibujar(gl, escena, cam.cam, grafs.mejorado ? QUIETA : cam.corre); antesDibujo = performance.now() - pinta;
     antesCpu = performance.now() - inicio; antesTri = gl.info.render.triangles; antesZona = tz.ms; previoSombras = huboSombras; previoReflejo = huboReflejo; previoTicks = ticks; previoMovio = movio; vistas++;
     medidor.trabajo(antesCpu);
   };
