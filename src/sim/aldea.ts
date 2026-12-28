@@ -278,6 +278,8 @@ export class Aldea implements Grilla {
   // --- El fuego ---
   /** Horas de leña que gasta por hora: más cuanto más frío. */
   private gasto(frio: number): number { return FUEGO.gastoMinimo + (FUEGO.gastoPleno - FUEGO.gastoMinimo) * Math.min(1, frio / FUEGO.frioPleno); }
+  /** Cuánto gasta un fuego prendido a esta hora. */
+  gastoAhora(): number { return this.gasto(this.frio); }
   /** Los fuegos gastan leña solo mientras alguien los usa. El resto del tiempo quedan en brasas. */
   private arder() {
     for (const e of this.edificios) {

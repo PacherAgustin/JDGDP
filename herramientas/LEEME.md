@@ -35,7 +35,7 @@ Las fotos de los edificios en los gráficos altos salen de `herramientas/prepara
 | `paja*.webp` | Poly Haven, [thatch_roof_angled](https://polyhaven.com/a/thatch_roof_angled) | CC0 |
 | `veta.webp` | Poly Haven, [white_oak_veneer](https://polyhaven.com/a/white_oak_veneer) | CC0 |
 | `piedra*.webp` | Poly Haven, [rock_01](https://polyhaven.com/a/rock_01) | CC0 |
-| Plantas de bayas, pie de los árboles y piezas de edificios | Hechos por código (`bayas.ts`, `pies.ts`, `piezas.ts`, `piezas-finas.ts`) | Propia |
+| Plantas de bayas, pie de los árboles y piezas de edificios, peces y caña de pescar | Hechos por código (`bayas.ts`, `peces.ts`, `gente.ts`, `pies.ts`, `piezas.ts`, `piezas-finas.ts`) | Propia |
 | `ondas_n.webp` | Hecha por `preparar-texturas.py` | Propia |
 
 CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, Copyright (c) 2024 Daniel Greenheck, MIT License*, cuyo texto completo está en `herramientas/LICENCIA-ez-tree.txt`.
@@ -45,6 +45,6 @@ CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, 
 - `npx tsx herramientas/repetir-registro.ts registro.txt`: repite la partida de un registro pegado y dice si termina igual, quién esperó, si alguien quedó en un lugar bloqueado y cuáles fueron las esperas más largas sin nada para decidir.
 
 Las otras tres usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
-- `node herramientas/probar-toques.cjs`: elige gente, da órdenes, abre las listas, coloca y cancela un edificio, copia el registro, y cierra y vuelve a abrir la partida. Tarda cerca de tres minutos; con `PARTE=1`, `2`, `3` o `4` delante hace solo una parte.
+- `node herramientas/probar-toques.cjs`: elige gente, da órdenes, abre las listas, coloca y cancela un edificio, copia el registro, y cierra y vuelve a abrir la partida. Tarda cerca de cuatro minutos; con `PARTE=1`, `2`, `3`, `4` o `5` (el invierno) delante hace solo una parte.
 - `node herramientas/medir-recorrido.cjs [dirección] [gráficos]`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.
 - `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.

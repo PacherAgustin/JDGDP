@@ -8,7 +8,7 @@
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 - **Etapa 3a: terminada**, cerrada por pedido de la persona dueña del proyecto. En el iPhone 14 Plus, los gráficos medios dan 54 cuadros por segundo. Quedaron cosas sin confirmar a mano: están en "Sin confirmar al cerrar la 3a".
-- **Sigue la etapa 3b.** No empezarla sin su aprobación. Ver "Para empezar la etapa 3b".
+- **Etapa 3b: en curso.** Está hecha la primera mitad, el invierno, y falta que se pruebe en el iPhone. La segunda (cuerpo nuevo, movimientos y gestos sociales) empieza recién cuando la persona dueña apruebe el invierno. Ver "Detalle de la etapa 3b".
 
 ## Lista de etapas
 
@@ -18,7 +18,7 @@
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
 | 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | Terminada |
 | 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Terminada |
-| 3b | Frío, salud y muerte, invierno, comida para el invierno, movimientos más naturales y 100 partidas automáticas de un año sin errores | Pendiente |
+| 3b | Frío, salud y muerte, invierno, comida para el invierno, movimientos más naturales y 100 partidas automáticas de un año sin errores | En curso: invierno hecho, sin probar en el iPhone |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
 | 4 | Leñador, caminos de tierra que hay que tener para usar los edificios, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones. Ver "Detalle de la etapa 4" | Pendiente |
 | 5 | Resto de los materiales del MVP, taller, caza, huertas, ahumado, suelo y efecto gradual de las estaciones en los cultivos (el paisaje ya cambia de a poco desde la 3a). Arbustos que se propagan: las bayas que nadie junta caen y nacen arbustos nuevos al lado | Pendiente |
@@ -195,22 +195,44 @@ No se sabe que fallen: nadie avisó que las haya probado en el iPhone. Se piden 
 - Los techos no juntan nieve.
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
 
-## Para empezar la etapa 3b
+## Detalle de la etapa 3b
 
-Primero, los pedidos de la 3b en `PEDIDOS.md`. La lista "Sin confirmar al cerrar la 3a" va junto con lo primero que haya que probar en el iPhone.
+Las respuestas del comienzo están en `PEDIDOS.md`. Orden elegido: primero el invierno, se prueba, y después el cuerpo y los movimientos.
 
-La salud y el frío de cada persona tampoco se muestran con barras ni números: avisan con un ícono a la izquierda, como el hambre.
+### Primera mitad, el invierno: hecha, sin probar en el iPhone
+- [x] Frío según la estación y la hora (`src/sim/frio.ts`, `calendario.json`). Abrigan el fuego y el refugio. Quien tiene frío va solo a abrigarse y después sigue con su trabajo.
+- [x] Salud: la bajan el hambre y el frío. En cero por una sola causa, la persona cae y se la puede salvar durante un día, eligiendo quién va. Por las dos, muere.
+- [x] La fogata gasta leña del acopio mientras alguien la usa. Sin nadie cerca queda en brasas y se aviva sola al llegar.
+- [x] Pesca: seis lugares del río con peces a la vista; en invierno rinden menos.
+- [x] Sin comida guardada, quien ya pierde salud come del arbusto.
+- [x] Final de la partida con el resumen: cuánto duró, de qué murió cada uno y qué construyeron.
+- [x] Avisos con íconos: frío, salud, alguien caído y falta de leña. Quien cae detrás de un árbol se ve en rojo a través de las hojas.
+- [x] "Probar el invierno", en Opciones: una aldea aparte que arranca en otoño con fogata, refugio y almacén. La partida propia no se toca.
+- [x] La gente camina 20% más rápido; las horas no cambiaron.
+- [x] Partidas en versión 4. Se abrieron 42 partidas hechas con la versión publicada y siguieron sin errores.
+- [x] Se borró la simulación por turnos. Quedan en `src/datos/` sus archivos `materiales`, `recetas`, `edificios`, `trabajos`, `clima` y `reglas`: nada los usa, sirven de referencia para la etapa 5.
+- [x] 99 pruebas automáticas, prueba de toques con una parte nueva para el invierno, y **100 partidas automáticas de un año sin errores** (diez formas de jugar, diez mapas; `npm run balance -- 10`).
+- [x] Dibujar cuesta lo mismo que antes: 1.000 triángulos más por cuadro sobre 500 mil.
 
-Preguntar:
-- Los criterios finales de la puerta 1, y si un año de 11 horas a x1 es demasiado para probarlo varias veces.
-- Qué pasa con salud cero: muerte inmediata, como en la etapa 1, o la tabla de gravedad de `DISENO.md`.
-- De qué se vive en invierno, si las bayas no crecen y se echan a perder.
-- Si x1 se siente lento.
-- Qué hace quien tiene hambre cuando no hay comida guardada: seguir trabajando cada vez más lento, como hoy, o ir a comer bayas del arbusto. Lo segundo es más natural, pero hace menos importante mandar a alguien a juntar comida.
+**Lo que dieron las 100 partidas:** con comida juntada en otoño viven los dos, aun sin refugio o sin almacén. Sin fogata u olvidando la leña caen unas diez veces en el año y se salvan todas. Se pierde siempre si no se junta comida o si se deja la aldea sola desde el otoño. Son jugadores automáticos que siempre socorren a tiempo: una persona puede pasarla peor.
 
-Tener en cuenta:
-- Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`) cuando sus reglas de frío y clima pasen a la nueva. Hoy `npm run balance` mide solo la vieja.
-- El jugador automático está en `pruebas/jugador.ts`.
+### Falla conocida: el ritmo
+La regla de los 5 minutos **sigue sin cumplirse**. En las partidas automáticas, la espera más larga sin nada para decidir es de 10 a 17 minutos a x1 en cada estación (en invierno, de 9 a 13). El frío y la leña no alcanzan: con tres edificios no hay qué más construir. Se arregla con lo que traen las etapas 4 y 5; si en la prueba se siente aburrido, conviene hablarlo antes de la puerta 1.
+
+### Para probar en el iPhone
+- [ ] Con "Probar el invierno": que se entienda que hay que juntar leña y pescado, y que el frío avise con tiempo.
+- [ ] Mandar a alguien a ayudar a quien se cayó.
+- [ ] Mandar a pescar.
+- [ ] Volver a la aldea propia y encontrarla igual.
+- [ ] Qué se siente con la velocidad x1 ahora que caminan más rápido.
+- [ ] La lista "Sin confirmar al cerrar la 3a".
+
+### Segunda mitad, después de aprobar el invierno
+- [ ] Cuerpo nuevo con esqueleto: codos, rodillas, pies, cara simple y ropa en piezas sueltas.
+- [ ] Arrancar y frenar de a poco, giros suaves, gestos que se funden y pies apoyados en el terreno. Que se vea bien en bajo y en alto.
+- [ ] Gestos propios para cada tipo de pieza al construir.
+- [ ] Saludos al cruzarse, pausas junto al fuego y mirar una obra. Solo para mirar: no cambian el trabajo ni la salud.
+- [ ] Menos detalle de lejos, y medir de nuevo.
 
 ## Detalle de la etapa 4
 
@@ -243,21 +265,19 @@ Pedido directo, hecho al probar la 3a.
 
 ## Puerta 1
 
-Se juega el primer año en tiempo real, en días distintos. Los criterios finales se acuerdan al empezar la etapa 3b. Punto de partida:
+Se juega el primer año en tiempo real, en días distintos, cuando esté terminada toda la 3b. Criterio elegido por la persona dueña:
 
-- [ ] Da gusto mirar la aldea.
-- [ ] Se usó un mismo material para cosas distintas según la partida.
-- [ ] Se puede nombrar una decisión que costó.
-- [ ] El inicio con 2 personas no se hace lento.
+- [ ] **Quiere jugar otra vez.**
+- [ ] El comienzo con 2 personas no se hace lento.
 
-**Cuidado:** un año dura 11 h 12 min a x1 y 1 h 36 min a x7. Hay que revisar si es demasiado para probarlo varias veces.
+Un año dura 11 h 12 min a x1 y 1 h 36 min a x7. No se acorta: para llegar rápido al frío está "Probar el invierno" en Opciones.
 
 ## Etapa 1, terminada
 
 Prototipo por turnos para medir si las decisiones eran interesantes. Se descartó: el formato no resultó divertido y no mostraba la aldea viva. No se llegó a saber si las decisiones con los materiales interesan. El detalle está en el historial de cambios del repositorio.
 
 ### Balance medido
-200 partidas automáticas de 5 años por estrategia. Se repite con `npm run balance`.
+200 partidas automáticas de 5 años por estrategia, con la simulación por turnos, que ya se borró. `npm run balance` mide ahora el juego en tiempo real.
 
 | Estrategia | Llega a la meta | Se pierde |
 |---|---|---|

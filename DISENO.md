@@ -27,6 +27,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Lo que ordena quien juega se cumple siempre, también en la hora de descanso. Quien pasa la noche sin dormir rinde menos al otro día.
 - [C] No se muestra la hora: se intuye por la luz, el color y las sombras. Sí se ve la estación y cuánto falta para que cambie, en un arco con una flecha.
 - [C] Cultivos, embarazo y edades se miden en estaciones; comida y sueño, en días.
+- [C] A x1 el juego es lento a propósito, pero no pesado: la gente camina a 1,85 metros por segundo. Las horas no cambian.
 - [C] A x1 no deben pasar más de 5 minutos sin nada útil que decidir. Se mide desde la etapa 3.
 
 | Duración real | a x1 | a x5 |
@@ -58,16 +59,24 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Los fundadores mueren como cualquier otro. Si muere uno, se sigue con el que queda.
 - [C] Cuando la salud llega a cero, morir o sobrevivir depende de qué le pasó, no de una regla única.
 - [C] Más adelante hay centros de salud. Con ellos se salvan las lesiones que no son mortales; las mortales siguen matando.
-- [C] En el prototipo de la etapa 1, salud cero es muerte inmediata, siempre con aviso previo. Antes de la etapa 3 hay que decidir si eso reemplaza a la tabla de abajo.
-- [H] Cómo se cumple eso, sin azar, para que se pueda entender y evitar:
+- [C] Con salud cero por una sola causa, la persona cae y se la puede salvar durante un día: otra le lleva comida o leña. Quién va lo elige quien juega. Por hambre y frío a la vez, muere.
+- [C] Sin comida guardada, solo come del arbusto quien ya está perdiendo salud.
+- [C] Cómo se cumple eso, sin azar, para que se pueda entender y evitar:
 
 | Gravedad | Sin centro de salud | Con centro de salud |
 |---|---|---|
 | Leve | Se recupera solo, trabajando menos | Se recupera más rápido |
-| Grave | Muere, salvo que reciba comida y calor a tiempo | Sobrevive |
+| Grave | Cae; muere si en un día nadie le lleva lo que le falta | Sobrevive |
 | Mortal | Muere | Muere |
 
-- [H] En el MVP solo existen dos causas: hambre y frío. Llegar a cero por una sola es *grave*; por las dos a la vez es *mortal*.
+- [C] En el MVP solo existen dos causas: hambre y frío. Llegar a cero por una sola es *grave*; por las dos a la vez es *mortal*.
+
+### Frío, fuego y comida de invierno
+- [H] El frío depende de la estación y de la hora: nada en verano, algo en las noches de primavera, más en las de otoño, y todo el día en invierno.
+- [H] Abrigan el fuego y el refugio; juntos, mejor. Quien tiene frío va solo a abrigarse y después vuelve a su trabajo.
+- [H] La fogata gasta leña guardada mientras alguien la usa, y más cuanto más frío hace. Sin nadie cerca queda en brasas, sin gastar.
+- [C] En el primer invierno se vive de la pesca. Los animales y la carne llegan después, y los de granja más adelante.
+- [H] El río da menos pescado en invierno. La comida dura más cuando hace frío.
 
 ### Población
 - [C] Viajeros: un mensaje avisa que alguien quiere unirse y muestra nombre, edad, habilidades y para cuántos días alcanza la comida si se acepta. Se acepta o se rechaza.
@@ -78,7 +87,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 4. Perder y dificultad
 
 - [C] Perder es definitivo: la partida termina y no se puede volver atrás.
-- [H] Se pierde cuando no queda ningún adulto vivo. La partida guardada se borra, pero queda un resumen de qué pasó y por qué, y el registro de decisiones.
+- [H] Se pierde cuando no queda nadie vivo. Se ve un resumen de cuánto duró, qué pasó y por qué, y solo se puede empezar otra aldea.
 - [C] El primer año es difícil, pero un solo error no termina la partida.
 - [H] Como perder es definitivo, todo peligro de muerte avisa con tiempo para reaccionar. Así las dos reglas anteriores conviven.
 - [C] Habrá dificultad elegible: tranquila, normal y dura. Hasta la etapa 7 existe solo la normal; las otras dos llegan ahí, con el balance.
@@ -185,7 +194,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Pixel art fino con colores vivos, en lugar del estilo sobrio y realista | Al verlo en el iPhone, el realista parecía de bajo presupuesto. Se eligió entre cuatro muestras; la ilustrada gustó por sus colores, pero exige más al teléfono | [C] |
 | Electricidad como etapa 13 | Da un horizonte largo sin frenar el MVP | [C] |
 | Guerra opcional como etapa 14, se puede apagar al crear la partida | La conquista motiva después de la meta, pero choca con el ritmo pausado | [C] |
-| Etapa 1: con salud cero se muere enseguida | Elección directa. Se compensa con daño gradual y avisos, para que un solo error no termine la partida | [C] |
+| Con salud cero se cae y se lo puede salvar un día | Elección directa al empezar la 3b. Reemplaza a la muerte inmediata del prototipo: con 2 personas, un descuido no borra la partida | [C] |
+| Atajo que arranca en otoño, solo para probar | El año no se acorta, pero llegar al invierno lleva más de una hora a x7 | [C] |
 | Etapa 1: para la meta cuentan también niños y bebés | Deja dos caminos para crecer: viajeros y familias | [C] |
 | Etapa 1: el azar siempre se avisa un turno antes | Partidas distintas sin perder por mala suerte | [C] |
 | Se descartan los turnos | La persona dueña probó el prototipo de la etapa 1 y no le resultó divertido. Lo que busca es ver vivir la aldea en tiempo real | [C] |

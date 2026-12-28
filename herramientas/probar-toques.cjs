@@ -1,6 +1,6 @@
 // Usa el juego con toques, como en un teléfono, y avisa si algo no responde.
 // Uso: npm run build && npx vite preview --port 4173, y aparte: node herramientas/probar-toques.cjs [dirección] [carpeta para capturas]
-// Con PARTE=1, 2, 3 o 4 hace solo una parte. Se pueden correr de a dos o tres al mismo tiempo.
+// Con PARTE=1, 2, 3, 4 o 5 hace solo una parte. Se pueden correr de a dos o tres al mismo tiempo.
 const { chromium } = require('playwright');
 (async () => {
   const carpeta = process.argv[3], parte = (n) => !process.env.PARTE || process.env.PARTE === String(n), navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
   await tocar('cerrar'); ver('cerrar el panel', (await estado()).elegido === null);
 
   // Lo guardado, por grupos, en una lista que se arrastra.
-  await tocar('reserva:primas'); ver('el medallón abre las materias primas', (await p.locator('#cosas button').count()) === 3); await foto('2c-materias'); await tocar('material:madera'); ver('tocar un material dice cuánto hay ahí mismo, sin cartel', /^Madera: \d+ de \d+/.test(await p.innerText('#reserva-nombre')) && (await p.isHidden('#aviso'))); await tocar('reserva:alimentos'); ver('el otro abre los alimentos', (await p.locator('#cosas button').count()) === 1);
+  await tocar('reserva:primas'); ver('el medallón abre las materias primas', (await p.locator('#cosas button').count()) === 3); await foto('2c-materias'); await tocar('material:madera'); ver('tocar un material dice cuánto hay ahí mismo, sin cartel', /^Madera: \d+ de \d+/.test(await p.innerText('#reserva-nombre')) && (await p.isHidden('#aviso'))); await tocar('reserva:alimentos'); ver('el otro abre los alimentos', (await p.locator('#cosas button').count()) === 2);
   await p.evaluate(() => { const c = document.getElementById('cosas'); for (let i = 0; i < 15; i++) c.append(c.firstElementChild.cloneNode(true)); }); const caja = await p.locator('#cosas').boundingBox(), vista = (await estado()).camara;
   await arrastrar(caja.x + 60, caja.y + 100, 0, -70); ver('la lista se arrastra para ver más, sin mover el mapa', (await p.evaluate(() => document.getElementById('cosas').scrollTop)) > 20 && Math.abs((await estado()).camara - vista) < 0.01);
   await tocar('reserva:alimentos'); ver('y se cierra', await p.isHidden('#reserva'));
@@ -106,6 +106,18 @@ const { chromium } = require('playwright');
   await abrir('/?pixel=4'); const vuelta = await p.evaluate(() => { const a = window.prueba.aldea; return a.tick; }); ver('al volver a abrir sigue la misma partida', vuelta >= fin.tick && vuelta < fin.tick + 200); ver('conserva los gráficos elegidos', await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('aldea-graficos')); return g.opcion === 'medio'; })); ver('conserva el color elegido', (await p.getAttribute('body', 'data-estilo')) === 'pergamino');
   await p.evaluate(() => { window.prueba.guardado.activo = false; localStorage.setItem('aldea-partida', '{roto'); }); await abrir('/?pixel=4'); ver('si la partida se daña, abre la copia', (await estado()).tick >= fin.tick - 200 && queda.length > 1000);
   await tocar('opciones'); await p.tap('#de-nuevo'); ver('empezar de nuevo pregunta', (await estado()).tick > 100); await p.tap('#de-nuevo'); await p.waitForTimeout(1500); await p.waitForSelector('.lista', { timeout: 60000 }); ver('y empieza una aldea nueva en otro mapa', await p.evaluate(() => window.prueba.aldea.tick < 300 && window.prueba.aldea.semilla !== 7));
+  }
+  if (parte(5)) {
+  // La aldea de prueba del invierno: se cae alguien, lo ayudan, y el final.
+  const mia = await p.evaluate(() => { const { aldea: a, guardado: g, controles: c } = window.prueba; c.velocidad = 0; g.ya(a); return a.semilla; });
+  await tocar('opciones'); await p.tap('#prueba'); await p.waitForTimeout(1500); await p.waitForSelector('.lista', { timeout: 60000 }); ver('el botón abre la aldea de otoño', await p.evaluate(() => window.prueba.aldea.inicio === 'otono' && window.prueba.aldea.fuegos().length === 1));
+  await p.evaluate(() => { const { aldea: a, controles: c } = window.prueba, g = a.gente[0]; c.velocidad = 0; a.tick = 24 * 14400 + 5000; g.salud = 0.01; g.saciedad = 0; g.calor = 90; for (let i = 0; i < 30 && !g.caido; i++) a.avanzar(); c.ya(); });
+  await tocar('problema:caido'); ver('el ícono lleva a quien se cayó', (await estado()).elegido === 0 && /Cayó por el hambre/.test(await p.innerText('#panel')));
+  await p.tap('#panel [data-a^="socorrer:"]'); ver('se elige quién lo ayuda', await p.evaluate(() => window.prueba.aldea.gente[1].socorre === 0));
+  ver('y lo levanta', await p.evaluate(() => { const a = window.prueba.aldea; for (let i = 0; i < 14000 && a.gente[0].caido; i++) a.avanzar(); return a.gente.length === 2 && !a.gente[0].caido; }));
+  await p.evaluate(() => { const { aldea: a, controles: c } = window.prueba; for (const g of [...a.gente]) { g.este = a.fuegos()[0].este + 12; g.salud = 0.001; g.saciedad = 0; g.calor = 0; } for (let i = 0; i < 40 && a.gente.length; i++) a.avanzar(); c.ya(); }); ver('sin nadie, se ve cómo terminó', (await p.isVisible('#final')) && /murió de/.test(await p.innerText('#final')));
+  await tocar('otra'); await p.waitForTimeout(1500); await p.waitForSelector('.lista', { timeout: 60000 }); ver('se puede empezar otra', await p.evaluate(() => window.prueba.aldea.gente.length === 2 && window.prueba.aldea.inicio === 'otono'));
+  await tocar('opciones'); await p.tap('#prueba'); await p.waitForTimeout(1500); await p.waitForSelector('.lista', { timeout: 60000 }); ver('y mi aldea sigue ahí', await p.evaluate((s) => window.prueba.aldea.semilla === s && !window.prueba.aldea.inicio, mia));
   }
   const propios = errores.filter((x) => !x.includes('partida guardada')); ver(`sin errores en la página${propios.length ? ': ' + propios.join(' | ') : ''}`, !propios.length);
   await navegador.close(); console.log(mal ? `${mal} fallas` : 'Todo bien'); process.exitCode = mal ? 1 : 0;

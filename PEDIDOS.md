@@ -77,7 +77,7 @@ El sol y sus colores ya están (etapa 3a). Falta el clima.
 - [ ] **Del A, los movimientos:** arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno. Junto con los codos y rodillas ya previstos.
 - [ ] **Del F, el cuerpo:** proporciones reales, cara simple y pareja, piel, pelo y un esqueleto con codos, rodillas y pies. Va con los movimientos: por separado habría que armar el esqueleto dos veces. La ropa que ya llevan pasa a ser piezas sueltas sobre el cuerpo, que siempre tiene algo puesto. Menos detalle de lejos.
 - [ ] **Del A, los gestos sociales:** saludarse al cruzarse, pausas junto al fuego, mirar una obra.
-- [ ] **Del A, las necesidades:** sumar el frío y el refugio al orden que ya existe (comer, dormir, trabajar).
+- [x] **Del A, las necesidades:** el frío y el refugio ya están en el orden de comer, dormir y trabajar.
 
 **Cómo entenderlo:** una simulación física de la tela por persona no es posible con 50 aldeanos en el iPhone. Ropa, pelo y herramientas colgadas se mueven con una cuenta barata que responde al viento y al paso; se ve parecido. Los gestos sociales son solo para mirar. No cambian el trabajo ni la salud, y no agregan ánimo ni relaciones, que están fuera del juego.
 

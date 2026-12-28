@@ -26,6 +26,8 @@ export const ATADO = armar([[new THREE.CylinderGeometry(0.1, 0.08, 0.62, 6).rota
 /** Un puñado de bayas, y un canasto con varias. */
 export const BAYAS = armar([[0, 0], [0.09, 0.03], [-0.08, 0.05], [0.02, -0.09], [0.01, 0.1]].map(([x, z], i) => [new THREE.OctahedronGeometry(0.075, 0), i % 2 ? '#d8384c' : '#b32a40', x, (i % 2) * 0.05, z]));
 export const CANASTO = armar([[new THREE.CylinderGeometry(0.21, 0.15, 0.2, 8), '#a5753c', 0, 0.1, 0], [new THREE.CylinderGeometry(0.225, 0.225, 0.04, 8), '#d0a468', 0, 0.2, 0], ...[[0, 0], [0.1, 0.05], [-0.1, 0.03], [0.02, -0.11], [-0.03, 0.12]].map(([x, z], i): Pieza => [new THREE.IcosahedronGeometry(0.085, 0), i % 2 ? '#d8384c' : '#b32a40', x, 0.24 + (i ? 0 : 0.04), z])]);
+/** Un pez acostado, con la cabeza hacia x positivo, y lo que se ve de uno en las manos o guardado. */
+export const PEZ = armar([[new THREE.OctahedronGeometry(1, 1).scale(0.19, 0.055, 0.085), '#7f96a3', 0, 0, 0], [new THREE.OctahedronGeometry(1, 0).scale(0.15, 0.05, 0.05), '#d5dee0', 0.02, -0.02, 0], [new THREE.OctahedronGeometry(1, 0).scale(0.07, 0.02, 0.09), '#5f7683', -0.21, 0, 0], [new THREE.IcosahedronGeometry(0.014, 0), '#1c2226', 0.13, 0.03, 0.045], [new THREE.IcosahedronGeometry(0.014, 0), '#1c2226', 0.13, 0.03, -0.045]]);
 /** Para cualquier material que todavía no tenga dibujo propio. */
 export const BOLSA = armar([[new THREE.IcosahedronGeometry(0.17, 1).scale(1, 0.9, 1), '#c9ab74', 0, 0.02, 0], [new THREE.CylinderGeometry(0.07, 0.04, 0.09, 6), '#a07f4b', 0, 0.18, 0]]);
 export const POSTE = armar([[new THREE.CylinderGeometry(0.06, 0.075, 1, 6), '#8d5f38', 0, 0.5, 0], [new THREE.CylinderGeometry(0.062, 0.062, 0.04, 6), '#dcb27a', 0, 1, 0]]);
@@ -70,6 +72,6 @@ export const JUNCO = (() => {
 })();
 /** Cómo se ve cada material: suelto, y cuántas unidades representa. Uno nuevo sale como bolsa. */
 export const FORMAS: Record<string, { forma: THREE.BufferGeometry; unidades: number; carga: THREE.BufferGeometry }> = {
-  madera: { forma: PALO, unidades: 1, carga: PALO }, piedra: { forma: CANTO, unidades: 1, carga: CANTO }, fibras: { forma: ATADO, unidades: 2, carga: ATADO }, bayas: { forma: CANASTO, unidades: 6, carga: BAYAS },
+  madera: { forma: PALO, unidades: 1, carga: PALO }, piedra: { forma: CANTO, unidades: 1, carga: CANTO }, fibras: { forma: ATADO, unidades: 2, carga: ATADO }, bayas: { forma: CANASTO, unidades: 6, carga: BAYAS }, pescado: { forma: PEZ, unidades: 1, carga: PEZ },
 };
 export const formaDe = (m: string) => FORMAS[m] ?? { forma: BOLSA, unidades: 4, carga: BOLSA };

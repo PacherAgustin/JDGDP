@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import calendario from '../datos/calendario.json';
-import { Aldea, Aldeano, Cantidades, Edificio, EDIFICIOS, FAENAS, Fuente, GRUPOS, material, MATERIALES, Orientacion, Problema, SECCIONES, tipoEdificio, TIPOS_FUENTE, VELOCIDAD_NOCHE, VELOCIDADES } from '../sim/aldea';
+import { Aldea, Aldeano, ATAJOS, Cantidades, Edificio, EDIFICIOS, FAENAS, Fuente, GRUPOS, material, MATERIALES, Orientacion, Problema, SECCIONES, tipoEdificio, TIPOS_FUENTE, VELOCIDAD_NOCHE, VELOCIDADES } from '../sim/aldea';
 import { ORIENTACIONES } from '../sim/obras';
-import { ESTACIONES, fechaDe } from '../sim/reloj';
+import { diaDe, ESTACIONES, fechaDe, TICKS_DIA } from '../sim/reloj';
 import type { Camara } from './camara';
 import type { Fantasma } from './edificios';
 import type { Gente } from './gente';
@@ -18,7 +18,7 @@ const ESTILOS = ['oscuro', 'pergamino'], LUGAR_ESTILO = 'aldea-estilo';
 const cantidades = (c: Cantidades) => Object.entries(c).map(([m, n]) => `${n} de ${minuscula(material(m).nombre)}`).join(' y ');
 const boton = (accion: string, dentro: string, clase = '', extra = '') => `<button data-a="${accion}"${clase ? ` class="${clase}"` : ''}${extra}>${dentro}</button>`;
 
-const ICONO: Record<Problema['clave'], string> = { hambre: 'hambre', libre: 'libre', 'sin-gente': 'trabajo', falta: 'alerta', 'sin-camino': 'alerta', lleno: 'guardar' };
+const ICONO: Record<Problema['clave'], string> = { caido: 'caido', salud: 'salud', frio: 'frio', lena: 'lena', hambre: 'hambre', libre: 'libre', 'sin-gente': 'trabajo', falta: 'alerta', 'sin-camino': 'alerta', lleno: 'guardar' };
 
 /** Lo que se está por colocar. */
 interface Puesto { clave: string; este: number; sur: number; orientacion: Orientacion; motivo: string | null; despejar: number[] }
@@ -63,6 +63,7 @@ export class Controles {
     else if (que === 'material') this.material = this.material === x ? '' : x;
     else if (que === 'problema') this.irAlProblema(x);
     else if (que === 'seccion') { const s = SECCIONES.find((z) => z.clave === x)!; if (s.falta) { this.seccion = null; this.cerrada = x; this.candado = Date.now() + 2000; } else { this.seccion = this.seccion === x ? null : x; this.lista = false; this.elegido = this.edificio = null; } }
+    else if (que === 'otra') this.alEmpezarOtra();
     else if (que === 'poner') this.empezarAColocar(x);
     else if (que === 'girar' && this.puesto) this.mover(this.puesto.este, this.puesto.sur, ORIENTACIONES[(ORIENTACIONES.indexOf(this.puesto.orientacion) + 1) % 4]);
     else if (que === 'listo') this.colocar();
@@ -70,6 +71,7 @@ export class Controles {
     else if (que === 'trabajo') a.ordenar({ tipo: 'trabajo', aldeano: this.elegido!, trabajo: x || null });
     else if (que === 'descanso') a.ordenar({ tipo: 'descanso', aldeano: Number(x) });
     else if (que === 'obra') { const g = a.gente.find((z) => z.id === Number(y))!; a.ordenar(g.trabajo === `construir:${x}` && !(a.horaDeDescanso(g) && g.rutina !== 'trabajar') ? { tipo: 'trabajo', aldeano: g.id, trabajo: null } : { tipo: 'obra', edificio: Number(x), aldeano: g.id }); }
+    else if (que === 'socorrer') a.ordenar({ tipo: 'socorrer', aldeano: Number(y), caido: Number(x) });
     else if (que === 'derribar') { if (pregunta !== accion) this.confirmar = accion; else if (a.ordenar({ tipo: 'derribar', edificio: Number(x) })) this.edificio = null; }
     this.ya();
   }
@@ -171,6 +173,8 @@ export class Controles {
   actualizar(ms: number) {
     this.espera += ms; if (this.espera < 250) return; this.espera = 0; this.contarAvisos(); if (!pedir('mapa').hidden) this.minimapa.dibujar();
     if (this.pulsando && ms < 1e4) return;
+    if (this.elegido !== null && !this.aldea.gente.some((x) => x.id === this.elegido)) this.elegido = null; // murió
+    if (this.aldea.terminada) this.final();
     const al = this.aldea, f = fechaDe(al.tick), elegidos = this.elegido !== null || this.edificio !== null;
     if (this.edificio !== null && !al.edificio(this.edificio)) this.edificio = null;
     pedir('construir').hidden = !!this.puesto; pedir('gente').hidden = !this.lista; pedir('avisos').hidden = this.lista; pedir('colocar').hidden = !this.puesto; pedir('panel').hidden = !elegidos || !!this.puesto;
@@ -190,8 +194,16 @@ export class Controles {
     this.poner('secciones', SECCIONES.map((s) => boton(`seccion:${s.clave}`, `${ico(s.clave, 33)}${s.falta ? `<i>${ico('candado', 14)}</i>` : ''}`, `${s.falta ? 'cerrada' : ''}${this.seccion === s.clave ? ' si' : ''}`, ` aria-label="${s.nombre}"`)).join(''));
     const s = SECCIONES.find((x) => x.clave === this.seccion); this.poner('rotulo', this.candado > Date.now() ? `${SECCIONES.find((x) => x.clave === this.cerrada)!.nombre}: más adelante` : s?.nombre ?? 'Construir'); pedir('edificios').hidden = !s;
     if (s) this.poner('edificios', EDIFICIOS.filter((t) => t.seccion === s.clave && !t.alEmpezar).map((t) => boton(`poner:${t.clave}`, `${ico(t.clave, 34)}<span><b>${t.nombre}</b>${this.costo(t.costo)}<small>${t.detalle ?? ''}</small></span>`)).join(''));
-    if (this.elegido !== null) this.panelPersona(al.gente.find((x) => x.id === this.elegido)!); else if (this.edificio !== null) this.panelEdificio(al.edificio(this.edificio)!);
+    const yo = al.gente.find((x) => x.id === this.elegido); if (yo) this.panelPersona(yo); else if (this.edificio !== null) this.panelEdificio(al.edificio(this.edificio)!);
   }
+  /** Se terminó: qué pasó, por qué y hasta dónde llegaron. No se puede volver atrás. */
+  private final() {
+    const al = this.aldea, f = fechaDe(al.tick), dias = diaDe(al.tick) + (al.inicio ? 1 - diaDe(ATAJOS[al.inicio].dia * TICKS_DIA) : 1), hechos = al.edificios.filter((e) => e.terminado && !tipoEdificio(e.clave).alEmpezar).map((e) => minuscula(tipoEdificio(e.clave).nombre));
+    for (const id of ['panel', 'construir', 'colocar', 'gente', 'avisos', 'mapa']) pedir(id).hidden = true; pedir('final').hidden = false;
+    this.poner('final', `<div class="caja"><h3>La aldea quedó vacía</h3><p>Duró ${dias} ${dias === 1 ? 'día' : 'días'}. Terminó en ${minuscula(ESTACIONES[f.estacion].nombre)}, el día ${f.dia}.</p>${al.muertes.map((m) => { const x = fechaDe(m.tick); return `<p><b>${m.nombre}</b> murió de ${m.causa}: ${minuscula(ESTACIONES[x.estacion].nombre)}, día ${x.dia}.</p>`; }).join('')}<p>Construyeron: ${hechos.join(', ') || 'nada'}.</p><button id="otra" data-a="otra" class="si ancho">Empezar otra aldea</button></div>`);
+  }
+  /** Lo que hace el botón del final. */
+  alEmpezarOtra: () => void = () => {};
   private costo(c: Cantidades) { return `<em class="costo">${Object.entries(c).map(([m, n]) => `<span class="${this.aldea.guardado(m) < n ? 'falta' : ''}">${ico(m, 18)}${n}</span>`).join('')}</em>`; }
   /** El arco de la estación: una marca por día y una flecha que avanza hasta el cambio. */
   private arco(f: ReturnType<typeof fechaDe>, estacion: number) {
@@ -201,6 +213,10 @@ export class Controles {
   }
   /** Solo quién es, qué hace y qué trabajo tiene. Cómo está no se muestra con números: avisan los íconos de la izquierda. */
   private panelPersona(g: Aldeano) {
+    if (g.caido) {
+      const al = this.aldea, otros = al.gente.filter((x) => !x.caido), que = g.caido.causa === 'frio' ? 'leña' : 'comida', ayuda = otros.find((x) => x.socorre === g.id);
+      this.poner('panel', `<h3>${g.nombre}, ${g.edad} años</h3>${boton('cerrar', ico('mal', 18), 'cerrar', ' aria-label="Cerrar"')}<p class="malo">${al.describir(g)}</p><p>${ayuda ? `${ayuda.nombre}: ${minuscula(al.describir(ayuda))}` : otros.length ? `Hay que llevarle ${que} antes de que pase un día. ¿Quién va?` : 'No queda nadie que pueda ayudar.'}</p><div class="grilla">${otros.map((x) => boton(`socorrer:${g.id}:${x.id}`, `${ico(g.caido!.causa === 'frio' ? 'lena' : 'hambre', 20)}${x.nombre}`, x.socorre === g.id ? 'si' : '')).join('')}</div>`); return;
+    }
     const al = this.aldea, faltan = al.edificios.filter((e) => !e.terminado);
     const noche = !al.horaDeDescanso(g) ? '' : g.desvelo ? boton(`descanso:${g.id}`, `${ico('descanso', 18)}Que descanse`, 'ancho') : '<small>Es hora de descansar. Si le das un trabajo, lo hace igual.</small>';
     this.poner('panel', `<h3>${g.nombre}, ${g.edad} años</h3>${boton('cerrar', ico('mal', 18), 'cerrar', ' aria-label="Cerrar"')}<p>${al.describir(g)}</p>
@@ -216,6 +232,7 @@ export class Controles {
     }
     const guarda = t.capacidad ? `<em class="costo">${MATERIALES.map((m) => `<span class="${(e.guarda[m.clave] ?? 0) >= t.capacidad! ? 'falta' : ''}">${ico(m.clave, 18)}${e.guarda[m.clave] ?? 0}/${t.capacidad}</span>`).join('')}</em>` : '';
     const duermen = t.camas ? `<p>Duermen acá: ${al.gente.filter((g) => g.casa === e.id).map((g) => g.nombre).join(' y ') || 'nadie todavía'}</p>` : '';
-    this.poner('panel', `${cabeza}<small>${t.detalle ?? ''}</small>${guarda}${duermen}${quitar || '<small>No se puede derribar: es el único lugar para guardar.</small>'}`);
+    const fuego = t.fuego ? `<p>${e.prendido ? 'Encendida' : 'En brasas: se aviva cuando alguien se acerca'}. ${e.lena >= 1 ? `Leña para unas ${Math.round(e.lena / al.gastoAhora())} horas` : '<span class="malo">Casi no le queda leña</span>'}</p>` : '';
+    this.poner('panel', `${cabeza}<small>${t.detalle ?? ''}</small>${fuego}${guarda}${duermen}${quitar || '<small>No se puede derribar: es el único lugar para guardar.</small>'}`);
   }
 }

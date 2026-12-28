@@ -69,6 +69,9 @@ h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New 
 #panel p { margin: 3px 0; } #panel > small, #opciones > small { margin-top: 6px; }
 #hud #panel .cerrar, #hud #opciones .cerrar { position: absolute; right: calc(var(--der) + 2px); top: 2px; min-width: 42px; min-height: 36px; padding: 0; background: none; border: 0; } #hud button.ancho { width: 100%; margin-top: 7px; }
 
+/* --- Cuando no queda nadie --- */
+#final { inset: 0; display: grid; place-items: center; background: #0009; pointer-events: auto; z-index: 4; } #final .caja { width: 360px; max-height: calc(100% - 24px); overflow-y: auto; padding: 14px 18px; border-radius: 9px; } #final h3 { font-size: 19px; } #final p { margin-top: 7px; }
+
 /* --- Medición, carga y teléfono parado --- */
 #resultado { z-index: 4; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(24, 26, 19, .95); padding: 16px 22px; min-width: 330px; }
 #resultado h2 { font-size: 18px; margin-bottom: 6px; } #resultado p { margin-top: 8px; font-size: 14px; }

@@ -3,7 +3,7 @@ import { Aldea, Cantidades, Edificio, MATERIALES, Orientacion, tipoEdificio, Tip
 import { Azar } from '../sim/azar';
 import type { Mapa } from '../sim/mapa';
 import { etapaDe, lugarEnElPiso, sinUsar, totalPiezas, zonasDe } from '../sim/obras';
-import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PAJA_TECHO, PALO, PALO_ARCO, PALO_S, POSTE, SOGA, TABLA } from './piezas';
+import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PAJA_TECHO, PALO, PEZ, PALO_ARCO, PALO_S, POSTE, SOGA, TABLA } from './piezas';
 import { materialFino, piezasFinas } from './piezas-finas';
 import { soloSombra } from './plantas';
 import type { Recursos } from './recursos';
@@ -65,7 +65,7 @@ class Armador {
    * Crece hacia el fondo antes que hacia arriba. "z" es el medio del rectángulo; con "adelante" empieza desde su frente.
    */
   pila(m: string, n: number, x: number, z: number, ancho: number, fondo: number, y = 0, alRas = true, adelante = false) {
-    const { forma, unidades } = formaDe(m), az = new Azar(m.length * 7 + 3), largo = forma === PALO || forma === ATADO, [dx, dz, dy, capas] = forma === PALO ? [1.15, 0.125, 0.105, 6] : forma === ATADO ? [0.74, 0.21, 0.17, 5] : forma === CANASTO ? [0.44, 0.44, 0.23, 2] : forma === CANTO ? [0.29, 0.25, 0.17, 3] : [0.34, 0.32, 0.24, 3];
+    const { forma, unidades } = formaDe(m), az = new Azar(m.length * 7 + 3), largo = forma === PALO || forma === ATADO, [dx, dz, dy, capas] = forma === PEZ ? [0.42, 0.17, 0.09, 4] : forma === PALO ? [1.15, 0.125, 0.105, 6] : forma === ATADO ? [0.74, 0.21, 0.17, 5] : forma === CANASTO ? [0.44, 0.44, 0.23, 2] : forma === CANTO ? [0.29, 0.25, 0.17, 3] : [0.34, 0.32, 0.24, 3];
     const cx = largo ? 1 : Math.max(1, Math.floor((ancho + 0.06) / dx)), tope = Math.max(1, Math.floor((fondo + 0.06) / dz)), enCapa = (cz: number, c: number) => Math.max(0, cx - (largo || forma === CANASTO ? 0 : c)) * Math.max(0, cz - c);
     const entran = (cz: number) => { let s = 0; for (let c = 0; c < capas; c++) s += enCapa(cz, c); return s; };
     let cz = 1; const pide = Math.ceil(n / unidades); while (cz < tope && entran(cz) < pide) cz++;
@@ -81,7 +81,7 @@ class Armador {
   edificio(e: Edificio, partes: Parte[][], enMano: Set<number>) {
     const t = tipoEdificio(e.clave), faltan = new Set(e.faltan); this.ubicar(e);
     partes.forEach((l, p) => { if (!faltan.has(p)) for (const x of l) this.agregar(x.g, x.m); });
-    if (e.terminado) { if (e.clave === 'acopio') corral(this, t); if (t.capacidad) guardado(this, t, e.guarda); if (t.fuego) this.fuego(); return; }
+    if (e.terminado) { if (e.clave === 'acopio') corral(this, t); if (t.capacidad) guardado(this, t, e.guarda); if (t.fuego) { if (e.prendido) this.fuego(); this.lena(e.lena); } return; }
     // Estacas y soga marcan el lugar hasta que sube la estructura; en el medio, lo que trajeron y todavía no se usó.
     const x = t.ancho / 2, z = t.alto / 2, puntos: [number, number][] = [[-x, -z], [x, -z], [x, z], [-x, z]], etapa = etapaDe(t, e.faltan[0]).etapa;
     if (etapa < 2) for (const [i, [px, pz]] of puntos.entries()) { this.poner(ESTACA, px, 0, pz, [0, i, 0], 1, true); const [qx, qz] = puntos[(i + 1) % 4], largo = Math.hypot(qx - px, qz - pz); this.poner(SOGA, (px + qx) / 2, 0.36, (pz + qz) / 2, [0, pz === qz ? 0 : Math.PI / 2, 0], [largo, 1, 1], true); }
@@ -93,6 +93,10 @@ class Armador {
   }
   /** Las pilas que quedaron en el suelo. */
   suelta(este: number, sur: number, material: string, n: number) { this.e = { este, sur, giro: (este * 7) % 3, piso: this.suelo(este, sur) }; this.pila(material, n, 0, 0, 0.9, 0.9); }
+  /** La leña que le queda al fuego, a un costado: un leño por cada uno. */
+  private lena(horas: number) { const cada = MATERIALES.find((m) => m.combustible)?.combustible ?? 1, n = Math.ceil(horas / cada - 1e-6); for (let i = 0; i < n; i++) { const lado = i % 2 ? 1 : -1, j = i >> 1, capa = j >= 7 ? 1 : 0, k = j - capa * 7; this.poner(PALO, lado * (0.92 + (k % 7) * 0.075 + capa * 0.04), 0.05 + capa * 0.09, -0.25 - k * 0.012, [0, Math.PI / 2 + ((i * 7) % 5) * 0.02, 0], [0.55, 0.72, 0.72], true); } }
+  /** Donde murió alguien queda un montón de piedras con una estaca. */
+  tumba(este: number, sur: number) { this.e = { este, sur, giro: ((este * 3) % 1) - 0.5, piso: this.suelo(este, sur) }; for (let i = 0; i < 9; i++) { const g = i * 2.4, r = i ? 0.16 + (i % 3) * 0.1 : 0; this.poner(CANTO, Math.cos(g) * r * 0.8, 0.05 + (i < 4 ? 0.12 : 0), Math.sin(g) * r * 1.7, [0, i, 0], 0.95, true); } this.poner(ESTACA, 0, 0.05, -0.62, [0, 0, 0], [1.4, 1.5, 1.4], true); }
   fuego() { this.fuegos.push(new THREE.Vector3(this.e.este, this.e.piso, this.e.sur)); }
   /** Con "fino", cada pieza que tenga versión detallada la usa. */
   mallas(mat: THREE.Material, sombra: boolean, fino: THREE.Material | null = null): THREE.InstancedMesh[] {
@@ -241,11 +245,13 @@ export class Edificios {
   rehacer(a: Aldea) {
     const pilas = a.fuentes.filter((f) => f.tipo === 'pila' && !f.fuera), obras = a.edificios.filter((e) => !e.terminado); this.enMano.clear();
     for (const g of a.gente) if (g.accion.tipo === 'construir') this.enMano.set(g.accion.edificio!, (this.enMano.get(g.accion.edificio!) ?? new Set()).add(g.accion.pieza!));
+    // A quien cayó por el frío le encienden un fuego al lado.
+    const ayuda = a.gente.flatMap((g) => { const c = g.accion.tipo === 'socorrer' && a.gente.find((x) => x.id === g.socorre); return c && c.caido?.causa === 'frio' ? [[c.este + 0.9, c.sur + 0.1]] : []; });
     for (const id of this.partes.keys()) if (!a.edificio(id)) this.partes.delete(id);
     [a.edificios.filter((e) => e.terminado), obras].forEach((lista, i) => {
-      const firma = JSON.stringify([lista, i ? [...this.enMano].map(([k, v]) => [k, ...v]) : pilas]); if (firma === this.firmas[i]) return; this.firmas[i] = firma;
+      const firma = JSON.stringify([lista, i ? [...this.enMano].map(([k, v]) => [k, ...v]) : [pilas, a.muertes.length, ayuda]], (k, v) => (k === 'lena' ? Math.ceil(v * 2) : v)); if (firma === this.firmas[i]) return; this.firmas[i] = firma;
       const capa = this.capas[i], armador = new Armador(this.mapa.altura); for (const o of capa.children) (o as THREE.InstancedMesh).dispose(); capa.clear();
-      for (const e of lista) armador.edificio(e, this.partesDe(e), this.enMano.get(e.id) ?? new Set()); if (!i) for (const p of pilas) armador.suelta(p.este, p.sur, p.material!, p.queda);
+      for (const e of lista) armador.edificio(e, this.partesDe(e), this.enMano.get(e.id) ?? new Set()); if (!i) { for (const p of pilas) armador.suelta(p.este, p.sur, p.material!, p.queda); for (const m of a.muertes) armador.tumba(m.este, m.sur); for (const [x, z] of ayuda) armador.fuegos.push(new THREE.Vector3(x, this.mapa.altura(x, z), z)); }
       const mallas = armador.mallas(this.mat, true, this.fino); if (mallas.length) capa.add(...mallas); if (!i) this.encender(armador.fuegos);
     });
   }
@@ -291,7 +297,7 @@ export class Fantasma {
     // Se muestra la misma variante que se va a construir.
     if (`${clave}${id}` !== this.clave) {
       this.clave = `${clave}${id}`; for (const o of this.cuerpo.children) if (o instanceof THREE.InstancedMesh) o.dispose(); this.cuerpo.clear();
-      const armador = new Armador(() => 0), e: Edificio = { id, clave, este: 0, sur: 0, ancho: t.ancho, alto: t.alto, orientacion: 'sur', puesto: {}, avance: 1, terminado: true, faltan: [], despejar: [], firme: true, guarda: {}, perdido: {} };
+      const armador = new Armador(() => 0), e: Edificio = { id, clave, este: 0, sur: 0, ancho: t.ancho, alto: t.alto, orientacion: 'sur', puesto: {}, avance: 1, terminado: true, faltan: [], despejar: [], firme: true, guarda: {}, perdido: {}, lena: 0, prendido: true };
       armador.edificio(e, armador.partes(e), new Set());
       const atras = armador.mallas(this.detras, false); for (const x of atras) x.renderOrder = 6; this.cuerpo.add(...armador.mallas(this.mat, false), ...atras, this.piso, this.flecha); this.piso.scale.set(t.ancho, 1, t.alto); this.piso.position.y = 0.06; this.flecha.position.set(0, 0.07, t.alto / 2 + 0.25);
     }

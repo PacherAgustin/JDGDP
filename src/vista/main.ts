@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './estilo.css';
-import { Aldea, TICKS } from '../sim/aldea';
+import { Aldea, ATAJOS, TICKS } from '../sim/aldea';
 import datosMapa from '../datos/mapa.json';
 import { mezclaDe, TICKS_HORA } from '../sim/reloj';
 import { Ambiente, ESTACIONES, U } from './ambiente';
@@ -11,6 +11,7 @@ import { Edificios, Fantasma } from './edificios';
 import { Gente } from './gente';
 import { Guardado } from './guardado';
 import { Medidor, type Parte } from './medidor';
+import { Peces } from './peces';
 import { Pisadas } from './pisadas';
 import { Alivio, Graficos } from './graficos';
 import { Brotes, crearPiedras, detalleDeArboles, Plantas } from './plantas';
@@ -42,18 +43,20 @@ async function empezar() {
   gl.info.autoReset = false;
 
   // Con ?semilla=N se prueba un mapa sin tocar la partida guardada.
-  const pedida = Number(parametros.get('semilla')), guardado = new Guardado(!pedida), vuelve = guardado.cargar();
+  // Con ?prueba=otono se abre una aldea ya empezada, que se guarda aparte.
+  const atajo = parametros.get('prueba') ?? '', inicio = atajo in ATAJOS ? atajo : null;
+  const pedida = Number(parametros.get('semilla')), guardado = new Guardado(!pedida, inicio ?? ''), vuelve = guardado.cargar();
   let nueva = 7; try { nueva = Number(localStorage.getItem('aldea-semilla')) || 7; } catch { /* sin permiso */ }
-  const a = (aldea = vuelve.aldea ?? new Aldea(pedida || nueva)), mapa = a.mapa;
+  const a = (aldea = vuelve.aldea ?? new Aldea(pedida || nueva, undefined, inicio)), mapa = a.mapa;
   const escena = new THREE.Scene(), amb = new Ambiente(escena);
-  const campo = crearCampo(mapa), terreno = crearTerreno(mapa, campo, r), pasto = crearPasto(mapa, campo), plantas = new Plantas(mapa, r), piedras = crearPiedras(mapa, r), agua = new Agua(mapa, campo, r), edificios = new Edificios(mapa, r), gente = new Gente(mapa.altura, r), pisadas = new Pisadas(mapa.ancho, mapa.alto), brotes = new Brotes(mapa, r), fantasma = new Fantasma(mapa.altura);
+  const campo = crearCampo(mapa), terreno = crearTerreno(mapa, campo, r), pasto = crearPasto(mapa, campo), plantas = new Plantas(mapa, r), piedras = crearPiedras(mapa, r), agua = new Agua(mapa, campo, r), edificios = new Edificios(mapa, r), gente = new Gente(mapa.altura, r), pisadas = new Pisadas(mapa.ancho, mapa.alto), brotes = new Brotes(mapa, r), fantasma = new Fantasma(mapa.altura), peces = new Peces(mapa, a);
   gente.alturaDe = (...x) => edificios.alturaDe(...x);
-  escena.add(terreno, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.malla, edificios.grupo, gente.grupo, gente.siluetas, brotes.grupo, fantasma.grupo);
+  escena.add(terreno, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.malla, edificios.grupo, gente.grupo, gente.siluetas, brotes.grupo, fantasma.grupo, peces.grupo);
   let controles: Controles | null = null, preparando = false;
   /** Qué se dibuja en cada pasada: la pantalla, las sombras o el reflejo. */
   const apagado = new Set<string>(); // solo al medir por partes
   const mostrar = (que: 'todo' | 'sombra' | 'reflejo') => {
-    brotes.grupo.visible = que === 'todo'; fantasma.grupo.visible = que === 'todo' && (preparando || !!controles?.puesto);
+    brotes.grupo.visible = peces.grupo.visible = que === 'todo'; fantasma.grupo.visible = que === 'todo' && (preparando || !!controles?.puesto);
     terreno.visible = pasto.grupo.visible = plantas.visibles.visible = agua.malla.visible = gente.grupo.visible = gente.siluetas.visible = que === 'todo';
     plantas.sombras.visible = que === 'sombra'; plantas.reflejos.visible = que === 'reflejo'; piedras.grupo.visible = edificios.grupo.visible = que !== 'reflejo' || !!U.uRio.value; // el río detallado también refleja piedras y edificios
     if (que === 'todo') { if (apagado.has('hojas')) plantas.visibles.visible = false; if (apagado.has('pasto')) pasto.grupo.visible = false; if (apagado.has('río')) agua.malla.visible = false; }
@@ -132,16 +135,19 @@ async function empezar() {
   botonEstacion.onclick = () => ponerEstacion(amb.forzada === null ? 0 : amb.forzada + 1); ponerEstacion(null); amb.actualizar(0, a.hora, 1, mezclaDe(a.tick));
   pedir('girar').onclick = () => cam.girar();
   pedir('medir').onclick = () => { pedir('opciones').hidden = true; medidor.medir(); };
+  // La semilla la elige la página, no la simulación.
+  const otra = () => { guardado.empezarDeNuevo(); try { localStorage.setItem('aldea-semilla', String(1 + Math.floor(Math.random() * 9998))); } catch { /* sin permiso */ } location.reload(); };
+  const prueba = pedir('prueba'); if (inicio) { prueba.textContent = 'Volver a mi aldea'; pedir('prueba-dice').textContent = 'Esta es la aldea de prueba. La tuya te espera como la dejaste'; }
+  prueba.onclick = () => { guardado.ya(a); location.search = inicio ? '' : '?prueba=otono'; };
   let seguro = 0;
   pedir('de-nuevo').onclick = (e) => {
     const b = e.currentTarget as HTMLElement; if (Date.now() - seguro > 4000) { seguro = Date.now(); b.textContent = '¿Seguro? Se borra esta aldea. Tocá otra vez'; setTimeout(() => { b.textContent = 'Empezar de nuevo'; }, 4000); return; }
-    // La semilla la elige la página, no la simulación.
-    guardado.empezarDeNuevo(); try { localStorage.setItem('aldea-semilla', String(1 + Math.floor(Math.random() * 9998))); } catch { /* sin permiso */ } location.reload();
+    otra();
   };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
   controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que), grafs, () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); });
   registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
-  controles.mirando = () => amb.forzada;
+  controles.alEmpezarOtra = otra; controles.mirando = () => amb.forzada;
   if (vuelve.aviso) controles.avisar(vuelve.aviso, 4000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardado.ya(a); }); addEventListener('pagehide', () => guardado.ya(a));
 
@@ -167,10 +173,10 @@ async function empezar() {
     if (ticks && a.tick - revisado >= 10) { revisado = a.tick; registro.revisar(); }
     // Las sombras se renuevan cuando cambia algo grande; cada pieza de una obra se ve enseguida, pero su sombra espera a que termine la etapa.
     if (a.cambios !== cambios) { cambios = a.cambios; piedras.actualizar(a); plantas.sacar(a, true); sombraVieja = true; }
-    const poniendo = a.gente.map((g) => (g.accion.tipo === 'construir' ? g.accion.pieza : '')).join(), firma = `${a.cambios} ${a.avances} ${poniendo}`;
+    const poniendo = a.gente.map((g) => (g.accion.tipo === 'construir' ? g.accion.pieza : g.accion.tipo === 'socorrer' ? 'ayuda' : '')).join(), firma = `${a.cambios} ${a.avances} ${poniendo}`;
     if (firma !== obras) { obras = firma; edificios.rehacer(a); edificios.elegir(cam.cam, cam.distancia, grafs.trabajo.detalle[0] * 0.8); pisadas.pintar(a); if (U.uRio.value) reflejoViejo = true; }
     if (ms < 1000 && brotes.actualizar(a)) brotes.elegir(cam.cam, cam.distancia); const cayo = plantas.caer(dt * ritmo); if (cayo === 2) sombraVieja = reflejoViejo = true;
-    gente.dibujar(a, resto, reloj, c.elegido); edificios.poniendo(a, gente.lugar, resto); edificios.animar(reloj); c.actualizar(ms);
+    gente.dibujar(a, resto, reloj, c.elegido); edificios.poniendo(a, gente.lugar, resto); edificios.animar(reloj); peces.animar(reloj); c.actualizar(ms);
     const luz = amb.actualizar(dt, (a.hora + resto / TICKS_HORA) % 24, ritmo, mezclaDe(a.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); gente.sombrear(amb.directa); cam.actualizar(dt); ubicar();
     const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.giro.toFixed(3)}`, movio = clave !== antes; antes = clave;
     if (movio || cambia || cayo) elegir();

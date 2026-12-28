@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { Aldea, Aldeano } from '../sim/aldea';
+import { type Aldea, type Aldeano, FAENAS, TIPOS_FUENTE } from '../sim/aldea';
+import { estacionDe, ESTACIONES } from '../sim/reloj';
 import { U } from './ambiente';
 import { armar, caja, CANTO, formaDe, PALO } from './piezas';
 import type { Recursos } from './recursos';
@@ -30,7 +31,11 @@ const PALA = armar([[new THREE.CylinderGeometry(0.03, 0.035, 1.15, 5), '#8d5f38'
 /** Hacha de piedra: de un lado corta y del otro golpea. */
 const HACHA = armar([[new THREE.CylinderGeometry(0.025, 0.03, 0.62, 5), '#8d5f38', 0, 0, 0], [caja(0.07, 0.15, 0.26), '#a7a59c', 0, 0.26, 0.09]]);
 
-interface Pose { /** Acostado, en radianes. */ tumba?: number; hacha?: boolean; pala?: boolean; baja: number; inclina: number; bI: number; bD: number; pI: number; pD: number }
+/** Caña de pescar: una vara hacia adelante y arriba, con el hilo colgando de la punta. */
+const CANA = armar([[new THREE.CylinderGeometry(0.014, 0.03, 1.9, 5).translate(0, 0.95, 0).rotateX(0.95), '#8d5f38', 0, 0, 0], [new THREE.CylinderGeometry(0.007, 0.007, 1.55, 3), '#e9e2cc', 0, 0.33, 1.54], [new THREE.IcosahedronGeometry(0.045, 0), '#b5502f', 0, -0.44, 1.54]]);
+const pesca = (a: Aldeano) => !!FAENAS.find((f) => f.clave === a.faena)?.fuentes.some((x) => TIPOS_FUENTE[x].enElRio);
+
+interface Pose { cana?: boolean; /** Acostado, en radianes. */ tumba?: number; hacha?: boolean; pala?: boolean; baja: number; inclina: number; bI: number; bD: number; pI: number; pD: number }
 /** Posturas dibujadas de a pocos cuadros, como en una animación de píxeles. */
 function postura(a: Aldeano, reloj: number, altura: number): Pose {
   const paso = (x: number, n: number) => Math.floor(x * n) / n, p: Pose = { baja: 0, inclina: 0, bI: 0.05, bD: 0.05, pI: 0, pD: 0 };
@@ -38,6 +43,10 @@ function postura(a: Aldeano, reloj: number, altura: number): Pose {
   if (a.accion.tipo === 'caminar') {
     const f = paso((a.andado / 1.5) % 1, 8) * Math.PI * 2, s = Math.sin(f);
     p.pI = s * 0.62; p.pD = -s * 0.62; p.bI = -s * 0.5; p.bD = s * 0.5; p.baja = Math.abs(s) * 0.05; p.inclina = 0.06;
+  } else if (a.accion.tipo === 'juntar' && pesca(a)) {
+    // Espera con la caña y al final da el tirón.
+    const k = a.accion.total ? 1 - a.accion.falta / a.accion.total : 0, tira = k > 0.86 ? Math.sin(((k - 0.86) / 0.14) * Math.PI) : 0, s = Math.sin(paso((hecho * 0.35) % 1, 5) * Math.PI * 2);
+    p.cana = true; p.inclina = 0.08 - tira * 0.3 + s * 0.015; p.bI = p.bD = -1.0 - tira * 0.6 + s * 0.04; p.pI = -0.18; p.pD = 0.2; p.baja = 0.02;
   } else if (a.accion.tipo === 'juntar') {
     const s = Math.sin(paso(hecho % 1, 6) * Math.PI * 2);
     p.baja = 0.27; p.inclina = 0.62 + s * 0.1; p.pI = -0.85; p.pD = 0.75; p.bI = -0.9 - s * 0.45; p.bD = -0.9 + s * 0.45;
@@ -51,7 +60,10 @@ function postura(a: Aldeano, reloj: number, altura: number): Pose {
     }
   } else if (a.accion.tipo === 'talar') {
     const s = Math.sin(paso((hecho * 0.9) % 1, 7) * Math.PI * 2); p.inclina = 0.2 + s * 0.22; p.bI = -1.5 - s * 0.75; p.bD = -1.5 - s * 0.75; p.pI = -0.3; p.pD = 0.35; p.baja = 0.06; p.hacha = true;
-  } else if (a.accion.tipo === 'dormir') { p.tumba = 1.5; p.pI = -0.1; p.pD = 0.12; p.bI = -0.25; p.bD = 0.1; }
+  } else if (a.accion.tipo === 'caido') { p.tumba = 1.5; p.pI = -0.5; p.pD = 0.25; p.bI = -1.3; p.bD = -0.9; }
+  else if (a.accion.tipo === 'abrigarse') { const s = Math.sin(paso((reloj * 0.8 + a.id * 0.3) % 1, 6) * Math.PI * 2); p.baja = 0.24; p.inclina = 0.3; p.pI = -0.8; p.pD = 0.7; p.bI = -1.25 + s * 0.05; p.bD = -1.25 - s * 0.05; } // manos hacia el fuego
+  else if (a.accion.tipo === 'avivar' || a.accion.tipo === 'socorrer') { const s = Math.sin(paso((hecho * 0.9) % 1, 6) * Math.PI * 2); p.baja = 0.3; p.inclina = 0.6 + s * 0.05; p.pI = -0.9; p.pD = 0.8; p.bI = -1.0 - s * 0.2; p.bD = -1.0 + s * 0.2; }
+  else if (a.accion.tipo === 'dormir') { p.tumba = 1.5; p.pI = -0.1; p.pD = 0.12; p.bI = -0.25; p.bD = 0.1; }
   else if (a.accion.tipo === 'comer' || a.accion.tipo === 'descansar') {
     // Sentado en el suelo; si come, se lleva la mano a la boca.
     const s = Math.sin(paso((reloj * (a.accion.tipo === 'comer' ? 0.7 : 0.25) + a.id * 0.37) % 1, 5) * Math.PI * 2);
@@ -59,9 +71,12 @@ function postura(a: Aldeano, reloj: number, altura: number): Pose {
   } else if (['dejar', 'tomar', 'servirse'].includes(a.accion.tipo)) { p.inclina = 0.8; p.baja = 0.08; p.bI = p.bD = -1; p.pI = -0.2; p.pD = 0.2; }
   else { const s = Math.sin(paso((reloj * 0.35 + a.id * 0.4) % 1, 4) * Math.PI * 2); p.inclina = s * 0.02; p.bI = 0.06 + s * 0.04; p.bD = -p.bI; }
   if (a.lleva && !['juntar', 'construir', 'talar', 'dormir', 'comer', 'descansar'].includes(a.accion.tipo)) { p.bI = p.bD = -1.15; }
+  else if (a.calor < 25 && !a.lleva && ['nada', 'esperar', 'caminar'].includes(a.accion.tipo)) { p.bI = p.bD = -1.0; p.inclina += 0.12 + 0.02 * Math.sin(reloj * 40); } // encogido de frío
   return p;
 }
 
+/** Color de quien queda detrás de un árbol: clara de costumbre, oscura sobre la nieve, y roja si está caído. */
+const SILUETA = { clara: new THREE.Color('#fff0b8'), nieve: new THREE.Color('#6b2a12'), caido: new THREE.Color('#ff2a1c') };
 /** Dibuja a la aldea entera con pocas llamadas: cada parte del cuerpo se repite para todos. */
 export class Gente {
   /** A qué altura va la pieza que alguien está poniendo. Lo sabe el dibujo de los edificios. */
@@ -73,14 +88,14 @@ export class Gente {
   constructor(private altura: (e: number, s: number) => number, r: Recursos) {
     const mat = materialPiezas(r);
     // Detrás de un árbol se ve un tramado con su forma, para no perder a nadie de vista.
-    const silueta = new THREE.MeshBasicMaterial({ color: '#fff0b8', depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 }); // solo si lo que tapa está a más de un metro
+    const silueta = new THREE.MeshBasicMaterial({ depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 }); // solo si lo que tapa está a más de un metro
     silueta.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() { if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;'); };
     const hacer = (g: THREE.BufferGeometry, n: number, conSilueta = true) => {
       const x = new THREE.InstancedMesh(g, mat, n); x.frustumCulled = false; x.receiveShadow = true; x.renderOrder = 2; x.count = 0; this.grupo.add(x);
-      if (conSilueta) { const y = new THREE.InstancedMesh(g, silueta, n); y.instanceMatrix = x.instanceMatrix; y.frustumCulled = false; y.renderOrder = 1; x.userData.silueta = y; this.siluetas.add(y); }
+      if (conSilueta) { const y = new THREE.InstancedMesh(g, silueta, n); y.instanceMatrix = x.instanceMatrix; y.frustumCulled = false; y.renderOrder = 1; for (let i = 0; i < n; i++) y.setColorAt(i, SILUETA.clara); x.userData.silueta = y; this.siluetas.add(y); }
       return x;
     };
-    this.hacer = hacer; this.partes = { hacha: hacer(HACHA, MAXIMO, false), pala: hacer(PALA, MAXIMO, false) }; for (const m of ['madera', 'piedra', 'fibras', 'bayas']) this.carga(m);
+    this.hacer = hacer; this.partes = { hacha: hacer(HACHA, MAXIMO, false), pala: hacer(PALA, MAXIMO, false), cana: hacer(CANA, MAXIMO, false) }; for (const m of ['madera', 'piedra', 'fibras', 'bayas', 'pescado']) this.carga(m);
     for (const [s, c] of Object.entries(CUERPOS)) for (const [p, g] of Object.entries(c)) this.partes[`${s}_${p}`] = hacer(g, p === 'brazo' || p === 'pierna' ? MAXIMO * 2 : MAXIMO);
     // La sombra del suelo se guarda ya hecha; la de la gente es una mancha alargada en la dirección del sol.
     const g = new THREE.CircleGeometry(0.5, 12).rotateX(-Math.PI / 2).translate(0.5, 0, 0);
@@ -96,13 +111,13 @@ export class Gente {
     const n: Record<string, number> = {}, B = new THREE.Matrix4(), C = new THREE.Matrix4(), T = new THREE.Matrix4(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), eje = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
     const poner = (k: string, base: THREE.Matrix4, x: number, y: number, z: number, rx = 0, ry = 0) => {
       const m = this.partes[k], i = (n[k] = (n[k] ?? 0) + 1) - 1; if (i >= m.instanceMatrix.count) return;
-      M.makeRotationFromEuler(new THREE.Euler(rx, ry, 0)).setPosition(x, y, z).premultiply(base); m.setMatrixAt(i, M);
+      M.makeRotationFromEuler(new THREE.Euler(rx, ry, 0)).setPosition(x, y, z).premultiply(base); m.setMatrixAt(i, M); (m.userData.silueta as THREE.InstancedMesh | undefined)?.setColorAt(i, tono);
     };
     const sol = U.uDirSol.value, largo = 1.5 * Math.hypot(sol.x, sol.z) / sol.y, giro = Math.atan2(sol.z, -sol.x);
-    this.anillo.visible = false;
+    this.anillo.visible = false; let tono = SILUETA.clara; const nieva = estacionDe(aldea.tick) === ESTACIONES.length - 1;
     aldea.gente.slice(0, MAXIMO).forEach((a, i) => {
       const e = a.antesEste + (a.este - a.antesEste) * parte, s = a.antesSur + (a.sur - a.antesSur) * parte, y = this.altura(e, s) + 0.03;
-      let l = this.lugar.get(a.id); if (!l) this.lugar.set(a.id, l = new THREE.Vector3()); l.set(e, y, s);
+      let l = this.lugar.get(a.id); if (!l) this.lugar.set(a.id, l = new THREE.Vector3()); l.set(e, y, s); tono = a.caido ? SILUETA.caido : nieva ? SILUETA.nieve : SILUETA.clara;
       if (a.adentro !== null) { this.sombra.setMatrixAt(i, M.makeScale(0, 0, 0)); if (a.id === elegido) this.anillo.visible = false; return; } // está adentro de un edificio
       const p = postura(a, reloj, a.accion.tipo === 'construir' ? this.alturaDe(aldea, a.accion.edificio!, a.accion.pieza!, y) : 0), c = a.sexo;
       B.compose(v.set(e, y, s), q.setFromAxisAngle(eje, a.mira), new THREE.Vector3(ESCALA, ESCALA, ESCALA)); if (p.tumba) B.multiply(C.makeRotationX(-p.tumba).setPosition(0, 0.16, 0.8));
@@ -117,11 +132,12 @@ export class Gente {
       }
       if (a.vianda && a.accion.tipo === 'comer') poner(this.carga(a.vianda.material), T, 0.1, 0.18, 0.4);
       if (p.hacha) poner('hacha', T, 0, 0.54 - Math.cos(p.bI) * 0.6, -Math.sin(p.bI) * 0.6, p.bI + 1.6);
+      if (p.cana) poner('cana', T, 0.05, 0.3, 0.42, (p.bI + 1) * 0.7);
       if (p.pala) poner('pala', T, 0, 0.2, 0.42, 0.5 + p.bI * 0.2);
       this.sombra.setMatrixAt(i, M.compose(v.set(e, y + 0.05, s), q.setFromAxisAngle(eje, giro), new THREE.Vector3(p.tumba || p.baja > 0.5 ? 0.9 : largo, 1, 0.55)));
       if (a.id === elegido) { this.anillo.visible = true; this.anillo.position.set(e, y + 0.06, s); }
     });
     this.sombra.count = Math.min(MAXIMO, aldea.gente.length); this.sombra.instanceMatrix.needsUpdate = true;
-    for (const [k, m] of Object.entries(this.partes)) { m.count = Math.min(m.instanceMatrix.count, n[k] ?? 0); m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; const y = m.userData.silueta as THREE.InstancedMesh | undefined; if (y) { y.count = m.count; y.visible = m.visible; } }
+    for (const [k, m] of Object.entries(this.partes)) { m.count = Math.min(m.instanceMatrix.count, n[k] ?? 0); m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; const y = m.userData.silueta as THREE.InstancedMesh | undefined; if (y) { y.instanceColor!.needsUpdate = true; y.count = m.count; y.visible = m.visible; } }
   }
 }

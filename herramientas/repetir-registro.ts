@@ -6,18 +6,19 @@ import { leerOrden, partida } from '../src/vista/registro';
 
 const texto = readFileSync(process.argv[2], 'utf8'), inicio = /semilla (\d+), tick (\d+)/.exec(texto);
 if (!inicio) throw new Error('El registro no trae la línea "partida: semilla …"');
+const comienzo = /, inicio (\w+)/.exec(texto)?.[1] ?? null;
 const [semilla, final] = [Number(inicio[1]), Number(inicio[2])];
 const lista = /órdenes \(tick>orden\): (.*)/.exec(texto)?.[1] ?? '-';
 const ordenes = lista === '-' ? [] : lista.trim().split(' ').map((o) => { const [tick, orden] = o.split('>'); return { tick: Number(tick), orden: leerOrden(orden) }; });
 /** Momentos en que hubo algo para decidir, para medir el ritmo. */
 const decisiones = [0]; let problemas = new Set<string>(), avisos = 0;
 
-const a = new Aldea(semilla), raros = new Set<string>(), espera: Record<string, number> = {};
+const a = new Aldea(semilla, undefined, comienzo), raros = new Set<string>(), espera: Record<string, number> = {};
 while (a.tick < final) {
   for (const o of ordenes) if (o.tick === a.tick) a.ordenar(o.orden);
   a.avanzar();
   if (a.tick % TICKS === 0) {
-    const ahora = new Set(a.problemas().filter((p) => p.clave !== 'hambre' || p.grave).map((p) => `${p.clave}${p.edificio ?? ''}${p.aldeano ?? ''}`)), numero = a.avisos[a.avisos.length - 1]?.numero ?? 0;
+    const ahora = new Set(a.problemas().filter((p) => (p.clave !== 'hambre' && p.clave !== 'frio') || p.grave).map((p) => `${p.clave}${p.edificio ?? ''}${p.aldeano ?? ''}`)), numero = a.avisos[a.avisos.length - 1]?.numero ?? 0;
     if (a.todosDuermen()) decisiones.push(a.tick); // la noche pasa sola: no cuenta como espera
     else if (numero !== avisos || [...ahora].some((k) => !problemas.has(k)) || ordenes.some((o) => o.tick > a.tick - TICKS && o.tick <= a.tick)) decisiones.push(a.tick);
     problemas = ahora; avisos = numero;
