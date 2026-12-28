@@ -1,5 +1,5 @@
 import calendario from '../datos/calendario.json';
-import datos from '../datos/aldea.json';
+import datos from '../datos/juego.json';
 
 /** La fecha sale solo de la cuenta de ticks, nunca de la hora del teléfono. */
 export const TICKS = datos.ticksPorSegundo;

@@ -1,0 +1,20 @@
+{
+  "nota": "Cómo se arma el mundo. Todo está en metros. Cambiar un número cambia el mundo de las partidas guardadas: ver GENERADOR en src/sim/mundo.ts.",
+  "relieve": { "lomas": 9, "colinas": 2.4, "suave": 1.2, "detalle": 0.35 },
+  "rio": { "separacion": 300, "corrimiento": 55, "faltan": 0.25, "vaiven": 260, "curva": 11, "ancho": 4.2, "variacion": 1.5, "profundidad": 1.3 },
+  "vados": { "cada": 95, "medio": 4, "borde": 5, "hondo": 0.2, "ensancha": 1.1 },
+  "bosque": { "escala": 0.043, "umbral": 0.5, "contraste": 1.5, "densidad": 0.4, "sueltos": 0.007 },
+  "matas": { "cada": 27, "hay": 0.62, "radio": [2.5, 6.5], "porMata": [7, 17], "bosqueMaximo": 0.8 },
+  "piedras": { "cada": 23, "hay": 0.5, "porGrupo": [2, 6], "grande": [1.2, 2.5], "chica": [0.35, 1.05], "sueltas": 0.0022, "suelta": [0.3, 0.8], "enOrilla": 0.16, "orilla": [0.3, 1.25], "unidades": [1, 3], "porEscala": 6 },
+  "juncos": { "umbral": 0.5, "densidad": 0.62 },
+  "caidos": 0.006,
+  "tocones": 0.0018,
+  "especies": [
+    { "clave": "roble", "variantes": 3, "peso": 4, "escala": [0.8, 1.2], "tronco": 0.36 },
+    { "clave": "fresno", "variantes": 2, "peso": 3, "escala": [0.75, 1.1], "tronco": 0.34 },
+    { "clave": "alamo", "variantes": 2, "peso": 2, "escala": [0.8, 1.15], "tronco": 0.3, "cercaDelRio": true },
+    { "clave": "pino", "variantes": 2, "peso": 3, "escala": [0.7, 1.15], "tronco": 0.32, "enLomas": true }
+  ],
+  "arbusto": { "clave": "arbusto", "variantes": 2, "escala": [0.6, 1.25], "tronco": 0.24 },
+  "inicio": { "alRio": [9, 20], "claro": 8, "desnivel": 1.6, "matas": 24, "arboles": 30 }
+}

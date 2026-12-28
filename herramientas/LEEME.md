@@ -35,7 +35,7 @@ Las fotos de las construcciones en los gráficos altos salen de `herramientas/pr
 | `paja*.webp` | Poly Haven, [thatch_roof_angled](https://polyhaven.com/a/thatch_roof_angled) | CC0 |
 | `veta.webp` | Poly Haven, [white_oak_veneer](https://polyhaven.com/a/white_oak_veneer) | CC0 |
 | `piedra*.webp` | Poly Haven, [rock_01](https://polyhaven.com/a/rock_01) | CC0 |
-| Plantas de bayas, pie de los árboles y piezas de construcciones, peces y caña de pescar | Hechos por código (`bayas.ts`, `peces.ts`, `gente.ts`, `pies.ts`, `piezas.ts`, `piezas-finas.ts`) | Propia |
+| Plantas de bayas, pie de los árboles y piezas de construcciones, peces y caña de pescar | Hechos por código (`bayas.ts`, `personaje.ts`, `pies.ts`, `piezas.ts`, `piezas-finas.ts` y, en `viejo/`, `peces.ts` y `gente.ts`) | Propia |
 | `ondas_n.webp` | Hecha por `preparar-texturas.py` | Propia |
 
 CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, Copyright (c) 2024 Daniel Greenheck, MIT License*, cuyo texto completo está en `herramientas/LICENCIA-ez-tree.txt`.
@@ -44,9 +44,10 @@ CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, 
 
 - `npx tsx herramientas/repetir-registro.ts registro.txt`: repite la partida de un registro pegado y dice si termina igual.
 
-Las otras tres usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
-- `node herramientas/probar-toques.cjs`: usa el juego con toques, como en un teléfono, y avisa si algo no responde. Con `PARTE=1` a `5` delante hace solo una parte.
+Las demás usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
+- `node herramientas/probar-toques.cjs`: usa el juego con toques, como en un teléfono, y avisa si algo no responde. Con `PARTE=1` a `3` delante hace solo una parte; las tres pueden correr a la vez.
+- `node herramientas/caminata.cjs http://localhost:4173/ "semilla=7&graficos=bajo"`: camina sola varios kilómetros y muestra si crece la memoria, si alguna zona llegó tarde y cuánto trabajo da cada cuadro.
 - `node herramientas/medir-recorrido.cjs [dirección] [gráficos]`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.
 - `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.
 
-`repetir-registro.ts` y `probar-toques.cjs` hay que adaptarlos en la etapa S1a: siguen los controles del prototipo anterior.
+Para probar, la dirección acepta `?semilla=7&sexo=mujer&graficos=medio&lugar=este,sur`. Con `semilla` no se toca la partida guardada.

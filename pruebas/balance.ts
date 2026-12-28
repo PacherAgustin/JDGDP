@@ -1,8 +1,18 @@
-// Juega años enteros con cada forma de jugar y los resume. Uso: npm run balance -- [partidas] [días]
-import { ESTILOS, jugar } from './jugador';
+// Camina lejos en varias partidas y cuenta qué se encuentra, para saber si recorrer el mundo se hace largo. Uso: npm run balance -- [partidas] [minutos]
+import { Juego } from '../src/sim/juego';
+import { ZONA } from '../src/sim/mundo';
+import { Caminante } from './caminante';
 
-const [n, cual, dias] = [Number(process.argv[2] ?? 8), Number(process.argv[3]), Number(process.argv[4] ?? 28)], st = ESTILOS[cual];
-const r = Array.from({ length: n }, (_, i) => jugar(i * 37 + 7, st, dias)), pct = (f: (x: (typeof r)[0]) => boolean) => `${Math.round((100 * r.filter(f).length) / n)}%`, prom = (f: (x: (typeof r)[0]) => number) => r.reduce((s, x) => s + f(x), 0) / n;
-const causas: Record<string, number> = {}; for (const x of r) for (const m of x.a.muertes) causas[m.causa] = (causas[m.causa] ?? 0) + 1;
-console.log([st.nombre.padEnd(28), pct((x) => x.vivos === 2).padStart(5), pct((x) => x.vivos === 1).padStart(5), pct((x) => !x.vivos).padStart(5), prom((x) => x.j.caidas).toFixed(1).padStart(7), prom((x) => x.j.salvados).toFixed(1).padStart(7),
-  [0, 1, 2, 3].map((e) => (r.some((x) => x.ritmo[e] !== undefined) ? (r.reduce((s, x) => s + (x.ritmo[e] ?? 0), 0) / r.filter((x) => x.ritmo[e] !== undefined).length).toFixed(0) : '-').padStart(3)).join(' '), ` ${Object.entries(causas).map(([k, v]) => `${k} ${v}`).join(', ')}`, r.some((x) => x.mal.length) ? ` ERRORES: ${r.flatMap((x) => x.mal).slice(0, 3).join('; ')}` : ''].join(' '));
+const n = Number(process.argv[2] ?? 8), minutos = Number(process.argv[3] ?? 15), QUE = ['arboles', 'arbustos', 'piedras', 'caidos', 'juncos', 'río', 'bosque', 'pradera'] as const;
+console.log(`${n} partidas, ${minutos} minutos cada una, corriendo siempre para el mismo lado\nsemilla    km  en línea recta  peor momento trabado (s)  más tiempo sin ver algo distinto (s): ${QUE.join(', ')}`);
+const peor: number[] = QUE.map(() => 0);
+for (let i = 0; i < n; i++) {
+  const j = new Juego(i * 37 + 7, i % 2 ? 'mujer' : 'hombre'), c = new Caminante(j, (i * 45) % 128, 3, i + 1), x0 = { ...j.persona }, sin = QUE.map(() => 0), max = QUE.map(() => 0);
+  for (let s = 0; s < minutos * 60; s++) {
+    c.segundo(); const p = j.persona, z = j.mundo.zona(Math.floor(p.este / ZONA), Math.floor(p.sur / ZONA)), cerca = (l: { este: number; sur: number }[]) => l.some((x) => Math.hypot(x.este - p.este, x.sur - p.sur) < 14), u = j.mundo.suelo(p.este, p.sur);
+    [cerca(z.arboles), cerca(z.arbustos), cerca(z.piedras), cerca(z.caidos), cerca(z.juncos), u.orilla < 14, u.bosque > 0.6, z.arboles.length < 6].forEach((si, k) => { sin[k] = si ? 0 : sin[k] + 1; max[k] = Math.max(max[k], sin[k]); });
+  }
+  max.forEach((v, k) => { peor[k] = Math.max(peor[k], v); }); const p = j.persona;
+  console.log([String(j.semilla).padStart(7), (p.andado / 1000).toFixed(1).padStart(5), `${(Math.hypot(p.este - x0.este, p.sur - x0.sur) / 1000).toFixed(1)} km`.padStart(12), String(c.peorTrabado).padStart(14), ' '.repeat(12), max.map((v) => String(v).padStart(4)).join(' ')].join(' '));
+}
+console.log(`Lo más largo sin ver: ${QUE.map((q, k) => `${q} ${peor[k]} s`).join(', ')}. Más de 300 s sin nada útil es una falla.`);

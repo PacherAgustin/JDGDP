@@ -7,40 +7,33 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Aldea</title>
+  <title>Survival</title>
   <link rel="icon" href="data:,">
 </head>
 <body data-estilo="oscuro">
   <canvas id="escena"></canvas>
   <div id="hud">
-    <div id="datos" class="caja"></div>
     <div id="cuadros" hidden></div>
-    <div id="centro"><div id="cima" class="caja"><div id="medallas1" class="medallas"></div><button id="arco" data-a="estacion" aria-label="Estación"></button><div id="medallas2" class="medallas"></div></div><div id="estacion-nombre" class="caja"></div><div id="reserva" class="caja" hidden><span id="reserva-nombre" class="titulo"></span><div id="cosas"></div></div></div>
-    <div id="tiempo" class="caja"></div><div id="noche" hidden aria-label="Duermen: la noche pasa rápido"></div>
-    <div id="avisos"></div>
-    <button id="ver-mapa" data-a="mapa" aria-label="Mapa"></button>
-    <div id="gente" class="caja" hidden></div>
-    <div id="construir"><div id="edificios" class="caja" hidden></div><button id="pestana" data-a="barra" aria-label="Construir"></button><div id="barra-obras" class="caja"><div id="secciones"></div><div id="rotulo"></div></div></div>
-    <div id="colocar" class="caja" hidden></div>
-    <div id="panel" class="caja" hidden></div>
+    <div id="centro"><button id="arco" class="caja" aria-label="Estación"></button><div id="fecha" class="caja" hidden></div><div id="vuelta" class="caja" hidden></div></div>
+    <button id="abrir" class="caja" aria-label="Opciones"></button>
+    <div id="andar" class="joystick" hidden><i></i></div>
+    <div id="mirar" class="joystick" aria-label="Asomar la vista"><i></i></div>
+    <button id="correr" aria-label="Correr"></button>
     <div id="aviso" class="caja" hidden></div>
-    <div id="mapa" data-a="mapa" hidden><canvas id="minimapa" class="caja"></canvas></div>
-    <div id="final" hidden></div>
     <div id="opciones" class="caja" hidden>
-      <h3>Opciones</h3><button data-a="opciones" class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
+      <h3>Opciones</h3><button class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
       <small>Gráficos. Alto y Ultra calientan más el teléfono y gastan más batería</small><div id="graficos" class="grilla cinco"></div>
       <small>Color de los paneles</small>
-      <div class="grilla"><button data-a="estilo:oscuro">Oscuro</button><button data-a="estilo:pergamino">Pergamino</button></div>
+      <div class="grilla"><button data-estilo-boton="oscuro">Oscuro</button><button data-estilo-boton="pergamino">Pergamino</button></div>
       <small>Partida: se guarda sola en este teléfono</small>
       <div class="grilla uno"><button id="de-nuevo">Empezar de nuevo</button></div>
-      <small id="prueba-dice">Aldea de prueba: empieza en otoño con todo hecho, para probar el invierno. Tu aldea no se toca</small>
-      <div class="grilla uno"><button id="prueba">Probar el invierno</button></div>
-      <small>Para probar</small>
-      <div class="grilla"><button id="estacion"></button><button id="girar">Girar cámara</button><button id="medir">Medir</button><button id="registro">Copiar registro</button></div>
+      <small>Para probar. <span id="donde"></span></small>
+      <div class="grilla"><button id="medir">Medir</button><button id="registro">Copiar registro</button><button id="comienzo">Flecha al comienzo</button><button id="estacion"></button><button id="girar">Girar cámara</button></div>
     </div>
+    <div id="elegir" hidden><h1>¿Con quién vas a jugar?</h1><div><button data-sexo="mujer">Mujer</button><button data-sexo="hombre">Hombre</button></div></div>
   </div>
   <div id="resultado" hidden></div>
-  <div id="carga"><p>Preparando la pradera…</p><div><span id="avance"></span></div></div>
+  <div id="carga"><p>Preparando el mundo…</p><div><span id="avance"></span></div></div>
   <div id="vertical">
     <svg viewBox="0 0 64 64" fill="none" stroke="#b9a567" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="21" width="52" height="28" rx="5"/><path d="M22 13a18 18 0 0 1 20 0M42 6v7h-7"/></svg>
     <p>Girá el teléfono para jugar</p>

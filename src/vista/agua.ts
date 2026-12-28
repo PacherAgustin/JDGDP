@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { Mapa } from '../sim/mapa';
+import { ZONA } from '../sim/mundo';
+import { PASO, POR_ZONA, PUNTOS } from './campo';
 import type { Recursos } from './recursos';
-import type { Campo } from './terreno';
 import { RUIDO, U } from './ambiente';
 import { OLAS } from './olas';
 
@@ -10,26 +10,13 @@ export const NIVEL = 0;
 const MARGEN = 1.4;
 /** El río: transparente en la orilla, oscuro en lo hondo, con reflejo de los árboles y el cielo. */
 export class Agua {
-  readonly malla: THREE.Mesh; private simple: THREE.Material; private fina: THREE.Material;
+  /** Una malla por cada zona con agua. */ readonly grupo = new THREE.Group(); private libres: THREE.Mesh[] = []; private simple: THREE.Material; private fina: THREE.Material;
   private destino = new THREE.WebGLRenderTarget(Math.round(512 * MARGEN), Math.round(236 * MARGEN), { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   private espejo = new THREE.OrthographicCamera();
   private matriz = { value: new THREE.Matrix4() }; private onda = { value: new THREE.Vector2() };
   /** Desde dónde se dibujó el último reflejo. */
   private ultimo = { giro: 1e9, ancho: 0, alto: 0, lugar: new THREE.Vector3(), derecha: new THREE.Vector3(), arriba: new THREE.Vector3() };
-  constructor(m: Mapa, c: Campo, r: Recursos) {
-    const pos: number[] = [], prof: number[] = [], idx: number[] = [], indice = new Map<number, number>(), P = 0.75;
-    const v = (i: number, j: number) => {
-      const k = j * c.nx + i; let n = indice.get(k);
-      if (n === undefined) { n = pos.length / 3; indice.set(k, n); pos.push(i * P - m.borde, NIVEL, j * P - m.borde); prof.push(NIVEL - c.d[k * 4]); }
-      return n;
-    };
-    for (let j = 0; j < c.ny - 1; j++) for (let i = 0; i < c.nx - 1; i++) {
-      const h = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => c.d[((j + b) * c.nx + i + a) * 4]);
-      if (Math.min(...h) > NIVEL + 0.02) continue;
-      const a = v(i, j), b = v(i + 1, j), d = v(i, j + 1), e = v(i + 1, j + 1); idx.push(a, d, b, b, d, e);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('prof', new THREE.Float32BufferAttribute(prof, 1)); g.setIndex(idx);
+  constructor(r: Recursos) {
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false,
       uniforms: { ...U, tOndas: { value: r.tex.ondas_n }, tReflejo: { value: this.destino.texture }, uEspejo: this.matriz, uOnda: this.onda },
@@ -63,8 +50,23 @@ export class Agua {
         }`,
     });
     this.simple = mat; this.fina = this.detallada(mat.uniforms, mat.vertexShader);
-    this.malla = new THREE.Mesh(g, mat); this.malla.renderOrder = 1;
   }
+  private get material() { return U.uRio.value ? this.fina : this.simple; }
+  /** El agua de una zona, o nada si está seca. */
+  poner(zx: number, zy: number, g: Float32Array): THREE.Mesh | null {
+    let hay = false; for (let i = 0; i < g.length; i += 4) if (g[i] <= NIVEL + 0.02) { hay = true; break; } if (!hay) return null;
+    let malla = this.libres.pop();
+    if (!malla) { const b = new THREE.BufferGeometry(), n = PUNTOS * PUNTOS; b.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); b.setAttribute('prof', new THREE.BufferAttribute(new Float32Array(n), 1)); b.setIndex(new THREE.BufferAttribute(new Uint16Array(POR_ZONA * POR_ZONA * 6), 1)); b.boundingSphere = new THREE.Sphere(); malla = new THREE.Mesh(b, this.material); malla.renderOrder = 1; this.grupo.add(malla); }
+    const b = malla.geometry, pos = b.getAttribute('position') as THREE.BufferAttribute, prof = b.getAttribute('prof') as THREE.BufferAttribute, idx = b.index!, I = idx.array as Uint16Array; let n = 0;
+    for (let j = 0, k = 0; j < PUNTOS; j++) for (let i = 0; i < PUNTOS; i++, k++) { pos.setXYZ(k, zx * ZONA + i * PASO, NIVEL, zy * ZONA + j * PASO); prof.setX(k, NIVEL - g[k * 4]); if (i < POR_ZONA && j < POR_ZONA && Math.min(g[k * 4], g[k * 4 + 4], g[(k + PUNTOS) * 4], g[(k + PUNTOS + 1) * 4]) <= NIVEL + 0.02) { I[n++] = k; I[n++] = k + PUNTOS; I[n++] = k + 1; I[n++] = k + 1; I[n++] = k + PUNTOS; I[n++] = k + PUNTOS + 1; } }
+    idx.clearUpdateRanges(); idx.addUpdateRange(0, n); pos.needsUpdate = prof.needsUpdate = idx.needsUpdate = true; b.setDrawRange(0, n); b.boundingSphere!.center.set((zx + 0.5) * ZONA, NIVEL, (zy + 0.5) * ZONA); b.boundingSphere!.radius = ZONA * 0.72; malla.material = this.material; malla.visible = true; return malla;
+  }
+  soltar(malla: THREE.Mesh) { malla.visible = false; this.libres.push(malla); }
+  /** Durante la carga: pone un charco aunque no haya río cerca, para que el teléfono tenga lista el agua. Devuelve cómo sacarlo. */
+  muestra(zx: number, zy: number): () => void { const m = this.poner(zx, zy, new Float32Array(PUNTOS * PUNTOS * 4).fill(-1))!; return () => this.soltar(m); }
+  private vista = new THREE.Frustum(); private pv = new THREE.Matrix4();
+  /** Si se ve algo de agua: si no, no hace falta el reflejo. */
+  aLaVista(cam: THREE.OrthographicCamera): boolean { this.vista.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); return this.grupo.children.some((m) => m.visible && this.vista.intersectsObject(m)); }
   /**
    * El río de los gráficos altos. Acá va solo lo que pasa en la superficie y dentro del agua; el lecho doblado, la absorción y las cáusticas están en `terreno.ts`.
    * El color sale ya multiplicado por su opacidad, para poder sumar brillos sobre lo que se ve al fondo.
@@ -119,7 +121,7 @@ export class Agua {
     });
   }
   /** Río detallado o el de siempre. */
-  detallar(si: boolean) { this.malla.material = si ? this.fina : this.simple; U.uRio.value = si ? 1 : 0; this.ultimo.giro = 1e9; }
+  detallar(si: boolean) { U.uRio.value = si ? 1 : 0; for (const m of this.grupo.children) (m as THREE.Mesh).material = this.material; this.ultimo.giro = 1e9; }
   /**
    * Si el último reflejo todavía alcanza. Con esta cámara el reflejo no cambia al desplazarse, solo se corre junto con el río:
    * por eso se dibuja más grande que la pantalla y se renueva recién cuando la vista está por salirse, se gira o se acerca mucho.

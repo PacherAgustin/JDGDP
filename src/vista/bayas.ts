@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Azar } from '../sim/azar';
-import type { Planta } from '../sim/mapa';
 import { RUIDO, U } from './ambiente';
 
 /**
@@ -32,8 +31,6 @@ const ESPECIES: Especie[] = [
   { varas: 30, alto: 0.98, abre: 0.66, arco: 0.2, hojas: 9, desde: 0.24, tallo: '#8f5238', verde: '#4f7d44', claro: '#7da35c', otono: '#b5342c', guarda: 0, brillo: 0.6, parte: (az) => lamina(0.034, az.entre(0.1, 0.125), OVAL) },
   { varas: 25, alto: 1.2, abre: 0.66, arco: 0.5, hojas: 9, desde: 0.22, tallo: '#8b7a62', verde: '#4f8038', claro: '#7da447', otono: '#c4a63e', guarda: 0, brillo: 0.35, parte: (az) => lobulada(az.entre(0.072, 0.094)) },
 ];
-/** Qué planta es cada arbusto. Van por manchones, como en el monte, y siempre sale la misma para el mismo lugar. */
-export const bayaDe = (p: Planta): number => { const s = Math.sin(Math.floor(p.este / 13) * 127.1 + Math.floor(p.sur / 13) * 311.7) * 43758.5; return (p.variante % 2) * 2 + (s - Math.floor(s) < 0.5 ? 0 : 1); };
 
 export interface Mata { tallos: THREE.BufferGeometry; hojas: THREE.BufferGeometry[] }
 const matas: (Mata | undefined)[] = [];

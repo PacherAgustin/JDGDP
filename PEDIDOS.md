@@ -37,16 +37,37 @@ Lo cuida `pruebas/receta.test.ts`: conservar esa idea cuando cambien las recetas
 - Solo existen en memoria las zonas cercanas. Se preparan de a poco, antes de que se vean.
 - Lo que pasa lejos se calcula al volver, por el tiempo que pasó.
 
-Pedidos que se resuelven acá, porque son parte de generar el mundo:
-- [ ] Relieve en capas, ríos distintos en cada partida, y árboles con claros amplios y praderas vacías para construir.
-- [ ] Arbustos en manchones, y piedras sueltas o en grupos, de distintos tamaños:
+Hechos el 28/12/2026. Falta que la persona dueña los pruebe en el iPhone:
+- [x] El mundo por zonas, siempre igual al volver.
+- [x] Relieve en capas, ríos distintos en cada partida, y árboles con claros amplios y praderas vacías para construir.
+- [x] Arbustos en manchones, y piedras sueltas o en grupos, de distintos tamaños:
 
 > Los spawns de los materiales como las piedras, bayas y eso no tiene que ser muy aleatorio; si hay bayas en una parte, lo normal sería que las bayas caigan al suelo y crezcan nuevos arbustos de allí, no alejados unos de otros. Las piedras pueden estar esparcidas pero también juntos, de distintos tamaños y anclado a eso la cantidad de piedras que pueden dar.
 
-- [ ] El personaje se maneja con joystick y botones.
+- [x] El personaje se maneja con joystick y botones.
+- [x] Con las manos vacías, el joystick derecho mueve la cámara (es parte del pedido textual de controles, en la S1b).
+- [x] Elegir hombre o mujer al empezar, y poder correr desde ahora.
+- [x] Joystick de moverse:
+
+> Aparece donde se pone el dedo en la parte izquierda de la pantalla, el joystick se queda fijo desde la primera posición y no se desliza
+
+- [x] Se fue la barra de abajo de fogata y refugio. El inventario que la reemplaza va en la S1b.
 
 ## Etapa S1b: sobrevivir
 
+> Para atacar, pegar, talar un árbol, picar piedra con algún pico, etc, tiene que ser con otro joystick (esta vez fijo) en la parte derecha de la pantalla. Para interactuar con cosas un botón con un icono que va cambiando según lo que se pueda hacer con la mano en ese momento, por ejemplo agarrar una piedra del suelo (un dibujo de una mano), abrir un cofre o un taller (un dibujo de otra cosa)
+> Si el jugador no tiene nada en la mano y usa el joystick derecho, mueve la cámara.
+> El hud de abajo donde está la fogata, refugio etc se tiene que cambiar por un inventario tipo minecraft, no precisamente cuadrado, como encaje mejor con lo que es el juego y sus gráficos.
+
+**Cómo entenderlo:**
+- Joystick derecho fijo: con una herramienta en la mano, apunta y la usa hacia ese lado. En la S1b, el hacha simple; los picos, en la S3; atacar animales, en la S7.
+- Con las manos vacías corre la vista hacia ese lado, sin girarla. Esto ya va en la S1a.
+- Botón de la mano: un solo botón, que cambia de dibujo según lo que hay cerca. Sin nada cerca, no molesta.
+- Abajo, una fila de lugares con lo que se lleva; se toca uno para tenerlo en la mano. Con la forma y los colores del juego, no una grilla de cuadrados. Es la mochila de la S1b.
+
+- [ ] Joystick derecho para usar lo que se tiene en la mano.
+- [ ] Botón de la mano, con el dibujo de lo que se puede hacer.
+- [ ] Inventario abajo.
 - [ ] Empezar en un mundo vacío, sin nada construido. Las primeras ramas se encuentran tiradas bajo los árboles.
 - [ ] Con esas ramas se marca un lugar provisorio para guardar en el suelo.
 - [ ] Hambre, sed y frío.

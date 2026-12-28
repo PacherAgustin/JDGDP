@@ -26,7 +26,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 3. El personaje
 
 - [C] Se maneja con joystick y botones.
-- [H] Se elige hombre o mujer al empezar.
+- [C] Se elige hombre o mujer al empezar.
+- [C] Puede correr. [H] El cansancio, desde la S1b, le pone límite.
 - [H] Necesidades: hambre, sed, frío y cansancio. Bajan de a poco, frenan al personaje y, en cero, le sacan salud.
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
 - [H] Lleva una mochila con lugar limitado. Con mucho peso camina más lento.
@@ -49,6 +50,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Cada partida sale distinta, por su semilla.
 - [C] Primer paisaje: pradera templada con bosques, río y cuatro estaciones. Más adelante, otros biomas, lagos y montañas.
 - [C] Claros y praderas amplias para construir. Los arbustos crecen en manchones; las piedras, sueltas o en grupos, de distintos tamaños, y las grandes dan más.
+- [H] El río se cruza por los vados, donde es bajo y se ve más claro. En lo hondo no se puede entrar. En el agua se camina más lento.
 - [H] Los materiales especiales están lejos: es la razón para explorar.
 - [C] No se rompe el terreno bloque por bloque ni hay túneles.
 
@@ -110,7 +112,11 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 11. Controles y pantalla
 
-- [H] Joystick a la izquierda; a la derecha, un botón de acción que cambia según lo que hay cerca (juntar, talar, tomar agua, abrir) y los de mochila y construir.
+- [C] Joystick izquierdo para moverse: aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí, sin seguir al dedo. Inclinarlo poco es ir despacio.
+- [C] Joystick derecho, siempre en el mismo lugar: usa lo que se tiene en la mano hacia ese lado (talar, picar, pegar). Con las manos vacías, asoma la vista hacia ese lado; al soltarlo, vuelve.
+- [C] Un botón de la mano cuyo dibujo cambia según lo que se puede hacer cerca: agarrar, abrir, tomar agua.
+- [C] Abajo, un inventario como el de Minecraft, con la forma y los colores del juego.
+- [H] Correr es un botón que se prende y se apaga. Con dos dedos se acerca o se aleja la vista.
 - [C] Paneles oscuros pegados a los bordes, con dibujos propios. En Opciones se puede cambiar a pergamino.
 - [C] Botones chicos y sin carteles que aparezcan solos: lo importante avisa con íconos.
 - [H] Las necesidades se ven con íconos que aparecen cuando importan, no con barras fijas. Se confirma en la S1b, porque en un survival puede hacer falta verlas siempre.
@@ -121,7 +127,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Otras personas: habitantes, visitantes, hijos.
 - [C] Animales que atacan y pelea, hasta la S7.
 - [H] Jugar de a varios, enfermedades contagiosas, ánimo, moneda y comercio.
-- [H] Girar la cámara como función del jugador.
+- [H] Girar la cámara como función del jugador. Asomarla hacia un lado, sí.
 
 ## 13. Riesgos
 

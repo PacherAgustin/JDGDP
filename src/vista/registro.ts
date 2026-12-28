@@ -1,38 +1,27 @@
-import type { Aldea, Orden, Orientacion } from '../sim/aldea';
+import type { Foto, Juego, Orden } from '../sim/juego';
 
 declare const __VERSION__: string;
-const LUGAR = 'aldea-registro', TOPE = 60;
-export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: boolean; ticks: number; movio: boolean; zoom: number; triangulos: number }
+const LUGAR = 'survival-registro', TOPE = 60;
+export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: boolean; /** Milisegundos que llevó preparar zonas. */ zona: number; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
 /** Una orden en pocas letras, y de vuelta. */
-export const escribirOrden = (o: Orden): string => o.tipo === 'colocar' ? `poner:${o.clave}:${o.este}:${o.sur}:${o.orientacion}` : o.tipo === 'derribar' ? `derribar:${o.edificio}` : o.tipo === 'descanso' ? `${o.aldeano}:descanso` : o.tipo === 'obra' ? `${o.aldeano}:obra:${o.edificio}` : o.tipo === 'socorrer' ? `${o.aldeano}:socorrer:${o.caido}` : `${o.aldeano}:${o.trabajo ?? 'libre'}${o.fuente === undefined ? '' : `:${o.fuente}`}`;
-export function leerOrden(t: string): Orden {
-  const [a, b, c, d, e] = t.split(':');
-  if (a === 'poner') return { tipo: 'colocar', clave: b, este: Number(c), sur: Number(d), orientacion: e as Orientacion };
-  if (a === 'derribar') return { tipo: 'derribar', edificio: Number(b) };
-  if (b === 'descanso') return { tipo: 'descanso', aldeano: Number(a) };
-  if (b === 'socorrer') return { tipo: 'socorrer', aldeano: Number(a), caido: Number(c) };
-  return b === 'obra' ? { tipo: 'obra', edificio: Number(c), aldeano: Number(a) } : { tipo: 'trabajo', aldeano: Number(a), trabajo: b === 'libre' ? null : b, ...(c ? { fuente: Number(c) } : {}) };
-}
-/** Cómo está la aldea, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
-export function partida(a: Aldea): string[] {
-  return [`partida: semilla ${a.semilla}, tick ${a.tick}${a.inicio ? `, inicio ${a.inicio}` : ''}, edificios ${a.edificios.map((e) => `${e.id} ${e.clave}@${e.este},${e.sur} ${e.terminado ? 'listo' : `${Math.round(e.avance * 100)}%`} ${JSON.stringify(e.guarda)}${a.tipo(e).fuego ? ` leña ${e.lena.toFixed(1)}` : ''}`).join('; ')}`,
-    ...a.muertes.map((m) => `  murió ${m.nombre}, tick ${m.tick}: ${m.causa}`),
-    ...a.gente.map((g) => `  ${g.id} ${g.nombre} (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}${g.lleva ? `, lleva ${g.lleva.cantidad} ${g.lleva.material}` : ''}, hambre ${g.saciedad.toFixed(0)}, calor ${g.calor.toFixed(0)}, salud ${g.salud.toFixed(0)}, descanso ${g.descanso}, ${Object.entries(g.habilidades).map(([k, n]) => `${k} ${n.toFixed(1)}`).join(' ')}`)];
-}
+export const escribirOrden = (o: Orden): string => `${o.rumbo ?? 'x'}.${o.paso}`;
+export function leerOrden(t: string): Orden { const [r, p] = t.split('.'); return { tipo: 'mover', rumbo: r === 'x' ? null : Number(r), paso: Number(p) as Orden['paso'] }; }
+/** Cómo está la partida, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
+export const partida = (f: Foto): string => { const p = f.persona; return `partida: semilla ${f.semilla}, generador ${f.generador}, tick ${f.tick}, ${p.sexo} en (${p.este.toFixed(3)}, ${p.sur.toFixed(3)}), caminó ${p.andado.toFixed(1)} m, empezó en (${f.inicio.este}, ${f.inicio.sur})`; };
 
 /**
  * Anota lo que pasa para poder revisarlo después: errores, tirones, medición y órdenes.
- * Con la semilla y las órdenes se repite la partida exacta. No guarda datos personales ni manda nada solo.
+ * Con la foto y las órdenes se repiten los últimos minutos tal como fueron. No guarda datos personales ni manda nada solo.
  */
 export class Registro {
   private inicio = performance.now(); private eventos: string[] = []; private tirones: { peso: number; texto: string }[] = [];
   private minutos: string[] = []; private min = { n: 0, ms: 0, peor: 0, lentos: 0 }; private causas: Record<string, number> = {};
-  private aparato: () => string[] = () => []; private antes: Cuadro[] = []; private toques: Record<string, number> = {};
+  private aparato: () => string[] = () => []; private antes: Cuadro[] = []; /** Cómo van las zonas del mundo. */ zonasTexto: () => string = () => '-';
   /** Cuadros y tiempo según la distancia de la cámara, quieta o moviéndose. */
-  private zonas = ['cerca', 'media', 'lejos'].map((nombre) => ({ nombre, quieta: { n: 0, ms: 0 }, moviendo: { n: 0, ms: 0 } })); private mediciones: string[] = []; private anterior = ''; private quietos = new Map<number, { x: number; y: number; desde: number }>();
+  private zonas = ['cerca', 'media', 'lejos'].map((nombre) => ({ nombre, quieta: { n: 0, ms: 0 }, moviendo: { n: 0, ms: 0 } })); private mediciones: string[] = []; private anterior = ''; private quieto = { x: 0, y: 0, desde: 0 };
   private listo = false; private avisados = new Set<string>();
-  constructor(private aldea: () => Aldea | null) {
+  constructor(private juego: () => Juego | null) {
     addEventListener('error', (e) => this.error(`${e.message} @${(e.filename ?? '').split('/').pop()}:${e.lineno}:${e.colno}`));
     addEventListener('unhandledrejection', (e) => this.error(`promesa: ${e.reason?.message ?? e.reason}`));
     for (const k of ['error', 'warn'] as const) { const real = console[k].bind(console); console[k] = (...a: unknown[]) => { real(...a); this.error(`${k}: ${a.map(String).join(' ').slice(0, 300)}`); }; }
@@ -58,19 +47,18 @@ export class Registro {
   }
   arranque() { this.listo = true; this.evento(`listo, carga ${((performance.now()) / 1000).toFixed(1)} s`); this.inicioCuadros = performance.now(); }
   private inicioCuadros = 0;
-  toque(que: string) { this.toques[que] = (this.toques[que] ?? 0) + 1; }
   cuadro(c: Cuadro) {
     // La tarjeta gráfica trabaja atrasada: un tirón puede venir de lo que se le pidió hasta dos cuadros antes.
     const previos = this.antes; this.antes = [c, ...previos].slice(0, 2);
     if (!this.listo || c.ms > 1500 || performance.now() - this.inicioCuadros < 1500) return;
-    const zona = this.zonas[c.zoom < 30 ? 0 : c.zoom < 55 ? 1 : 2][c.movio ? 'moviendo' : 'quieta']; zona.n++; zona.ms += c.ms;
+    const zona = this.zonas[c.zoom < 20 ? 0 : c.zoom < 38 ? 1 : 2][c.movio ? 'moviendo' : 'quieta']; zona.n++; zona.ms += c.ms;
     const m = this.min; m.n++; m.ms += c.ms; m.peor = Math.max(m.peor, c.ms); if (c.ms > 34) m.lentos++;
     if (m.ms > 60000) this.cerrarMinuto();
     if (c.ms > 34) {
-      const pesado = (x: Cuadro) => [x.sombras && 'sombras', x.reflejo && 'reflejo', x.cpu > 12 && 'procesador'].filter(Boolean).join(' '), atras = previos.map(pesado).find(Boolean);
+      const pesado = (x: Cuadro) => [x.sombras && 'sombras', x.reflejo && 'reflejo', x.zona > 4 && 'zona', x.cpu > 12 && 'procesador'].filter(Boolean).join(' '), atras = previos.map(pesado).find(Boolean);
       const causa = pesado(c) || (atras ? `después de ${atras}` : c.movio ? 'cámara' : 'sin causa clara');
       this.causas[causa] = (this.causas[causa] ?? 0) + 1;
-      this.tirones.push({ peso: c.ms, texto: `${this.hora()} ${Math.round(c.ms)}ms cpu${c.cpu.toFixed(0)} tri${Math.round(c.triangulos / 1000)}k zoom${Math.round(c.zoom)} ticks${c.ticks} [${causa}]` });
+      this.tirones.push({ peso: c.ms, texto: `${this.hora()} ${Math.round(c.ms)}ms cpu${c.cpu.toFixed(0)} tri${Math.round(c.triangulos / 1000)}k zoom${Math.round(c.zoom)} ticks${c.ticks} zona${c.zona.toFixed(0)} [${causa}]` });
       if (this.tirones.length > 40) this.tirones.sort((a, b) => b.peso - a.peso).length = 20;
     }
   }
@@ -78,26 +66,20 @@ export class Registro {
   medido(texto: string) { this.mediciones = [...this.mediciones, texto].slice(-4); this.evento('medición terminada'); this.guardar(true); }
   /** Busca cosas raras en la partida, aunque no se noten en la pantalla. */
   revisar() {
-    const a = this.aldea(); if (!a) return;
-    for (const g of a.gente) {
-      if (!a.libre(a.celdaDe(g))) this.error(`${g.nombre} está en un lugar bloqueado (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}`);
-      const q = this.quietos.get(g.id);
-      if (!q || g.accion.tipo !== 'caminar' || Math.hypot(q.x - g.este, q.y - g.sur) > 0.3) this.quietos.set(g.id, { x: g.este, y: g.sur, desde: a.tick });
-      else if (a.tick - q.desde > 50) this.error(`${g.nombre} camina sin avanzar (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}`);
-      if (!Number.isFinite(g.este + g.sur)) this.error(`${g.nombre} tiene una posición inválida`);
-    }
-    for (const e of a.edificios) for (const [m, n] of Object.entries(e.guarda)) if (n < 0 || !Number.isInteger(n)) this.error(`${e.clave} guarda ${n} de ${m}`);
+    const j = this.juego(); if (!j) return; const p = j.persona, q = this.quieto, donde = `(${p.este.toFixed(1)}, ${p.sur.toFixed(1)})`;
+    if (!Number.isFinite(p.este + p.sur)) this.error('posición inválida'); else if (!j.libre(p.este, p.sur)) this.error(`adentro de algo o en lo hondo ${donde}`);
+    if (j.pide.rumbo === null || Math.hypot(q.x - p.este, q.y - p.sur) > 0.4) this.quieto = { x: p.este, y: p.sur, desde: j.tick }; else if (j.tick - q.desde > 90) { this.evento(`quiere avanzar y no puede ${donde}, rumbo ${j.pide.rumbo}`); q.desde = j.tick + 600; }
   }
   texto(): string {
-    const a = this.aldea(), peores = [...this.tirones].sort((x, y) => y.peso - x.peso).slice(0, 12), m = this.min;
+    const j = this.juego(), peores = [...this.tirones].sort((x, y) => y.peso - x.peso).slice(0, 12), m = this.min;
     return [
-      `REGISTRO ALDEA v${__VERSION__} · ${this.hora()} de juego abierto`, ...this.aparato(), ...(this.mediciones.length ? this.mediciones : ['Medición: sin hacer']),
+      `REGISTRO SURVIVAL v${__VERSION__} · ${this.hora()} de juego abierto`, ...this.aparato(), ...(this.mediciones.length ? this.mediciones : ['Medición: sin hacer']),
       `cuadros/s por minuto: ${[...this.minutos, m.n > 30 ? `${Math.round((1000 * m.n) / m.ms)}(peor ${Math.round(m.peor)}ms, lentos ${m.lentos})` : ''].filter(Boolean).join(' · ') || '-'}`,
       `cuadros/s según distancia (cámara quieta / moviendo): ${this.zonas.map((z) => `${z.nombre} ${[z.quieta, z.moviendo].map((x) => (x.n > 30 ? Math.round((1000 * x.n) / x.ms) : '-')).join('/')}`).join(' · ')}`,
-      `toques en el mapa: ${Object.entries(this.toques).map(([k, n]) => `${k} ${n}`).join(' · ') || '-'}`,
+      `zonas: ${this.zonasTexto()}`,
       `tirones por causa: ${Object.entries(this.causas).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || 'ninguno'}`,
       ...(peores.length ? ['peores tirones:', ...peores.map((t) => `  ${t.texto}`)] : []),
-      ...(a ? [...partida(a), `órdenes (tick>orden): ${a.registro.map((r) => `${r.tick}>${escribirOrden(r.orden)}`).join(' ') || '-'}`] : []),
+      ...(j ? [partida(j.foto()), 'para repetir (foto, y tick>rumbo.paso):', ...j.tramos.flatMap((t) => [JSON.stringify(t.foto), t.ordenes.map((o) => `${o.tick}>${escribirOrden(o.orden)}`).join(' ')])] : []),
       'eventos:', ...this.eventos.map((e) => `  ${e}`),
       ...(this.anterior ? ['LA VEZ ANTERIOR SE CERRÓ DE GOLPE. Su registro:', this.anterior.slice(0, 2500)] : []),
     ].join('\n');

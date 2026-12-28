@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { Azar } from '../sim/azar';
-import type { Mapa } from '../sim/mapa';
+import { type Zona, ZONA } from '../sim/mundo';
+import { U } from './ambiente';
+import { enVuelta, VUELTA } from './campo';
 
 /**
  * El pie de los árboles en los gráficos altos: la base se ensancha, salen raíces que se hunden en la tierra y hay matas de pasto y hojas caídas pegadas al tronco.
@@ -37,18 +39,24 @@ export function conPie(g: THREE.BufferGeometry, cerca: boolean): THREE.BufferGeo
   const b = new THREE.BufferGeometry(); b.setIndex(idx); for (const [n, l, k] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]] as const) b.setAttribute(n, new THREE.Float32BufferAttribute(l, k)); return b;
 }
 
-const LADO = 1024;
-/** Mapa del suelo al pie de cada planta: rojo = hojas caídas, verde = tierra removida, azul = sombra de contacto. Los bordes salen irregulares, como manchas. */
-export function mapaDePies(m: Mapa): THREE.DataTexture {
-  const d = new Uint8Array(LADO * LADO * 4), anchoE = (m.ancho + 2 * m.borde) / LADO, anchoS = (m.alto + 2 * m.borde) / LADO;
-  const mancha = (este: number, sur: number, hojas: number, tierra: number, junto: number) => {
-    const fase = este * 3.1 + sur * 1.7, ci = (este + m.borde) / anchoE, cj = (sur + m.borde) / anchoS, r = (hojas * 1.3) / Math.min(anchoE, anchoS);
-    for (let j = Math.max(0, Math.floor(cj - r)); j <= Math.min(LADO - 1, cj + r); j++) for (let i = Math.max(0, Math.floor(ci - r)); i <= Math.min(LADO - 1, ci + r); i++) {
-      const x = (i + 0.5 - ci) * anchoE, z = (j + 0.5 - cj) * anchoS, a = Math.atan2(x, z), q = Math.hypot(x, z) / (1 + 0.16 * Math.sin(a * 3 + fase) + 0.12 * Math.sin(a * 5 - fase * 2)), k = (j * LADO + i) * 4;
-      [Math.max(0, 1 - q / hojas), Math.max(0, 1 - q / tierra), Math.max(0, 1 - q / junto)].forEach((v, n) => { d[k + n] = Math.max(d[k + n], Math.round(Math.min(1, v * (n ? 1.5 : 1.2)) * 255)); });
-    }
-  };
-  for (const a of [...m.arboles, ...m.fondo]) if (a.especie !== 'arbusto') mancha(a.este, a.sur, 2.3 * a.escala, 1.05 * a.escala, 0.8 * a.escala); else mancha(a.este, a.sur, 0.9 * a.escala, 0.5 * a.escala, 0.55 * a.escala);
-  for (const a of m.arbustos) mancha(a.este, a.sur, 0.95 * a.escala, 0.55 * a.escala, 0.6 * a.escala);
-  const t = new THREE.DataTexture(d, LADO, LADO); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+/** Puntos por zona. */
+const LADO = 128, TODO = LADO * VUELTA, METRO = LADO / ZONA;
+/** El suelo al pie de cada planta: rojo = hojas caídas, verde = tierra removida, azul = sombra de contacto. Los bordes salen irregulares, como manchas. Da la vuelta como el campo. */
+export class Pies {
+  private d = new Uint8Array(TODO * TODO * 4); private textura: THREE.DataTexture;
+  constructor() { const t = (this.textura = new THREE.DataTexture(this.d, TODO, TODO)); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; U.uPies.value = t; U.uPiesCaja.value.set(0, 0, ZONA * VUELTA, ZONA * VUELTA); }
+  /** Pinta una zona de a partes. "vecinas" trae también las de alrededor: sus árboles del borde llegan hasta acá. */
+  *poner(zx: number, zy: number, vecinas: Zona[]): Generator<void> {
+    const { d } = this, x0 = enVuelta(zx) * LADO, y0 = enVuelta(zy) * LADO; for (let j = 0; j < LADO; j++) d.fill(0, ((y0 + j) * TODO + x0) * 4, ((y0 + j) * TODO + x0 + LADO) * 4);
+    const mancha = (este: number, sur: number, hojas: number, tierra: number, junto: number) => {
+      const fase = este * 3.1 + sur * 1.7, ci = (este - zx * ZONA) * METRO, cj = (sur - zy * ZONA) * METRO, r = hojas * 1.3 * METRO; if (ci + r < 0 || cj + r < 0 || ci - r > LADO || cj - r > LADO) return false;
+      for (let j = Math.max(0, Math.floor(cj - r)); j <= Math.min(LADO - 1, cj + r); j++) for (let i = Math.max(0, Math.floor(ci - r)); i <= Math.min(LADO - 1, ci + r); i++) {
+        const x = (i + 0.5 - ci) / METRO, z = (j + 0.5 - cj) / METRO, l = Math.hypot(x, z); if (l > hojas * 1.3) continue; const a = Math.atan2(x, z), q = l / (1 + 0.16 * Math.sin(a * 3 + fase) + 0.12 * Math.sin(a * 5 - fase * 2)), k = ((y0 + j) * TODO + x0 + i) * 4;
+        d[k] = Math.max(d[k], Math.min(255, (1 - q / hojas) * 306)); d[k + 1] = Math.max(d[k + 1], Math.min(255, (1 - q / tierra) * 382)); d[k + 2] = Math.max(d[k + 2], Math.min(255, (1 - q / junto) * 382));
+      }
+      return true;
+    };
+    let n = 0; for (const z of vecinas) { for (const a of z.arboles) if (mancha(a.este, a.sur, 2.3 * a.escala, 1.05 * a.escala, 0.8 * a.escala) && ++n % 12 === 0) yield; for (const a of z.arbustos) mancha(a.este, a.sur, 0.95 * a.escala, 0.55 * a.escala, 0.6 * a.escala); }
+    for (let j = 0; j < LADO; j++) this.textura.addUpdateRange(((y0 + j) * TODO + x0) * 4, LADO * 4); this.textura.needsUpdate = true;
+  }
 }

@@ -13,11 +13,21 @@ export class Azar {
   entero(n: number): number { return Math.floor(this.sig() * n); }
 }
 
-const punto = (semilla: number, x: number, y: number): number => {
+/** Un número entero que sale solo de la semilla y de un lugar, sin importar qué se pidió antes. */
+export const mezclar = (semilla: number, x: number, y: number): number => {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(semilla, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  return (h ^ (h >>> 16)) >>> 0;
 };
+const punto = (semilla: number, x: number, y: number): number => mezclar(semilla, x, y) / 4294967296;
+/** Una serie de azar propia de cada lugar. */
+export const azarEn = (semilla: number, x: number, y: number): Azar => new Azar(mezclar(semilla, x, y));
+
+/**
+ * El seno puede diferir en el último decimal entre un navegador y otro. Redondeado da lo mismo en todos,
+ * y así una partida del teléfono se puede repetir en otra máquina. En la simulación no se usa Math.sin directo.
+ */
+export const seno = (x: number): number => Math.round(Math.sin(x) * 1e7) / 1e7;
 
 /** Ruido suave entre 0 y 1: valores que cambian de a poco de un lugar a otro. */
 export function ruido(semilla: number, x: number, y: number): number {

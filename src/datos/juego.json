@@ -1,0 +1,5 @@
+{
+  "nota": "Velocidades en metros por segundo. 'frena' y 'arranca', en metros por segundo cada segundo. 'gira', en radianes por segundo.",
+  "ticksPorSegundo": 30,
+  "persona": { "radio": 0.28, "despacio": 1.1, "caminar": 2.3, "correr": 4.7, "arranca": 13, "frena": 18, "gira": 11, "enAgua": 0.55, "hondoMaximo": 0.36 }
+}

@@ -1,5 +1,5 @@
 {
-  "name": "juego-de-aldeas",
+  "name": "jdgdp-survival",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,7 +8,7 @@
     "tipos": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "balance": "sh pruebas/balance.sh"
+    "balance": "tsx pruebas/balance.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

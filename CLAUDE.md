@@ -33,7 +33,7 @@ Juego web de supervivencia en 3D y en horizontal, pensado para Safari en iPhone.
 - Materiales, recetas, construcciones, cultivos, calendario, clima y dificultad van en archivos de datos. Agregar un material o una receta no debe requerir tocar el código de la simulación.
 - Las partidas guardadas llevan versión y migraciones.
 - Todo lo que se construye tiene orientación y lados definidos.
-- La cámara sigue al personaje y se acerca, pero no gira. Un botón interno de prueba la gira 90°; no es una función para el jugador.
+- La cámara sigue al personaje, se acerca y se asoma hacia un lado con el joystick derecho, pero no gira. Un botón interno de prueba la gira 90°; no es una función para el jugador.
 - Medí el ritmo: más de 5 minutos sin nada útil para hacer o decidir es una falla.
 - El personaje hace lo que ordena quien juega. El juego no decide por él.
 

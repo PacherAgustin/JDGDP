@@ -2,15 +2,15 @@
 
 ## Estado actual
 
-- **Plan aprobado.** Sigue la **etapa S1a**: caminar por un mundo sin fin. Todavía no se empezó.
-- Los documentos ya describen solo este juego. **El código todavía no:** el juego publicado y `src/` son de un prototipo anterior. Limpiarlo es lo primero de la S1a; ver "Punto de partida del código".
+- **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
+- Para que pueda probarla hay que pasarla a `main`, y eso reemplaza al prototipo publicado: necesita su aprobación.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
 
 | Etapa | Contenido | Estado |
 |---|---|---|
-| S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | Sigue |
+| S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | Hecha, falta probarla en el iPhone |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua del río, hambre, sed y frío, hacha simple, fogata y refugio. Modo normal y modo muerte permanente | Pendiente |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
 | S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Pendiente |
@@ -46,15 +46,32 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - Choques del personaje con árboles, piedras y agua, sin quedar trabado en las esquinas.
 - Probar una caminata automática larga, de varios kilómetros, midiendo memoria y tirones.
 
-### Hay que decidir al empezar
-- Si el personaje se elige hombre o mujer al empezar (recomendada: los dos cuerpos ya existen) o es uno fijo.
-- Joystick siempre en el mismo lugar, o que aparezca donde se apoya el dedo (recomendada).
-- Si se puede correr desde ahora (recomendada: hace falta para recorrer) o recién con el cansancio, en la S1b.
+### Lo que se decidió
+- Se elige hombre o mujer al empezar.
+- El joystick aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí.
+- Se corre desde ahora, sin límite. El límite llega con el cansancio, en la S1b.
+- El joystick derecho, fijo, asoma la vista. Lo de usar herramientas, el botón de la mano y el inventario van en la S1b.
+- En lo hondo del río no se entra: se cruza por los vados. Propuesta sin confirmar.
 
 ### Queda lista cuando
 - Se camina varios minutos en línea recta en el iPhone sin tirones que molesten. Objetivo: 30 cuadros por segundo o más, estables, en gráficos medios.
 - Al volver, el lugar es el mismo.
 - La persona dueña dice que da gusto moverse.
+
+### Qué se comprobó acá
+- Misma zona en cualquier orden, bordes que coinciden, posiciones negativas y lejanas (60 km), y misma partida con las mismas órdenes.
+- Al ir lejos y volver, el lugar se ve igual. Al cerrar y abrir, se sigue en el mismo lugar.
+- Caminata de 5,4 km en el navegador: 987 zonas nuevas, ninguna llegó tarde y la memoria no creció.
+- Ocho partidas automáticas de 15 minutos: entre 3,1 y 4,1 km cada una, y nunca más de 12 segundos trabado contra algo, caminando a ciegas.
+- Joysticks, dos dedos, opciones, "Medir", registro y los cinco niveles de gráficos, con toques simulados.
+
+### Qué no se pudo comprobar
+- Cuántos cuadros por segundo da el iPhone y si se sienten tirones. A media distancia se dibuja más que en el prototipo: hay que mirar "medio".
+- Si los joysticks quedan cómodos en la mano y si da gusto moverse.
+
+### Para tener en cuenta en la S1b
+- Yendo siempre para el mismo lado se puede pasar 14 minutos sin ver el río (semilla 7). Con sed, hace falta que el agua esté más a mano o que se note para dónde queda.
+- Correr sin límite cruza una zona cada 7 segundos.
 
 ## Detalle de la etapa S1b
 
@@ -72,21 +89,17 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 
 **Puerta B:** la prueban 3 personas que no conocen el juego, sin explicarles nada.
 
-## Punto de partida del código
+## Cómo está armado el código
 
-`src/` viene de un prototipo anterior. Antes de borrar un archivo, sacar de él lo que sirve.
-
-| Qué hacer | Archivos |
+| Parte | Archivos |
 |---|---|
-| **Sirve** casi como está | Luz, sol y estaciones (`ambiente.ts`, `luz.json`, `calendario.json`, `estaciones-vista.json`), estilo de píxel y sombras (`pixeles.ts`, `sombras.ts`), niveles de gráficos (`graficos.ts`), modelos y texturas (`src/recursos/`, `plantas.ts`, `bayas.ts`, `piezas.ts`, `piezas-finas.ts`, `peces.ts`), azar y ruido (`azar.ts`), fecha y hora (`reloj.ts`), frío por estación y hora (`frio.ts`) |
-| **Adaptar** a un mundo por zonas | `mapa.ts` (la altura y el bosque ya salen de una cuenta por punto; los árboles, arbustos y piedras salen de un azar en fila para todo el mapa; el río es uno solo), `terreno.ts`, `plantas.ts`, `agua.ts`, `pies.ts`, `minimapa.ts` |
-| **Adaptar** a un solo personaje | `gente.ts` (el cuerpo), `camara.ts`, `controles.ts` y `estilo.css` (paneles), `guardado.ts` y `partida.ts` (clave de guardado nueva), `registro.ts`, `medidor.ts`, `main.ts` |
-| **Aprovechar en la S1b** las reglas de hambre, frío, salud, fogata y obras pieza por pieza | `aldea.ts`, `obras.ts`, `aldea.json`: tomar de ahí las cuentas y los números, y después borrarlos |
-| **Borrar** | Reparto de trabajos, varias personas, velocidades, el botón de probar el invierno, las pruebas y las partidas automáticas de esas reglas, y los datos `materiales`, `recetas`, `edificios`, `trabajos`, `clima`, `reglas` y `nombres` si nada los usa |
+| Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, choques, órdenes por tick), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
+| Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
+| Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `personaje.ts`, `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
+| Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
+| Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación. También `src/sim/frio.ts`, `src/vista/piezas-finas.ts` y los íconos de hambre, frío, salud y fuego, para la S1b |
 
-También cambiar el nombre en `package.json`, el título de `index.html`, y `herramientas/probar-toques.cjs`, `repetir-registro.ts` y `pruebas/`, que prueban lo que se borra.
-
-La versión publicada sigue siendo la del prototipo hasta que la S1a esté lista y la persona dueña apruebe reemplazarla. La partida nueva usa una clave de guardado distinta.
+Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas guardadas: subir `GENERADOR` en `mundo.ts`. Lo cuida una prueba que compara dos zonas conocidas.
 
 ## Lo que ya se aprendió
 

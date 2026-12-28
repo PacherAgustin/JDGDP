@@ -1,7 +1,0 @@
-[
-  { "clave": "ropa", "nombre": "Ropa de fibras", "costo": { "fibras": 6 }, "trabajo": 0.4, "da": { "clase": "abrigo", "calor": 1, "dura": 10 }, "detalle": "Protege 1 del frío. Dura 10 turnos." },
-  { "clave": "abrigo", "nombre": "Abrigo de cuero", "costo": { "cuero": 4, "fibras": 2 }, "trabajo": 0.7, "da": { "clase": "abrigo", "calor": 2, "dura": 20 }, "detalle": "Protege 2 del frío. Dura 20 turnos." },
-  { "clave": "herramienta", "nombre": "Herramienta de piedra", "costo": { "madera": 2, "piedra": 3, "fibras": 1 }, "trabajo": 0.4, "da": { "clase": "util", "trabajos": ["madera", "piedra", "caza", "construir", "huerta"], "factor": 1.3, "dura": 10 }, "detalle": "Una persona rinde 30% más con madera, piedra, caza, huerta u obras. Dura 10 turnos de uso." },
-  { "clave": "bolsa", "nombre": "Bolsa de cuero", "costo": { "cuero": 3, "fibras": 1 }, "trabajo": 0.4, "da": { "clase": "util", "trabajos": ["comida", "fibras"], "factor": 1.35, "dura": 12 }, "detalle": "Una persona junta 35% más comida o fibras. Dura 12 turnos de uso." },
-  { "clave": "tenir", "nombre": "Teñir una ropa", "costo": { "flores": 4 }, "trabajo": 0.3, "da": { "clase": "tinte" }, "decorativo": true, "detalle": "Le da color a una ropa. Es solo un adorno: no da ventajas." }
-]

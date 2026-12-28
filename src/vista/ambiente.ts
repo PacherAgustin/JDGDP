@@ -21,8 +21,6 @@ export function ruidoEn(x: number, y: number): number {
 /** Valores que comparten todos los materiales. Cambian de a poco con la estación y con la hora. */
 export const U = {
   /** Tabla con el azar de 256 × 256 cruces: ver RUIDO. */ uRuido: { value: tablaDeRuido() },
-  /** Tierra pisada (rojo) y quemada (verde) por los edificios: lo pinta `pisadas.ts`. La caja es este, sur, ancho y alto. */
-  uPisadas: { value: null as THREE.Texture | null }, uPisadasCaja: { value: new THREE.Vector4(0, 0, 1, 1) },
   /** En 1, los gráficos mejorados: texturas en las piezas y movimiento sin escalones. */ uReal: { value: 0 },
   /** En 1, el río detallado: ver `olas.ts`. */ uRio: { value: 0 },
   uTiempo: { value: 0 }, uOjo: { value: new THREE.Vector3(0, 1, 0) }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
