@@ -86,6 +86,8 @@ export class Gente {
     this.anillo = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff3c0', polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -20000 })); this.anillo.renderOrder = 1;
     this.grupo.add(this.sombra, this.anillo);
   }
+  /** Sin luz directa, en el cambio del sol a la luna, la gente tampoco hace sombra. */
+  sombrear(k: number) { (this.sombra.material as THREE.MeshBasicMaterial).opacity = 0.42 * k; }
   /** La pieza con la que se ve un material en las manos. */
   private carga(m: string): string { const k = `carga_${m}`; this.partes[k] ??= this.hacer(formaDe(m).carga, MAXIMO * 4, false); return k; }
   dibujar(aldea: Aldea, parte: number, reloj: number, elegido: number | null) {

@@ -1,16 +1,16 @@
 {
   "ticksPorSegundo": 10,
   "decidirCada": 5,
-  "velocidades": [1, 2, 3, 4, 5],
+  "velocidades": [1, 3, 5, 7],
   "velocidadNoche": 10,
   "caminar": 1.55,
   "ritmoCargado": 0.8,
   "cargaMaxima": 4,
   "segundosDejar": 0.7,
   "habilidad": { "maxima": 10, "porUnidad": 0.08, "rapidezMaxima": 3.2 },
-  "jornada": { "despierta": 6, "descansa": 20, "duerme": 22, "variacion": 0.4 },
+  "jornada": { "despierta": 6, "descansa": 20, "duerme": 22, "variacion": 0.4, "termina": 60 },
   "hambre": { "inicial": 70, "porHora": 3, "porHoraDormido": 1.5, "come": 35, "desayuna": 85, "cena": 92, "horasDesayuno": 2, "ritmoDesde": 30, "ritmoMinimo": 0.5, "segundosPorUnidad": 1.2, "maximoPorComida": 14 },
-  "sueno": { "suelo": 0.8, "fuego": 0.9 },
+  "sueno": { "suelo": 0.8, "fuego": 0.9, "sinDormir": 0.7 },
   "colocar": { "aire": 0.35, "entreEdificios": 0.5, "borde": 1.5, "agua": 0.5, "desnivel": 0.8, "despejaArbol": 0.9, "despejaResto": 0.45, "devuelve": 0.5 },
   "enElSuelo": { "conserva": 0.5 },
   "nombresHabilidades": { "madera": "Leñador", "recoleccion": "Recolección", "construccion": "Construcción" },
@@ -51,27 +51,27 @@
     { "clave": "acopio", "nombre": "Acopio", "seccion": "guardar", "ancho": 3, "alto": 2, "etapas": [], "alEmpezar": true, "capacidad": 30, "detalle": "Pila al aire libre. Guarda 30 de cada material." },
     { "clave": "fogata", "nombre": "Fogata", "seccion": "fuego", "ancho": 1, "alto": 1, "habilidad": "construccion", "fuego": true, "detalle": "Ahí cenan y descansan. Al lado del fuego se duerme un poco mejor.",
       "etapas": [
-        { "nombre": "Preparar el suelo", "haciendo": "Limpia el suelo", "gesto": "cavar", "donde": "centro", "costo": {}, "piezas": 2, "segundos": 3 },
-        { "nombre": "Aro de piedras", "haciendo": "Arma el aro de piedras", "gesto": "apoyar", "donde": "contorno", "costo": { "piedra": 6 }, "piezas": 6, "segundos": 2 },
-        { "nombre": "Leña", "haciendo": "Acomoda la leña", "gesto": "apoyar", "donde": "centro", "costo": { "madera": 5 }, "piezas": 5, "segundos": 1.6 },
-        { "nombre": "Encender", "haciendo": "Enciende el fuego", "gesto": "apoyar", "donde": "centro", "costo": {}, "piezas": 1, "segundos": 5 }
+        { "nombre": "Preparar el suelo", "haciendo": "Limpia el suelo", "gesto": "cavar", "costo": {}, "piezas": 2, "segundos": 3 },
+        { "nombre": "Aro de piedras", "haciendo": "Arma el aro de piedras", "gesto": "apoyar", "anillo": true, "costo": { "piedra": 6 }, "piezas": 6, "segundos": 2 },
+        { "nombre": "Leña", "haciendo": "Acomoda la leña", "gesto": "apoyar", "costo": { "madera": 5 }, "piezas": 5, "segundos": 1.6 },
+        { "nombre": "Encender", "haciendo": "Enciende el fuego", "gesto": "apoyar", "costo": {}, "piezas": 1, "segundos": 5 }
       ] },
     { "clave": "refugio", "nombre": "Refugio de hojas", "seccion": "vivienda", "ancho": 2.8, "alto": 2.4, "habilidad": "construccion", "camas": 2, "descanso": 1, "detalle": "2 lugares para dormir bien. Quien duerme en el suelo trabaja 20% más lento al otro día.",
       "etapas": [
-        { "nombre": "Preparar el suelo", "haciendo": "Cava los pozos de los postes", "gesto": "cavar", "donde": "esquinas", "costo": {}, "piezas": 4, "segundos": 4 },
-        { "nombre": "Armazón de palos", "haciendo": "Levanta el armazón", "gesto": "martillar", "donde": "contorno", "costo": { "madera": 10 }, "piezas": 10, "segundos": 3 },
-        { "nombre": "Fondo", "haciendo": "Tapa el fondo", "gesto": "atar", "donde": "costados", "costo": { "fibras": 3 }, "piezas": 3, "segundos": 2.4 },
-        { "nombre": "Techo de hojas", "haciendo": "Ata las hojas del techo", "gesto": "atar", "donde": "costados", "costo": { "fibras": 13 }, "piezas": 16, "segundos": 2 }
+        { "nombre": "Preparar el suelo", "haciendo": "Cava los pozos de los postes", "gesto": "cavar", "zonas": [[-1, -1, -1, -1, 1], [1, -1, 1, -1, 1], [1, 1, 1, 1, 1], [-1, 1, -1, 1, 1]], "costo": {}, "piezas": 4, "segundos": 4 },
+        { "nombre": "Armazón de palos", "haciendo": "Levanta el armazón", "gesto": "martillar", "seguidas": true, "zonas": [[0, -1, 0, -1, 2], [0, 1, 0, 1, 4], [1, 0.3, 1, -0.3, 2], [-1, -0.3, -1, 0.3, 2]], "costo": { "madera": 10 }, "piezas": 10, "segundos": 3 },
+        { "nombre": "Fondo", "haciendo": "Tapa el fondo", "gesto": "atar", "zonas": [[0, -1, 0, -1, 3]], "costo": { "fibras": 3 }, "piezas": 3, "segundos": 2.4 },
+        { "nombre": "Techo de hojas", "haciendo": "Ata las hojas del techo", "gesto": "atar", "zonas": [[-1, 0.5, -1, -0.5, 8], [1, -0.5, 1, 0.5, 8]], "costo": { "fibras": 13 }, "piezas": 16, "segundos": 2 }
       ] },
     { "clave": "almacen", "nombre": "Almacén", "seccion": "guardar", "ancho": 4, "alto": 3, "habilidad": "construccion", "capacidad": 60, "conserva": 2, "detalle": "Guarda 60 de cada material y la comida dura el doble. Cerca del trabajo ahorra caminatas.",
       "etapas": [
-        { "nombre": "Preparar el suelo", "haciendo": "Empareja el suelo", "gesto": "cavar", "donde": "contorno", "costo": {}, "piezas": 6, "segundos": 3.5 },
-        { "nombre": "Cimientos de piedra", "haciendo": "Pone los cimientos", "gesto": "apoyar", "donde": "contorno", "costo": { "piedra": 10 }, "piezas": 10, "segundos": 2.4 },
-        { "nombre": "Postes", "haciendo": "Planta los postes", "gesto": "martillar", "donde": "esquinas", "costo": { "madera": 6 }, "piezas": 6, "segundos": 3 },
-        { "nombre": "Piso de tablas", "haciendo": "Clava el piso", "gesto": "apoyar", "donde": "fondo", "costo": { "madera": 6 }, "piezas": 12, "segundos": 1.5 },
-        { "nombre": "Paredes de troncos", "haciendo": "Levanta las paredes", "gesto": "martillar", "donde": "costados", "costo": { "madera": 8 }, "piezas": 16, "segundos": 1.7 },
-        { "nombre": "Vigas", "haciendo": "Sube las vigas", "gesto": "atar", "donde": "costados", "costo": { "madera": 4 }, "piezas": 6, "segundos": 3 },
-        { "nombre": "Techo de paja", "haciendo": "Ata la paja del techo", "gesto": "atar", "donde": "costados", "costo": { "fibras": 16 }, "piezas": 16, "segundos": 2 }
+        { "nombre": "Preparar el suelo", "haciendo": "Empareja el suelo", "gesto": "cavar", "anillo": true, "costo": {}, "piezas": 6, "segundos": 3.5 },
+        { "nombre": "Cimientos de piedra", "haciendo": "Pone los cimientos", "gesto": "apoyar", "anillo": true, "costo": { "piedra": 10 }, "piezas": 10, "segundos": 2.4 },
+        { "nombre": "Postes", "haciendo": "Planta los postes", "gesto": "martillar", "zonas": [[-1, -1, -1, -1, 1], [1, -1, 1, -1, 1], [1, 0.28, 1, 0.28, 1], [1, 1, 1, 1, 1], [-1, 1, -1, 1, 1], [-1, 0.28, -1, 0.28, 1]], "costo": { "madera": 6 }, "piezas": 6, "segundos": 3 },
+        { "nombre": "Piso de tablas", "haciendo": "Clava el piso", "gesto": "apoyar", "zonas": [[1, -1, 1, 1, 12]], "costo": { "madera": 6 }, "piezas": 12, "segundos": 1.5 },
+        { "nombre": "Paredes de troncos", "haciendo": "Levanta las paredes", "gesto": "martillar", "zonas": [[1, -0.36, 1, -0.36, 5], [0, -1, 0, -1, 6], [-1, -0.36, -1, -0.36, 5]], "costo": { "madera": 8 }, "piezas": 16, "segundos": 1.7 },
+        { "nombre": "Vigas", "haciendo": "Sube las vigas", "gesto": "atar", "seguidas": true, "zonas": [[1, 0.28, 1, 0.28, 1], [1, -1, 1, -1, 1], [1, -0.36, 1, -0.36, 1], [0, -1, 0, -1, 1], [-1, -0.36, -1, -0.36, 2]], "costo": { "madera": 4 }, "piezas": 6, "segundos": 3 },
+        { "nombre": "Techo de paja", "haciendo": "Ata la paja del techo", "gesto": "atar", "zonas": [[0.75, 1, -0.75, 1, 8], [-0.75, -1, 0.75, -1, 8]], "costo": { "fibras": 16 }, "piezas": 16, "segundos": 2 }
       ] }
   ]
 }

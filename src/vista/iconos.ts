@@ -5,7 +5,6 @@ const baya = (x: number, y: number, r = 4) => `<circle cx="${x}" cy="${y}" r="${
 const arbol = (oscuro: string, medio: string, claro: string, extra = '') => `<path d="M14 18h4l1 11h-6z" fill="#7a4c26"/><circle cx="10" cy="15" r="7" fill="${oscuro}"/><circle cx="22" cy="15" r="7" fill="${oscuro}"/><circle cx="16" cy="10" r="8" fill="${medio}"/><circle cx="11" cy="13" r="5" fill="${medio}"/><circle cx="13" cy="8" r="4" fill="${claro}"/><circle cx="21" cy="12" r="2.6" fill="${claro}"/>${extra}`;
 const puntos = (color: string, l: [number, number][], r = 1.4) => l.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join('');
 const linea = (d: string, ancho = 3) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const flecha = (x: number) => `<path d="M${x} 7l9 9-9 9z" fill="currentColor"/>`;
 const mazo = '<path d="M7 27 20 13" stroke="#8a5a2c" stroke-width="3.4" stroke-linecap="round"/><path d="M14 7l4-3 9 8-3 5z" fill="#8b959c"/><path d="M14 7l4-3 9 8-2 1z" fill="#d5dce0"/>';
 const I: Record<string, string> = {
   madera: tronco(3, 16) + tronco(9, 21) + tronco(6, 11.5),
@@ -32,7 +31,9 @@ const I: Record<string, string> = {
   candado: '<path d="M10 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#cfc7b2" stroke-width="3"/><rect x="6" y="14" width="20" height="15" rx="2.500" fill="#e3d6b0"/><circle cx="16" cy="20" r="2.300" fill="#3a3020"/><path d="M15 21h2l.8 5h-3.600z" fill="#3a3020"/>',
   engranaje: `<g fill="none" stroke="currentColor"><circle cx="16" cy="16" r="8" stroke-width="3"/><circle cx="16" cy="16" r="2.500" stroke-width="2"/><path d="M${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const c = Math.cos((i * Math.PI) / 4), s = Math.sin((i * Math.PI) / 4); return `${(16 + c * 9).toFixed(1)} ${(16 + s * 9).toFixed(1)}L${(16 + c * 13).toFixed(1)} ${(16 + s * 13).toFixed(1)}`; }).join('M')}" stroke-width="4"/></g>`,
   pausa: '<path d="M8 6h5v20H8zM19 6h5v20h-5z" fill="currentColor"/>',
-  andar: flecha(11),
+  // Una flecha más por cada velocidad.
+  ...Object.fromEntries([1, 2, 3, 4].map((n) => [`andar${n}`, Array.from({ length: n }, (_, i) => `<path d="M${16 - n * 3.6 + i * 7.2} 8.500l7.500 7.500-7.500 7.500z" fill="currentColor"/>`).join('')])),
+  mapa: '<path d="M3 7l8-3 10 4 8-3v20l-8 3-10-4-8 3z" fill="#e6d3a0" stroke="#6d5227" stroke-width="1.500" stroke-linejoin="round"/><path d="M11 4v20l10 4V8z" fill="#cdb378"/><path d="M4 19c5-4 9 1 13-3s7-4 11-3" fill="none" stroke="#4a88a0" stroke-width="2.500"/><path d="M19 13l5 5M24 13l-5 5" stroke="#b3362a" stroke-width="2.500" stroke-linecap="round"/>',
   girar: `${linea('M25 10A11 11 0 1 0 27 18')}<path d="M29 3v10H19z" fill="currentColor"/>`,
   bien: linea('M5 17l8 8L27 7', 4), mal: linea('M7 7l18 18M25 7 7 25', 3.4),
   alerta: '<path d="M16 3 30 28H2z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 11v9M16 24v.500" stroke="#17141b" stroke-width="3.200" stroke-linecap="round"/>',

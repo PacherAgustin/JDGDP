@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Aldea, Cantidades, Edificio, MATERIALES, Orientacion, tipoEdificio, TipoEdificio } from '../sim/aldea';
 import { Azar } from '../sim/azar';
 import type { Mapa } from '../sim/mapa';
-import { etapaDe, lugarEnElPiso, sinUsar, totalPiezas } from '../sim/obras';
+import { etapaDe, lugarEnElPiso, sinUsar, totalPiezas, zonasDe } from '../sim/obras';
 import { ATADO, BOLSA, CANASTO, CANTO, ESTACA, formaDe, HOJAS_TECHO, MONTON, PAJA_TECHO, PALO, POSTE, SOGA, TABLA } from './piezas';
 import { soloSombra } from './plantas';
 
@@ -34,8 +34,10 @@ class Armador {
   partes(e: Edificio): Parte[][] {
     const t = tipoEdificio(e.clave); this.ubicar(e); const dibujo = (DIBUJOS[e.clave] ?? galpon)(this, t), r: Parte[][] = [];
     t.etapas.forEach((et, i) => {
-      const l = dibujo[i] ?? [], n = et.piezas, base = r.length; for (let k = 0; k < n; k++) r.push([]);
-      l.forEach((f, j) => { this.captura = r[base + Math.floor((j * n) / l.length)]; f(); }); this.captura = null;
+      const l = dibujo[i] ?? [], base = r.length; for (let k = 0; k < et.piezas; k++) r.push([]);
+      // Si el dibujo viene separado por zonas, cada una reparte lo suyo entre sus piezas: lo que se ve va donde está parada la persona.
+      const reparto = (Array.isArray(l[0]) ? zonasDe(et).map((z, k) => [z, l[k] ?? []]) : [[r.slice(base).map((_, k) => k), l]]) as [number[], (() => void)[]][];
+      for (const [z, fs] of reparto) fs.forEach((f, j) => { this.captura = r[base + z[Math.floor((j * z.length) / fs.length)]]; f(); }); this.captura = null;
     });
     return r;
   }
@@ -90,25 +92,25 @@ const guardado = (a: Armador, t: TipoEdificio, guarda: Cantidades) => {
   MATERIALES.forEach((m, i) => { const n = guarda[m.clave] ?? 0; if (n) a.pila(m.clave, n, ((i % porFila) - (porFila - 1) / 2) * lado, z + (Math.floor(i / porFila) - (filas - 1) / 2) * (fondo / filas), lado - 0.08, fondo / filas - 0.05, bajoTecho ? 0.2 : 0, !bajoTecho); });
 };
 
-/** Las partes de cada etapa de la obra, en el mismo orden que en los datos. Si hay más partes que piezas, van de a varias. */
-type Dibujo = (a: Armador, t: TipoEdificio) => (() => void)[][];
+/** Las partes de cada etapa de la obra, en el mismo orden que en los datos; si la etapa tiene zonas, pueden venir separadas igual. Si hay más partes que piezas, van de a varias. */
+type Dibujo = (a: Armador, t: TipoEdificio) => ((() => void)[] | (() => void)[][])[];
 
 const fogata: Dibujo = (a, t) => {
   // Una piedra por cada una que se lleva. El tamaño sale de cuántas pide la obra, para que entre todas cierren el aro, y empieza girado para que ninguna quede justo detrás del fuego.
   const total = t.costo.piedra, palos = t.costo.madera, aro = 0.58, tam = (aro * 6.283) / total / 0.39;
-  return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + 0.5) / total) * 6.283 + 3.927; a.poner(CANTO, Math.cos(g) * aro, 0.08, Math.sin(g) * aro, [i, i * 2, 0], tam, true); }),
+  return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + Math.round(total * 0.375) + 0.5) / total) * 6.283 + 3.927; a.poner(CANTO, Math.cos(g) * aro, 0.08, Math.sin(g) * aro, [i, i * 2, 0], tam, true); }),
     Array.from({ length: palos }, (_, i) => () => { const g = (i / palos) * 6.283; a.poner(PALO, Math.cos(g) * 0.2, 0.34, Math.sin(g) * 0.2, [0, -g, -1.02], 0.85); })];
 };
 
 /** Dos aguas de ramas y hojas apoyadas en una vara larga, abierto adelante. */
 const refugio: Dibujo = (a, t) => {
   const x = t.ancho / 2 - 0.05, z = t.alto / 2 - 0.1, alto = 1.95, largo = Math.hypot(x, alto), baja = Math.atan2(alto, x), palos: (() => void)[] = [], techo: (() => void)[] = [];
-  for (const s of [z, -z]) for (const l of [-1, 1]) palos.push(() => a.palo([l * x, -0.1, s], [-l * 0.14, alto + 0.2, s], 1.2));
+  for (const s of [-z, z]) for (const l of [-1, 1]) palos.push(() => a.palo([l * x, -0.1, s], [-l * 0.14, alto + 0.2, s], 1.2));
   palos.push(() => a.palo([0, alto + 0.02, -z - 0.15], [0, alto + 0.02, z + 0.2], 1.3));
-  for (const l of [-1, 1]) for (const s of [0.35, -0.35]) palos.push(() => a.palo([l * x, -0.1, s], [0, alto, s], 1));
   palos.push(() => a.poner(TABLA, 0, 0.05, -0.1, [0, 0, 0], [t.ancho * 0.7, 1, 8], true)); // la cama de adentro
+  for (const l of [1, -1]) for (const s of [0.35, -0.35]) palos.push(() => a.palo([l * x, -0.1, l * s], [0, alto, l * s], 1));
   // De abajo hacia arriba, para que cada hilera tape a la anterior.
-  for (let fila = 0; fila < 4; fila++) for (const c of [-0.5, 0.5]) for (const l of [-1, 1]) techo.push(() => {
+  for (const l of [-1, 1]) for (const c of [-l * 0.5, l * 0.5]) for (let fila = 0; fila < 4; fila++) techo.push(() => {
     const k = (fila + 0.42) / 4; a.poner(HOJAS_TECHO, l * x * (1 - k), alto * k + 0.06 + fila * 0.012, c * z * 1.02, [baja, (l * Math.PI) / 2, 0], [z * 1.02, 1, (largo / 4) * 1.12]); // acostada sobre la pendiente
   });
   return [[], palos, [[-0.62, 0.62], [0.62, 0.62], [0, 1.25]].map(([px, h]) => () => a.poner(HOJAS_TECHO, px, h * 0.55, -z - 0.02, [1.45, 0, 0], [0.66, 1, h * 1.15])), techo];
@@ -118,17 +120,18 @@ const refugio: Dibujo = (a, t) => {
 const galpon: Dibujo = (a, t) => {
   const x = t.ancho / 2 - 0.12, z = t.alto / 2 - 0.1, corte = z * 0.28, alto = Math.min(1.75, t.ancho * 0.55), cumbre = alto + (z + corte) * 0.42, medio = (corte - z) / 2;
   const cimientos = Array.from({ length: 10 }, (_, i) => () => { const g = (i / 10) * 6.283, s = Math.max(Math.abs(Math.cos(g)), Math.abs(Math.sin(g))); for (const [d, k] of [[-0.17, 1], [0.17, 1.25]]) { const h = g + d; a.poner(CANTO, (Math.cos(h) / s) * x, 0.03, (Math.sin(h) / s) * z, [i, i + k, 0], k * 1.1, true); } });
-  const postes = [[-x, -z], [x, -z], [-x, corte], [x, corte], [-x, z], [x, z]].map(([px, pz], i) => () => a.poner(POSTE, px, -0.4, pz, [0, px, 0], i < 4 ? [1.3, alto + 0.4, 1.3] : [1, 1.05, 1]));
+  const postes = [[-x, -z], [x, -z], [x, corte], [x, z], [-x, z], [-x, corte]].map(([px, pz]) => () => a.poner(POSTE, px, -0.4, pz, [0, px, 0], pz < z ? [1.3, alto + 0.4, 1.3] : [1, 1.05, 1]));
   const tablas = Math.round((2 * z) / 0.24), piso = Array.from({ length: tablas }, (_, i) => () => a.poner(TABLA, 0, 0.16, -z + 0.12 + i * ((2 * z - 0.24) / (tablas - 1)), [0, 0, 0], [2 * x + 0.1, 1, 1.15]));
-  // De abajo hacia arriba: en cada vuelta, un tronco atrás y uno a cada costado.
-  const paredes: (() => void)[] = []; for (let i = 0; i < 9; i++) { paredes.push(() => a.poner(PALO, 0, 0.26 + i * 0.165, -z, [0, 0, 0], [2 * x + 0.15, 1.6, 1.6])); if (i < 7) for (const px of [-x, x]) paredes.push(() => a.poner(PALO, px, 0.3 + i * 0.165, medio, [0, Math.PI / 2, 0], [z + corte + 0.1, 1.6, 1.6])); }
-  const vigas = [...[-z, corte].map((pz) => () => a.palo([-x - 0.15, alto, pz], [x + 0.15, alto, pz], 1.4)), ...[-x, x, 0].map((px) => () => { a.palo([px, alto, -z], [px, cumbre, medio], 1.2); a.palo([px, alto, corte], [px, cumbre, medio], 1.2); }), () => a.palo([-x - 0.25, cumbre, medio], [x + 0.25, cumbre, medio], 1.4)];
+  // De abajo hacia arriba, una pared por vez.
+  const costado = (px: number) => Array.from({ length: 7 }, (_, i) => () => a.poner(PALO, px, 0.3 + i * 0.165, medio, [0, Math.PI / 2, 0], [z + corte + 0.1, 1.6, 1.6]));
+  const paredes = [costado(x), Array.from({ length: 9 }, (_, i) => () => a.poner(PALO, 0, 0.26 + i * 0.165, -z, [0, 0, 0], [2 * x + 0.15, 1.6, 1.6])), costado(-x)];
+  const vigas = [...[corte, -z].map((pz) => () => a.palo([-x - 0.15, alto, pz], [x + 0.15, alto, pz], 1.4)), ...[x, 0, -x].map((px) => () => { a.palo([px, alto, -z], [px, cumbre, medio], 1.2); a.palo([px, alto, corte], [px, cumbre, medio], 1.2); }), () => a.palo([-x - 0.25, cumbre, medio], [x + 0.25, cumbre, medio], 1.4)];
   const techo: (() => void)[] = [], columnas = Math.max(2, Math.round(t.ancho)), ancho = (2 * x + 0.5) / columnas, media = (z + corte) / 2, largo = Math.hypot(media, cumbre - alto) + 0.28, baja = Math.atan2(cumbre - alto, media);
-  for (let fila = 0; fila < 2; fila++) for (const l of [-1, 1]) for (let c = 0; c < columnas; c++) techo.push(() => {
-    const d = largo * (fila ? 0.27 : 0.76), px = (c - (columnas - 1) / 2) * ancho; a.poner(PAJA_TECHO, px, cumbre + 0.1 - Math.sin(baja) * d + fila * 0.03, medio + l * Math.cos(baja) * d, [baja, l > 0 ? 0 : Math.PI, 0], [ancho, 1.1, largo * 0.52]);
+  for (const l of [1, -1]) for (let c = 0; c < columnas; c++) for (let fila = 0; fila < 2; fila++) techo.push(() => {
+    const d = largo * (fila ? 0.27 : 0.76), px = -l * (c - (columnas - 1) / 2) * ancho; a.poner(PAJA_TECHO, px, cumbre + 0.1 - Math.sin(baja) * d + fila * 0.03, medio + l * Math.cos(baja) * d, [baja, l > 0 ? 0 : Math.PI, 0], [ancho, 1.1, largo * 0.52]);
   });
   const todo = [[], cimientos, postes, piso, paredes, vigas, techo]; if (t.clave === 'almacen') return todo;
-  const l = todo.flat(), n = totalPiezas(t); let p = 0; return t.etapas.map((e) => { const desde = Math.round((p * l.length) / n); p += e.piezas; return l.slice(desde, Math.round((p * l.length) / n)); });
+  const l = todo.flat(2) as (() => void)[], n = totalPiezas(t); let p = 0; return t.etapas.map((e) => { const desde = Math.round((p * l.length) / n); p += e.piezas; return l.slice(desde, Math.round((p * l.length) / n)); });
 };
 const DIBUJOS: Record<string, Dibujo> = { fogata, refugio, almacen: galpon };
 

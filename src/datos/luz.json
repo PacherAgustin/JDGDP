@@ -1,6 +1,7 @@
 {
-  "nota": "Momentos del día. 'desde' es el amanecer o el anochecer de cada estación (calendario.json) y 'mas' las horas de diferencia. 'tinte' colorea toda la imagen; 'sol' y 'fuerza', la luz directa; 'cielo', la luz pareja; 'noche' va de 0 a 1 y enciende el resplandor de los fuegos.",
-  "paso": 0.2,
+  "nota": "Momentos del día. 'desde' es el amanecer o el anochecer de cada estación (calendario.json) y 'mas' las horas de diferencia. 'tinte' colorea toda la imagen; 'sol' y 'fuerza', la luz directa; 'cielo', la luz pareja; 'noche' va de 0 a 1 y enciende el resplandor de los fuegos. 'sombra': cada cuántos grados del sol se dibuja de nuevo y cuánto tarda en pasar de una a otra (a x1, y como mínimo). 'relevo': cuándo cambia el sol por la luna y en cuántas horas se apaga cada uno.",
+  "sombra": { "grados": 0.7, "segundos": 4, "minimo": 0.9 },
+  "relevo": { "antes": 0.4, "dura": 0.8, "pareja": 0.5 },
   "alturaMinima": 20,
   "luna": [-0.5, 1, 0.35],
   "momentos": [

@@ -30,6 +30,10 @@ describe('guardar y seguir', () => {
     expect(abrir(JSON.stringify(vieja), mapa, pasos as never, 7).tick).toBe(30);
     expect(() => abrir(JSON.stringify(vieja), mapa, {}, 7)).toThrow(/versión 5/);
   });
+  it('una partida guardada antes de las órdenes de noche se abre y sigue', () => {
+    const a = new Aldea(7, mapa), j = new Jugador(a, ['fogata', 'refugio', 'almacen'], 3); for (let s = 0; s < 1500; s++) j.segundo();
+    const vieja = JSON.parse(guardar(a)); vieja.version = 1; for (const g of vieja.gente) delete g.desvelo; const b = abrir(JSON.stringify(vieja), mapa); expect(b.gente.every((g) => g.desvelo === 0)).toBe(true); for (let i = 0; i < 9000; i++) b.avanzar(); expect(revisar(b)).toEqual([]);
+  });
   it('no abre algo roto ni de una versión que no conoce', () => {
     const texto = guardar(new Aldea(7, mapa));
     expect(() => abrir('{"a":1}', mapa)).toThrow(); expect(() => abrir(texto.slice(0, 500), mapa)).toThrow(); expect(() => abrir(texto.replace(`"version":${VERSION}`, `"version":${VERSION + 1}`), mapa)).toThrow(/desconocida/);

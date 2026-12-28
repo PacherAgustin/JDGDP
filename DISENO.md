@@ -22,8 +22,9 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Tiempo real, nunca por turnos. Se ve a los aldeanos caminar, trabajar, volver a su casa y hacer su vida, como en Age of Empires o Anno 1800.
 - [C] Un día de 24 horas del juego dura 24 minutos reales a x1.
 - [C] Año de **28 días**: 4 meses de 7 días, uno por estación. Reemplaza al plan original de 84 días.
-- [C] Velocidades: pausa, x1, x2, x3, x4 y x5.
+- [C] Velocidades: pausa, x1, x3, x5 y x7, dibujadas con flechas y sin números. Todo lo que se mueve sigue la velocidad: gente, hojas, agua y fuego.
 - [C] De noche, cuando todos duermen, el tiempo corre a x10 solo. Vuelve a la velocidad elegida al despertar o si hay un aviso importante.
+- [C] Lo que ordena quien juega se cumple siempre, también en la hora de descanso. Quien pasa la noche sin dormir rinde menos al otro día.
 - [C] No se muestra la hora: se intuye por la luz, el color y las sombras. Sí se ve la estación y cuánto falta para que cambie, en un arco con una flecha.
 - [C] Cultivos, embarazo y edades se miden en estaciones; comida y sueño, en días.
 - [C] A x1 no deben pasar más de 5 minutos sin nada útil que decidir. Se mide desde la etapa 3.
@@ -144,7 +145,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] La cámara no tiene perspectiva: lo lejano se ve del mismo tamaño que lo cercano, como en los juegos clásicos de gestión.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
-- [C] HUD como el de Anno 1800, con dibujos propios: paneles oscuros pegados a los bordes, secciones de construcción abajo, mapa a la izquierda y velocidad a la derecha. En Opciones se puede cambiar a pergamino.
+- [C] HUD como el de Anno 1800, con dibujos propios: paneles oscuros pegados a los bordes, secciones de construcción abajo, botón de mapa a la izquierda y velocidad a la derecha. Botones chicos y sin carteles que aparezcan solos: lo que hay que saber se ve en los paneles y en los íconos del costado. En Opciones se puede cambiar a pergamino.
 - [C] Lo guardado se agrupa (materias primas, alimentos) y cada grupo se abre desde un dibujo, en una lista que se arrastra. Así entran muchos materiales en la pantalla del teléfono. Los nombres de la gente también van detrás de un botón.
 - [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, pocos píxeles, menos detalle en lo que está lejos, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
 

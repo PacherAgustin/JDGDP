@@ -4,7 +4,7 @@ import nombres from '../datos/nombres.json';
 import { Azar } from './azar';
 import { buscarCamino, Grilla, Punto, suavizar } from './caminos';
 import { CELDA, crearMapa, Mapa, sePuedePisar } from './mapa';
-import { celdasTapadas, costoHasta, etapaDe, evaluarLugar, Lugar, lugarDePieza, medidas, puestosDe, totalPiezas } from './obras';
+import { celdasTapadas, costoHasta, etapaDe, evaluarLugar, Lugar, lugarDePieza, medidas, puestosDe, totalPiezas, zonasDe } from './obras';
 import { diaDe, ESTACIONES, fechaDe, horaDe, TICKS, TICKS_HORA } from './reloj';
 
 /**
@@ -20,7 +20,7 @@ export const GRUPOS = datos.grupos as { clave: string; nombre: string }[];
 export interface Material { clave: string; nombre: string; /** Si no tiene, va con las materias primas. */ grupo?: string; detalle?: string; /** Cuánta hambre saca cada unidad. */ alimento?: number; /** Días que dura en el acopio. */ dura?: number }
 export interface Faena { clave: string; nombre: string; corto: string; haciendo: string; material: string; habilidad: string; segundos: number; fuentes: string[] }
 /** Una parte de la obra: se hace entera antes de pasar a la que sigue, y cada pieza la pone una persona. */
-export interface Etapa { nombre: string; haciendo: string; gesto: string; /** En qué parte del piso van las piezas. */ donde: string; costo: Cantidades; piezas: number; /** Por pieza. */ segundos: number }
+export interface Etapa { nombre: string; haciendo: string; gesto: string; /** Partes de la obra: desde [x, z] hasta [x, z], y cuántas piezas. De -1 a 1, mirando al sur. Sin esto, van en el medio. */ zonas?: number[][]; /** Las piezas van todo alrededor. */ anillo?: boolean; /** Hay que seguir el orden, porque una se apoya en otra. */ seguidas?: boolean; costo: Cantidades; piezas: number; /** Por pieza. */ segundos: number }
 export interface TipoEdificio {
   clave: string; nombre: string; seccion: string; detalle?: string; ancho: number; alto: number; etapas: Etapa[]; /** La suma de las etapas. */ costo: Cantidades; habilidad?: string; alEmpezar?: boolean;
   /** Cuánto guarda de cada material, y cuántas veces más dura ahí la comida. */ capacidad?: number; conserva?: number;
@@ -63,6 +63,7 @@ export interface Aldeano {
   accion: Accion; camino: Punto[]; motivo: string; andado: number;
   /** Pieza de la obra que está por poner. */ pieza: number | null;
   /** En qué parte del día está. */ rutina: Rutina;
+  /** Trabaja aunque sea hora de descansar, porque se lo pidieron: 0 no, 1 sí, 2 sí y ya había dormido casi todo. */ desvelo: 0 | 1 | 2;
   /** 100 es recién comido; 0, sin nada en la panza. */ saciedad: number;
   /** Cuánto rinde hoy según dónde durmió: 1 es bien descansado. */ descanso: number;
   /** Comida que fue a buscar para sí. */ vianda: { material: string; cantidad: number } | null;
@@ -72,7 +73,9 @@ export type Orden =
   | { tipo: 'trabajo'; aldeano: number; trabajo: string | null; fuente?: number }
   | { tipo: 'obra'; edificio: number; aldeano: number }
   | { tipo: 'colocar'; clave: string; este: number; sur: number; orientacion: Orientacion }
-  | { tipo: 'derribar'; edificio: number };
+  | { tipo: 'derribar'; edificio: number }
+  /** Deja de trabajar en la hora de descanso, sin perder su trabajo. */
+  | { tipo: 'descanso'; aldeano: number };
 /** Algo que pasó y conviene contar. Los importantes frenan la noche acelerada. */
 export interface Aviso { numero: number; tick: number; clave: string; texto: string; importante: boolean; edificio?: number; aldeano?: number }
 /** Algo que está frenado ahora y se arregla decidiendo. */
@@ -129,7 +132,7 @@ export class Aldea implements Grilla {
       this.gente.push({
         id, nombre: l.splice(az.entero(l.length), 1)[0], sexo: f.sexo as Sexo, edad: f.edad, este, sur, antesEste: este, antesSur: sur, mira: 0,
         habilidades: Object.fromEntries(Object.keys(HABILIDADES).map((h) => [h, 0])), trabajo: null, pedida: null, fuente: null, lleva: null, accion: nada(), camino: [], motivo: '', andado: 0, pieza: null,
-        rutina: 'trabajar', saciedad: HAMBRE.inicial, descanso: 1, vianda: null, casa: null, adentro: null,
+        rutina: 'trabajar', desvelo: 0, saciedad: HAMBRE.inicial, descanso: 1, vianda: null, casa: null, adentro: null,
       });
     });
   }
@@ -215,15 +218,22 @@ export class Aldea implements Grilla {
     }
     if (o.tipo === 'derribar') { const e = this.edificio(o.edificio); if (!e || !this.sePuedeDerribar(e)) return false; this.derribar(e); return true; }
     const a = this.gente.find((x) => x.id === o.aldeano); if (!a) return false;
+    if (o.tipo === 'descanso') { if (!a.desvelo) return false; a.desvelo = 0; if (a.rutina === 'trabajar') this.parar(a); return true; }
     if (o.tipo === 'obra') { const e = this.edificio(o.edificio); if (!e || e.terminado) return false; this.asignar(a, `construir:${e.id}`, null); return true; }
     const faena = FAENAS.find((f) => f.clave === o.trabajo), fuente = o.fuente === undefined ? undefined : this.fuentes[o.fuente];
     if (o.trabajo !== null && !faena) return false;
     this.asignar(a, o.trabajo, fuente && faena && this.sirve(faena, fuente) ? fuente.id : null); return true;
   }
   private asignar(a: Aldeano, trabajo: string | null, fuente: number | null) {
-    if (a.trabajo === trabajo && fuente === null) return;
+    const pide = trabajo !== null && this.horaDeDescanso(a), sigue = a.trabajo === trabajo && fuente === null;
+    if (sigue && (!pide || a.desvelo)) return;
+    // Una orden dada en la hora de descanso se cumple igual: se levanta y va. Si ya casi había terminado de dormir, no lo paga al otro día.
+    if (pide && !a.desvelo) a.desvelo = a.accion.tipo === 'dormir' && a.accion.falta < 2 * TICKS_HORA ? 2 : 1;
+    if (trabajo === null) a.desvelo = 0;
+    if (sigue && a.rutina === 'trabajar') return;
     a.trabajo = trabajo; a.pedida = fuente; a.fuente = null;
-    if (a.rutina === 'trabajar') this.parar(a); // si está comiendo o durmiendo, primero termina
+    if (a.vianda || (a.rutina !== 'trabajar' && trabajo === null)) return; // termina lo que está comiendo
+    a.adentro = null; a.rutina = 'trabajar'; this.parar(a);
   }
   private parar(a: Aldeano) { a.pieza = null; a.camino = []; a.accion = nada(); a.motivo = ''; }
 
@@ -231,10 +241,13 @@ export class Aldea implements Grilla {
   private decidir(a: Aldeano) {
     a.motivo = ''; a.pieza = null;
     if (this.apartarse(a)) return;
-    const h = this.hora, corrida = this.corrida(a);
-    if (h >= JORNADA.duerme + corrida || h < JORNADA.despierta + corrida) return this.irADormir(a);
-    if (this.decidirComer(a, h)) return;
-    if (h >= JORNADA.descansa) return this.decidirDescanso(a, h);
+    const h = this.hora, corrida = this.corrida(a), noche = h >= JORNADA.duerme + corrida || h < JORNADA.despierta + corrida;
+    if (a.desvelo && !this.horaDeDescanso(a)) { if (a.desvelo === 1) a.descanso = SUENO.sinDormir; a.desvelo = 0; } // lo agarró la mañana sin dormir
+    if (a.trabajo === null) a.desvelo = 0;
+    const sigue = a.desvelo > 0 || this.porTerminar(a);
+    if (noche && !sigue) return this.irADormir(a);
+    if (this.decidirComer(a, h, sigue)) return;
+    if (h >= JORNADA.descansa && !sigue) return this.decidirDescanso(a, h);
     a.rutina = 'trabajar';
     const obra = this.obraDe(a);
     if (obra) return this.decidirObra(a, obra);
@@ -257,6 +270,13 @@ export class Aldea implements Grilla {
   }
   /** Los horarios de cada uno se corren unos minutos, para que no hagan todo al mismo tiempo. */
   private corrida(a: Aldeano): number { return (((a.id * 5) % 8) / 8) * JORNADA.variacion; }
+  /** Si es la hora en que, sin una orden, esta persona no trabaja. */
+  horaDeDescanso(a: Aldeano): boolean { const h = this.hora; return h >= JORNADA.descansa || h < JORNADA.despierta + this.corrida(a); }
+  /** A la obra le falta poco y ya tiene todos los materiales: la termina antes de ir a descansar. */
+  private porTerminar(a: Aldeano): boolean {
+    const obra = a.rutina === 'trabajar' ? this.obraDe(a) : undefined; if (!obra || obra.terminado || !obra.firme || Object.keys(this.falta(obra)).length) return false;
+    const t = this.tipo(obra); return obra.faltan.reduce((n, p) => n + t.etapas[etapaDe(t, p).etapa].segundos, 0) / this.rapidez(a, t.habilidad ?? '') <= JORNADA.termina;
+  }
   /** Vuelve a intentar un rato después: buscar caminos todo el tiempo cuesta. */
   private esperar(a: Aldeano, motivo: string) { this.empezar(a, 'esperar', 1.5); a.motivo = motivo; }
   private sirve(f: Faena, x: Fuente): boolean { return !x.fuera && x.queda > 0 && (x.tipo === 'pila' ? x.material === f.material : f.fuentes.includes(x.tipo)); }
@@ -287,20 +307,31 @@ export class Aldea implements Grilla {
     }
     // Primero lo que pide la etapa en curso. Con eso en la obra, se ponen las piezas de a una; quien no tiene pieza trae lo que viene después.
     const tomadas = new Set(this.gente.filter((x) => x !== a && x.trabajo === a.trabajo).map((x) => x.pieza)), { etapa } = etapaDe(t, obra.faltan[0]), pide = this.falta(obra, etapa);
-    if (!Object.keys(pide).length) { const p = obra.faltan.find((x) => !tomadas.has(x)); if (p !== undefined && etapaDe(t, p).etapa === etapa) return this.ponerPieza(a, obra, p); }
+    if (!Object.keys(pide).length) { const p = this.elegirPieza(a, obra, etapa, tomadas); if (p !== undefined) return this.ponerPieza(a, obra, p); }
     // Lo que ya trae otra persona no hace falta ir a buscarlo.
     const enCamino = (m: string) => this.gente.reduce((n, x) => n + (x !== a && x.trabajo === a.trabajo && x.lleva?.material === m ? x.lleva.cantidad : 0), 0);
     for (const c of [pide, falta]) for (const m of Object.keys(c)) if (c[m] > enCamino(m) && this.irABuscar(a, m)) return;
     const no = Object.entries(pide).map(([m, n]) => [m, n - enCamino(m)] as const).filter(([, n]) => n > 0);
     this.esperar(a, no.length ? `${t.nombre}: falta ${no.map(([m, n]) => `${n} de ${minuscula(material(m).nombre)}`).join(' y ')}` : 'Espera para seguir la obra');
   }
+  /** La pieza que sigue: la más cercana entre las partes donde no hay nadie. Así cada uno termina su lado antes de pasar a otro. */
+  private elegirPieza(a: Aldeano, obra: Edificio, etapa: number, tomadas: Set<number | null>): number | undefined {
+    const t = this.tipo(obra), et = t.etapas[etapa], base = t.etapas.slice(0, etapa).reduce((n, e) => n + e.piezas, 0), faltan = new Set(obra.faltan), libre = (p: number) => faltan.has(p) && !tomadas.has(p);
+    const zonas = zonasDe(et).map((z) => z.map((k) => base + k)); if (et.seguidas) return zonas.flat().find(libre);
+    let mejor: number | undefined, menos = Infinity;
+    for (const z of zonas) {
+      const p = z.find(libre); if (p === undefined) continue;
+      const l = lugarDePieza(t, obra, p), d = Math.hypot(l.este - a.este, l.sur - a.sur) + (z.some((x) => tomadas.has(x)) ? 1000 : 0); if (d < menos - 1e-6) { menos = d; mejor = p; }
+    }
+    return mejor;
+  }
   /** Se para al lado del lugar de la pieza y la pone. */
   private ponerPieza(a: Aldeano, obra: Edificio, pieza: number) {
     const t = this.tipo(obra), e = t.etapas[etapaDe(t, pieza).etapa], l = lugarDePieza(t, obra, pieza), d = (c: number) => Math.hypot((c % this.ancho) + 0.5 - l.este, Math.floor(c / this.ancho) + 0.5 - l.sur);
-    const cerca = this.puestos(obra).sort((x, y) => d(x) - d(y) || x - y); a.pieza = pieza;
+    const cerca = puestosDe(this, obra, false, true).sort((x, y) => d(x) - d(y) || x - y); a.pieza = pieza;
     if (!this.irAUna(a, cerca.slice(0, 2)) && !this.irAUna(a, cerca)) { a.pieza = null; return this.esperar(a, 'No puede llegar a la obra'); }
     if (!this.quieto(a)) return;
-    this.mirar(a, l.este, l.sur); if (e.donde === 'centro') this.mirarEdificio(a, obra);
+    this.mirar(a, l.este, l.sur); if (!e.zonas && !e.anillo) this.mirarEdificio(a, obra);
     this.empezar(a, 'construir', e.segundos / this.rapidez(a, t.habilidad ?? '')); Object.assign(a.accion, { edificio: obra.id, pieza, gesto: e.gesto });
   }
   /** Va a lo más cercano que haya que sacar del lugar de la obra. */
@@ -314,15 +345,15 @@ export class Aldea implements Grilla {
   }
 
   /** Desayuna, cena o corta el trabajo si tiene mucha hambre. Devuelve si se ocupó de eso. */
-  private decidirComer(a: Aldeano, h: number): boolean {
-    const cena = h >= JORNADA.descansa;
+  private decidirComer(a: Aldeano, h: number, sigue: boolean): boolean {
+    const cena = h >= JORNADA.descansa && !sigue;
     if (a.vianda) {
       a.rutina = 'comer';
       const fuego = cena ? this.fuegoCercano(a) : undefined;
       if (fuego && this.irAUna(a, this.alrededor(fuego))) { if (!this.quieto(a)) return true; this.mirarEdificio(a, fuego); }
       this.empezar(a, 'comer', a.vianda.cantidad * HAMBRE.segundosPorUnidad); return true;
     }
-    const limite = cena ? HAMBRE.cena : h < JORNADA.despierta + HAMBRE.horasDesayuno ? HAMBRE.desayuna : HAMBRE.come;
+    const limite = cena ? HAMBRE.cena : !sigue && h < JORNADA.despierta + HAMBRE.horasDesayuno ? HAMBRE.desayuna : HAMBRE.come;
     if (a.saciedad >= limite || !this.hayComida()) return false;
     if (a.lleva && this.irAGuardar(a)) { a.rutina = 'comer'; return true; }
     const e = this.irAlMasCercano(a, this.depositos((x) => this.comidaEn(x) > 0));
@@ -507,9 +538,9 @@ export class Aldea implements Grilla {
   obraDe(a: Aldeano): Edificio | undefined { return a.trabajo?.startsWith('construir:') ? this.edificio(Number(a.trabajo.slice(10))) : undefined; }
   /** Quiénes tienen asignada una obra. */
   constructores(e: Edificio): Aldeano[] { return this.gente.filter((a) => a.trabajo === `construir:${e.id}`); }
-  /** Los materiales que faltan llevar a una obra: todos, o solo hasta una etapa. */
   /** La etapa en curso de una obra. */
   etapa(e: Edificio): Etapa | undefined { return e.faltan.length ? this.tipo(e).etapas[etapaDe(this.tipo(e), e.faltan[0]).etapa] : undefined; }
+  /** Los materiales que faltan llevar a una obra: todos, o solo hasta una etapa. */
   falta(e: Edificio, hasta = Infinity): Cantidades {
     const r: Cantidades = {}; for (const [m, n] of Object.entries(hasta === Infinity ? this.tipo(e).costo : costoHasta(this.tipo(e), hasta))) if ((e.puesto[m] ?? 0) < n) r[m] = n - (e.puesto[m] ?? 0);
     return r;

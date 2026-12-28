@@ -44,8 +44,8 @@ function materialHojas(especie: string, r: Recursos, soloSombra: boolean): THREE
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8,0.85,0.92)*(0.55+0.45*vPlanta.x), uNieve*smoothstep(0.42, 0.86, arriba*vPlanta.x + (l-0.10)*1.8 + (vPlanta.y-0.5)*0.35)*0.72);`)
       // Un poco de luz atraviesa las hojas.
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      #if NUM_DIR_LIGHTS > 0
-        reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * 0.09 * (1.0 + vPlanta.x);
+      #if NUM_DIR_LIGHTS > 1
+        reflectedLight.directDiffuse += diffuseColor.rgb * (directionalLights[0].color + directionalLights[1].color) * 0.09 * (1.0 + vPlanta.x);
       #endif`);
   };
   return mat;

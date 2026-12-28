@@ -118,6 +118,14 @@ describe('construir', () => {
     }, 700)).toBeGreaterThan(60);
     expect(puestas.length).toBe(totalPiezas(t)); expect(maximo).toBeLessThanOrEqual(2); expect(sinMadera).toBeGreaterThan(5); // los cimientos no esperan a la madera
   });
+  it('quien construye termina un lado antes de pasar a otro: no va y viene', () => {
+    // En el almacén de antes, cada tronco obligaba a cruzar la obra de punta a punta.
+    for (const [clave, vueltas] of [['almacen', 5], ['refugio', 4]] as const) for (const orientacion of ['sur', 'este'] as const) {
+      const a = new Aldea(7), t = tipoEdificio(clave); for (const m of MATERIALES) a.edificios[0].guarda[m.clave] = 30; const e = colocar(a, clave, lugar(a, clave, (d) => !d.length, orientacion)); e.puesto = { ...t.costo }; a.ordenar({ tipo: 'obra', edificio: e.id, aldeano: 0 });
+      const g = a.gente[0]; hasta(a, () => g.accion.tipo === 'construir', 60); const desde = g.andado; expect(hasta(a, () => e.terminado, 700)).toBeGreaterThan(0);
+      expect(g.andado - desde).toBeLessThan(vueltas * 2 * (t.ancho + t.alto + 4)); // en vueltas enteras alrededor de la obra
+    }
+  });
   it('todo edificio tiene frente y cara trasera, en las cuatro orientaciones: por atrás no se usa', () => {
     const a = new Aldea(7);
     for (const [o, fx, fy] of [['sur', 0, 1], ['norte', 0, -1], ['este', 1, 0], ['oeste', -1, 0]] as const) for (const [e, s] of [[40, 40], [40.37, 40.81]]) {
@@ -203,8 +211,21 @@ describe('el día', () => {
     expect(suelo.adentro).toEqual([false, false]); expect(refugio.adentro).toEqual([true, true]);
     for (let i = 0; i < 2; i++) { expect(refugio.descanso[i]).toBe(1); expect(fuego.descanso[i]).toBeLessThan(1); expect(suelo.descanso[i]).toBeLessThan(fuego.descanso[i]); }
   });
-  it('una orden dada de noche no despierta a nadie: se cumple a la mañana', () => {
-    const a = new Aldea(7); hora(a, 24 - 0.5); a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'madera' }); correr(a, 30); expect(a.gente[0].accion.tipo).toBe('dormir'); hora(a, 9); expect(a.guardado('madera') + (a.gente[0].lleva?.cantidad ?? 0)).toBeGreaterThan(0);
+  it('una orden dada en la hora de descanso se cumple sí o sí, aunque duerman; sin dormir, al otro día rinden menos', () => {
+    const a = new Aldea(7), [uno, dos] = a.gente; hecho(a, 'refugio'); hora(a, 23.5); expect(a.todosDuermen()).toBe(true);
+    a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'madera' }); correr(a, 40); expect(uno.rutina).toBe('trabajar'); expect(uno.adentro).toBe(null); expect(['caminar', 'juntar']).toContain(uno.accion.tipo); expect(dos.accion.tipo).toBe('dormir'); expect(a.todosDuermen()).toBe(false);
+    hora(a, 5); expect(uno.rutina).toBe('trabajar'); expect(a.guardado('madera')).toBeGreaterThan(8); hora(a, 9); expect(uno.descanso).toBe(0.7); expect(dos.descanso).toBe(1); hora(a, 23.5); expect(uno.accion.tipo).toBe('dormir'); // la noche siguiente descansa
+    // "Dejar libre" lo manda a dormir. A quien le faltaba poco para levantarse no le pesa.
+    a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'piedra' }); correr(a, 20); a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: null }); correr(a, 60); expect(uno.accion.tipo).toBe('dormir');
+    hora(a, 5); a.ordenar({ tipo: 'trabajo', aldeano: 1, trabajo: 'piedra' }); correr(a, 10); expect(dos.rutina).toBe('trabajar'); hora(a, 9); expect(dos.descanso).toBe(1);
+  });
+  it('de noche, repetir la orden de una obra que ya tenía la hace seguir hasta terminarla, y después duerme', () => {
+    const a = new Aldea(7); for (const m of MATERIALES) a.edificios[0].guarda[m.clave] = 30; const e = colocar(a, 'almacen'), g = a.gente[0]; hora(a, 20.5); a.ordenar({ tipo: 'obra', edificio: e.id, aldeano: 0 }); correr(a, 60);
+    expect(e.avance + Object.keys(e.puesto).length).toBeGreaterThan(0); expect(hasta(a, () => e.terminado, 700)).toBeGreaterThan(0); correr(a, 90); expect(g.accion.tipo).toBe('dormir');
+  });
+  it('si a la obra le falta poco, la termina antes de ir a descansar', () => {
+    const a = new Aldea(7), e = colocar(a, 'refugio'); hora(a, 19.5); e.puesto = { ...tipoEdificio('refugio').costo }; e.faltan = e.faltan.slice(-22); a.ordenar({ tipo: 'obra', edificio: e.id, aldeano: 0 }); hora(a, 20.05); expect(e.terminado).toBe(false);
+    hora(a, 21.8); expect(e.terminado).toBe(true); hora(a, 23); expect(a.gente[0].accion.tipo).toBe('dormir');
   });
   it('comen solos lo guardado; sin comida, trabajan hasta la mitad de rápido', () => {
     const a = new Aldea(7); a.edificios[0].guarda.bayas = 30; hora(a, 21.5); expect(a.guardado('bayas')).toBeLessThan(30); expect(Math.min(...a.gente.map((g) => g.saciedad))).toBeGreaterThan(80);
@@ -228,7 +249,7 @@ describe('materiales nuevos', () => {
   it('un material, su faena y su receta se agregan solo con datos', () => {
     const fuera = [() => MATERIALES.pop(), () => FAENAS.pop(), () => EDIFICIOS.pop()];
     MATERIALES.push({ clave: 'resina', nombre: 'Resina' }); FAENAS.push({ clave: 'resina', nombre: 'Juntar resina', corto: 'Resina', haciendo: 'Junta resina', material: 'resina', habilidad: Object.keys(HABILIDADES)[0], segundos: 5, fuentes: ['arbol'] });
-    const etapa = { haciendo: '', gesto: 'apoyar', donde: 'centro', piezas: 2, segundos: 3 };
+    const etapa = { haciendo: '', gesto: 'apoyar', piezas: 2, segundos: 3 };
     EDIFICIOS.push(completar({ clave: 'antorcha', nombre: 'Antorcha', seccion: 'fuego', ancho: 1, alto: 1, habilidad: 'construccion', etapas: [{ ...etapa, nombre: 'Palo', costo: { madera: 2 } }, { ...etapa, nombre: 'Resina', costo: { resina: 6 } }] }));
     try {
       const a = new Aldea(7); a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'resina' }); a.ordenar({ tipo: 'trabajo', aldeano: 1, trabajo: 'madera' }); expect(hasta(a, () => a.guardado('resina') >= 8 && a.guardado('madera') >= 4, 500)).toBeGreaterThan(0);

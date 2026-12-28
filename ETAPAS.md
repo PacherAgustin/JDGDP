@@ -6,7 +6,7 @@
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
-- **Etapa 3, partida en dos.** La 3a está programada y falta que la persona dueña la pruebe en el iPhone. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
+- **Etapa 3, partida en dos.** La 3a se probó una vez en el iPhone y se corrigió lo que falló; falta probar esa segunda versión. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
 
 ## Lista de etapas
 
@@ -15,7 +15,7 @@
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
 | 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | Terminada |
-| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Programada; falta probarla en el iPhone |
+| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Corregida tras la primera prueba en el iPhone; falta la segunda |
 | 3b | Frío, salud y muerte, invierno, comida para el invierno, movimientos más naturales y 100 partidas automáticas de un año sin errores | Pendiente |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
 | 4 | Leñador, caminos, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
@@ -103,6 +103,11 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - HUD al estilo de Anno 1800, oscuro. La primera versión, de madera, se descartó al verla. En Opciones se puede pasar a pergamino.
 - Lo guardado va en grupos (materias primas y alimentos), cada uno con su medallón y una lista que se arrastra. Los nombres de la gente salen al tocar el retrato con la población.
 - No se muestra la hora: se nota por la luz. La estación se ve en un arco con una flecha que avanza.
+- Velocidades: pausa y 1, 3, 5 y 7, dibujadas con flechas. Todo sigue la velocidad: gente, hojas, agua y fuego.
+- Una orden dada en la hora de descanso se cumple igual, aunque duerma. Trabaja hasta terminar la obra, hasta que se le diga "Que descanse" o hasta que amanezca. Si no durmió, al otro día rinde 70%.
+- Quien está por terminar una obra (1 hora de trabajo o menos, con los materiales puestos) la termina antes de descansar.
+- Sin carteles: todo se dice dentro de los paneles y con los íconos del costado. Solo queda uno, para una partida dañada.
+- El mapa se abre con un botón, ocupa la pantalla y se cierra al elegir un lugar.
 
 ### Hecho
 - [x] Reglas en `src/sim/`: `aldea.ts` (gente y trabajo), `obras.ts` (lugar, orientación, fases y piezas), `reloj.ts` (fecha y hora) y `partida.ts` (guardar, con versión y migraciones). Números en `src/datos/aldea.json` y `calendario.json`.
@@ -111,18 +116,27 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] Luz según la hora (`src/datos/luz.json`), sombras que giran con el sol y fuego que alumbra de noche.
 - [x] Guardado solo en el teléfono, con copia de respaldo. Con `?semilla=7` en el enlace se prueba un mapa sin tocar la partida.
 - [x] El registro guarda todas las órdenes. Una partida de 3 días repetida desde el registro terminó igual.
-- [x] 88 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 31 (a x1).
+- [x] 93 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
 - [x] El trabajo de dibujo casi no cambió: de 578 a 585 mil triángulos por cuadro de cerca, de 675 a 694 a media distancia y de 553 a 583 de lejos.
 
+### Correcciones tras la primera prueba en el iPhone
+- [x] No se podía abrir la lista de la gente: el retrato se corría al apoyar el dedo. La prueba de toques ahora imita el borde del iPhone y lo revisa.
+- [x] El sol y las sombras saltaban cada 12 segundos. Ahora hay dos soles que se funden uno en otro, y entre el sol y la luna la luz baja hasta apagarse. El mayor salto de brillo entre dos cuadros bajó de 8,9 a 0,2 al anochecer.
+- [x] Quien construye termina una parte antes de pasar a otra (`zonas`, `anillo` y `seguidas` en `src/datos/aldea.json`). Una persona sola camina 132 metros para hacer el almacén, contra 567 de antes.
+- [x] Botones más chicos.
+- Primera medición, antes de estas correcciones: promedio y peores momentos de 52/33 cerca, 57/40 media y 45/30 lejos. En partida, de 54 a 60 cuadros por segundo. Colocar con el dedo anduvo bien. Su partida, repetida desde el registro, terminó igual; la espera más larga sin decidir fue de 4,8 minutos.
+
 ### Falta probar en el iPhone
-- [ ] Que ande fluido, con "Medir", de día y de noche.
-- [ ] Colocar un edificio con el dedo, y arrastrar la lista de materiales.
+- [ ] Que siga fluido, con "Medir": ahora se calculan dos sombras a la vez al mirar cada punto.
+- [ ] Abrir la lista de la gente, el mapa y las flechas de velocidad.
+- [ ] Que el atardecer y el amanecer se vean graduales.
+- [ ] Darle trabajo de noche a alguien que duerme.
 - [ ] Que la noche no quede ni muy oscura ni muy larga.
 - [ ] Cerrar Safari, volver a abrir y encontrar la aldea igual.
 - [ ] Qué se siente con el ritmo a x1.
 
 ### Lo que se sabe que falta
-- **Ritmo:** en los primeros dos días, la espera más larga sin nada para decidir va de 2,8 a 6 minutos; en 2 de 24 mapas pasa de 5. Con los tres edificios hechos ya no queda casi nada para decidir, y llega a 14 minutos. Es una falla de la regla de los 5 minutos: la 3b tiene que resolverla con el frío y la reserva para el invierno.
+- **Ritmo:** en los primeros dos días, la espera más larga sin nada para decidir va de 2,2 a 8,6 minutos; en 3 de 24 mapas pasa de 5. El almacén sale antes que en la primera versión, así que lo que hay para hacer también se termina antes. Con los tres edificios hechos ya no queda casi nada para decidir, y llega a 14 minutos. Es una falla de la regla de los 5 minutos: la 3b tiene que resolverla con el frío y la reserva para el invierno.
 - Los techos no juntan nieve.
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
 
@@ -147,7 +161,7 @@ Se juega el primer año en tiempo real, en días distintos. Los criterios finale
 - [ ] Se puede nombrar una decisión que costó.
 - [ ] El inicio con 2 personas no se hace lento.
 
-**Cuidado:** un año dura 11 h 12 min a x1 y 2 h 14 min a x5. Hay que revisar si es demasiado para probarlo varias veces.
+**Cuidado:** un año dura 11 h 12 min a x1 y 1 h 36 min a x7. Hay que revisar si es demasiado para probarlo varias veces.
 
 ## Etapa 1, terminada
 

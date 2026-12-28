@@ -22,14 +22,14 @@ export function celdasTapadas(g: Grilla, h: Huella): number[] {
   return r;
 }
 
-/** Celdas desde donde se usa un edificio: la puerta primero, después el resto del frente y los costados. Por la cara trasera, nunca. */
-export function puestosDe(g: Grilla, e: Huella & { orientacion: Orientacion }, soloFrente = false): number[] {
+/** Celdas desde donde se usa un edificio: la puerta primero, después el resto del frente y los costados. Por la cara trasera, solo para construirlo. */
+export function puestosDe(g: Grilla, e: Huella & { orientacion: Orientacion }, soloFrente = false, porAtras = false): number[] {
   const mx = e.ancho / 2 + C.aire, my = e.alto / 2 + C.aire, [fx, fy] = FRENTE[e.orientacion], r: [celda: number, orden: number][] = [];
   for (let y = Math.max(0, Math.floor(e.sur - my - 1)); y <= Math.min(g.alto - 1, e.sur + my + 1); y++) for (let x = Math.max(0, Math.floor(e.este - mx - 1)); x <= Math.min(g.ancho - 1, e.este + mx + 1); x++) {
     const dx = x + 0.5 - e.este, dy = y + 0.5 - e.sur, enX = Math.abs(dx) < mx, enY = Math.abs(dy) < my;
     if (enX === enY || (enX ? Math.abs(dy) >= my + 1 : Math.abs(dx) >= mx + 1)) continue; // adentro, en una esquina o lejos
     const lx = enX ? 0 : Math.sign(dx), ly = enX ? Math.sign(dy) : 0, frente = lx === fx && ly === fy;
-    if ((lx === -fx && ly === -fy) || (soloFrente && !frente)) continue;
+    if ((!porAtras && lx === -fx && ly === -fy) || (soloFrente && !frente)) continue;
     r.push([y * g.ancho + x, (frente ? 0 : 1000) + Math.hypot(dx - fx * mx, dy - fy * my)]);
   }
   return r.sort((a, b) => a[1] - b[1] || a[0] - b[0]).map(([c]) => c);
@@ -88,13 +88,16 @@ export function costoHasta(t: TipoEdificio, etapa: number): Cantidades {
   const r: Cantidades = {}; for (const e of t.etapas.slice(0, etapa + 1)) for (const [m, n] of Object.entries(e.costo)) r[m] = (r[m] ?? 0) + n;
   return r;
 }
+/** Las piezas de una etapa, agrupadas por la parte de la obra donde van. Dentro de cada grupo van en orden, de abajo hacia arriba. */
+export function zonasDe(e: Etapa): number[][] {
+  if (e.anillo) return Array.from({ length: e.piezas }, (_, k) => [k]);
+  let k = 0; return (e.zonas ?? [[0, 0, 0, 0, e.piezas]]).map((z) => Array.from({ length: z[4] }, () => k++));
+}
 /** Dónde va una pieza, mirando al sur: x hacia el este y z hacia el frente, de -1 a 1. */
 export function lugarEnElPiso(e: Etapa, k: number): [number, number] {
-  const q = e.piezas > 1 ? k / (e.piezas - 1) : 0.5;
-  if (e.donde === 'contorno') { const g = (k / e.piezas) * 2 * Math.PI, c = Math.cos(g), s = Math.sin(g), m = Math.max(Math.abs(c), Math.abs(s)); return [c / m, s / m]; }
-  if (e.donde === 'esquinas') return [k % 2 ? 1 : -1, Math.floor(k / 2) % 2 ? 1 : -1];
-  if (e.donde === 'costados') return [k % 2 ? 1 : -1, q * 1.4 - 0.7];
-  return e.donde === 'fondo' ? [k % 2 ? 0.6 : -0.6, q * 2 - 1] : [0, 0];
+  if (e.anillo) { const g = (k / e.piezas) * 2 * Math.PI, c = Math.cos(g), s = Math.sin(g), m = Math.max(Math.abs(c), Math.abs(s)); return [c / m, s / m]; }
+  for (const [x0, z0, x1, z1, n] of e.zonas ?? []) { if (k < n) { const q = n > 1 ? k / (n - 1) : 0; return [x0 + (x1 - x0) * q, z0 + (z1 - z0) * q]; } k -= n; }
+  return [0, 0];
 }
 /** Lo mismo, en el mapa. */
 export function lugarDePieza(t: TipoEdificio, e: Edificio, pieza: number): { este: number; sur: number } {

@@ -5,11 +5,12 @@ const LUGAR = 'aldea-registro', TOPE = 60;
 export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: boolean; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
 /** Una orden en pocas letras, y de vuelta. */
-export const escribirOrden = (o: Orden): string => o.tipo === 'colocar' ? `poner:${o.clave}:${o.este}:${o.sur}:${o.orientacion}` : o.tipo === 'derribar' ? `derribar:${o.edificio}` : o.tipo === 'obra' ? `${o.aldeano}:obra:${o.edificio}` : `${o.aldeano}:${o.trabajo ?? 'libre'}${o.fuente === undefined ? '' : `:${o.fuente}`}`;
+export const escribirOrden = (o: Orden): string => o.tipo === 'colocar' ? `poner:${o.clave}:${o.este}:${o.sur}:${o.orientacion}` : o.tipo === 'derribar' ? `derribar:${o.edificio}` : o.tipo === 'descanso' ? `${o.aldeano}:descanso` : o.tipo === 'obra' ? `${o.aldeano}:obra:${o.edificio}` : `${o.aldeano}:${o.trabajo ?? 'libre'}${o.fuente === undefined ? '' : `:${o.fuente}`}`;
 export function leerOrden(t: string): Orden {
   const [a, b, c, d, e] = t.split(':');
   if (a === 'poner') return { tipo: 'colocar', clave: b, este: Number(c), sur: Number(d), orientacion: e as Orientacion };
   if (a === 'derribar') return { tipo: 'derribar', edificio: Number(b) };
+  if (b === 'descanso') return { tipo: 'descanso', aldeano: Number(a) };
   return b === 'obra' ? { tipo: 'obra', edificio: Number(c), aldeano: Number(a) } : { tipo: 'trabajo', aldeano: Number(a), trabajo: b === 'libre' ? null : b, ...(c ? { fuente: Number(c) } : {}) };
 }
 /** Cómo está la aldea, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
