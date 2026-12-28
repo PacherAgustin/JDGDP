@@ -1,10 +1,13 @@
 {
+  "segundosPorHora": 60,
+  "horaInicial": 7,
+  "diasPorEstacion": 7,
   "turnosPorEstacion": 2,
   "anosPorTurno": 0.75,
   "estaciones": [
-    { "nombre": "Primavera", "frio": [2, 1], "silvestre": 24 },
-    { "nombre": "Verano", "frio": [0, 0], "silvestre": 28 },
-    { "nombre": "Otoño", "frio": [2, 4], "silvestre": 24 },
-    { "nombre": "Invierno", "frio": [8, 8], "silvestre": 4 }
+    {"nombre": "Primavera", "frio": [2, 1], "silvestre": 24, "amanece": 6.5, "anochece": 20},
+    {"nombre": "Verano", "frio": [0, 0], "silvestre": 28, "amanece": 5.5, "anochece": 21},
+    {"nombre": "Otoño", "frio": [2, 4], "silvestre": 24, "amanece": 7, "anochece": 19},
+    {"nombre": "Invierno", "frio": [8, 8], "silvestre": 4, "amanece": 8, "anochece": 18}
   ]
 }

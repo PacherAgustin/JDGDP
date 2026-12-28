@@ -4,6 +4,7 @@ import type { Mapa, Piedra, Planta } from '../sim/mapa';
 import fondo from '../recursos/hojas-fondo.json';
 import type { Recursos } from './recursos';
 import { HOJAS, RUIDO, U } from './ambiente';
+import { BAYAS, JUNCO } from './piezas';
 
 const VIENTO = /* glsl */ `
   float vv = uTiempo*1.25 + instanceMatrix[3].x*0.21 + instanceMatrix[3].z*0.17;
@@ -114,7 +115,7 @@ function hojasDeFondo(g: THREE.BufferGeometry, arbol: string): THREE.BufferGeome
 
 /** Desde qué distancia de la cámara se usa cada nivel de detalle. */
 const NIVELES = [30, 55];
-interface Grupo { lista: Planta[]; matriz: Float32Array; esfera: Float32Array; pierdeHojas: boolean; niveles: THREE.InstancedMesh[][]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[] }
+interface Grupo { /** En 0, la planta ya no está. */ vive: Uint8Array; lista: Planta[]; matriz: Float32Array; esfera: Float32Array; pierdeHojas: boolean; niveles: THREE.InstancedMesh[][]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[] }
 
 /** Árboles y arbustos: en cada movimiento se eligen los que se ven y con cuánto detalle. */
 export class Plantas {
@@ -122,8 +123,9 @@ export class Plantas {
   /** Solo durante la carga: dibuja una planta de cada tipo, se vea o no, para que el teléfono las tenga listas. */
   preparando = false;
   private grupos: Grupo[] = [];
+  private donde = new Map<Planta, { g: Grupo; i: number }>(); private cayendo: { g: Grupo; i: number; t: number; eje: THREE.Vector3; base: THREE.Matrix4 }[] = [];
   private frustum = new THREE.Frustum(); private pv = new THREE.Matrix4(); private esf = new THREE.Sphere();
-  constructor(m: Mapa, r: Recursos) {
+  constructor(private m: Mapa, r: Recursos) {
     const todas = new Map<string, Planta[]>();
     for (const p of [...m.arboles, ...m.arbustos, ...m.fondo]) { const k = p.especie + p.variante; todas.set(k, [...(todas.get(k) ?? []), p]); }
     const mats = new Map<string, [THREE.Material, THREE.Material, THREE.Material]>();
@@ -148,7 +150,7 @@ export class Plantas {
       };
       const lugares = () => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16); a.setUsage(THREE.DynamicDrawUsage); return a; };
       const arb = e === 'arbusto', v = lugares(), s = lugares(), f = lugares(), deFondo = hojasDeFondo(r.geo[`${k}_hojas_lejos`], k), tronco = (nivel: string) => r.geo[`${k}_tronco${nivel}`];
-      this.grupos.push({ lista, matriz, esfera, pierdeHojas: e !== 'pino',
+      const grupo: Grupo = { vive: new Uint8Array(n).fill(1), lista, matriz, esfera, pierdeHojas: e !== 'pino',
         niveles: [
           [hacer(this.visibles, v, tronco(''), mt), hacer(this.visibles, v, r.geo[`${k}_hojas`], mh)],
           [hacer(this.visibles, v, tronco('_lejos'), mt), hacer(this.visibles, v, r.geo[`${k}_hojas_lejos`], mh)],
@@ -156,20 +158,43 @@ export class Plantas {
         ],
         sombra: [...(arb ? [] : [hacer(this.sombras, s, tronco('_sombra'), nada, nada)]), hacer(this.sombras, s, r.geo[`${k}_hojas_sombra`], nadaHojas, ms)],
         reflejo: arb ? [] : [hacer(this.reflejos, f, tronco('_sombra'), mt), hacer(this.reflejos, f, deFondo, mh)],
-        enOrilla: arb ? [] : lista.flatMap((p, i) => (m.orilla(p.este, p.sur) < 12 ? [i] : [])) });
+        enOrilla: arb ? [] : lista.flatMap((p, i) => (m.orilla(p.este, p.sur) < 12 ? [i] : [])) };
+      this.grupos.push(grupo); lista.forEach((p, i) => this.donde.set(p, { g: grupo, i }));
     }
   }
   /** Copia los lugares de los que entran en la caja. Devuelve cuántos son. */
   private juntar(g: Grupo, destino: THREE.InstancedBufferAttribute, indices: number[] | null, llega?: (x: number, z: number, radio: number) => boolean): number {
     const d = destino.array as Float32Array, e = g.esfera, total = indices?.length ?? g.lista.length; let n = 0;
     for (let j = 0; j < total; j++) {
-      const i = indices ? indices[j] : j, k = i * 4; this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
+      const i = indices ? indices[j] : j, k = i * 4; if (!g.vive[i]) continue; this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
       if (!this.preparando && (!this.frustum.intersectsSphere(this.esf) || (llega && !llega(e[k], e[k + 2], e[k + 3])))) continue;
       d.set(g.matriz.subarray(i * 16, i * 16 + 16), n * 16); n++;
       if (this.preparando) break;
     }
     destino.clearUpdateRanges(); destino.addUpdateRange(0, n * 16); if (n) destino.needsUpdate = true;
     return n;
+  }
+  /** Saca lo que se taló. Si "cae" es cierto, el árbol se vuelca antes de desaparecer. */
+  sacar(a: Aldea, cae: boolean) {
+    for (const f of a.fuentes) {
+      if (!f.fuera || (f.tipo !== 'arbol' && f.tipo !== 'arbusto')) continue;
+      const d = this.donde.get((f.tipo === 'arbol' ? this.m.arboles : this.m.arbustos)[f.indice]); if (!d || !d.g.vive[d.i] || this.cayendo.some((x) => x.g === d.g && x.i === d.i)) continue;
+      const cerca = a.gente.find((g) => Math.hypot(g.este - f.este, g.sur - f.sur) < 3);
+      if (!cae || f.tipo === 'arbusto' || !cerca) { d.g.vive[d.i] = 0; continue; }
+      const x = f.este - cerca.este, z = f.sur - cerca.sur, l = Math.hypot(x, z) || 1; // cae para el lado contrario a quien lo cortó
+      this.cayendo.push({ ...d, t: 0, eje: new THREE.Vector3(z / l, 0, -x / l), base: new THREE.Matrix4().fromArray(d.g.matriz, d.i * 16) });
+    }
+  }
+  /** Mueve los árboles que están cayendo. Devuelve 1 si alguno se movió y 2 si alguno terminó de caer. */
+  caer(dt: number): 0 | 1 | 2 {
+    if (!this.cayendo.length) return 0;
+    const m = new THREE.Matrix4(), q = new THREE.Matrix4(), p = new THREE.Vector3(); let fin = false;
+    for (const c of this.cayendo) {
+      c.t += dt; const k = Math.min(1, c.t / 1.5); p.setFromMatrixPosition(c.base);
+      m.copy(c.base).setPosition(0, 0, 0).premultiply(q.makeRotationAxis(c.eje, k * k * k * 1.45)).setPosition(p.x, p.y - Math.max(0, c.t - 1.9) * 1.6, p.z); m.toArray(c.g.matriz, c.i * 16);
+      if (c.t > 2.6) { c.g.vive[c.i] = 0; c.base.toArray(c.g.matriz, c.i * 16); fin = true; }
+    }
+    this.cayendo = this.cayendo.filter((c) => c.t <= 2.6); return fin ? 2 : 1;
   }
   /** En invierno las hojas caídas no se mandan a dibujar. */
   private pelado(g: Grupo): boolean { return g.pierdeHojas && U.uCaida.value > 0.98 && !this.preparando; }
@@ -195,6 +220,41 @@ export class Plantas {
       for (const x of l) { x.count = x === hojas && pelado ? 0 : n; x.visible = x.count > 0; }
     }
   }
+}
+
+/** Las bayas de los arbustos y los juncos: se ve cuánto queda en cada uno. */
+export class Brotes {
+  readonly grupo = new THREE.Group(); private bayas: THREE.InstancedMesh; private juncos: THREE.InstancedMesh; private seco = new THREE.Color('#d8b066'); private brotes = -1;
+  /** Dónde va cada uno. De acá se eligen los que caen en la pantalla. */
+  private lugares: [THREE.InstancedMesh, THREE.Matrix4[]][];
+  constructor(private m: Mapa, private r: Recursos) {
+    const hacer = (g: THREE.BufferGeometry, n: number) => { const x = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }), Math.max(1, n)); x.frustumCulled = false; x.receiveShadow = true; this.grupo.add(x); return x; };
+    this.bayas = hacer(BAYAS, m.arbustos.length * 10); this.juncos = hacer(JUNCO, m.juncos.length); this.lugares = [[this.bayas, []], [this.juncos, []]];
+  }
+  /** Dice si cambió algo: después hay que volver a elegir. */
+  actualizar(a: Aldea): boolean {
+    if (a.brotes === this.brotes) return false; this.brotes = a.brotes;
+    const o = new THREE.Object3D(), b: THREE.Matrix4[] = [], j: THREE.Matrix4[] = []; this.lugares = [[this.bayas, b], [this.juncos, j]];
+    for (const f of a.fuentes) {
+      if (f.fuera) continue;
+      if (f.tipo === 'arbusto') {
+        const p = this.m.arbustos[f.indice], bola = this.r.geo[`${p.especie}${p.variante}_hojas`].boundingSphere!, y = this.m.altura(p.este, p.sur) - 0.06, R = bola.radius * p.escala;
+        for (let i = 0; i < Math.min(10, f.queda); i++) {
+          const g = i * 2.4 + f.id, alto = 0.25 + 0.7 * ((i * 0.618 + f.id * 0.37) % 1), ras = Math.sqrt(1 - alto * alto) * 0.72 * R; // repartidas por la copa, siempre en el mismo lugar
+          o.position.set(p.este + Math.cos(g) * ras, y + bola.center.y * p.escala + alto * R * 0.62, p.sur + Math.sin(g) * ras); o.rotation.set(0, g, 0); o.scale.setScalar(0.9); o.updateMatrix(); b.push(o.matrix.clone());
+        }
+      } else if (f.tipo === 'junco') {
+        const p = this.m.juncos[f.indice], k = 0.3 + (0.7 * f.queda) / f.total; o.position.set(p.este, this.m.altura(p.este, p.sur) - 0.05, p.sur); o.rotation.set(0, p.giro, 0); o.scale.set(p.escala, p.escala * k, p.escala); o.updateMatrix(); j.push(o.matrix.clone());
+      }
+    }
+    return true;
+  }
+  elegir(cam: THREE.OrthographicCamera) {
+    const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)), e = new THREE.Sphere(new THREE.Vector3(), 1.6);
+    for (const [malla, l] of this.lugares) { let n = 0; for (const m of l) if (f.intersectsSphere((e.center.setFromMatrixPosition(m), e))) malla.setMatrixAt(n++, m); malla.count = n; malla.visible = n > 0; malla.instanceMatrix.needsUpdate = true; }
+  }
+  /** En otoño e invierno los juncos se secan. */
+  tenir() { (this.juncos.material as THREE.MeshLambertMaterial).color.set('#ffffff').lerp(this.seco, Math.max(U.uSeco.value - 0.35, 0) * 1.6 * (U.uFlores.value > 0.2 ? 0.3 : 1)); }
 }
 
 export function crearPiedras(m: Mapa, r: Recursos) {

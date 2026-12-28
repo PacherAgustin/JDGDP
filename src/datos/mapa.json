@@ -7,6 +7,8 @@
   "relieve": { "suave": 1.5, "detalle": 0.35, "lomas": 9 },
   "bosque": { "escala": 0.043, "umbral": 0.5, "densidad": 0.4, "sueltos": 0.012, "arbustos": 0.035 },
   "piedras": { "grupos": 15, "porGrupo": [3, 7], "orilla": 44 },
+  "matas": { "cerca": 20, "radio": [9, 24] },
+  "juncos": { "umbral": 0.52, "densidad": 0.8, "cerca": 6 },
   "caidos": 7,
   "tocones": 6,
   "especies": [

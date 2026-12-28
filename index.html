@@ -10,17 +10,30 @@
   <title>Aldea</title>
   <link rel="icon" href="data:,">
 </head>
-<body>
+<body data-estilo="oscuro">
   <canvas id="escena"></canvas>
-  <div id="arriba"><div id="cuadros"></div><div id="acopio"></div></div>
-  <div id="prueba">
-    <button id="abrir-prueba">Prueba</button>
-    <div id="opciones" hidden><button id="estacion"></button><button id="girar">Girar cámara</button><button id="medir">Medir</button><button id="registro">Copiar registro</button></div>
+  <div id="hud">
+    <div id="datos" class="caja"></div>
+    <div id="cuadros" hidden></div>
+    <div id="centro"><div id="cima" class="caja"><div id="medallas1" class="medallas"></div><button id="arco" data-a="estacion" aria-label="Estación"></button><div id="medallas2" class="medallas"></div></div><div id="estacion-nombre" class="caja"></div><div id="reserva" class="caja" hidden><span id="reserva-nombre" class="titulo"></span><div id="cosas"></div></div></div>
+    <div id="tiempo" class="caja"></div><div id="noche" hidden>Duermen: la noche pasa rápido</div>
+    <div id="avisos"></div>
+    <div id="mapa" class="caja"><canvas id="minimapa"></canvas></div>
+    <div id="gente" class="caja" hidden></div>
+    <div id="construir"><div id="edificios" class="caja" hidden></div><button id="pestana" data-a="barra" aria-label="Construir"></button><div id="barra-obras" class="caja"><div id="secciones"></div><div id="rotulo"></div></div></div>
+    <div id="colocar" class="caja" hidden></div>
+    <div id="panel" class="caja" hidden></div>
+    <div id="aviso" class="caja" hidden></div>
+    <div id="opciones" class="caja" hidden>
+      <h3>Opciones</h3><button data-a="opciones" class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
+      <small>Color de los paneles</small>
+      <div class="grilla"><button data-a="estilo:oscuro">Oscuro</button><button data-a="estilo:pergamino">Pergamino</button></div>
+      <small>Partida: se guarda sola en este teléfono</small>
+      <div class="grilla uno"><button id="de-nuevo">Empezar de nuevo</button></div>
+      <small>Para probar</small>
+      <div class="grilla"><button id="estacion"></button><button id="girar">Girar cámara</button><button id="medir">Medir</button><button id="registro">Copiar registro</button></div>
+    </div>
   </div>
-  <div id="gente"></div>
-  <div id="ordenes" hidden></div>
-  <div id="aviso" hidden></div>
-  <div id="tiempo"></div>
   <div id="resultado" hidden></div>
   <div id="carga"><p>Preparando la pradera…</p><div><span id="avance"></span></div></div>
   <div id="vertical">

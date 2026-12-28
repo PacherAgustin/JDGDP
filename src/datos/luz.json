@@ -1,0 +1,17 @@
+{
+  "nota": "Momentos del día. 'desde' es el amanecer o el anochecer de cada estación (calendario.json) y 'mas' las horas de diferencia. 'tinte' colorea toda la imagen; 'sol' y 'fuerza', la luz directa; 'cielo', la luz pareja; 'noche' va de 0 a 1 y enciende el resplandor de los fuegos.",
+  "paso": 0.2,
+  "alturaMinima": 20,
+  "luna": [-0.5, 1, 0.35],
+  "momentos": [
+    { "desde": "amanece", "mas": -1.4, "tinte": "#6c86c4", "sol": "#b9ccff", "fuerza": 0.5, "cielo": 0.95, "noche": 1 },
+    { "desde": "amanece", "mas": -0.4, "tinte": "#a797d0", "sol": "#ffe4e6", "fuerza": 0.3, "cielo": 0.95, "noche": 0.55 },
+    { "desde": "amanece", "mas": 0.4, "tinte": "#ffc4cb", "sol": "#f4f2ff", "fuerza": 1.75, "cielo": 1, "noche": 0.1 },
+    { "desde": "amanece", "mas": 2, "tinte": "#ffffff", "sol": "#ffffff", "fuerza": 1.05, "cielo": 1, "noche": 0 },
+    { "desde": "mediodia", "mas": 0, "tinte": "#ffffff", "sol": "#ffffff", "fuerza": 0.86, "cielo": 1.05, "noche": 0 },
+    { "desde": "anochece", "mas": -2.8, "tinte": "#fffaf0", "sol": "#ffefd8", "fuerza": 1.05, "cielo": 1, "noche": 0 },
+    { "desde": "anochece", "mas": -0.9, "tinte": "#ffbe86", "sol": "#fff2e0", "fuerza": 1.8, "cielo": 0.95, "noche": 0.1 },
+    { "desde": "anochece", "mas": 0.2, "tinte": "#b98cb4", "sol": "#f0e8ff", "fuerza": 0.6, "cielo": 0.95, "noche": 0.6 },
+    { "desde": "anochece", "mas": 1.3, "tinte": "#6c86c4", "sol": "#b9ccff", "fuerza": 0.5, "cielo": 0.95, "noche": 1 }
+  ]
+}

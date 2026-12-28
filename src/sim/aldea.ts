@@ -4,85 +4,132 @@ import nombres from '../datos/nombres.json';
 import { Azar } from './azar';
 import { buscarCamino, Grilla, Punto, suavizar } from './caminos';
 import { CELDA, crearMapa, Mapa, sePuedePisar } from './mapa';
+import { celdasTapadas, costoHasta, etapaDe, evaluarLugar, Lugar, lugarDePieza, medidas, puestosDe, totalPiezas } from './obras';
+import { diaDe, ESTACIONES, fechaDe, horaDe, TICKS, TICKS_HORA } from './reloj';
 
 /**
  * La aldea en tiempo real, sin gráficos. Avanza de a un tick de duración fija y solo cambia por las órdenes.
  * Misma semilla y mismas órdenes en los mismos ticks: mismo resultado, a cualquier velocidad.
  */
+export { TICKS } from './reloj';
 export type Sexo = 'mujer' | 'hombre';
 export type Orientacion = 'norte' | 'sur' | 'este' | 'oeste';
-type Cantidades = Record<string, number>;
-export interface Faena { clave: string; nombre: string; haciendo: string; material: string; habilidad: string; segundos: number; fuentes: string[] }
-export interface TipoEdificio { clave: string; nombre: string; ancho: number; alto: number; orientacion: string; costo: Cantidades; segundos: number; habilidad?: string; alEmpezar?: boolean; corrimiento: number[] }
-interface TipoFuente { nombre: string; unidad: string; unidades: number[]; porEscala: number; seAgota: boolean }
+export type Cantidades = Record<string, number>;
+/** Los grupos en que se muestra lo guardado. */
+export const GRUPOS = datos.grupos as { clave: string; nombre: string }[];
+export interface Material { clave: string; nombre: string; /** Si no tiene, va con las materias primas. */ grupo?: string; detalle?: string; /** Cuánta hambre saca cada unidad. */ alimento?: number; /** Días que dura en el acopio. */ dura?: number }
+export interface Faena { clave: string; nombre: string; corto: string; haciendo: string; material: string; habilidad: string; segundos: number; fuentes: string[] }
+/** Una parte de la obra: se hace entera antes de pasar a la que sigue, y cada pieza la pone una persona. */
+export interface Etapa { nombre: string; haciendo: string; gesto: string; /** En qué parte del piso van las piezas. */ donde: string; costo: Cantidades; piezas: number; /** Por pieza. */ segundos: number }
+export interface TipoEdificio {
+  clave: string; nombre: string; seccion: string; detalle?: string; ancho: number; alto: number; etapas: Etapa[]; /** La suma de las etapas. */ costo: Cantidades; habilidad?: string; alEmpezar?: boolean;
+  /** Cuánto guarda de cada material, y cuántas veces más dura ahí la comida. */ capacidad?: number; conserva?: number;
+  /** Lugares para dormir, y cuánto rinde al otro día quien durmió ahí. */ camas?: number; descanso?: number;
+  /** Alrededor se cena, se descansa y se duerme si no hay cama. */ fuego?: boolean;
+}
+export interface Seccion { clave: string; nombre: string; falta?: string }
+interface Despeja { segundos: number; habilidad: string; haciendo: string; material?: string; unidades?: number; porEscala?: number }
+export interface TipoFuente {
+  nombre: string; unidad: string; /** Lista del mapa de la que sale, y qué celda ocupa si no deja pasar. */ lista?: 'arboles' | 'caidos' | 'piedras' | 'tocones' | 'arbustos' | 'juncos'; celda?: keyof typeof CELDA;
+  unidades: number[]; porEscala: number; seAgota: boolean; repone?: { dias: number; estaciones: number[] }; despeja: Despeja;
+}
 
 /** De dónde se saca un material. "indice" es su lugar en la lista del mapa. */
-export interface Fuente { id: number; tipo: string; indice: number; celda: number; este: number; sur: number; queda: number; total: number }
-export interface Edificio {
-  id: number; clave: string; este: number; sur: number; ancho: number; alto: number; orientacion: Orientacion;
-  puesto: Cantidades; avance: number; terminado: boolean;
+export interface Fuente {
+  id: number; tipo: string; indice: number; celda: number; este: number; sur: number; queda: number; total: number;
+  /** Lo que da al despejarla. */ rinde: number;
+  /** Solo en las pilas del suelo: qué hay. */ material?: string;
+  /** Ya no está en el mapa. */ fuera?: boolean;
 }
-export interface Accion { tipo: 'nada' | 'esperar' | 'caminar' | 'juntar' | 'dejar' | 'tomar' | 'construir'; falta: number; total: number }
+export interface Edificio {
+  id: number; clave: string; /** Centro, en metros: puede ser cualquier punto. */ este: number; sur: number; ancho: number; alto: number; orientacion: Orientacion;
+  /** Materiales que ya llegaron. */ puesto: Cantidades; /** De 0 a 1. */ avance: number; terminado: boolean; /** Piezas que falta poner, en orden. */ faltan: number[];
+  /** Lo que falta sacar del lugar antes de empezar. */ despejar: number[]; /** Si ya ocupa su lugar y no se puede pasar. */ firme: boolean;
+  guarda: Cantidades; /** Parte de una unidad que ya se echó a perder. */ perdido: Cantidades;
+}
+export interface Accion { tipo: 'nada' | 'esperar' | 'caminar' | 'juntar' | 'talar' | 'dejar' | 'tomar' | 'servirse' | 'comer' | 'descansar' | 'dormir' | 'construir'; falta: number; total: number; /** Edificio o pila donde lo hace, y qué va a buscar. */ edificio?: number; pila?: number; material?: string; /** Al construir: qué pieza pone y con qué gesto. */ pieza?: number; gesto?: string }
+export type Rutina = 'trabajar' | 'comer' | 'descansar' | 'dormir';
 export interface Aldeano {
   id: number; nombre: string; sexo: Sexo; edad: number;
   este: number; sur: number; antesEste: number; antesSur: number;
   /** Hacia dónde mira, en radianes: 0 es el sur y crece hacia el este. */
   mira: number;
   habilidades: Cantidades;
-  /** Clave de una faena, "construir:<id>", o null si está libre. */
+  /** Clave de una faena, "construir:<id>", o null si está libre. Comer y dormir no lo cambian. */
   trabajo: string | null;
   /** Fuente que se tocó a mano: empieza por ahí. */
   pedida: number | null; fuente: number | null;
   lleva: { material: string; cantidad: number } | null;
   accion: Accion; camino: Punto[]; motivo: string; andado: number;
+  /** Pieza de la obra que está por poner. */ pieza: number | null;
+  /** En qué parte del día está. */ rutina: Rutina;
+  /** 100 es recién comido; 0, sin nada en la panza. */ saciedad: number;
+  /** Cuánto rinde hoy según dónde durmió: 1 es bien descansado. */ descanso: number;
+  /** Comida que fue a buscar para sí. */ vianda: { material: string; cantidad: number } | null;
+  /** Edificio donde duerme, y edificio en el que está metido ahora. */ casa: number | null; adentro: number | null;
 }
 export type Orden =
   | { tipo: 'trabajo'; aldeano: number; trabajo: string | null; fuente?: number }
-  | { tipo: 'obra'; clave: string; aldeano: number };
+  | { tipo: 'obra'; edificio: number; aldeano: number }
+  | { tipo: 'colocar'; clave: string; este: number; sur: number; orientacion: Orientacion }
+  | { tipo: 'derribar'; edificio: number };
+/** Algo que pasó y conviene contar. Los importantes frenan la noche acelerada. */
+export interface Aviso { numero: number; tick: number; clave: string; texto: string; importante: boolean; edificio?: number; aldeano?: number }
+/** Algo que está frenado ahora y se arregla decidiendo. */
+export interface Problema { clave: 'libre' | 'sin-gente' | 'falta' | 'lleno' | 'hambre' | 'sin-camino'; texto: string; edificio?: number; aldeano?: number }
 
 export const FAENAS: Faena[] = datos.faenas;
-export const MATERIALES: { clave: string; nombre: string }[] = datos.materiales;
+export const MATERIALES: Material[] = datos.materiales;
 export const HABILIDADES: Record<string, string> = datos.nombresHabilidades;
-export const TIPOS_FUENTE: Record<string, TipoFuente> = datos.fuentes;
-export const EDIFICIOS = datos.edificios as unknown as TipoEdificio[];
+export const TIPOS_FUENTE = datos.fuentes as unknown as Record<string, TipoFuente>;
+export const completar = (t: Omit<TipoEdificio, 'costo'>): TipoEdificio => ({ ...t, costo: costoHasta(t as TipoEdificio, t.etapas.length) });
+export const EDIFICIOS = (datos.edificios as unknown as TipoEdificio[]).map(completar);
+export const SECCIONES: Seccion[] = datos.secciones;
 export const VELOCIDADES = datos.velocidades;
-export const TICKS = datos.ticksPorSegundo;
+export const VELOCIDAD_NOCHE = datos.velocidadNoche;
 export const CARGA_MAXIMA = datos.cargaMaxima;
 export const tipoEdificio = (clave: string): TipoEdificio => EDIFICIOS.find((e) => e.clave === clave)!;
-const FRENTE: Record<Orientacion, [number, number]> = { norte: [0, -1], sur: [0, 1], este: [1, 0], oeste: [-1, 0] };
+export const material = (clave: string): Material => MATERIALES.find((m) => m.clave === clave)!;
+const { jornada: JORNADA, hambre: HAMBRE, sueno: SUENO } = datos;
+/** Estos sacan sus números de la primera serie de azar; los que se sumaron después, de otra. Así las partidas de la etapa 2 se repiten igual. */
+const PRIMEROS = ['arbol', 'tronco', 'piedra'];
 const nada = (): Accion => ({ tipo: 'nada', falta: 0, total: 0 });
+const minuscula = (s: string) => s[0].toLowerCase() + s.slice(1);
 
 export class Aldea implements Grilla {
   readonly mapa: Mapa; readonly ancho: number; readonly alto: number;
   readonly celdas: Uint8Array;
   readonly fuentes: Fuente[] = []; readonly edificios: Edificio[] = []; readonly gente: Aldeano[] = [];
-  readonly acopio: Cantidades = {};
   tick = 0;
   /** Todas las órdenes dadas, con su tick: alcanza para repetir la partida. */
   readonly registro: { tick: number; orden: Orden }[] = [];
+  readonly avisos: Aviso[] = [];
   /** Cambia cada vez que se agota algo o se modifica un edificio, para que el dibujo se entere. */
   cambios = 0;
-  private tapadas = new Set<number>(); private fuenteEn = new Map<number, Fuente>();
+  /** Lo mismo para lo que crece o se junta sin hacer sombra: bayas y juncos. */
+  brotes = 0;
+  /** Y para cada pieza que se pone en una obra. */
+  avances = 0;
+  private tapadas = new Set<number>(); private fuenteEn = new Map<number, Fuente>(); private siguiente = 0; private numeroAviso = 0;
 
   constructor(readonly semilla: number, mapa?: Mapa) {
     this.mapa = mapa ?? crearMapa(semilla); this.ancho = this.mapa.ancho; this.alto = this.mapa.alto; this.celdas = this.mapa.celdas.slice();
-    const az = new Azar(semilla ^ 0x5bd1e995);
-    const listas: [string, number, { este: number; sur: number; escala: number }[]][] = [['arbol', CELDA.arbol, this.mapa.arboles], ['tronco', CELDA.tronco, this.mapa.caidos], ['piedra', CELDA.piedra, this.mapa.piedras]];
-    for (const [tipo, celdaTipo, lista] of listas) lista.forEach((p, indice) => {
-      const celda = Math.floor(p.sur) * this.ancho + Math.floor(p.este), t = TIPOS_FUENTE[tipo];
-      const total = Math.round(az.entre(t.unidades[0], t.unidades[1]) + t.porEscala * p.escala * p.escala);
-      if (this.celdas[celda] !== celdaTipo || this.fuenteEn.has(celda)) return; // por ejemplo, piedras dentro del río
-      const f: Fuente = { id: this.fuentes.length, tipo, indice, celda, este: p.este, sur: p.sur, queda: total, total };
+    const az = new Azar(semilla ^ 0x5bd1e995), az2 = new Azar(semilla ^ 0x1f83d9ab);
+    for (const [tipo, t] of Object.entries(TIPOS_FUENTE)) if (t.lista) this.mapa[t.lista].forEach((p: { este: number; sur: number; escala: number }, indice: number) => {
+      const celda = Math.floor(p.sur) * this.ancho + Math.floor(p.este), e2 = p.escala * p.escala, d = t.despeja;
+      const total = Math.round((PRIMEROS.includes(tipo) ? az : az2).entre(t.unidades[0], t.unidades[1]) + t.porEscala * e2);
+      if ((t.celda && this.celdas[celda] !== CELDA[t.celda]) || this.fuenteEn.has(celda)) return; // por ejemplo, piedras dentro del río
+      const f: Fuente = { id: this.fuentes.length, tipo, indice, celda, este: p.este, sur: p.sur, queda: total, total, rinde: d.unidades === undefined ? -1 : Math.round(d.unidades + (d.porEscala ?? 0) * e2) };
       this.fuentes.push(f); this.fuenteEn.set(celda, f);
     });
-    for (const m of MATERIALES) this.acopio[m.clave] = 0;
-    for (const e of EDIFICIOS) if (e.alEmpezar) this.fundar(e).terminado = true;
+    for (const t of EDIFICIOS) if (t.alEmpezar) this.fundarAlEmpezar(t);
     const casa = this.edificios[0], pila = { mujer: [...nombres.mujer], hombre: [...nombres.hombre] } as Record<string, string[]>;
     datos.fundadores.forEach((f, id) => {
-      const l = pila[f.sexo], este = casa.este + casa.ancho / 2 + (id ? 1.2 : -1.2), sur = casa.sur + casa.alto + 1.5;
+      const l = pila[f.sexo], este = casa.este + (id ? 1.2 : -1.2), sur = casa.sur + casa.alto / 2 + 1.5;
       this.gente.push({
         id, nombre: l.splice(az.entero(l.length), 1)[0], sexo: f.sexo as Sexo, edad: f.edad, este, sur, antesEste: este, antesSur: sur, mira: 0,
-        habilidades: Object.fromEntries(Object.keys(HABILIDADES).map((h) => [h, 0])), trabajo: null, pedida: null, fuente: null, lleva: null, accion: nada(), camino: [], motivo: '', andado: 0,
+        habilidades: Object.fromEntries(Object.keys(HABILIDADES).map((h) => [h, 0])), trabajo: null, pedida: null, fuente: null, lleva: null, accion: nada(), camino: [], motivo: '', andado: 0, pieza: null,
+        rutina: 'trabajar', saciedad: HAMBRE.inicial, descanso: 1, vianda: null, casa: null, adentro: null,
       });
     });
   }
@@ -90,116 +137,295 @@ export class Aldea implements Grilla {
   libre(celda: number): boolean { return sePuedePisar(this.celdas[celda]) && !this.tapadas.has(celda); }
   celdaDe(p: Punto): number { return Math.floor(p.sur) * this.ancho + Math.floor(p.este); }
   segundos(): number { return this.tick / TICKS; }
+  get hora(): number { return horaDe(this.tick); }
+  tipo(e: Edificio): TipoEdificio { return tipoEdificio(e.clave); }
+  edificio(id: number | null | undefined): Edificio | undefined { return id === null || id === undefined ? undefined : this.edificios.find((e) => e.id === id); }
+  /** Lo que hay guardado de un material entre todos los depósitos. */
+  guardado(m: string): number { return this.edificios.reduce((n, e) => n + (e.guarda[m] ?? 0), 0); }
+  /** Cuánto entra de cada material entre todos los depósitos. */
+  capacidad(): number { return this.edificios.reduce((n, e) => n + (e.terminado ? this.tipo(e).capacidad ?? 0 : 0), 0); }
+  /** Dónde se puede guardar, y cuánto queda en ese lugar. */
+  private depositos(sirve: (e: Edificio) => boolean): Edificio[] { return this.edificios.filter((e) => e.terminado && this.tipo(e).capacidad && sirve(e)); }
+  private espacio(e: Edificio, m: string): number { return Math.max(0, (this.tipo(e).capacidad ?? 0) - (e.guarda[m] ?? 0)); }
+  todosDuermen(): boolean { return this.gente.length > 0 && this.gente.every((a) => a.accion.tipo === 'dormir'); }
 
-  /** La orden se cumple entre un tick y otro, así también se ve en pausa. */
-  ordenar(o: Orden) { this.registro.push({ tick: this.tick, orden: o }); this.cumplir(o); }
+  /** La orden se cumple entre un tick y otro, así también se ve en pausa. Devuelve si se pudo cumplir. */
+  ordenar(o: Orden): boolean { this.registro.push({ tick: this.tick, orden: o }); return this.cumplir(o); }
 
   avanzar() {
     this.tick++;
+    if (this.tick % TICKS_HORA === 0) this.pasarHora();
     for (const a of this.gente) {
       a.antesEste = a.este; a.antesSur = a.sur;
+      a.saciedad = Math.max(0, a.saciedad - (a.accion.tipo === 'dormir' ? HAMBRE.porHoraDormido : HAMBRE.porHora) / TICKS_HORA);
       if (a.accion.tipo === 'caminar') this.caminar(a);
-      else if (a.accion.falta > 0) { a.accion.falta--; if (a.accion.tipo === 'construir') this.construir(a); if (a.accion.falta <= 0) this.terminar(a); }
+      else if (a.accion.falta > 0) { a.accion.falta--; if (a.accion.falta <= 0) this.terminar(a); }
       // Cada uno decide en su propio tick, para no pensar todos a la vez.
       else if ((this.tick + a.id) % datos.decidirCada === 0) this.decidir(a);
     }
   }
 
-  // --- Órdenes ---
-  private cumplir(o: Orden) {
-    const a = this.gente.find((x) => x.id === o.aldeano); if (!a) return;
-    if (o.tipo === 'obra') {
-      const t = EDIFICIOS.find((e) => e.clave === o.clave); if (!t) return;
-      const obra = this.edificios.find((e) => e.clave === o.clave) ?? this.fundar(t);
-      if (!obra.terminado) this.asignar(a, `construir:${obra.id}`, null);
-      return;
+  // --- Lo que cambia con las horas ---
+  private pasarHora() {
+    const h = Math.round(this.hora) % 24, { estacion, dia } = fechaDe(this.tick), d = diaDe(this.tick);
+    // Cada fuente crece una vez por día, repartidas entre las horas. Lo que crece menos de una unidad por día se junta entre varios.
+    for (const f of this.fuentes) {
+      const r = TIPOS_FUENTE[f.tipo].repone; if (!r || f.fuera || f.id % 24 !== h) continue;
+      const antes = f.queda, x = (f.total * r.estaciones[estacion]) / r.dias; f.queda = Math.min(f.total, Math.max(0, f.queda + Math.floor((d + 1) * x) - Math.floor(d * x)));
+      if (f.queda !== antes) this.brotes++;
     }
+    if (h === JORNADA.despierta) {
+      this.pudrir();
+      if (dia === 1) this.avisar('estacion', `Empieza ${estacion ? 'el' : 'la'} ${minuscula(ESTACIONES[estacion].nombre)}`, false);
+    }
+    const conHambre = this.gente.filter((a) => a.saciedad < HAMBRE.come);
+    if (h % 4 === 0 && conHambre.length && !this.hayComida()) this.avisar('hambre', `${conHambre.map((a) => a.nombre).join(' y ')}: con hambre, y no hay comida guardada`, true, { aldeano: conHambre[0].id });
+  }
+  /** Cada mañana se echa a perder una parte de la comida. En un almacén, menos. */
+  private pudrir() {
+    const perdido: Cantidades = {};
+    for (const m of MATERIALES) if (m.dura) {
+      for (const e of this.edificios) {
+        const n = e.guarda[m.clave] ?? 0; if (!n) continue;
+        const p = (e.perdido[m.clave] ?? 0) + n / (m.dura * (this.tipo(e).conserva ?? 1)), q = Math.min(n, Math.floor(p));
+        e.perdido[m.clave] = p - q; e.guarda[m.clave] = n - q; perdido[m.clave] = (perdido[m.clave] ?? 0) + q;
+      }
+      for (const f of this.fuentes) if (f.tipo === 'pila' && !f.fuera && f.material === m.clave) { const q = Math.ceil(f.queda / (m.dura * datos.enElSuelo.conserva)); f.queda -= Math.min(f.queda, q); perdido[m.clave] = (perdido[m.clave] ?? 0) + q; if (!f.queda) this.sacar(f); }
+    }
+    const lista = Object.entries(perdido).filter(([, n]) => n > 0); if (!lista.length) return;
+    this.cambios++; this.avisar('podrido', `Se echó a perder comida: ${lista.map(([m, n]) => `${n} de ${minuscula(material(m).nombre)}`).join(' y ')}`, false);
+  }
+  private avisar(clave: string, texto: string, importante: boolean, donde: { edificio?: number; aldeano?: number } = {}) {
+    this.avisos.push({ numero: ++this.numeroAviso, tick: this.tick, clave, texto, importante, ...donde }); if (this.avisos.length > 40) this.avisos.shift();
+  }
+
+  // --- Órdenes ---
+  /** Si un edificio entra en un lugar, y qué hay que sacar antes. */
+  evaluar(clave: string, este: number, sur: number, orientacion: Orientacion): Lugar { return evaluarLugar(this, tipoEdificio(clave), este, sur, orientacion); }
+  /** Si se puede derribar: nunca el último lugar para guardar. */
+  sePuedeDerribar(e: Edificio): boolean { return !e.terminado || !this.tipo(e).capacidad || this.depositos((x) => x !== e).length > 0; }
+  /** Lo que se recupera: todo si es una obra; una parte si está terminado. */
+  recupera(e: Edificio): Cantidades { return Object.fromEntries(Object.entries(e.puesto).map(([m, n]) => [m, e.terminado ? Math.floor(n * datos.colocar.devuelve) : n]).filter(([, n]) => (n as number) > 0)); }
+
+  private cumplir(o: Orden): boolean {
+    if (o.tipo === 'colocar') {
+      const t = EDIFICIOS.find((e) => e.clave === o.clave); if (!t || t.alEmpezar) return false;
+      const lugar = evaluarLugar(this, t, o.este, o.sur, o.orientacion); if (lugar.motivo) return false;
+      this.fundar(t, o.este, o.sur, o.orientacion, lugar.despejar); return true;
+    }
+    if (o.tipo === 'derribar') { const e = this.edificio(o.edificio); if (!e || !this.sePuedeDerribar(e)) return false; this.derribar(e); return true; }
+    const a = this.gente.find((x) => x.id === o.aldeano); if (!a) return false;
+    if (o.tipo === 'obra') { const e = this.edificio(o.edificio); if (!e || e.terminado) return false; this.asignar(a, `construir:${e.id}`, null); return true; }
     const faena = FAENAS.find((f) => f.clave === o.trabajo), fuente = o.fuente === undefined ? undefined : this.fuentes[o.fuente];
-    if (o.trabajo !== null && !faena) return;
-    this.asignar(a, o.trabajo, fuente && faena?.fuentes.includes(fuente.tipo) && fuente.queda > 0 ? fuente.id : null);
+    if (o.trabajo !== null && !faena) return false;
+    this.asignar(a, o.trabajo, fuente && faena && this.sirve(faena, fuente) ? fuente.id : null); return true;
   }
   private asignar(a: Aldeano, trabajo: string | null, fuente: number | null) {
     if (a.trabajo === trabajo && fuente === null) return;
-    a.trabajo = trabajo; a.pedida = fuente; a.fuente = null; a.camino = []; a.accion = nada(); a.motivo = '';
+    a.trabajo = trabajo; a.pedida = fuente; a.fuente = null;
+    if (a.rutina === 'trabajar') this.parar(a); // si está comiendo o durmiendo, primero termina
   }
+  private parar(a: Aldeano) { a.pieza = null; a.camino = []; a.accion = nada(); a.motivo = ''; }
 
   // --- Decisiones ---
   private decidir(a: Aldeano) {
-    a.motivo = '';
+    a.motivo = ''; a.pieza = null;
+    if (this.apartarse(a)) return;
+    const h = this.hora, corrida = this.corrida(a);
+    if (h >= JORNADA.duerme + corrida || h < JORNADA.despierta + corrida) return this.irADormir(a);
+    if (this.decidirComer(a, h)) return;
+    if (h >= JORNADA.descansa) return this.decidirDescanso(a, h);
+    a.rutina = 'trabajar';
     const obra = this.obraDe(a);
     if (obra) return this.decidirObra(a, obra);
     const f = FAENAS.find((x) => x.clave === a.trabajo);
-    if (!f) { if (a.lleva) this.irADejar(a); else a.accion = nada(); return; }
-    if (a.lleva && (a.lleva.material !== f.material || a.lleva.cantidad >= CARGA_MAXIMA)) return this.irADejar(a);
-    if (a.pedida !== null && this.fuentes[a.pedida].queda > 0) { a.fuente = a.pedida; a.pedida = null; }
-    if (a.fuente !== null && this.fuentes[a.fuente].queda > 0) {
+    if (!f) { if (a.lleva) this.librarManos(a); else a.accion = nada(); return; }
+    if (a.lleva && a.lleva.material !== f.material) return this.librarManos(a);
+    if (a.lleva && a.lleva.cantidad >= CARGA_MAXIMA) { if (!this.irAGuardar(a)) this.esperar(a, `No hay lugar para más ${minuscula(material(f.material).nombre)}`); return; }
+    if (a.pedida !== null) { if (this.sirve(f, this.fuentes[a.pedida])) a.fuente = a.pedida; a.pedida = null; }
+    if (a.fuente !== null && this.sirve(f, this.fuentes[a.fuente])) {
       if (this.ir(a, (c) => this.alLado(c, this.fuentes[a.fuente!].celda))) return this.juntarSiLlego(a, f);
-      a.fuente = null;
     }
+    a.fuente = null;
     // La fuente más cercana caminando que nadie esté usando.
-    const usadas = new Set(this.gente.filter((x) => x !== a).map((x) => x.fuente));
+    const usadas = this.usadas(a);
     let hallada: Fuente | null = null;
-    const sirve = (c: number) => { for (const v of this.vecinas(c)) { const x = this.fuenteEn.get(v); if (x && x.queda > 0 && f.fuentes.includes(x.tipo) && !usadas.has(x.id)) { hallada = x; return true; } } return false; };
-    if (this.ir(a, sirve) && hallada) { a.fuente = (hallada as Fuente).id; return this.juntarSiLlego(a, f); }
-    if (a.lleva) return this.irADejar(a);
-    a.accion = { tipo: 'esperar', falta: 0, total: 0 }; a.motivo = `No hay ${f.material} a la que pueda llegar`;
+    const alcanza = (c: number) => { for (const v of this.vecinas(c)) { const x = this.fuenteEn.get(v); if (x && this.sirve(f, x) && !usadas.has(x.id)) { hallada = x; return true; } } return false; };
+    if (this.ir(a, alcanza) && hallada) { a.fuente = (hallada as Fuente).id; return this.juntarSiLlego(a, f); }
+    if (a.lleva && this.irAGuardar(a)) return;
+    this.esperar(a, `No hay ${minuscula(material(f.material).nombre)} a su alcance`);
   }
+  /** Los horarios de cada uno se corren unos minutos, para que no hagan todo al mismo tiempo. */
+  private corrida(a: Aldeano): number { return (((a.id * 5) % 8) / 8) * JORNADA.variacion; }
+  /** Vuelve a intentar un rato después: buscar caminos todo el tiempo cuesta. */
+  private esperar(a: Aldeano, motivo: string) { this.empezar(a, 'esperar', 1.5); a.motivo = motivo; }
+  private sirve(f: Faena, x: Fuente): boolean { return !x.fuera && x.queda > 0 && (x.tipo === 'pila' ? x.material === f.material : f.fuentes.includes(x.tipo)); }
+  private usadas(a: Aldeano): Set<number | null> { return new Set(this.gente.filter((x) => x !== a).map((x) => x.fuente)); }
   private juntarSiLlego(a: Aldeano, f: Faena) {
     if (a.accion.tipo === 'caminar') return;
-    const x = this.fuentes[a.fuente!]; this.mirar(a, x.este, x.sur); this.empezar(a, 'juntar', f.segundos / this.rapidez(a, f.habilidad));
+    const x = this.fuentes[a.fuente!]; this.mirar(a, x.este, x.sur);
+    this.empezar(a, 'juntar', x.tipo === 'pila' ? datos.segundosDejar : f.segundos / this.rapidez(a, f.habilidad)); // levantar del suelo es rápido
   }
+  /** Quien quedó parado donde va una obra se corre. */
+  private apartarse(a: Aldeano): boolean {
+    const c = this.celdaDe(a); if (!this.edificios.some((e) => !e.firme && !e.despejar.length && celdasTapadas(this, e).includes(c))) return false;
+    const adentro = new Set(this.edificios.filter((e) => !e.firme).flatMap((e) => celdasTapadas(this, e)));
+    return this.ir(a, (x) => !adentro.has(x)) && a.accion.tipo === 'caminar';
+  }
+
   private decidirObra(a: Aldeano, obra: Edificio) {
-    const t = tipoEdificio(obra.clave);
-    if (obra.terminado) { a.trabajo = null; return; }
+    const t = this.tipo(obra);
+    if (obra.terminado) { a.trabajo = null; a.accion = nada(); return; }
     const falta = this.falta(obra);
+    if (a.lleva && !falta[a.lleva.material]) return this.librarManos(a);
+    if (obra.despejar.length) return this.decidirDespejar(a, obra);
+    if (!this.afirmar(obra)) return this.esperar(a, 'Espera que salgan de la obra');
     if (a.lleva) {
-      if (!falta[a.lleva.material]) return this.irADejar(a);
-      if (this.irA(a, obra) && (a.accion as Accion).tipo !== 'caminar') { this.mirarEdificio(a, obra); this.empezar(a, 'dejar', datos.segundosDejar); }
+      if (!this.irAUna(a, this.puestos(obra))) return this.esperar(a, 'No puede llegar a la obra');
+      if (this.quieto(a)) { this.mirarEdificio(a, obra); this.empezar(a, 'dejar', datos.segundosDejar); a.accion.edificio = obra.id; }
       return;
     }
-    const quedan = Object.keys(falta);
-    if (!quedan.length) {
-      if (this.irA(a, obra) && (a.accion as Accion).tipo !== 'caminar') { this.mirarEdificio(a, obra); this.empezar(a, 'construir', 1); }
-      return;
-    }
+    // Primero lo que pide la etapa en curso. Con eso en la obra, se ponen las piezas de a una; quien no tiene pieza trae lo que viene después.
+    const tomadas = new Set(this.gente.filter((x) => x !== a && x.trabajo === a.trabajo).map((x) => x.pieza)), { etapa } = etapaDe(t, obra.faltan[0]), pide = this.falta(obra, etapa);
+    if (!Object.keys(pide).length) { const p = obra.faltan.find((x) => !tomadas.has(x)); if (p !== undefined && etapaDe(t, p).etapa === etapa) return this.ponerPieza(a, obra, p); }
     // Lo que ya trae otra persona no hace falta ir a buscarlo.
     const enCamino = (m: string) => this.gente.reduce((n, x) => n + (x !== a && x.trabajo === a.trabajo && x.lleva?.material === m ? x.lleva.cantidad : 0), 0);
-    const m = quedan.find((k) => falta[k] > enCamino(k) && this.acopio[k] > 0);
-    if (m) { if (this.irA(a, this.edificios[0]) && (a.accion as Accion).tipo !== 'caminar') { this.mirarEdificio(a, this.edificios[0]); this.empezar(a, 'tomar', datos.segundosDejar); } return; }
-    a.accion = { tipo: 'esperar', falta: 0, total: 0 };
-    a.motivo = `${t.nombre}: falta ${quedan.map((k) => `${Math.max(0, falta[k] - enCamino(k))} de ${k}`).filter((x) => !x.startsWith('0')).join(' y ') || 'que lleguen los materiales'}`;
+    for (const c of [pide, falta]) for (const m of Object.keys(c)) if (c[m] > enCamino(m) && this.irABuscar(a, m)) return;
+    const no = Object.entries(pide).map(([m, n]) => [m, n - enCamino(m)] as const).filter(([, n]) => n > 0);
+    this.esperar(a, no.length ? `${t.nombre}: falta ${no.map(([m, n]) => `${n} de ${minuscula(material(m).nombre)}`).join(' y ')}` : 'Espera para seguir la obra');
+  }
+  /** Se para al lado del lugar de la pieza y la pone. */
+  private ponerPieza(a: Aldeano, obra: Edificio, pieza: number) {
+    const t = this.tipo(obra), e = t.etapas[etapaDe(t, pieza).etapa], l = lugarDePieza(t, obra, pieza), d = (c: number) => Math.hypot((c % this.ancho) + 0.5 - l.este, Math.floor(c / this.ancho) + 0.5 - l.sur);
+    const cerca = this.puestos(obra).sort((x, y) => d(x) - d(y) || x - y); a.pieza = pieza;
+    if (!this.irAUna(a, cerca.slice(0, 2)) && !this.irAUna(a, cerca)) { a.pieza = null; return this.esperar(a, 'No puede llegar a la obra'); }
+    if (!this.quieto(a)) return;
+    this.mirar(a, l.este, l.sur); if (e.donde === 'centro') this.mirarEdificio(a, obra);
+    this.empezar(a, 'construir', e.segundos / this.rapidez(a, t.habilidad ?? '')); Object.assign(a.accion, { edificio: obra.id, pieza, gesto: e.gesto });
+  }
+  /** Va a lo más cercano que haya que sacar del lugar de la obra. */
+  private decidirDespejar(a: Aldeano, obra: Edificio) {
+    const usadas = this.usadas(a), quedan = obra.despejar.map((id) => this.fuentes[id]).filter((f) => !usadas.has(f.id));
+    if (!quedan.length) return this.esperar(a, 'Espera que terminen de despejar');
+    let hallada: Fuente | undefined;
+    if (!this.ir(a, (c) => !!(hallada = quedan.find((f) => this.alLado(c, f.celda)))) || !hallada) return this.esperar(a, 'No puede llegar a lo que hay que despejar');
+    a.fuente = hallada.id; if (!this.quieto(a)) return;
+    const d = TIPOS_FUENTE[hallada.tipo].despeja; this.mirar(a, hallada.este, hallada.sur); this.empezar(a, 'talar', d.segundos / this.rapidez(a, d.habilidad));
+  }
+
+  /** Desayuna, cena o corta el trabajo si tiene mucha hambre. Devuelve si se ocupó de eso. */
+  private decidirComer(a: Aldeano, h: number): boolean {
+    const cena = h >= JORNADA.descansa;
+    if (a.vianda) {
+      a.rutina = 'comer';
+      const fuego = cena ? this.fuegoCercano(a) : undefined;
+      if (fuego && this.irAUna(a, this.alrededor(fuego))) { if (!this.quieto(a)) return true; this.mirarEdificio(a, fuego); }
+      this.empezar(a, 'comer', a.vianda.cantidad * HAMBRE.segundosPorUnidad); return true;
+    }
+    const limite = cena ? HAMBRE.cena : h < JORNADA.despierta + HAMBRE.horasDesayuno ? HAMBRE.desayuna : HAMBRE.come;
+    if (a.saciedad >= limite || !this.hayComida()) return false;
+    if (a.lleva && this.irAGuardar(a)) { a.rutina = 'comer'; return true; }
+    const e = this.irAlMasCercano(a, this.depositos((x) => this.comidaEn(x) > 0));
+    if (e === undefined) return false;
+    a.rutina = 'comer'; if (e) { this.mirarEdificio(a, e); this.empezar(a, 'servirse', datos.segundosDejar); a.accion.edificio = e.id; }
+    return true;
+  }
+  private comidaEn(e: Edificio): number { return MATERIALES.reduce((n, m) => n + (m.alimento ? e.guarda[m.clave] ?? 0 : 0), 0); }
+  hayComida(): boolean { return this.edificios.some((e) => this.comidaEn(e) > 0); }
+  /** Para cuántos días alcanza la comida guardada, sin contar lo que se echa a perder. */
+  diasDeComida(): number {
+    const puntos = MATERIALES.reduce((n, m) => n + (m.alimento ?? 0) * this.guardado(m.clave), 0), duerme = JORNADA.despierta + 24 - JORNADA.duerme;
+    return puntos / Math.max(1, this.gente.length * (duerme * HAMBRE.porHoraDormido + (24 - duerme) * HAMBRE.porHora));
+  }
+  private servirse(a: Aldeano, e: Edificio) {
+    // Primero lo que se echa a perder antes. Si hay poco, se reparte entre los que tienen hambre.
+    const m = MATERIALES.filter((x) => x.alimento && e.guarda[x.clave] > 0).sort((x, y) => (x.dura ?? 1e9) - (y.dura ?? 1e9))[0]; if (!m) return;
+    const comensales = this.gente.filter((x) => x.saciedad < HAMBRE.desayuna && !x.vianda).length || 1;
+    const quiere = Math.min(HAMBRE.maximoPorComida, Math.ceil((100 - a.saciedad) / m.alimento!)), cantidad = Math.max(1, Math.min(quiere, Math.ceil(e.guarda[m.clave] / comensales)));
+    e.guarda[m.clave] -= cantidad; a.vianda = { material: m.clave, cantidad }; this.cambios++;
+  }
+  /** Terminó la jornada: deja lo que lleva y se sienta hasta la hora de dormir. */
+  private decidirDescanso(a: Aldeano, h: number) {
+    a.rutina = 'descansar';
+    if (a.lleva && this.irAGuardar(a)) return;
+    const fuego = this.fuegoCercano(a);
+    if (fuego && this.irAUna(a, this.alrededor(fuego))) { if (!this.quieto(a)) return; this.mirarEdificio(a, fuego); }
+    this.empezar(a, 'descansar', ((JORNADA.duerme + this.corrida(a) - h) * TICKS_HORA) / TICKS);
+  }
+  private irADormir(a: Aldeano) {
+    a.rutina = 'dormir';
+    if (a.lleva && this.irAGuardar(a)) return;
+    const casa = this.casaDe(a); let calidad = SUENO.suelo;
+    if (casa && this.irAUna(a, puestosDe(this, casa, true))) { if (!this.quieto(a)) return; a.adentro = casa.id; calidad = this.tipo(casa).descanso ?? 1; }
+    else {
+      const fuego = this.fuegoCercano(a);
+      if (fuego && this.irAUna(a, this.alrededor(fuego))) { if (!this.quieto(a)) return; this.mirarEdificio(a, fuego); calidad = SUENO.fuego; }
+    }
+    a.descanso = calidad;
+    this.empezar(a, 'dormir', (((JORNADA.despierta + this.corrida(a) - this.hora + 24) % 24) * TICKS_HORA) / TICKS);
+  }
+  /** Quien no tiene cama toma la libre más cercana, y la conserva. */
+  private casaDe(a: Aldeano): Edificio | undefined {
+    const propia = this.edificio(a.casa); if (propia) return propia;
+    const libres = this.edificios.filter((e) => e.terminado && (this.tipo(e).camas ?? 0) > this.gente.filter((x) => x.casa === e.id).length);
+    const e = libres.sort((x, y) => Math.hypot(x.este - a.este, x.sur - a.sur) - Math.hypot(y.este - a.este, y.sur - a.sur) || x.id - y.id)[0];
+    a.casa = e?.id ?? null; return e;
+  }
+  private fuegoCercano(a: Aldeano): Edificio | undefined {
+    return this.edificios.filter((e) => e.terminado && this.tipo(e).fuego).sort((x, y) => Math.hypot(x.este - a.este, x.sur - a.sur) - Math.hypot(y.este - a.este, y.sur - a.sur) || x.id - y.id)[0];
+  }
+  /** Celdas en ronda alrededor de un fuego. */
+  private alrededor(e: Edificio): number[] {
+    const r: number[] = [];
+    for (let y = Math.floor(e.sur - 3); y <= e.sur + 3; y++) for (let x = Math.floor(e.este - 3); x <= e.este + 3; x++) {
+      const d = Math.hypot(x + 0.5 - e.este, y + 0.5 - e.sur), c = y * this.ancho + x; if (d > 1.35 && d < 2.6 && x >= 0 && y >= 0 && x < this.ancho && y < this.alto && this.libre(c)) r.push(c);
+    }
+    return r;
   }
 
   // --- Acciones ---
   private terminar(a: Aldeano) {
-    const tipo = a.accion.tipo, obra = this.obraDe(a); a.accion = nada();
+    const { tipo, edificio, pila, material: busca, pieza } = a.accion, obra = this.obraDe(a); a.accion = nada();
     if (tipo === 'juntar') {
-      const f = FAENAS.find((x) => x.clave === a.trabajo)!, x = this.fuentes[a.fuente!];
-      if (x.queda <= 0) return;
-      x.queda--; a.lleva = { material: f.material, cantidad: (a.lleva?.cantidad ?? 0) + 1 }; this.aprender(a, f.habilidad);
-      if (TIPOS_FUENTE[x.tipo].seAgota) { this.cambios++; if (!x.queda) this.celdas[x.celda] = CELDA.pasto; }
-      if (!x.queda) { a.fuente = null; this.fuenteEn.delete(x.celda); }
+      const f = FAENAS.find((x) => x.clave === a.trabajo), x = this.fuentes[a.fuente!];
+      if (!f || !this.sirve(f, x)) return;
+      x.queda--; a.lleva = { material: f.material, cantidad: (a.lleva?.cantidad ?? 0) + 1 }; if (x.tipo !== 'pila') this.aprender(a, f.habilidad, 1);
+      const t = TIPOS_FUENTE[x.tipo]; if (t.seAgota) { this.cambios++; if (!x.queda) this.sacar(x); } else this.brotes++;
+      if (!x.queda) a.fuente = null;
       this.decidir(a);
+    } else if (tipo === 'construir') { if (obra && obra.id === edificio) this.construir(a, obra, pieza!); if (a.trabajo) this.decidir(a); }
+    else if (tipo === 'talar') {
+      const x = this.fuentes[a.fuente!], d = TIPOS_FUENTE[x.tipo].despeja, m = d.material ?? x.material!, n = x.rinde < 0 ? x.queda : x.rinde; a.fuente = null;
+      if (x.fuera) return;
+      this.sacar(x); this.aprender(a, d.habilidad, Math.max(1, Math.round(d.segundos / 8)));
+      // Lo que sirve queda en la obra; el resto, en una pila al lado.
+      const pone = obra ? Math.min(n, this.falta(obra)[m] ?? 0) : 0; if (pone) obra!.puesto[m] = (obra!.puesto[m] ?? 0) + pone;
+      if (n > pone) this.soltar(m, n - pone, a);
     } else if (tipo === 'dejar' && a.lleva) {
-      const { material, cantidad } = a.lleva, falta = obra ? this.falta(obra)[material] ?? 0 : 0;
-      if (obra && falta) {
-        const pone = Math.min(falta, cantidad); obra.puesto[material] = (obra.puesto[material] ?? 0) + pone;
-        a.lleva = cantidad > pone ? { material, cantidad: cantidad - pone } : null;
-      } else { this.acopio[material] += cantidad; a.lleva = null; } // recién acá se suma al total
+      const { material: m, cantidad } = a.lleva, e = this.edificio(edificio); if (!e) return;
+      const pone = Math.min(cantidad, e.terminado ? this.espacio(e, m) : this.falta(e)[m] ?? 0), donde = e.terminado ? e.guarda : e.puesto;
+      donde[m] = (donde[m] ?? 0) + pone; a.lleva = cantidad > pone ? { material: m, cantidad: cantidad - pone } : null; // recién acá se suma al total
       this.cambios++;
     } else if (tipo === 'tomar' && obra) {
-      const falta = this.falta(obra), m = Object.keys(falta).find((k) => this.acopio[k] > 0);
-      if (m) { const c = Math.min(CARGA_MAXIMA, falta[m], this.acopio[m]); this.acopio[m] -= c; a.lleva = { material: m, cantidad: c }; this.cambios++; }
-    }
+      const e = this.edificio(edificio), p = pila === undefined ? undefined : this.fuentes[pila], falta = this.falta(obra);
+      const m = busca!, hay = p ? (p.fuera ? 0 : p.queda) : e?.guarda[m] ?? 0;
+      if (!hay || !falta[m]) return;
+      const cantidad = Math.min(CARGA_MAXIMA, falta[m], hay); a.lleva = { material: m, cantidad }; this.cambios++;
+      if (p) { p.queda -= cantidad; if (!p.queda) this.sacar(p); } else e!.guarda[m] -= cantidad;
+    } else if (tipo === 'servirse') { const e = this.edificio(edificio); if (e) this.servirse(a, e); this.decidir(a); }
+    else if (tipo === 'comer' && a.vianda) { a.saciedad = Math.min(100, a.saciedad + a.vianda.cantidad * (material(a.vianda.material).alimento ?? 0)); a.vianda = null; this.decidir(a); }
+    else if (tipo === 'dormir') { a.adentro = null; this.decidir(a); }
+    else if (tipo === 'descansar' || tipo === 'esperar') this.decidir(a); // sin pausa, para que el aviso no parpadee
   }
-  /** Construir avanza en cada tick, así dos personas terminan antes. */
-  private construir(a: Aldeano) {
-    const obra = this.obraDe(a); if (!obra || obra.terminado) { a.accion = nada(); return; }
-    const t = tipoEdificio(obra.clave), antes = Math.floor(obra.avance * 8);
-    obra.avance = Math.min(1, obra.avance + this.rapidez(a, t.habilidad ?? '') / (t.segundos * TICKS));
-    if (a.accion.falta <= 0 && t.habilidad) this.aprender(a, t.habilidad);
-    if (obra.avance >= 1) { obra.terminado = true; for (const x of this.gente) if (x.trabajo === `construir:${obra.id}`) { x.trabajo = null; x.accion = nada(); x.camino = []; } }
-    if (obra.terminado || Math.floor(obra.avance * 8) !== antes) this.cambios++;
+  /** La pieza queda puesta. Con la última, la obra está terminada y quienes la hacían quedan libres. */
+  private construir(a: Aldeano, obra: Edificio, pieza: number) {
+    if (!obra.faltan.includes(pieza)) return;
+    const t = this.tipo(obra), { etapa } = etapaDe(t, pieza); obra.faltan = obra.faltan.filter((x) => x !== pieza); obra.avance = 1 - obra.faltan.length / totalPiezas(t); this.avances++;
+    if (t.habilidad) this.aprender(a, t.habilidad, 1);
+    if (obra.faltan.length) { if (etapaDe(t, obra.faltan[0]).etapa !== etapa) this.cambios++; return; }
+    obra.terminado = true; this.cambios++; const libres = this.gente.filter((x) => x.trabajo === `construir:${obra.id}`);
+    for (const x of libres) { x.trabajo = null; if (x.rutina === 'trabajar') this.parar(x); }
+    this.avisar('obra', `${t.nombre}: obra terminada. ${libres.map((x) => x.nombre).join(' y ')} ${libres.length > 1 ? 'quedan libres' : 'queda libre'}`, true, { edificio: obra.id });
   }
   private caminar(a: Aldeano) {
     const carga = a.lleva ? a.lleva.cantidad / CARGA_MAXIMA : 0;
@@ -213,32 +439,79 @@ export class Aldea implements Grilla {
     if (!a.camino.length) { a.accion = nada(); this.decidir(a); }
   }
 
-  // --- Ayudas ---
+  // --- Lugares y materiales ---
   /** Empieza a caminar hacia la meta. Falso si no hay cómo llegar; si ya está ahí, no se mueve. */
   private ir(a: Aldeano, meta: (celda: number) => boolean): boolean {
     const c = buscarCamino(this, this.celdaDe(a), meta); if (!c) return false;
     if (c.length) { a.camino = suavizar(this, a, c); a.accion = { tipo: 'caminar', falta: 0, total: 0 }; } else a.accion = nada();
     return true;
   }
-  /** Va a un lugar libre junto al edificio. Si están todos ocupados, comparte. */
-  private irA(a: Aldeano, e: Edificio): boolean {
+  private quieto(a: Aldeano): boolean { return a.accion.tipo !== 'caminar'; }
+  /** Va a la más cercana de estas celdas que no esté ocupada. Si están todas ocupadas, comparte. */
+  private irAUna(a: Aldeano, celdas: number[]): boolean {
+    if (!celdas.length) return false;
     const ocupadas = new Set(this.gente.filter((x) => x !== a).map((x) => this.celdaDe(x.camino.length ? x.camino[x.camino.length - 1] : x)));
-    const todos = this.puestos(e), libres = todos.filter((c) => !ocupadas.has(c));
-    return (libres.length > 0 && this.ir(a, (c) => libres.includes(c))) || this.ir(a, (c) => todos.includes(c));
+    const todas = new Set(celdas), libres = new Set(celdas.filter((c) => !ocupadas.has(c)));
+    return (libres.size > 0 && this.ir(a, (c) => libres.has(c))) || this.ir(a, (c) => todas.has(c));
   }
-  private irADejar(a: Aldeano) {
-    const casa = this.edificios[0];
-    if (!this.irA(a, casa)) { a.motivo = 'No puede llegar al acopio'; a.accion = { tipo: 'esperar', falta: 0, total: 0 }; return; }
-    if ((a.accion as Accion).tipo !== 'caminar') { this.mirarEdificio(a, casa); this.empezar(a, 'dejar', datos.segundosDejar); }
+  /** Va al más cercano de estos edificios. Devuelve cuál es si ya está al lado, null si está en camino y undefined si no puede llegar. */
+  private irAlMasCercano(a: Aldeano, lista: Edificio[]): Edificio | null | undefined {
+    if (!this.irAUna(a, lista.flatMap((e) => this.puestos(e)))) return undefined;
+    if (!this.quieto(a)) return null;
+    const c = this.celdaDe(a); return lista.find((e) => this.puestos(e).includes(c));
+  }
+  /** Lleva lo que tiene al depósito más cercano con lugar. Falso si no hay ninguno. */
+  private irAGuardar(a: Aldeano): boolean {
+    const m = a.lleva!.material, e = this.irAlMasCercano(a, this.depositos((x) => this.espacio(x, m) > 0)); if (e === undefined) return false;
+    if (e) { this.mirarEdificio(a, e); this.empezar(a, 'dejar', datos.segundosDejar); a.accion.edificio = e.id; }
+    return true;
+  }
+  /** Para hacer otra cosa necesita las manos libres: guarda lo que lleva o, si no hay lugar, lo deja en el suelo. */
+  private librarManos(a: Aldeano) {
+    if (this.irAGuardar(a)) return;
+    const l = a.lleva!; a.lleva = null; a.accion = nada(); this.soltar(l.material, l.cantidad, a);
+  }
+  /** Va a buscar un material para la obra: al depósito o a la pila más cercana. */
+  private irABuscar(a: Aldeano, m: string): boolean {
+    const d = this.depositos((e) => (e.guarda[m] ?? 0) > 0), p = this.fuentes.filter((f) => f.tipo === 'pila' && !f.fuera && f.material === m);
+    if (!this.irAUna(a, [...d.flatMap((e) => this.puestos(e)), ...p.flatMap((f) => this.vecinas(f.celda).filter((c) => this.libre(c)))])) return false;
+    if (!this.quieto(a)) return true;
+    const c = this.celdaDe(a), pila = p.find((f) => this.alLado(c, f.celda)), e = d.find((x) => this.puestos(x).includes(c)); if (!pila && !e) return false;
+    if (e) this.mirarEdificio(a, e); else this.mirar(a, pila!.este, pila!.sur);
+    this.empezar(a, 'tomar', datos.segundosDejar); a.accion.material = m; if (e) a.accion.edificio = e.id; else a.accion.pila = pila!.id;
+    return true;
+  }
+  /** Saca una fuente del mapa: el lugar queda libre. */
+  private sacar(x: Fuente) {
+    x.queda = 0; x.fuera = true; this.fuenteEn.delete(x.celda); if (TIPOS_FUENTE[x.tipo].celda) this.celdas[x.celda] = CELDA.pasto;
+    for (const e of this.edificios) if (e.despejar.includes(x.id)) e.despejar = e.despejar.filter((id) => id !== x.id);
+    this.cambios++; this.brotes++;
+  }
+  /** Deja materiales en el suelo, en el lugar libre más cercano al que se pueda llegar caminando. */
+  private soltar(m: string, cantidad: number, donde: Punto) {
+    const junto = this.fuentes.find((f) => f.tipo === 'pila' && !f.fuera && f.material === m && Math.hypot(f.este - donde.este, f.sur - donde.sur) < 3.5);
+    this.cambios++;
+    if (junto) { junto.queda += cantidad; junto.total = Math.max(junto.total, junto.queda); return; }
+    const obras = new Set(this.edificios.flatMap((e) => (e.firme ? [] : celdasTapadas(this, e)))), sirve = (c: number) => this.libre(c) && !obras.has(c) && !this.fuenteEn.has(c), desde = this.celdaDe(donde);
+    const c = buscarCamino(this, desde, sirve), celda = c?.length ? c[c.length - 1] : desde, id = this.fuentes.length;
+    const f: Fuente = { id, tipo: 'pila', indice: id, celda, este: (celda % this.ancho) + 0.5, sur: Math.floor(celda / this.ancho) + 0.5, queda: cantidad, total: cantidad, rinde: -1, material: m };
+    this.fuentes.push(f); this.fuenteEn.set(celda, f);
   }
   private empezar(a: Aldeano, tipo: Accion['tipo'], segundos: number) { const t = Math.max(1, Math.round(segundos * TICKS)); a.accion = { tipo, falta: t, total: t }; }
   private mirar(a: Aldeano, este: number, sur: number) { a.mira = Math.atan2(este - a.este, sur - a.sur); }
-  private mirarEdificio(a: Aldeano, e: Edificio) { this.mirar(a, e.este + e.ancho / 2, e.sur + e.alto / 2); }
-  rapidez(a: Aldeano, habilidad: string): number { return 1 + ((datos.habilidad.rapidezMaxima - 1) * (a.habilidades[habilidad] ?? 0)) / datos.habilidad.maxima; }
-  private aprender(a: Aldeano, h: string) { a.habilidades[h] = Math.min(datos.habilidad.maxima, a.habilidades[h] + datos.habilidad.porUnidad); }
-  obraDe(a: Aldeano): Edificio | undefined { return a.trabajo?.startsWith('construir:') ? this.edificios.find((e) => `construir:${e.id}` === a.trabajo) : undefined; }
-  falta(e: Edificio): Cantidades {
-    const r: Cantidades = {}; for (const [m, n] of Object.entries(tipoEdificio(e.clave).costo)) if ((e.puesto[m] ?? 0) < n) r[m] = n - (e.puesto[m] ?? 0);
+  private mirarEdificio(a: Aldeano, e: Edificio) { this.mirar(a, e.este, e.sur); }
+  /** Con hambre se trabaja más lento. */
+  porHambre(a: Aldeano): number { return HAMBRE.ritmoMinimo + (1 - HAMBRE.ritmoMinimo) * Math.min(1, a.saciedad / HAMBRE.ritmoDesde); }
+  rapidez(a: Aldeano, habilidad: string): number { return (1 + ((datos.habilidad.rapidezMaxima - 1) * (a.habilidades[habilidad] ?? 0)) / datos.habilidad.maxima) * a.descanso * this.porHambre(a); }
+  private aprender(a: Aldeano, h: string, unidades: number) { a.habilidades[h] = Math.min(datos.habilidad.maxima, (a.habilidades[h] ?? 0) + datos.habilidad.porUnidad * unidades); }
+  obraDe(a: Aldeano): Edificio | undefined { return a.trabajo?.startsWith('construir:') ? this.edificio(Number(a.trabajo.slice(10))) : undefined; }
+  /** Quiénes tienen asignada una obra. */
+  constructores(e: Edificio): Aldeano[] { return this.gente.filter((a) => a.trabajo === `construir:${e.id}`); }
+  /** Los materiales que faltan llevar a una obra: todos, o solo hasta una etapa. */
+  /** La etapa en curso de una obra. */
+  etapa(e: Edificio): Etapa | undefined { return e.faltan.length ? this.tipo(e).etapas[etapaDe(this.tipo(e), e.faltan[0]).etapa] : undefined; }
+  falta(e: Edificio, hasta = Infinity): Cantidades {
+    const r: Cantidades = {}; for (const [m, n] of Object.entries(hasta === Infinity ? this.tipo(e).costo : costoHasta(this.tipo(e), hasta))) if ((e.puesto[m] ?? 0) < n) r[m] = n - (e.puesto[m] ?? 0);
     return r;
   }
   private vecinas(c: number): number[] {
@@ -248,47 +521,99 @@ export class Aldea implements Grilla {
   }
   private alLado(a: number, b: number): boolean { return Math.abs((a % this.ancho) - (b % this.ancho)) <= 1 && Math.abs(Math.floor(a / this.ancho) - Math.floor(b / this.ancho)) <= 1 && a !== b; }
   /** Celdas desde donde se usa un edificio: el frente primero y después los costados. Por la cara trasera, nunca. */
-  puestos(e: Edificio): number[] {
-    const [fx, fy] = FRENTE[e.orientacion], r: number[] = [], lados: number[] = [];
-    for (let y = -1; y <= e.alto; y++) for (let x = -1; x <= e.ancho; x++) {
-      const bordeX = x < 0 ? -1 : x >= e.ancho ? 1 : 0, bordeY = y < 0 ? -1 : y >= e.alto ? 1 : 0;
-      if ((bordeX && bordeY) || (!bordeX && !bordeY)) continue;
-      const c = (e.sur + y) * this.ancho + e.este + x;
-      if (bordeX === fx && bordeY === fy) r.push(c); else if (bordeX !== -fx || bordeY !== -fy) lados.push(c);
-    }
-    return [...r, ...lados];
+  puestos(e: Edificio): number[] { return puestosDe(this, e); }
+
+  // --- Edificios ---
+  private fundar(t: TipoEdificio, este: number, sur: number, orientacion: Orientacion, despejar: number[]): Edificio {
+    const e: Edificio = { id: this.siguiente++, clave: t.clave, este, sur, ...medidas(t, orientacion), orientacion, puesto: {}, avance: 0, terminado: false, faltan: Array.from({ length: totalPiezas(t) }, (_, i) => i), despejar, firme: false, guarda: {}, perdido: {} };
+    this.edificios.push(e); this.cambios++;
+    if (!despejar.length) this.afirmar(e);
+    return e;
   }
-  private fundar(t: TipoEdificio): Edificio {
-    const base = this.edificios[0], x0 = base ? base.este + t.corrimiento[0] : datosMapa.claro.este - 2, y0 = base ? base.sur + t.corrimiento[1] : datosMapa.claro.sur - 2;
-    const gente = new Set(this.gente.map((a) => this.celdaDe(a)));
-    // El lugar libre más cercano al previsto, con una celda de aire alrededor.
+  /** El acopio del principio va en el lugar libre más cercano al medio del claro, con una celda de aire alrededor. */
+  private fundarAlEmpezar(t: TipoEdificio) {
+    const x0 = datosMapa.claro.este - 2, y0 = datosMapa.claro.sur - 2;
     for (let r = 0; r < 20; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
       if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
       let sirve = true;
-      for (let y = -1; y <= t.alto && sirve; y++) for (let x = -1; x <= t.ancho && sirve; x++) {
-        const cx = x0 + i + x, cy = y0 + j + y, c = cy * this.ancho + cx, adentro = x >= 0 && y >= 0 && x < t.ancho && y < t.alto;
-        sirve = cx > 0 && cy > 0 && cx < this.ancho - 1 && cy < this.alto - 1 && this.libre(c) && !(adentro && gente.has(c));
-      }
-      if (!sirve) continue;
-      const e: Edificio = { id: this.edificios.length, clave: t.clave, este: x0 + i, sur: y0 + j, ancho: t.ancho, alto: t.alto, orientacion: t.orientacion as Orientacion, puesto: {}, avance: 0, terminado: false };
-      for (let y = 0; y < t.alto; y++) for (let x = 0; x < t.ancho; x++) this.tapadas.add((e.sur + y) * this.ancho + e.este + x);
-      // Quien iba caminando vuelve a pensar su camino.
-      for (const a of this.gente) if (a.accion.tipo === 'caminar') { a.camino = []; a.accion = nada(); }
-      this.edificios.push(e); this.cambios++;
-      return e;
+      for (let y = -1; y <= t.alto && sirve; y++) for (let x = -1; x <= t.ancho && sirve; x++) { const cx = x0 + i + x, cy = y0 + j + y; sirve = cx > 0 && cy > 0 && cx < this.ancho - 1 && cy < this.alto - 1 && this.libre(cy * this.ancho + cx); }
+      if (sirve) { this.fundar(t, x0 + i + t.ancho / 2, y0 + j + t.alto / 2, 'sur', []).terminado = true; return; }
     }
     throw new Error(`No hay lugar para ${t.nombre}`);
   }
+  /** La obra ocupa su lugar cuando ya no queda nada ni nadie adentro. */
+  private afirmar(e: Edificio): boolean {
+    if (e.firme) return true;
+    const celdas = celdasTapadas(this, e); if (this.gente.some((a) => celdas.includes(this.celdaDe(a)))) return false;
+    for (const c of celdas) this.tapadas.add(c);
+    e.firme = true; this.cambios++;
+    // Quien iba caminando vuelve a pensar su camino.
+    for (const a of this.gente) if (a.accion.tipo === 'caminar') { a.camino = []; a.accion = nada(); }
+    return true;
+  }
+  private derribar(e: Edificio) {
+    this.edificios.splice(this.edificios.indexOf(e), 1); this.cambios++;
+    this.tapadas = new Set(this.edificios.flatMap((x) => (x.firme ? celdasTapadas(this, x) : [])));
+    const vuelve = this.recupera(e); for (const [m, n] of Object.entries(e.guarda)) if (n) vuelve[m] = (vuelve[m] ?? 0) + n;
+    for (const a of this.gente) {
+      if (a.trabajo === `construir:${e.id}`) { a.trabajo = null; a.fuente = null; if (a.rutina === 'trabajar') this.parar(a); }
+      if (a.casa === e.id) a.casa = null;
+      if (a.adentro === e.id) { a.adentro = null; this.parar(a); }
+      if (a.accion.edificio === e.id) this.parar(a);
+    }
+    for (const [m, n] of Object.entries(vuelve)) this.soltar(m, n, e);
+  }
+
+  // --- Para mostrar ---
   /** Lo que está haciendo, en palabras. */
   describir(a: Aldeano): string {
     if (a.motivo) return a.motivo;
-    const f = FAENAS.find((x) => x.clave === a.trabajo), obra = this.obraDe(a), t = a.accion.tipo;
-    if (t === 'construir' || (obra && !a.lleva && !Object.keys(this.falta(obra)).length)) return `Construye: ${tipoEdificio(obra!.clave).nombre.toLowerCase()}`;
-    if (t === 'tomar' || (obra && !a.lleva)) return 'Busca materiales';
-    if (obra) return `Lleva ${a.lleva!.material} a la obra`;
+    const f = FAENAS.find((x) => x.clave === a.trabajo), obra = this.obraDe(a), t = a.accion.tipo, lleva = a.lleva ? minuscula(material(a.lleva.material).nombre) : '';
+    if (t === 'dormir') return a.adentro !== null ? `Duerme en el ${minuscula(this.tipo(this.edificio(a.adentro)!).nombre)}` : a.descanso === SUENO.fuego ? 'Duerme junto al fuego' : 'Duerme en el suelo';
+    if (t === 'comer') return 'Come'; if (t === 'descansar') return this.fuegoCercano(a) ? 'Descansa junto al fuego' : 'Descansa';
+    if (a.lleva && (a.rutina !== 'trabajar' || t === 'dejar' || !f || a.lleva.cantidad >= CARGA_MAXIMA) && !obra) return `Va a guardar ${lleva}`;
+    if (a.rutina === 'dormir') return 'Va a dormir'; if (a.rutina === 'comer') return 'Va a comer'; if (a.rutina === 'descansar') return 'Va a descansar';
+    if (t === 'talar') return TIPOS_FUENTE[this.fuentes[a.fuente!].tipo].despeja.haciendo;
+    if (obra) {
+      if (a.lleva) return `Lleva ${lleva} a la obra`;
+      if (obra.despejar.length) return 'Va a despejar el lugar';
+      return a.pieza !== null ? this.tipo(obra).etapas[etapaDe(this.tipo(obra), a.pieza).etapa].haciendo : 'Busca materiales';
+    }
     if (t === 'juntar') return f!.haciendo;
-    if (a.lleva && t !== 'nada' && a.fuente === null) return `Lleva ${a.lleva.material} al acopio`;
-    if (a.lleva && a.lleva.cantidad >= CARGA_MAXIMA) return `Lleva ${a.lleva.material} al acopio`;
-    return f ? `Va a juntar ${f.material}` : 'Libre';
+    return f ? `Va a juntar ${minuscula(material(f.material).nombre)}` : 'Libre';
+  }
+  /** Lo que está frenado y se arregla decidiendo. De noche no se cuenta quién está libre. */
+  problemas(): Problema[] {
+    const r: Problema[] = [], hambrienta = this.gente.find((a) => a.saciedad < HAMBRE.come);
+    if (hambrienta && !this.hayComida()) r.push({ clave: 'hambre', texto: `${hambrienta.nombre}: con hambre, y no hay comida guardada`, aldeano: hambrienta.id });
+    for (const e of this.edificios) {
+      if (e.terminado) continue;
+      const gente = this.constructores(e), espera = gente.find((a) => a.accion.tipo === 'esperar');
+      if (!gente.length) r.push({ clave: 'sin-gente', texto: `${this.tipo(e).nombre}: nadie lo construye`, edificio: e.id });
+      else if (espera && gente.every((a) => a.accion.tipo === 'esperar')) r.push({ clave: 'falta', texto: espera.motivo, edificio: e.id });
+    }
+    for (const a of this.gente) {
+      if (a.rutina !== 'trabajar') continue;
+      if (a.trabajo === null && a.accion.tipo === 'nada') r.push({ clave: 'libre', texto: `${a.nombre}: sin trabajo`, aldeano: a.id });
+      else if (a.accion.tipo === 'esperar' && !this.obraDe(a)) r.push({ clave: a.lleva ? 'lleno' : 'sin-camino', texto: `${a.nombre}: ${minuscula(a.motivo)}`, aldeano: a.id });
+    }
+    return r;
+  }
+
+  // --- Guardar y seguir ---
+  /** Todo lo que hace falta para seguir igual. El mapa no se guarda: sale de la semilla. */
+  foto() {
+    return { semilla: this.semilla, tick: this.tick, siguiente: this.siguiente, numeroAviso: this.numeroAviso, edificios: this.edificios, gente: this.gente, avisos: this.avisos, registro: this.registro,
+      quedan: this.fuentes.filter((f) => f.tipo !== 'pila').map((f) => (f.fuera ? -1 : f.queda)), pilas: this.fuentes.filter((f) => f.tipo === 'pila') };
+  }
+  static deFoto(f: ReturnType<Aldea['foto']>, mapa?: Mapa): Aldea {
+    const a = new Aldea(f.semilla, mapa), g = structuredClone(f);
+    if (g.quedan.length !== a.fuentes.length) throw new Error('El mapa de esta partida cambió');
+    a.fuentes.forEach((x, i) => { if (g.quedan[i] < 0) { x.queda = 0; x.fuera = true; a.fuenteEn.delete(x.celda); if (TIPOS_FUENTE[x.tipo].celda) a.celdas[x.celda] = CELDA.pasto; } else x.queda = g.quedan[i]; });
+    for (const p of g.pilas) { a.fuentes.push(p); if (!p.fuera) a.fuenteEn.set(p.celda, p); }
+    const poner = <T>(lista: T[], otra: T[]) => { lista.length = 0; lista.push(...otra); };
+    poner(a.edificios, g.edificios); poner(a.gente, g.gente); poner(a.avisos, g.avisos); poner(a.registro, g.registro);
+    a.tick = g.tick; a.siguiente = g.siguiente; a.numeroAviso = g.numeroAviso; a.tapadas = new Set(a.edificios.flatMap((x) => (x.firme ? celdasTapadas(a, x) : [])));
+    return a;
   }
 }

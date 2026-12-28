@@ -21,10 +21,13 @@ function tabla(): THREE.Data3DTexture {
   return t;
 }
 
+/** Cuántos fuegos alumbran a la vez: los más cercanos a la vista. */
+export const FUEGOS = 4;
 /** Dibuja la escena en chico, la pasa a la paleta, marca contornos y la agranda con píxeles nítidos. */
 export class Pixeles {
   readonly destino = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
-  private u = { tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) } };
+  private u = { tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) },
+    uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
   /** En 0 muestra los colores sin pasar por la paleta; sirve para armarla (herramientas/preparar-paleta.py). */
   set conPaleta(v: boolean) { this.u.uPaleta.value = v ? 1 : 0; }
   private escena = new THREE.Scene(); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -32,7 +35,7 @@ export class Pixeles {
     const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: /* glsl */ `varying vec2 vUv; precision highp sampler3D;
-        uniform sampler2D tColor, tFondo; uniform sampler3D tTabla; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra;
+        uniform sampler2D tColor, tFondo; uniform sampler3D tTabla; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche; uniform mat4 uInversa; uniform vec4 uFuegos[4];
         float fondo(ivec2 p){ return texelFetch(tFondo, clamp(p, ivec2(0), ivec2(uTam)-1), 0).r*uRango; }
         void main(){
           ivec2 p = clamp(ivec2(floor(vUv*uTam + uCorre)), ivec2(0), ivec2(uTam)-1);
@@ -45,13 +48,27 @@ export class Pixeles {
           float l = dot(c, vec3(0.3,0.59,0.11)); c = clamp(mix(vec3(l), c, uSat), 0.0, 1.0);
           vec3 enPaleta = texelFetch(tTabla, ivec3(c*39.0+0.5), 0).rgb;
           float v = max(c.r, max(c.g, c.b)), q = (floor(v*7.0)+0.5)/7.0; vec3 liso = c*mix(1.0, q/max(v, 0.01), 0.75);
-          gl_FragColor = vec4(mix(liso, enPaleta, uPaleta), 1.0);
+          // La hora tiñe la imagen ya terminada: así la noche no gasta colores de la paleta. Cerca de un fuego vuelve la luz, en escalones.
+          vec3 hora = uHora;
+          if (uNoche > 0.01) {
+            vec4 w = uInversa*vec4((vec2(p)+0.5)/uTam*2.0-1.0, texelFetch(tFondo, p, 0).r*2.0-1.0, 1.0); float luz = 0.0;
+            for (int i = 0; i < 4; i++) { float q = 1.0 - length((w.xyz/w.w - uFuegos[i].xyz)*vec3(1.0,1.2,1.0))/9.5; luz = max(luz, uFuegos[i].w*clamp(q, 0.0, 1.0)); }
+            float trama = mod(float(p.x + p.y), 2.0)*0.5 + 0.25; luz = floor(luz*7.0 + trama)/7.0;
+            hora = mix(hora, vec3(1.2,0.92,0.60), clamp(luz*1.7, 0.0, 1.0)*uNoche);
+          }
+          gl_FragColor = vec4(min(mix(liso, enPaleta, uPaleta)*hora, vec3(1.0)), 1.0);
         }` });
     this.escena.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
   }
   tamano(w: number, h: number) { this.destino.setSize(w, h); this.u.uTam.value.set(w, h); }
+  /** Color de la hora, cuánto es de noche y dónde hay fuego encendido. */
+  iluminar(tinte: THREE.Color, noche: number, fuegos: THREE.Vector3[], cerca: THREE.Vector3, vaiven: number) {
+    this.u.uHora.value.copy(tinte); this.u.uNoche.value = noche;
+    const l = fuegos.length > FUEGOS ? [...fuegos].sort((a, b) => a.distanceToSquared(cerca) - b.distanceToSquared(cerca)) : fuegos;
+    this.u.uFuegos.value.forEach((v, i) => { const f = l[i]; if (f) v.set(f.x, f.y + 0.6, f.z, vaiven); else v.w = 0; });
+  }
   dibujar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, corre: THREE.Vector2) {
-    this.u.uCorre.value.copy(corre); this.u.uRango.value = cam.far - cam.near;
+    this.u.uCorre.value.copy(corre); this.u.uInversa.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); this.u.uRango.value = cam.far - cam.near;
     gl.setRenderTarget(this.destino); gl.clear(); gl.render(escena, cam);
     gl.setRenderTarget(null); gl.render(this.escena, this.cam);
   }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import datos from '../src/datos/mapa.json';
+import { Aldea } from '../src/sim/aldea';
 import { CELDA, celdaEn, crearMapa, sePuedePisar } from '../src/sim/mapa';
 
 const resumen = (s: number) => { const { celdas, arboles, arbustos, piedras, caidos, tocones, fondo } = crearMapa(s); return JSON.stringify([Array.from(celdas), arboles, arbustos, piedras, caidos, tocones, fondo]); };
@@ -25,4 +26,15 @@ describe('mapa', () => {
     for (const a of [...m.arboles, ...m.arbustos, ...m.fondo]) expect(m.orilla(a.este, a.sur)).toBeGreaterThan(2);
   });
   it('fuera del mapa no se puede pisar', () => { const m = crearMapa(7); expect(sePuedePisar(celdaEn(m, -1, 5))).toBe(false); expect(sePuedePisar(celdaEn(m, 5, m.alto))).toBe(false); });
+  it.each([1, 2, 3, 7, 50, 999, 38, 54])('semilla %i: cerca del claro siempre hay bayas y juncos', (s) => {
+    const m = crearMapa(s), { este, sur } = datos.claro, cerca = (l: { este: number; sur: number }[], d: number) => l.filter((p) => Math.hypot(p.este - este, p.sur - sur) < d).length;
+    expect(cerca(m.arbustos, 24)).toBeGreaterThan(11); expect(cerca(m.juncos, 32)).toBeGreaterThan(3); expect(m.juncos.length).toBeGreaterThan(18);
+    for (const j of m.juncos) { const o = m.orilla(j.este, j.sur); expect(Math.abs(o)).toBeLessThan(3); }
+  });
+  // Las partidas guardadas no llevan el mapa: lo rehacen con la semilla. Si esta prueba falla, cambió cómo se arma, y las partidas de la gente dejarían de abrir.
+  // Antes de cambiar estos números: subir VERSION en src/sim/partida.ts y guardar en la migración lo que haga falta del mapa viejo.
+  it('el mapa de una semilla no cambia de una versión del juego a otra', () => {
+    const huella = (s: number) => { const a = new Aldea(s); let h = 2166136261; const suma = (n: number) => { h = Math.imul(h ^ n, 16777619) >>> 0; }; a.celdas.forEach(suma); for (const f of a.fuentes) { suma(f.celda); suma(f.total); suma(f.rinde); for (const c of f.tipo) suma(c.charCodeAt(0)); } return `${a.fuentes.length}-${h.toString(16)}`; };
+    expect([7, 54].map(huella)).toEqual(['591-8c7a195d', '483-b1bf0301']);
+  });
 });

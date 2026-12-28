@@ -23,6 +23,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Un día de 24 horas del juego dura 24 minutos reales a x1.
 - [C] Año de **28 días**: 4 meses de 7 días, uno por estación. Reemplaza al plan original de 84 días.
 - [C] Velocidades: pausa, x1, x2, x3, x4 y x5.
+- [C] De noche, cuando todos duermen, el tiempo corre a x10 solo. Vuelve a la velocidad elegida al despertar o si hay un aviso importante.
+- [C] No se muestra la hora: se intuye por la luz, el color y las sombras. Sí se ve la estación y cuánto falta para que cambie, en un arco con una flecha.
 - [C] Cultivos, embarazo y edades se miden en estaciones; comida y sueño, en días.
 - [C] A x1 no deben pasar más de 5 minutos sin nada útil que decidir. Se mide desde la etapa 3.
 
@@ -98,6 +100,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 6. Vivienda
 
 - [C] Dormir en el suelo junto a la fogata → refugio de hojas y poca madera → cabaña de madera → mejores casas.
+- [H] Quien duerme en el suelo trabaja más lento al otro día; junto al fuego, un poco menos; en el refugio, normal.
 - [C] Cada nivel protege más y se ve distinto.
 
 ## 7. Puestos de trabajo
@@ -117,11 +120,17 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Cada trabajador lleva lo que produce. Al llenar el almacenamiento interno (por ejemplo, 20 maderas), lo lleva al almacén y mientras tanto no produce.
 - [C] También entrega al final de la jornada, y hay un botón "Llevar ahora".
 - [C] Los trabajadores buscan en el almacén los materiales que necesitan. Cada aldeano busca ahí su comida y su leña.
+- [H] El acopio guarda 30 de cada material y el almacén 60. La comida se echa a perder de a poco; en el almacén dura el doble.
 - [C] Mejoras: a mano → carretilla sin ruedas → carretilla con ruedas.
 
 ## 9. Construcción y avisos
 
 - [C] Se toca el plano de una obra y se elige quién la construye. Al terminar, esa persona queda libre.
+- [C] Se construye en cualquier punto del mapa, sin cuadros marcados. No se puede sobre el agua ni encima de otro edificio; tampoco se podrá sobre montañas y cañones cuando existan. Las celdas se usan solo para caminar.
+- [C] El edificio se arrastra con el dedo, se gira con un botón y se confirma. Verde si entra, rojo si no. Los árboles que estorban se talan antes y dan madera.
+- [C] Se puede derribar y vuelve la mitad de los materiales. No se puede mover.
+- [C] Las obras son progresivas: primero los cimientos, después la madera y al final el techo. Cada pieza la pone una persona y ningún edificio aparece de golpe.
+- [H] Cada fase pide solo sus materiales: los cimientos empiezan con la piedra, sin esperar la madera.
 - [C] Un "!" marca las obras sin gente. Al tocarlo se elige a quién mover. Íconos distintos si faltan materiales o lugar.
 - [C] Cada edificio muestra si está frenado y por qué.
 - [C] Todo edificio tiene orientación, punto de acceso y cara trasera.
@@ -135,6 +144,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] La cámara no tiene perspectiva: lo lejano se ve del mismo tamaño que lo cercano, como en los juegos clásicos de gestión.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
+- [C] HUD como el de Anno 1800, con dibujos propios: paneles oscuros pegados a los bordes, secciones de construcción abajo, mapa a la izquierda y velocidad a la derecha. En Opciones se puede cambiar a pergamino.
+- [C] Lo guardado se agrupa (materias primas, alimentos) y cada grupo se abre desde un dibujo, en una lista que se arrastra. Así entran muchos materiales en la pantalla del teléfono. Los nombres de la gente también van detrás de un botón.
 - [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, pocos píxeles, menos detalle en lo que está lejos, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
 
 ## 11. Reglas técnicas
@@ -173,6 +184,10 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | 3D en lugar de imágenes ya hechas | Con imágenes habría que rehacer todo por cada giro y estación, y se ven borrosas al acercar | [C] |
 | Órdenes de dos formas: trabajo fijo y tocar un objeto puntual | Elección directa, sabiendo que complica más que una sola | [C] |
 | Las unidades se suman al llegar al acopio | Hace que importen la distancia, los caminos y la carretilla | [C] |
+| Colocación libre, sin cuadros | Pedido directo. Los edificios giran de a cuartos de vuelta | [C] |
+| Obras por fases y pieza por pieza | Pedido directo: que se vea a la gente construir todo | [C] |
+| HUD oscuro como Anno 1800, en lugar del de madera | Al verlo en fotos, el de madera no gustó | [C] |
+| Sin hora en pantalla | La gente de la aldea no sabe qué hora es | [C] |
 | Animales que atacan: solo idea | Mantener el foco del MVP | [C] |
 
 ## 14. Tensiones abiertas

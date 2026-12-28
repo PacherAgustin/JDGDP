@@ -6,7 +6,7 @@
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
-- **Sigue la etapa 3.** Empezar por "Para empezar la etapa 3".
+- **Etapa 3, partida en dos.** La 3a está programada y falta que la persona dueña la pruebe en el iPhone. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
 
 ## Lista de etapas
 
@@ -15,7 +15,8 @@
 | 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
 | 1 | Prototipo con botones, sin 3D | Terminada; los turnos se descartaron |
 | 2 | Primera escena viva, en horizontal y tiempo real: paisaje realista, cámara que se mueve y se acerca, 2 aldeanos que caminan, juntan de a 1, llevan y hacen una fogata. Simulación con ticks y semilla. Medir en el iPhone | Terminada |
-| 3 | Primer año jugable: comida, frío, refugio, almacén, día y noche, estaciones, colocación táctil de edificios y guardado. 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
+| 3a | Día y noche, comer y dormir, colocación táctil de edificios, refugio, almacén, obras por fases, HUD nuevo y guardado. Un material de prueba agregado solo con datos. Sin peligro real todavía | Programada; falta probarla en el iPhone |
+| 3b | Frío, salud y muerte, invierno, comida para el invierno, movimientos más naturales y 100 partidas automáticas de un año sin errores | Pendiente |
 | **PUERTA 1** | **Prueba personal del primer año en tiempo real** | Pendiente |
 | 4 | Leñador, caminos, carga a mano completa y avisos. Medir 50 aldeanos en el iPhone y el ritmo de decisiones | Pendiente |
 | 5 | Resto de los materiales del MVP, taller, caza, huertas, ahumado, suelo y estaciones graduales | Pendiente |
@@ -90,26 +91,56 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - Se midieron los cuadros por segundo en el iPhone. Objetivo: 30 o más, estables.
 - La persona dueña aprueba el estilo.
 
-## Para empezar la etapa 3
+## Detalle de la etapa 3a
 
-Es la más grande hasta ahora. Conviene proponer partirla en dos sesiones.
+Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro llega en la 3b.
+
+### Decidido
+- La etapa 3 se partió en dos.
+- De noche, cuando todos duermen, el tiempo corre a x10 y vuelve solo al despertar o con un aviso importante.
+- Los edificios se colocan en cualquier punto, no en cuadros. Se arrastran, se giran de a cuartos de vuelta y se confirman. Después se pueden derribar (vuelve la mitad), pero no mover. Si hay árboles en el lugar, quien construye los tala antes.
+- Las obras avanzan por fases y pieza por pieza, siempre con alguien poniéndola.
+- HUD al estilo de Anno 1800, oscuro. La primera versión, de madera, se descartó al verla. En Opciones se puede pasar a pergamino.
+- Lo guardado va en grupos (materias primas y alimentos), cada uno con su medallón y una lista que se arrastra. Los nombres de la gente salen al tocar el retrato con la población.
+- No se muestra la hora: se nota por la luz. La estación se ve en un arco con una flecha que avanza.
+
+### Hecho
+- [x] Reglas en `src/sim/`: `aldea.ts` (gente y trabajo), `obras.ts` (lugar, orientación, fases y piezas), `reloj.ts` (fecha y hora) y `partida.ts` (guardar, con versión y migraciones). Números en `src/datos/aldea.json` y `calendario.json`.
+- [x] Fases de cada obra en `src/datos/aldea.json`: nombre, qué se dice, gesto, en qué parte del piso, costo, piezas y segundos. El almacén tiene 7: suelo, cimientos, postes, piso, paredes, vigas y techo.
+- [x] Cada constructor sabe qué pieza pone, dónde va y con qué gesto (`accion.pieza`, `accion.gesto` y `lugarDePieza`). De ahí se toman los movimientos detallados de más adelante.
+- [x] Luz según la hora (`src/datos/luz.json`), sombras que giran con el sol y fuego que alumbra de noche.
+- [x] Guardado solo en el teléfono, con copia de respaldo. Con `?semilla=7` en el enlace se prueba un mapa sin tocar la partida.
+- [x] El registro guarda todas las órdenes. Una partida de 3 días repetida desde el registro terminó igual.
+- [x] 88 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 31 (a x1).
+- [x] El trabajo de dibujo casi no cambió: de 578 a 585 mil triángulos por cuadro de cerca, de 675 a 694 a media distancia y de 553 a 583 de lejos.
+
+### Falta probar en el iPhone
+- [ ] Que ande fluido, con "Medir", de día y de noche.
+- [ ] Colocar un edificio con el dedo, y arrastrar la lista de materiales.
+- [ ] Que la noche no quede ni muy oscura ni muy larga.
+- [ ] Cerrar Safari, volver a abrir y encontrar la aldea igual.
+- [ ] Qué se siente con el ritmo a x1.
+
+### Lo que se sabe que falta
+- **Ritmo:** en los primeros dos días, la espera más larga sin nada para decidir va de 2,8 a 6 minutos; en 2 de 24 mapas pasa de 5. Con los tres edificios hechos ya no queda casi nada para decidir, y llega a 14 minutos. Es una falla de la regla de los 5 minutos: la 3b tiene que resolverla con el frío y la reserva para el invierno.
+- Los techos no juntan nieve.
+- Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
+
+## Para empezar la etapa 3b
 
 Preguntar:
 - Los criterios finales de la puerta 1, y si un año de 11 horas a x1 es demasiado para probarlo varias veces.
-- Cómo se coloca un edificio con el dedo: si se puede girar, mover o derribar después, y si hay que despejar los árboles antes. Hoy la fogata va sola a un lugar fijo.
 - Qué pasa con salud cero: muerte inmediata, como en la etapa 1, o la tabla de gravedad de `DISENO.md`.
-- Si se hacen ahí los movimientos más naturales de los aldeanos (`IDEAS.md`).
-- Si se elige ahí el estilo del HUD, con muestras en fotos (`IDEAS.md`).
+- De qué se vive en invierno, si las bayas no crecen y se echan a perder.
 - Si x1 se siente lento.
 
 Tener en cuenta:
-- La tierra pisada admite hasta 6 edificios (`PISOS` en `src/vista/ambiente.ts`): hay que pasarla a una textura.
-- El registro guarda las últimas 80 órdenes. Con partidas largas no alcanza para repetirlas desde el comienzo.
-- Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`) cuando sus reglas de comida, frío y clima pasen a la nueva.
+- Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`) cuando sus reglas de frío y clima pasen a la nueva. Hoy `npm run balance` mide solo la vieja.
+- El jugador automático está en `pruebas/jugador.ts`.
 
 ## Puerta 1
 
-Se juega el primer año en tiempo real, en días distintos. Los criterios finales se acuerdan al empezar la etapa 3. Punto de partida:
+Se juega el primer año en tiempo real, en días distintos. Los criterios finales se acuerdan al empezar la etapa 3b. Punto de partida:
 
 - [ ] Da gusto mirar la aldea.
 - [ ] Se usó un mismo material para cosas distintas según la partida.
@@ -147,3 +178,4 @@ Son jugadores automáticos, no personas: sirven para comparar estrategias, no pa
 - **Etapa 1:** cuatro decisiones, prototipo con botones, 26 pruebas automáticas y balance por estrategia.
 - **Cambio de plan:** se descartaron los turnos, el juego pasa a ser horizontal y la escena viva se adelanta a la etapa 2.
 - **Etapa 2:** escena 3D con píxeles finos, dos aldeanos que juntan, llevan y construyen, y registro para copiar. En cuatro mediciones en el iPhone, los peores momentos de lejos pasaron de 20 a 32 cuadros por segundo.
+- **Etapa 3a:** días y noches, comida, sueño, tres edificios que se construyen pieza por pieza donde uno quiera, HUD al estilo de Anno 1800 y partida guardada.

@@ -9,11 +9,12 @@ export const CELDA = { pasto: 0, agua: 1, orilla: 2, arbol: 3, piedra: 4, tronco
 
 export interface Planta { este: number; sur: number; especie: string; variante: number; giro: number; escala: number }
 export interface Piedra { este: number; sur: number; modelo: number; giro: number; escala: number }
+export interface Junco { este: number; sur: number; giro: number; escala: number }
 export interface Mapa {
   semilla: number; ancho: number; alto: number; borde: number;
   /** Tipo de cada celda, fila por fila de norte a sur. */
   celdas: Uint8Array;
-  arboles: Planta[]; arbustos: Planta[]; piedras: Piedra[]; caidos: Piedra[]; tocones: Piedra[];
+  arboles: Planta[]; arbustos: Planta[]; piedras: Piedra[]; caidos: Piedra[]; tocones: Piedra[]; juncos: Junco[];
   /** Árboles y arbustos de más allá del borde: decorado, no se pueden usar. */
   fondo: Planta[];
   altura(este: number, sur: number): number;
@@ -138,5 +139,29 @@ export function crearMapa(semilla: number): Mapa {
   suelto(caidos, datos.caidos, 0.8, 1.25);
   suelto(tocones, datos.tocones, 0.8, 1.3);
 
-  return { semilla, ancho, alto, borde, celdas, arboles, arbustos, piedras, caidos, tocones, fondo, altura, orilla, bosque };
+  // Lo que se agregó después de la etapa 2 usa otra serie de azar: así lo que ya estaba en cada mapa no cambia de lugar.
+  const az2 = new Azar(semilla ^ 0x3c6ef372), { matas, juncos: datosJuncos } = datos, juncos: Junco[] = [];
+  // Grupos de arbustos alrededor del claro, para que siempre haya bayas cerca al empezar.
+  const cerca = () => arbustos.filter((a) => { const d = alClaro(a.este, a.sur); return d < matas.radio[1]; }).length;
+  for (let i = 0; i < 400 && cerca() < matas.cerca; i++) {
+    const ang = az2.entre(0, 6.283), r = az2.entre(matas.radio[0], matas.radio[1]), n = 2 + az2.entero(2);
+    for (let k = 0; k < n; k++) {
+      const e = claro.este + Math.cos(ang) * r + az2.entre(-1.8, 1.8), s = claro.sur + Math.sin(ang) * r + az2.entre(-1.8, 1.8), x = datos.arbusto;
+      const planta: Planta = { este: e, sur: s, especie: x.clave, variante: az2.entero(x.variantes), giro: az2.entre(0, 6.283), escala: az2.entre(x.escala[0], x.escala[1]) };
+      if (e < 2 || s < 2 || e >= ancho - 2 || s >= alto - 2 || libre(e, s) !== CELDA.pasto || orilla(e, s) < 2.6 || ocupado.has(clave(Math.floor(e), Math.floor(s)))) continue;
+      ocupado.add(clave(Math.floor(e), Math.floor(s))); arbustos.push(planta);
+    }
+  }
+  // Juncos en manchones a lo largo de las dos orillas. Siempre hay uno en la parte del río más cercana al claro.
+  let cercano = 0; for (let s = 2; s < alto - 2; s++) if (alClaro(centro(s), s) < alClaro(centro(cercano), cercano)) cercano = s;
+  for (const lado of [-1, 1]) for (let s = 1.5; s < alto - 1.5; s += 0.7) {
+    const mancha = ruido(semilla + 12, s * 0.11, 5 + lado * 3), e = centro(s) + lado * (medio(s) + az2.entre(-0.5, 1.9)), y = s + az2.entre(-0.4, 0.4), t = az2.sig(), giro = az2.entre(0, 6.283), escala = az2.entre(0.8, 1.2);
+    if (mancha < datosJuncos.umbral && !(lado > 0 && Math.abs(s - cercano) < datosJuncos.cerca)) continue;
+    if (t > datosJuncos.densidad || e < 1 || e >= ancho - 1) continue;
+    const d = orilla(e, y), c = libre(e, y), k = clave(Math.floor(e), Math.floor(y));
+    if (d < 0.05 || d > 1.7 || (c !== CELDA.agua && c !== CELDA.orilla) || ocupado.has(k)) continue;
+    ocupado.add(k); juncos.push({ este: e, sur: y, giro, escala });
+  }
+
+  return { semilla, ancho, alto, borde, celdas, arboles, arbustos, piedras, caidos, tocones, juncos, fondo, altura, orilla, bosque };
 }

@@ -1,13 +1,21 @@
-import type { Aldea, Orden } from '../sim/aldea';
+import type { Aldea, Orden, Orientacion } from '../sim/aldea';
 
 declare const __VERSION__: string;
 const LUGAR = 'aldea-registro', TOPE = 60;
 export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: boolean; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
+/** Una orden en pocas letras, y de vuelta. */
+export const escribirOrden = (o: Orden): string => o.tipo === 'colocar' ? `poner:${o.clave}:${o.este}:${o.sur}:${o.orientacion}` : o.tipo === 'derribar' ? `derribar:${o.edificio}` : o.tipo === 'obra' ? `${o.aldeano}:obra:${o.edificio}` : `${o.aldeano}:${o.trabajo ?? 'libre'}${o.fuente === undefined ? '' : `:${o.fuente}`}`;
+export function leerOrden(t: string): Orden {
+  const [a, b, c, d, e] = t.split(':');
+  if (a === 'poner') return { tipo: 'colocar', clave: b, este: Number(c), sur: Number(d), orientacion: e as Orientacion };
+  if (a === 'derribar') return { tipo: 'derribar', edificio: Number(b) };
+  return b === 'obra' ? { tipo: 'obra', edificio: Number(c), aldeano: Number(a) } : { tipo: 'trabajo', aldeano: Number(a), trabajo: b === 'libre' ? null : b, ...(c ? { fuente: Number(c) } : {}) };
+}
 /** Cómo está la aldea, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
 export function partida(a: Aldea): string[] {
-  return [`partida: semilla ${a.semilla}, tick ${a.tick}, acopio ${JSON.stringify(a.acopio)}, edificios ${a.edificios.map((e) => `${e.clave}@${e.este},${e.sur} ${e.terminado ? 'listo' : `${Math.round(e.avance * 100)}%`}`).join('; ')}`,
-    ...a.gente.map((g) => `  ${g.id} ${g.nombre} (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}${g.lleva ? `, lleva ${g.lleva.cantidad} ${g.lleva.material}` : ''}, ${Object.entries(g.habilidades).map(([k, n]) => `${k} ${n.toFixed(1)}`).join(' ')}`)];
+  return [`partida: semilla ${a.semilla}, tick ${a.tick}, edificios ${a.edificios.map((e) => `${e.id} ${e.clave}@${e.este},${e.sur} ${e.terminado ? 'listo' : `${Math.round(e.avance * 100)}%`} ${JSON.stringify(e.guarda)}`).join('; ')}`,
+    ...a.gente.map((g) => `  ${g.id} ${g.nombre} (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}${g.lleva ? `, lleva ${g.lleva.cantidad} ${g.lleva.material}` : ''}, hambre ${g.saciedad.toFixed(0)}, descanso ${g.descanso}, ${Object.entries(g.habilidades).map(([k, n]) => `${k} ${n.toFixed(1)}`).join(' ')}`)];
 }
 
 /**
@@ -75,9 +83,8 @@ export class Registro {
       else if (a.tick - q.desde > 50) this.error(`${g.nombre} camina sin avanzar (${g.este.toFixed(1)}, ${g.sur.toFixed(1)}) ${a.describir(g)}`);
       if (!Number.isFinite(g.este + g.sur)) this.error(`${g.nombre} tiene una posición inválida`);
     }
-    for (const [m, n] of Object.entries(a.acopio)) if (n < 0 || !Number.isInteger(n)) this.error(`acopio de ${m}: ${n}`);
+    for (const e of a.edificios) for (const [m, n] of Object.entries(e.guarda)) if (n < 0 || !Number.isInteger(n)) this.error(`${e.clave} guarda ${n} de ${m}`);
   }
-  private orden(o: Orden): string { return o.tipo === 'obra' ? `${o.aldeano}:obra ${o.clave}` : `${o.aldeano}:${o.trabajo ?? 'libre'}${o.fuente === undefined ? '' : `#${o.fuente}`}`; }
   texto(): string {
     const a = this.aldea(), peores = [...this.tirones].sort((x, y) => y.peso - x.peso).slice(0, 12), m = this.min;
     return [
@@ -87,7 +94,7 @@ export class Registro {
       `toques en el mapa: ${Object.entries(this.toques).map(([k, n]) => `${k} ${n}`).join(' · ') || '-'}`,
       `tirones por causa: ${Object.entries(this.causas).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || 'ninguno'}`,
       ...(peores.length ? ['peores tirones:', ...peores.map((t) => `  ${t.texto}`)] : []),
-      ...(a ? [...partida(a), `órdenes (tick>aldeano:orden): ${a.registro.slice(-80).map((r) => `${r.tick}>${this.orden(r.orden)}`).join(' ') || '-'}`] : []),
+      ...(a ? [...partida(a), `órdenes (tick>orden): ${a.registro.map((r) => `${r.tick}>${escribirOrden(r.orden)}`).join(' ') || '-'}`] : []),
       'eventos:', ...this.eventos.map((e) => `  ${e}`),
       ...(this.anterior ? ['LA VEZ ANTERIOR SE CERRÓ DE GOLPE. Su registro:', this.anterior.slice(0, 2500)] : []),
     ].join('\n');

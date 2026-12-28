@@ -21,6 +21,7 @@ export class Medidor {
   }
   cuadro(ms: number) {
     if (ms > 1000) { this.ventana = []; this.acumulado = 0; return; } // la página estuvo en segundo plano
+    this.caja.hidden = !this.midiendo && document.getElementById('opciones')!.hidden;
     this.ventana.push(ms); this.acumulado += ms;
     if (this.acumulado > 700) {
       const fps = (1000 * this.ventana.length) / this.acumulado;

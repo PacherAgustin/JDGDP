@@ -2,14 +2,17 @@ import * as THREE from 'three';
 import './estilo.css';
 import { Aldea, TICKS } from '../sim/aldea';
 import datosMapa from '../datos/mapa.json';
+import { estacionDe } from '../sim/reloj';
 import { Ambiente, ESTACIONES, U } from './ambiente';
 import { Agua } from './agua';
 import { Camara } from './camara';
 import { Controles } from './controles';
-import { Edificios } from './edificios';
+import { Edificios, Fantasma } from './edificios';
 import { Gente } from './gente';
+import { Guardado } from './guardado';
 import { Medidor } from './medidor';
-import { Plantas, crearPiedras } from './plantas';
+import { Pisadas } from './pisadas';
+import { Brotes, Plantas, crearPiedras } from './plantas';
 import { Pixeles } from './pixeles';
 import { cargar } from './recursos';
 import { Registro, copiar } from './registro';
@@ -33,12 +36,18 @@ async function empezar() {
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.BasicShadowMap; gl.shadowMap.autoUpdate = false;
   gl.info.autoReset = false;
 
-  const a = (aldea = new Aldea(Number(parametros.get('semilla')) || 7)), mapa = a.mapa;
+  // Con ?semilla=N se prueba un mapa sin tocar la partida guardada.
+  const pedida = Number(parametros.get('semilla')), guardado = new Guardado(!pedida), vuelve = guardado.cargar();
+  let nueva = 7; try { nueva = Number(localStorage.getItem('aldea-semilla')) || 7; } catch { /* sin permiso */ }
+  const a = (aldea = vuelve.aldea ?? new Aldea(pedida || nueva)), mapa = a.mapa;
   const escena = new THREE.Scene(), amb = new Ambiente(escena);
-  const campo = crearCampo(mapa), terreno = crearTerreno(mapa, campo, r), pasto = crearPasto(), plantas = new Plantas(mapa, r), piedras = crearPiedras(mapa, r), agua = new Agua(mapa, campo, r), edificios = new Edificios(mapa), gente = new Gente(mapa.altura);
-  escena.add(terreno, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.malla, edificios.grupo, gente.grupo, gente.siluetas);
+  const campo = crearCampo(mapa), terreno = crearTerreno(mapa, campo, r), pasto = crearPasto(), plantas = new Plantas(mapa, r), piedras = crearPiedras(mapa, r), agua = new Agua(mapa, campo, r), edificios = new Edificios(mapa), gente = new Gente(mapa.altura), pisadas = new Pisadas(mapa.ancho, mapa.alto), brotes = new Brotes(mapa, r), fantasma = new Fantasma(mapa.altura);
+  gente.alturaDe = (...x) => edificios.alturaDe(...x);
+  escena.add(terreno, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.malla, edificios.grupo, gente.grupo, gente.siluetas, brotes.grupo, fantasma.grupo);
+  let controles: Controles | null = null;
   /** Qué se dibuja en cada pasada: la pantalla, las sombras o el reflejo. */
   const mostrar = (que: 'todo' | 'sombra' | 'reflejo') => {
+    brotes.grupo.visible = que === 'todo'; fantasma.grupo.visible = que === 'todo' && !!controles?.puesto;
     terreno.visible = pasto.grupo.visible = plantas.visibles.visible = agua.malla.visible = gente.grupo.visible = gente.siluetas.visible = que === 'todo';
     plantas.sombras.visible = que === 'sombra'; plantas.reflejos.visible = que === 'reflejo'; piedras.grupo.visible = edificios.grupo.visible = que !== 'reflejo';
     if (que === 'todo') { piedras.reponer(); edificios.reponer(); }
@@ -88,22 +97,30 @@ async function empezar() {
   addEventListener('resize', ajustar); addEventListener('orientationchange', () => setTimeout(ajustar, 300)); ajustar();
 
   const botonEstacion = pedir('estacion');
-  const ponerEstacion = (i: number) => { amb.cambiar(i); botonEstacion.textContent = ESTACIONES[amb.actual]; };
-  botonEstacion.onclick = () => ponerEstacion(amb.actual + 1);
+  /** La estación sale de la fecha. El botón de prueba muestra otra hasta que cambie la de verdad. */
+  let estacion = estacionDe(a.tick);
+  const ponerEstacion = (i: number, deGolpe = false) => { amb.cambiar(i, deGolpe); botonEstacion.textContent = `Ver: ${ESTACIONES[(amb.actual + 1) % ESTACIONES.length].toLowerCase()}`; };
+  botonEstacion.onclick = () => ponerEstacion(amb.actual + 1); ponerEstacion(estacion, true); amb.actualizar(0, a.hora);
   pedir('girar').onclick = () => cam.girar();
   pedir('medir').onclick = () => { pedir('opciones').hidden = true; medidor.medir(); };
-  pedir('abrir-prueba').onclick = () => { pedir('opciones').hidden = !pedir('opciones').hidden; };
+  let seguro = 0;
+  pedir('de-nuevo').onclick = (e) => {
+    const b = e.currentTarget as HTMLElement; if (Date.now() - seguro > 4000) { seguro = Date.now(); b.textContent = '¿Seguro? Se borra esta aldea. Tocá otra vez'; setTimeout(() => { b.textContent = 'Empezar de nuevo'; }, 4000); return; }
+    // La semilla la elige la página, no la simulación.
+    guardado.empezarDeNuevo(); try { localStorage.setItem('aldea-semilla', String(1 + Math.floor(Math.random() * 9998))); } catch { /* sin permiso */ } location.reload();
+  };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  const controles = new Controles(a, cam, gente, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que));
+  controles = new Controles(a, cam, gente, fantasma, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que));
   registro.equipo(gl.getContext(), () => `píxel ${grosor}, dibujo ${pix.destino.width}x${pix.destino.height}`);
-  botonEstacion.textContent = ESTACIONES[0];
+  if (vuelve.aviso) controles.avisar(vuelve.aviso, 8000); else if (!a.registro.length) controles.avisar('Tocá a una persona y dale un trabajo', 8000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guardado.ya(a); }); addEventListener('pagehide', () => guardado.ya(a));
 
-  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, cambios = -1, sombraVieja = false, ultimaSombra = -99, revisado = 0, antesTri = 0, antesCpu = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, reflejoViejo = true, ultimoReflejo = -9;
+  let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, cambios = -1, sombraVieja = false, ultimaSombra = -99, revisado = 0, antesTri = 0, antesCpu = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, obras = '', reflejoViejo = true, ultimoReflejo = -9;
   const ubicar = () => {
     cam.colocar(); cam.cam.getWorldDirection(U.uOjo.value).negate(); U.uZoom.value = cam.distancia;
     U.uCentro.value.set(cam.centro.x - Math.sin(cam.giro) * cam.distancia * 0.09, cam.centro.z - Math.cos(cam.giro) * cam.distancia * 0.09);
   };
-  const elegir = () => { plantas.elegir(cam.cam, cam.distancia); pasto.elegir(cam.cam, cam.distancia, mapa.altura); };
+  const elegir = () => { plantas.elegir(cam.cam, cam.distancia); brotes.elegir(cam.cam); pasto.elegir(cam.cam, cam.distancia, mapa.altura); };
   const reflejo = () => { mostrar('reflejo'); agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja)); mostrar('todo'); };
   const dibujar = (ahora: number) => {
     requestAnimationFrame(dibujar);
@@ -113,16 +130,21 @@ async function empezar() {
     registro.cuadro({ ms, cpu: antesCpu, sombras: previoSombras, reflejo: previoReflejo, ticks: previoTicks, movio: previoMovio, zoom: cam.distancia, triangulos: antesTri });
     medidor.cuadro(ms);
     // La simulación avanza de a ticks enteros; el dibujo completa el movimiento entre uno y otro.
-    resto += dt * TICKS * controles.velocidad; let ticks = 0;
+    const c = controles!, ritmo = c.ritmo; resto += dt * TICKS * ritmo; let ticks = 0;
     while (resto >= 1 && ticks < 12) { a.avanzar(); resto--; ticks++; }
     if (resto >= 1) resto = 0.99;
-    reloj += dt * Math.min(2.5, controles.velocidad);
+    reloj += dt * Math.min(2.5, ritmo); guardado.revisar(a, ms);
     if (ticks && a.tick - revisado >= 10) { revisado = a.tick; registro.revisar(); }
-    if (a.cambios !== cambios) { cambios = a.cambios; piedras.actualizar(a); sombraVieja = true; edificios.rehacer(a); }
-    gente.dibujar(a, resto, reloj, controles.elegido); edificios.animar(reloj); controles.actualizar(ms);
-    const cambia = amb.actualizar(dt); cam.actualizar(dt); ubicar();
+    // Las sombras se renuevan cuando cambia algo grande; cada pieza de una obra se ve enseguida, pero su sombra espera a que termine la etapa.
+    if (a.cambios !== cambios) { cambios = a.cambios; piedras.actualizar(a); plantas.sacar(a, true); sombraVieja = true; }
+    const poniendo = a.gente.map((g) => (g.accion.tipo === 'construir' ? g.accion.pieza : '')).join(), firma = `${a.cambios} ${a.avances} ${poniendo}`;
+    if (firma !== obras) { obras = firma; edificios.rehacer(a); pisadas.pintar(a); }
+    if (ms < 1000 && brotes.actualizar(a)) brotes.elegir(cam.cam); const cayo = plantas.caer(dt * Math.max(1, ritmo)); if (cayo === 2) sombraVieja = reflejoViejo = true;
+    gente.dibujar(a, resto, reloj, c.elegido); edificios.poniendo(a, gente.lugar, resto); edificios.animar(reloj); c.actualizar(ms);
+    if (estacionDe(a.tick) !== estacion) { estacion = estacionDe(a.tick); ponerEstacion(estacion); }
+    const luz = amb.actualizar(dt, a.hora), cambia = luz.estacion; if (cambia) brotes.tenir(); if (luz.sol) sombraVieja = true; cam.actualizar(dt); ubicar();
     const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.giro.toFixed(3)}`, movio = clave !== antes; antes = clave;
-    if (movio || cambia) elegir();
+    if (movio || cambia || cayo) elegir();
     // Si cambió algo de la aldea, la sombra se renueva como mucho una vez cada medio segundo.
     const renovar = sombraVieja && cuadro - ultimaSombra > 30, huboSombras = sombras((cambia && cuadro % 6 === 0) || renovar);
     if (huboSombras) { sombraVieja = false; ultimaSombra = cuadro; }
@@ -133,20 +155,21 @@ async function empezar() {
       reflejoViejo = false; huboReflejo = true; ultimoReflejo = cuadro;
       reflejo();
     }
+    pix.iluminar(amb.tinte, amb.noche, edificios.encendidos, cam.centro, 0.93 + 0.07 * Math.sin(Math.floor(reloj * 9) * 1.7));
     pix.dibujar(gl, escena, cam.cam, cam.corre);
     antesCpu = performance.now() - inicio; antesTri = gl.info.render.triangles; previoSombras = huboSombras; previoReflejo = huboReflejo; previoTicks = ticks; previoMovio = movio;
     medidor.trabajo(antesCpu);
   };
   // Lo que se dibuja por primera vez siempre tarda más: se hace una pasada por todo detrás de la pantalla de carga.
   const preparar = () => {
-    const d = cam.distancia; plantas.preparando = true; edificios.encender(cam.centro.x, 1, cam.centro.z);
+    const d = cam.distancia; plantas.preparando = true; const fuegos = edificios.encendidos; edificios.encender([new THREE.Vector3(cam.centro.x, 1, cam.centro.z)]); fantasma.mostrar('almacen', cam.centro.x, cam.centro.z, 'sur', true, []); gl.compile(escena, cam.cam);
     for (const x of [16, 42, 78]) { cam.distancia = x; ubicar(); elegir(); gente.dibujar(a, 0, 0, 0); sombras(true); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
-    plantas.preparando = false; edificios.fuego.visible = false; cam.distancia = d; ubicar();
+    plantas.preparando = false; edificios.encender(fuegos); fantasma.ocultar(); cam.distancia = d; ubicar();
   };
-  edificios.rehacer(a); preparar(); sombras(true); barra.style.width = '100%';
+  piedras.actualizar(a); plantas.sacar(a, false); edificios.rehacer(a); pisadas.pintar(a); brotes.actualizar(a); brotes.tenir(); preparar(); sombras(true); barra.style.width = '100%';
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { forzarSombras: () => sombras(true), plantas, agua, edificios, aldea: a, gente, controles, registro, cam, amb, ponerEstacion, gl, medidor, pix } });
+  Object.assign(window, { prueba: { forzarSombras: () => sombras(true), plantas, agua, edificios, aldea: a, gente, controles, guardado, registro, cam, pisadas, amb, ponerEstacion, gl, medidor, pix } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });
