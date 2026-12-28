@@ -17,7 +17,7 @@ while (a.tick < final) {
   for (const o of ordenes) if (o.tick === a.tick) a.ordenar(o.orden);
   a.avanzar();
   if (a.tick % TICKS === 0) {
-    const ahora = new Set(a.problemas().map((p) => `${p.clave}${p.edificio ?? ''}${p.aldeano ?? ''}`)), numero = a.avisos[a.avisos.length - 1]?.numero ?? 0;
+    const ahora = new Set(a.problemas().filter((p) => p.clave !== 'hambre' || p.grave).map((p) => `${p.clave}${p.edificio ?? ''}${p.aldeano ?? ''}`)), numero = a.avisos[a.avisos.length - 1]?.numero ?? 0;
     if (a.todosDuermen()) decisiones.push(a.tick); // la noche pasa sola: no cuenta como espera
     else if (numero !== avisos || [...ahora].some((k) => !problemas.has(k)) || ordenes.some((o) => o.tick > a.tick - TICKS && o.tick <= a.tick)) decisiones.push(a.tick);
     problemas = ahora; avisos = numero;

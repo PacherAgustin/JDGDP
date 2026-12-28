@@ -110,6 +110,8 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - Una sola lista de gráficos (`src/datos/graficos.json`): muy bajo, bajo, medio, alto y ultra. Los tres primeros son de píxeles, cada vez más finos; alto y ultra se ven sin píxeles y con texturas en todo. Al empezar, bajo, que es el aspecto de siempre. Si el teléfono va lento y nadie eligió, se alivia el trabajo sin cambiar el aspecto.
 - El paisaje cambia de estación de a poco: cada una llega a su máximo a los 2 días y medio y empieza a irse al comenzar el día 5. Son números de `calendario.json` (`plena`). El primer año arranca con la primavera ya entrada.
 - Con hambre, comer va primero: se corta la caminata al trabajo, se come y después se sigue.
+- El panel de una persona muestra solo quién es, qué hace y qué trabajo tiene. Si alguien tiene hambre sale un ícono a la izquierda (rojo si además no hay nada para comer); al tocarlo, la cámara va hasta esa persona, y si hay varias, cada toque muestra a la siguiente. Los avisos de la izquierda van agrupados: un solo ícono por cada cosa, con la cantidad (por ejemplo, 2 personas libres).
+- Al elegir a alguien de la lista, la cámara va hasta ahí, se acerca y lo acompaña hasta que se arrastre el mapa o se cierre su panel.
 - El mapa se abre con un botón, ocupa la pantalla y se cierra al elegir un lugar.
 
 ### Hecho
@@ -119,7 +121,7 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] Luz según la hora (`src/datos/luz.json`), sombras que giran con el sol y fuego que alumbra de noche.
 - [x] Guardado solo en el teléfono, con copia de respaldo. Con `?semilla=7` en el enlace se prueba un mapa sin tocar la partida.
 - [x] El registro guarda todas las órdenes. Una partida de 3 días repetida desde el registro terminó igual.
-- [x] 97 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
+- [x] 98 pruebas automáticas, prueba de toques y 24 partidas automáticas de 2 días sin errores. La fogata sale a los 5 minutos, el refugio a los 10 y el almacén a los 22 (a x1).
 - [x] El trabajo de dibujo casi no cambió: de 578 a 585 mil triángulos por cuadro de cerca, de 675 a 694 a media distancia y de 553 a 583 de lejos.
 
 ### Correcciones tras la primera prueba en el iPhone
@@ -137,11 +139,13 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] Los materiales ya no se apilan como una torre: base ancha y capas cada vez más chicas. En el almacén, cada uno tiene su lugar y todo queda bajo el techo, que ahora cubre el edificio entero.
 - [x] El fondo del refugio es un triángulo de hojas que cierra debajo del techo. Los techos de hojas y de paja se hacen con hojas y briznas sueltas, no con paños cuadrados; tampoco se ven cuadrados durante la obra.
 - [x] Una sola lista de gráficos, con cinco opciones.
+- [x] Fuera del panel de la gente la alimentación, cómo durmió y las habilidades. Ícono de hambre y cámara que va hasta la persona.
 
 ### Falta probar en el iPhone
 - [ ] Que siga fluido, con "Medir" en bajo. Se calcula una sombra en vez de dos, pero se la dibuja más seguido.
 - [ ] Alto y ultra, que piden mucho más. Es lo que más puede fallar: acá no se puede probar la placa gráfica del iPhone.
 - [ ] Ver pasar un final de estación.
+- [ ] Tocar a alguien en la lista y tocar el ícono de hambre: que la cámara llegue bien y no moleste que lo siga.
 - [ ] Abrir la lista de la gente, el mapa y las flechas de velocidad.
 - [ ] Que el atardecer y el amanecer se vean graduales.
 - [ ] Darle trabajo de noche a alguien que duerme.
@@ -155,6 +159,8 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
 
 ## Para empezar la etapa 3b
+
+La salud y el frío de cada persona tampoco se muestran con barras ni números: avisan con un ícono a la izquierda, como el hambre.
 
 Preguntar:
 - Los criterios finales de la puerta 1, y si un año de 11 horas a x1 es demasiado para probarlo varias veces.

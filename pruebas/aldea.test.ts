@@ -231,6 +231,11 @@ describe('el día', () => {
     const a = new Aldea(7); a.edificios[0].guarda.bayas = 30; hora(a, 21.5); expect(a.guardado('bayas')).toBeLessThan(30); expect(Math.min(...a.gente.map((g) => g.saciedad))).toBeGreaterThan(80);
     const b = new Aldea(7); correr(b, 1440 * 3); for (const g of b.gente) { expect(g.saciedad).toBe(0); expect(b.porHambre(g)).toBe(0.5); } expect(b.problemas().some((p) => p.clave === 'hambre')).toBe(true); expect(b.avisos.some((v) => v.clave === 'hambre' && v.importante)).toBe(true);
   });
+  it('avisa por cada persona con hambre, y distingue si hay algo para comer', () => {
+    const a = new Aldea(7), hambre = () => a.problemas().filter((p) => p.clave === 'hambre'); expect(hambre()).toEqual([]);
+    a.gente[1].saciedad = 20; expect(hambre()).toMatchObject([{ aldeano: a.gente[1].id, grave: true }]);
+    a.edificios[0].guarda.bayas = 10; a.gente[0].saciedad = 20; expect(hambre().map((p) => [p.aldeano, p.grave])).toEqual([[a.gente[0].id, false], [a.gente[1].id, false]]);
+  });
   it('con hambre, comer va primero: deja de ir al trabajo, va derecho a la comida y después sigue con lo suyo', () => {
     const a = new Aldea(7), g = a.gente[0]; llenar(a); a.edificios[0].guarda.madera = 0; a.ordenar({ tipo: 'trabajo', aldeano: 0, trabajo: 'madera' });
     expect(hasta(a, () => g.accion.tipo === 'caminar' && !g.lleva, 60)).toBeGreaterThanOrEqual(0); g.saciedad = 30;

@@ -79,7 +79,7 @@ export type Orden =
 /** Algo que pasó y conviene contar. Los importantes frenan la noche acelerada. */
 export interface Aviso { numero: number; tick: number; clave: string; texto: string; importante: boolean; edificio?: number; aldeano?: number }
 /** Algo que está frenado ahora y se arregla decidiendo. */
-export interface Problema { clave: 'libre' | 'sin-gente' | 'falta' | 'lleno' | 'hambre' | 'sin-camino'; texto: string; edificio?: number; aldeano?: number }
+export interface Problema { clave: 'libre' | 'sin-gente' | 'falta' | 'lleno' | 'hambre' | 'sin-camino'; texto: string; edificio?: number; aldeano?: number; /** Hambre sin nada para comer: no se arregla sola. */ grave?: boolean }
 
 export const FAENAS: Faena[] = datos.faenas;
 export const MATERIALES: Material[] = datos.materiales;
@@ -651,8 +651,8 @@ export class Aldea implements Grilla {
   }
   /** Lo que está frenado y se arregla decidiendo. De noche no se cuenta quién está libre. */
   problemas(): Problema[] {
-    const r: Problema[] = [], hambrienta = this.gente.find((a) => a.saciedad < HAMBRE.come);
-    if (hambrienta && !this.hayComida()) r.push({ clave: 'hambre', texto: `${hambrienta.nombre}: con hambre, y no hay comida guardada`, aldeano: hambrienta.id });
+    const r: Problema[] = [], hay = this.hayComida();
+    for (const a of this.gente) if (a.saciedad < HAMBRE.come) r.push({ clave: 'hambre', texto: `${a.nombre}: con hambre${hay ? '' : ', y no hay comida guardada'}`, aldeano: a.id, grave: !hay });
     for (const e of this.edificios) {
       if (e.terminado) continue;
       const gente = this.constructores(e), espera = gente.find((a) => a.accion.tipo === 'esperar');

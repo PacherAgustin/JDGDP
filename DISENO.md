@@ -133,6 +133,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Las obras son progresivas: primero los cimientos, después la madera y al final el techo. Cada pieza la pone una persona y ningún edificio aparece de golpe.
 - [H] Cada fase pide solo sus materiales: los cimientos empiezan con la piedra, sin esperar la madera.
 - [C] Un "!" marca las obras sin gente. Al tocarlo se elige a quién mover. Íconos distintos si faltan materiales o lugar.
+- [C] La alimentación, la salud y el resto del estado de cada persona no se ven. Si alguien está mal, aparece un ícono a la izquierda, y al tocarlo la cámara va hasta esa persona. Las habilidades se muestran solo al elegir a quién mandar a un edificio.
+- [C] Al tocar a alguien en la lista de la gente, la cámara va hasta ahí.
 - [C] Cada edificio muestra si está frenado y por qué.
 - [C] Todo edificio tiene orientación, punto de acceso y cara trasera.
 

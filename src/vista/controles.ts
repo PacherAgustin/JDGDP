@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import calendario from '../datos/calendario.json';
-import { Aldea, Aldeano, Cantidades, Edificio, EDIFICIOS, FAENAS, Fuente, GRUPOS, HABILIDADES, material, MATERIALES, Orientacion, Problema, SECCIONES, tipoEdificio, TIPOS_FUENTE, VELOCIDAD_NOCHE, VELOCIDADES } from '../sim/aldea';
+import { Aldea, Aldeano, Cantidades, Edificio, EDIFICIOS, FAENAS, Fuente, GRUPOS, material, MATERIALES, Orientacion, Problema, SECCIONES, tipoEdificio, TIPOS_FUENTE, VELOCIDAD_NOCHE, VELOCIDADES } from '../sim/aldea';
 import { ORIENTACIONES } from '../sim/obras';
 import { ESTACIONES, fechaDe } from '../sim/reloj';
 import type { Camara } from './camara';
@@ -17,6 +17,8 @@ const ALCANCE = 30, ALTO: Record<string, number> = { arbol: 4.5, arbusto: 0.9, j
 const ESTILOS = ['oscuro', 'pergamino'], LUGAR_ESTILO = 'aldea-estilo';
 const cantidades = (c: Cantidades) => Object.entries(c).map(([m, n]) => `${n} de ${minuscula(material(m).nombre)}`).join(' y ');
 const boton = (accion: string, dentro: string, clase = '', extra = '') => `<button data-a="${accion}"${clase ? ` class="${clase}"` : ''}${extra}>${dentro}</button>`;
+
+const ICONO: Record<Problema['clave'], string> = { hambre: 'hambre', libre: 'libre', 'sin-gente': 'trabajo', falta: 'alerta', 'sin-camino': 'alerta', lleno: 'guardar' };
 
 /** Lo que se está por colocar. */
 interface Puesto { clave: string; este: number; sur: number; orientacion: Orientacion; motivo: string | null; despejar: number[] }
@@ -46,7 +48,7 @@ export class Controles {
   private hacer(accion: string) {
     const [que, x = '', y = ''] = accion.split(':'), a = this.aldea, pregunta = this.confirmar; this.confirmar = '';
     if (que === 'v') this.correr(Number(x));
-    else if (que === 'persona') this.elegir(this.elegido === Number(x) ? null : Number(x));
+    else if (que === 'persona') this.mostrar(Number(x));
     else if (que === 'cerrar') this.elegir(null);
     else if (que === 'opciones') { pedir('opciones').hidden = !pedir('opciones').hidden; this.elegir(null); }
     else if (que === 'estilo') { this.vestir(x); try { localStorage.setItem(LUGAR_ESTILO, x); } catch { /* sin permiso */ } }
@@ -57,7 +59,7 @@ export class Controles {
     else if (que === 'barra') { this.plegada = !this.plegada; this.seccion = null; }
     else if (que === 'gente') { this.lista = !this.lista; this.seccion = null; }
     else if (que === 'material') this.material = this.material === x ? '' : x;
-    else if (que === 'problema') this.irAlProblema(a.problemas()[Number(x)]);
+    else if (que === 'problema') this.irAlProblema(x);
     else if (que === 'seccion') { const s = SECCIONES.find((z) => z.clave === x)!; if (s.falta) { this.seccion = null; this.cerrada = x; this.candado = Date.now() + 2000; } else { this.seccion = this.seccion === x ? null : x; this.lista = false; this.elegido = this.edificio = null; } }
     else if (que === 'poner') this.empezarAColocar(x);
     else if (que === 'girar' && this.puesto) this.mover(this.puesto.este, this.puesto.sur, ORIENTACIONES[(ORIENTACIONES.indexOf(this.puesto.orientacion) + 1) % 4]);
@@ -77,9 +79,18 @@ export class Controles {
   private elegir(persona: number | null, edificio: number | null = null) { this.elegido = persona; this.edificio = edificio; this.confirmar = ''; this.lista = false; if (persona !== null || edificio !== null) this.seccion = null; this.ya(); }
   /** Solo para lo que no puede esperar, como una partida dañada. Todo lo demás se ve en los paneles y en los íconos. */
   avisar(texto: string, dura: number) { const c = pedir('aviso'); c.textContent = texto; c.hidden = false; clearTimeout(this.cierre); this.cierre = window.setTimeout(() => { c.hidden = true; }, dura); }
-  private irAlProblema(p: Problema | undefined) {
-    if (!p) return; const e = this.aldea.edificio(p.edificio), g = this.aldea.gente.find((x) => x.id === p.aldeano), donde = e ?? g; if (!donde) return;
-    this.cam.irA(donde.este, donde.sur); this.elegir(g && !e ? g.id : null, e?.id ?? null);
+  /** Los avisos de la izquierda: un ícono por cada cosa, con todos los que la tienen. */
+  private porIcono(): [string, Problema[]][] { const r = new Map<string, Problema[]>(); for (const p of this.aldea.problemas()) { const i = ICONO[p.clave]; r.set(i, [...(r.get(i) ?? []), p]); } return [...r]; }
+  /** Cada toque en el ícono muestra al siguiente. */
+  private irAlProblema(icono: string) {
+    const l = this.porIcono().find(([i]) => i === icono)?.[1]; if (!l) return;
+    const p = l[(l.findIndex((x) => (x.edificio !== undefined ? x.edificio === this.edificio : x.aldeano === this.elegido)) + 1) % l.length], e = this.aldea.edificio(p.edificio);
+    if (e) { this.cam.irA(e.este, e.sur); this.elegir(null, e.id); } else if (p.aldeano !== undefined) this.mostrar(p.aldeano);
+  }
+  /** Elige a alguien y lleva la vista hasta ahí. La vista lo acompaña mientras siga elegido. */
+  private mostrar(id: number) {
+    this.elegir(id); const g = this.aldea.gente.find((x) => x.id === id);
+    if (g) this.cam.seguir(() => (this.elegido !== id ? undefined : this.gente.lugar.get(id) ?? { x: g.este, z: g.sur }));
   }
 
   // --- Colocar ---
@@ -170,15 +181,13 @@ export class Controles {
     this.poner('estacion-nombre', this.placa > Date.now() ? `Día ${f.dia} de ${calendario.diasPorEstacion}` : ESTACIONES[f.estacion].nombre); this.arco(f);
     this.poner('tiempo', `${[0, ...VELOCIDADES].map((v, i) => boton(`v:${v}`, i ? ico(`andar${i}`, 21) : ico('pausa', 16), v === this.velocidad ? 'si' : '', ` aria-label="${v ? `Velocidad ${v}` : 'Pausa'}"`)).join('')}${boton('opciones', ico('engranaje', 20), '', ' aria-label="Opciones"')}`);
     pedir('noche').hidden = this.ritmo === this.velocidad; this.poner('noche', ico('descanso', 18));
-    const icono = { libre: 'libre', 'sin-gente': 'trabajo', falta: 'alerta', lleno: 'guardar', hambre: 'bayas', 'sin-camino': 'alerta' };
-    this.poner('avisos', al.problemas().slice(0, 3).map((p, i) => boton(`problema:${i}`, ico(icono[p.clave], 21), p.clave === 'hambre' ? 'poco' : '', ` aria-label="${p.texto}"`)).join(''));
-    if (this.lista) this.poner('gente', al.gente.map((g) => boton(`persona:${g.id}`, `<b>${g.nombre}</b><small>${al.describir(g)}${g.lleva ? ` (${g.lleva.cantidad})` : ''}</small>${this.barra(g.saciedad / 100, 'hambre')}`, g.id === this.elegido ? 'si' : '')).join(''));
+    this.poner('avisos', this.porIcono().map(([i, l]) => boton(`problema:${i}`, `${ico(i, 21)}${l.length > 1 ? `<i>${l.length}</i>` : ''}`, l.some((p) => p.grave) ? 'poco' : '', ` aria-label="${l.map((p) => p.texto).join('. ')}"`)).join(''));
+    if (this.lista) this.poner('gente', al.gente.map((g) => boton(`persona:${g.id}`, `<b>${g.nombre}</b><small>${al.describir(g)}${g.lleva ? ` (${g.lleva.cantidad})` : ''}</small>`, g.id === this.elegido ? 'si' : '')).join(''));
     this.poner('secciones', SECCIONES.map((s) => boton(`seccion:${s.clave}`, `${ico(s.clave, 33)}${s.falta ? `<i>${ico('candado', 14)}</i>` : ''}`, `${s.falta ? 'cerrada' : ''}${this.seccion === s.clave ? ' si' : ''}`, ` aria-label="${s.nombre}"`)).join(''));
     const s = SECCIONES.find((x) => x.clave === this.seccion); this.poner('rotulo', this.candado > Date.now() ? `${SECCIONES.find((x) => x.clave === this.cerrada)!.nombre}: más adelante` : s?.nombre ?? 'Construir'); pedir('edificios').hidden = !s;
     if (s) this.poner('edificios', EDIFICIOS.filter((t) => t.seccion === s.clave && !t.alEmpezar).map((t) => boton(`poner:${t.clave}`, `${ico(t.clave, 34)}<span><b>${t.nombre}</b>${this.costo(t.costo)}<small>${t.detalle ?? ''}</small></span>`)).join(''));
     if (this.elegido !== null) this.panelPersona(al.gente.find((x) => x.id === this.elegido)!); else if (this.edificio !== null) this.panelEdificio(al.edificio(this.edificio)!);
   }
-  private barra(k: number, clase: string) { return `<u class="barra ${clase}"><s style="width:${Math.round(Math.max(0, Math.min(1, k)) * 100)}%"></s></u>`; }
   private costo(c: Cantidades) { return `<em class="costo">${Object.entries(c).map(([m, n]) => `<span class="${this.aldea.guardado(m) < n ? 'falta' : ''}">${ico(m, 18)}${n}</span>`).join('')}</em>`; }
   /** El arco de la estación: una marca por día y una flecha que avanza hasta el cambio. */
   private arco(f: ReturnType<typeof fechaDe>) {
@@ -186,12 +195,11 @@ export class Controles {
     const tramo = (k0: number, k1: number, clase: string) => `<path class="${clase}" d="M${punto(k0, 32)} A32,32 0 0 1 ${punto(k1, 32)}"/>`, paso = Math.round(va * 56) / 56;
     this.poner('arco', `<svg class="curva" viewBox="0 0 88 46" width="74" height="39">${tramo(0, 1, 'fondo')}${paso > 0 ? tramo(0, paso, 'hecho') : ''}${Array.from({ length: D - 1 }, (_, i) => `<path class="raya" d="M${punto((i + 1) / D, 27.5)} L${punto((i + 1) / D, 36.5)}"/>`).join('')}<path class="flecha" d="M${punto(paso, 29)} L${punto(paso - 0.045, 42)} L${punto(paso + 0.045, 42)} Z"/></svg>${ico(`arbol${f.estacion}`, 27)}`);
   }
+  /** Solo quién es, qué hace y qué trabajo tiene. Cómo está no se muestra con números: avisan los íconos de la izquierda. */
   private panelPersona(g: Aldeano) {
-    const al = this.aldea, faltan = al.edificios.filter((e) => !e.terminado), sueno = g.descanso >= 1 ? 'Durmió bien' : g.descanso > 0.85 ? 'Durmió junto al fuego: un poco más lento' : g.descanso > 0.75 ? 'Durmió en el suelo: más lento' : 'No durmió: mucho más lento';
+    const al = this.aldea, faltan = al.edificios.filter((e) => !e.terminado);
     const noche = !al.horaDeDescanso(g) ? '' : g.desvelo ? boton(`descanso:${g.id}`, `${ico('descanso', 18)}Que descanse`, 'ancho') : '<small>Es hora de descansar. Si le das un trabajo, lo hace igual.</small>';
-    const hab = Object.entries(HABILIDADES).map(([k, n]) => `${n} ${g.habilidades[k].toFixed(1).replace('.', ',')}`).join(' · ');
     this.poner('panel', `<h3>${g.nombre}, ${g.edad} años</h3>${boton('cerrar', ico('mal', 18), 'cerrar', ' aria-label="Cerrar"')}<p>${al.describir(g)}</p>
-      <div class="estado"><span>Alimentación</span>${this.barra(g.saciedad / 100, 'hambre')}</div><small>${ico('descanso', 14)} ${sueno}<br>${hab}</small>
       <div class="grilla">${FAENAS.map((f) => boton(`trabajo:${f.clave}`, `${ico(f.material, 22)}${f.corto}`, g.trabajo === f.clave ? 'si' : '')).join('')}${faltan.map((e) => boton(`obra:${e.id}:${g.id}`, `${ico('trabajo', 22)}${tipoEdificio(e.clave).nombre.split(' ')[0]}`, g.trabajo === `construir:${e.id}` ? 'si' : '')).join('')}${boton('trabajo:', 'Dejar libre', g.trabajo === null ? 'si' : '')}</div>${noche}`);
   }
   private panelEdificio(e: Edificio) {

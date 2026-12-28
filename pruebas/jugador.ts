@@ -20,7 +20,7 @@ export class Jugador {
     const a = this.a; this.reloj += a.todosDuermen() ? 1 / VELOCIDAD_NOCHE : 1;
     for (let i = 0; i < TICKS; i++) a.avanzar();
     // Algo para decidir: un problema nuevo o un aviso.
-    const ahora = new Set(a.problemas().map((p) => `${p.clave}${p.edificio ?? ''}${p.aldeano ?? ''}`)), ultimo = a.avisos[a.avisos.length - 1]?.numero ?? 0;
+    const ahora = new Set(a.problemas().filter((p) => p.clave !== 'hambre' || p.grave).map((p) => `${p.clave}${p.edificio ?? ''}${p.aldeano ?? ''}`)), ultimo = a.avisos[a.avisos.length - 1]?.numero ?? 0;
     if ([...ahora].some((k) => !this.vistos.has(k)) || ultimo !== this.aviso) this.anotar();
     this.vistos = ahora; this.aviso = ultimo;
     if (Math.round(a.tick / TICKS) % 4 === 0) this.pensar();

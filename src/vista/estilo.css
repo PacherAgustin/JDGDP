@@ -19,7 +19,6 @@ button { font: inherit; color: inherit; border: 0; border-radius: 0; touch-actio
 #hud button.poco { background: var(--mal); }
 h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New Roman', serif; color: var(--oro); } .falta, .malo { color: var(--malo); }
 .grilla { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; } .grilla.uno { grid-template-columns: 1fr; } .grilla.cinco { grid-template-columns: repeat(5, 1fr); } #hud .grilla button { justify-content: flex-start; white-space: nowrap; overflow: hidden; } #hud .grilla.cinco button { justify-content: center; padding: 2px; font-size: 12.5px; }
-.barra { display: block; height: 5px; background: var(--hueco); margin-top: 4px; } .barra s { display: block; height: 100%; background: #d99a35; }
 .costo { display: flex; flex-wrap: wrap; gap: 3px 11px; font-style: normal; margin: 4px 0; } .costo span { display: flex; align-items: center; gap: 4px; }
 
 /* --- Arriba a la izquierda: el retrato con la gente --- */
@@ -49,7 +48,7 @@ h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New 
 #aviso { left: 50%; top: 74px; transform: translateX(-50%); width: max-content; max-width: 380px; padding: 7px 15px; text-align: center; z-index: 2; border-radius: 5px; } #hud #aviso { pointer-events: none; }
 
 /* --- Izquierda --- */
-#avisos { left: 0; top: 60px; display: flex; flex-direction: column; } #hud #avisos button { width: calc(var(--izq) + 38px); padding: 0 0 0 var(--izq); color: var(--oro); border-left: 0; background: var(--fondo); } #hud #avisos button + button { border-top: 0; } #hud #avisos button:last-child { border-bottom-right-radius: 9px; } #hud #avisos button.poco { background: var(--mal); }
+#avisos { left: 0; top: 60px; display: flex; flex-direction: column; } #hud #avisos button { width: calc(var(--izq) + 38px); padding: 0 0 0 var(--izq); color: var(--oro); border-left: 0; background: var(--fondo); } #hud #avisos button + button { border-top: 0; } #hud #avisos button:last-child { border-bottom-right-radius: 9px; } #hud #avisos button.poco { background: var(--mal); } #avisos button { position: relative; } #avisos i { position: absolute; right: 3px; bottom: 1px; font: 600 12px/1 system-ui, sans-serif; color: var(--texto); }
 #hud #ver-mapa { left: 0; bottom: 0; width: calc(var(--izq) + 44px); height: calc(var(--aba) + 42px); padding: 0 0 var(--aba) var(--izq); background: var(--fondo); border-width: 1px 1px 0 0; border-top-right-radius: 9px; box-shadow: var(--sombra); }
 /* Abierto tapa todo: tocar un lugar lleva ahí, tocar afuera lo cierra. */
 #mapa { inset: 0; display: grid; place-items: center; background: #0007; pointer-events: auto; z-index: 4; touch-action: none; } #minimapa { display: block; border-radius: 9px; touch-action: manipulation; }
@@ -67,7 +66,7 @@ h3, #estacion-nombre, #rotulo, .titulo { font: 600 15px/1.2 Georgia, 'Times New 
 
 /* --- Derecha: paneles --- */
 #panel, #opciones { right: 0; bottom: 0; width: calc(var(--der) + 232px); padding: 9px calc(var(--der) + 10px) calc(var(--aba) + 9px) 11px; max-height: calc(100% - 44px); overflow-y: auto; overscroll-behavior: contain; z-index: 1; border-width: 1px 0 0 1px; border-top-left-radius: 9px; } #opciones { width: calc(var(--der) + 350px); z-index: 3; }
-#panel p { margin: 3px 0; } #panel .estado { display: flex; align-items: center; gap: 8px; font-size: 13.5px; } #panel .estado .barra { flex: 1; margin: 0; height: 7px; } #panel > small, #opciones > small { margin-top: 6px; }
+#panel p { margin: 3px 0; } #panel > small, #opciones > small { margin-top: 6px; }
 #hud #panel .cerrar, #hud #opciones .cerrar { position: absolute; right: calc(var(--der) + 2px); top: 2px; min-width: 42px; min-height: 36px; padding: 0; background: none; border: 0; } #hud button.ancho { width: 100%; margin-top: 7px; }
 
 /* --- Medición, carga y teléfono parado --- */

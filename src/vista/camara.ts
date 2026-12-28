@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 
 const CERCA = 18, LEJOS = 74, INCLINACION = 0.72;
+/** Desde qué distancia se muestra a una persona. */
+const PERSONA = 32;
 
 /** Cámara en diagonal desde arriba: un dedo mueve, dos dedos acercan. */
 export class Camara {
@@ -16,6 +18,8 @@ export class Camara {
   alTocar: (x: number, y: number) => void = () => {};
   /** Al apoyar un dedo: si devuelve algo, ese dedo mueve eso y no la cámara. */
   alApoyar: (x: number, y: number) => ((x: number, y: number) => void) | null = () => null;
+  /** A quién sigue la vista. Si devuelve nada, deja de seguir. */
+  private seguido: (() => { x: number; z: number } | undefined) | null = null; private acercando = false;
   private agarre: ((x: number, y: number) => void) | null = null;
   private toque: { x: number; y: number; t: number } | null = null;
   private giroPedido = Math.PI / 4;
@@ -38,7 +42,9 @@ export class Camara {
   /** Punto del suelo que está bajo un punto de la pantalla, a cierta altura sobre el centro de la vista. */
   enSuelo(x: number, y: number, sube = 0): THREE.Vector3 | null { const d = new THREE.Vector3(); this.centro.y += sube; const bien = this.suelo(x, y, d); this.centro.y -= sube; return bien ? d : null; }
   /** Lleva la vista a un lugar. */
-  irA(este: number, sur: number) { this.impulso.set(0, 0); this.centro.x = este; this.centro.z = sur; }
+  irA(este: number, sur: number) { this.seguido = null; this.acercando = false; this.impulso.set(0, 0); this.centro.x = este; this.centro.z = sur; }
+  /** Va hasta alguien, se acerca si estaba lejos y lo acompaña hasta que se arrastre el mapa. */
+  seguir(quien: () => { x: number; z: number } | undefined) { this.seguido = quien; this.acercando = this.distancia > PERSONA; this.impulso.set(0, 0); }
   private suelo(x: number, y: number, d: THREE.Vector3): boolean {
     const r = this.lienzo.getBoundingClientRect();
     this.rayo.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), this.cam);
@@ -53,6 +59,7 @@ export class Camara {
     this.colocar();
   }
   private zoom(f: number, x: number, y: number) {
+    this.acercando = false;
     const a = new THREE.Vector3(), b = new THREE.Vector3();
     const antes = this.suelo(x, y, a);
     this.distancia = Math.min(LEJOS, Math.max(CERCA, this.distancia * f)); this.colocar();
@@ -64,7 +71,7 @@ export class Camara {
     if (this.toque) { if (Math.hypot(e.clientX - this.toque.x, e.clientY - this.toque.y) < 9) return; this.toque = null; }
     const otros = [...this.dedos].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
     if (!otros.length && this.agarre) this.agarre(e.clientX, e.clientY);
-    else if (!otros.length) this.arrastrar(d.x, d.y, e.clientX, e.clientY);
+    else if (!otros.length) { this.seguido = null; this.acercando = false; this.arrastrar(d.x, d.y, e.clientX, e.clientY); }
     else {
       const o = otros[0], antes = Math.hypot(d.x - o.x, d.y - o.y), ahora = Math.hypot(e.clientX - o.x, e.clientY - o.y);
       const mx = (o.x + d.x) / 2, my = (o.y + d.y) / 2, nx = (o.x + e.clientX) / 2, ny = (o.y + e.clientY) / 2;
@@ -95,6 +102,12 @@ export class Camara {
   actualizar(dt: number) {
     this.giro += (this.giroPedido - this.giro) * (1 - Math.exp(-dt * 7));
     if (Math.abs(this.giroPedido - this.giro) < 1e-4) this.giro = this.giroPedido;
+    const va = this.activa && !this.dedos.size ? this.seguido?.() : null;
+    if (va === undefined) { this.seguido = null; this.acercando = false; }
+    if (va) {
+      const k = 1 - Math.exp(-dt * 5); this.centro.x += (va.x - this.centro.x) * k; this.centro.z += (va.z - this.centro.z) * k;
+      if (this.acercando) { this.distancia += (PERSONA - this.distancia) * k; if (this.distancia - PERSONA < 0.1) this.acercando = false; }
+    }
     if (!this.dedos.size && this.impulso.lengthSq() > 1e-6) {
       this.centro.x += this.impulso.x; this.centro.z += this.impulso.y; this.impulso.multiplyScalar(Math.exp(-dt * 5.5));
     } else if (this.dedos.size) this.impulso.multiplyScalar(Math.exp(-dt * 9));
