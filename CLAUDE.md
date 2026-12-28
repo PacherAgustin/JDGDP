@@ -1,12 +1,13 @@
-# Juego de gestión de aldeas
+# Survival de un solo personaje
 
-Juego web de gestión de aldeas en tiempo real, de ritmo pausado, en 3D y en horizontal, pensado para Safari en iPhone. Nunca por turnos.
+Juego web de supervivencia en 3D y en horizontal, pensado para Safari en iPhone. Un solo personaje, manejado con joystick y botones, en un mundo realista que se genera sin fin. En tiempo real, nunca por turnos.
 
 **Al empezar cada sesión leé `ETAPAS.md`** (estado actual y qué toca hacer). Leé `DISENO.md` antes de decidir algo sobre el juego. Las ideas sueltas van en `IDEAS.md`. Los pedidos ya aprobados para otras etapas, en `PEDIDOS.md`.
 
 ## Con quién trabajás
 - La persona dueña del proyecto no programa y solo tiene un iPhone 14 Plus. Hablale en español simple, sin jerga.
 - Nunca le pidas usar una computadora ni una terminal. Si tiene que hacer algo, dale el enlace y los pasos exactos para el iPhone.
+- Las preguntas, para responder eligiendo opciones en pantalla, no escribiendo.
 - El repositorio es público: nada de claves, contraseñas ni datos personales, tampoco en los mensajes de los commits.
 
 ## Forma de trabajo
@@ -19,24 +20,26 @@ Juego web de gestión de aldeas en tiempo real, de ritmo pausado, en 3D y en hor
 - Probá lo que puedas antes de decir que funciona, y decí qué no pudiste probar.
 - Si una idea es mala o cara, o si sus respuestas se contradicen, decilo antes de hacerla.
 - Idea nueva: anotala en `IDEAS.md` con etapa sugerida y costo. No la programes sin aprobación.
-- No agregues sin permiso: combate, enfermedades contagiosas, ánimo ni sistemas de etapas futuras.
+- No agregues sin permiso: animales que atacan o pelea antes de la S7, otras personas en el mundo, enfermedades contagiosas, ánimo ni sistemas de etapas futuras. Nunca monstruos ni cosas fantasiosas.
 - Al terminar: actualizá `ETAPAS.md` (y `DISENO.md` si cambió una decisión), guardá los cambios, recomendá abrir otra sesión y decí qué modelo y esfuerzo usar.
 
 ## Reglas técnicas permanentes
-- TypeScript, Vite y Three.js (Three.js desde la etapa 2).
+- TypeScript, Vite y Three.js.
 - La simulación funciona sin gráficos. El render solo la lee, nunca la modifica.
-- Ticks de paso fijo y azar con semilla: misma semilla y mismas órdenes dan el mismo resultado a cualquier velocidad. En la simulación no se usan `Math.random` ni la hora del teléfono.
-- Las decisiones de los aldeanos se reparten entre ticks.
-- La lógica usa celdas y norte/sur/este/oeste, nunca coordenadas de pantalla.
-- Materiales, recetas, edificios, cultivos, edades, calendario, clima y dificultad van en archivos de datos. Agregar un material o una receta no debe requerir tocar el código de la simulación.
+- Ticks de paso fijo y azar con semilla: misma semilla y mismas órdenes dan el mismo resultado. El joystick y los botones entran a la simulación como órdenes anotadas por tick. En la simulación no se usan `Math.random` ni la hora del teléfono.
+- El mundo se genera por zonas. Cada zona sale solo de la semilla y de su posición, igual sin importar en qué orden se visite. Se guarda solo lo que cambió. Nada puede suponer que el mapa tiene un tamaño fijo ni que las posiciones son positivas.
+- Preparar una zona no puede trabar el juego: se reparte entre cuadros y se hace antes de que se vea.
+- La lógica usa metros, celdas y norte/sur/este/oeste, nunca coordenadas de pantalla. La vista traduce el joystick a una dirección del mundo.
+- Materiales, recetas, construcciones, cultivos, calendario, clima y dificultad van en archivos de datos. Agregar un material o una receta no debe requerir tocar el código de la simulación.
 - Las partidas guardadas llevan versión y migraciones.
-- Todo edificio tiene orientación, punto de acceso y cara trasera.
-- La cámara se mueve y se acerca, pero no gira hasta la etapa 8. Desde la etapa 2, un botón interno de prueba la gira 90°; no es una función para el jugador.
-- Desde la etapa 3, medí el ritmo: a x1, más de 5 minutos sin nada útil que decidir es una falla.
-- El juego nunca reasigna aldeanos solo.
+- Todo lo que se construye tiene orientación y lados definidos.
+- La cámara sigue al personaje y se acerca, pero no gira. Un botón interno de prueba la gira 90°; no es una función para el jugador.
+- Medí el ritmo: más de 5 minutos sin nada útil para hacer o decidir es una falla.
+- El personaje hace lo que ordena quien juega. El juego no decide por él.
 
 ## Publicación
 - La página sale de la carpeta `sitio/` por medio de `.github/workflows/publicar.yml`, solo con lo que está en `main`. `sitio/` se arma sola al publicar (`npm run build`): no se edita ni se guarda.
-- Antes de guardar cambios: `npm test`, `npm run build` y, si cambian reglas o números, `npm run balance`.
+- Antes de guardar cambios: `npm test`, `npm run build` y, si cambian reglas o números, `npm run balance` (partidas automáticas).
+- Si la publicación falla por el paquete `github-pages`, lanzá una ejecución nueva de "Publicar"; repetir la fallada choca con el paquete anterior.
 - Enlace: https://pacheragustin.github.io/JDGDP/
 - Pedí aprobación antes de pasar cambios a `main`.
