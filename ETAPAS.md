@@ -9,7 +9,8 @@
 
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
-  Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. La S2 (cuerpo y gestos) no lo arregla: hay que decidir con ella qué se agrega primero, y volver a hacer la pregunta después.
+  Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
+- **Lo que sigue es la S2, elegido por la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 

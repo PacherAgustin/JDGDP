@@ -139,6 +139,10 @@ Sumados mientras se hacía la etapa:
 
 Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se traba.
 
+> Pon en opciones que el joystick quede fijo (mostrando dónde está en todo momento con poca opacidad) o no fijo (sin mostrar)
+
+- [x] En Opciones, "Joystick para moverse". Hecho el 28/12/2026. El teléfono recuerda lo elegido.
+
 ### El metabolismo (pedido el 28/12/2026, después de probar la S1b)
 
 > Sistema realista e interconectado de supervivencia y metabolismo para personajes, escalado dinámicamente a la duración del ciclo día/noche y vinculado a la actividad física, la ropa y el clima:

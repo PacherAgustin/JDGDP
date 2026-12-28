@@ -25,7 +25,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 3. El personaje
 
-- [C] Se maneja con joystick y botones.
+- [C] Se maneja con joystick y botones. El joystick de moverse aparece donde se apoya el dedo o, si se elige en Opciones, queda fijo y siempre a la vista, tenue.
 - [C] Se elige hombre o mujer al empezar.
 - [C] Se mueve ágil: gira y arranca enseguida. [H] Camina a 3,8 metros por segundo y corre a 6,8.
 - [C] Puede correr. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.

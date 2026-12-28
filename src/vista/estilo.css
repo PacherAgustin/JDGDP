@@ -28,10 +28,10 @@ h3 { font: 600 15px/1.2 Georgia, 'Times New Roman', serif; color: var(--oro); }
 #hud #abrir { right: 0; top: 0; width: calc(var(--der) + 46px); height: 40px; padding: 0 var(--der) 0 0; background: var(--fondo); border-width: 0 0 1px 1px; border-bottom-left-radius: 11px; } #abrir::before { content: ''; position: absolute; inset: 0 0 -8px -10px; }
 #aviso { left: 50%; top: 78px; transform: translateX(-50%); width: max-content; max-width: 380px; padding: 7px 15px; text-align: center; z-index: 2; border-radius: 5px; } #hud #aviso { pointer-events: none; }
 
-/* --- Joysticks. El de la izquierda aparece bajo el dedo; el de la derecha está siempre ahí --- */
+/* --- Joysticks. El de la izquierda aparece bajo el dedo, o está siempre ahí, tenue, si se lo elige fijo en Opciones; el de la derecha está siempre ahí --- */
 .joystick { width: 118px; height: 118px; margin: -59px 0 0 -59px; border-radius: 50%; background: radial-gradient(circle, #14111a33 55%, #14111a66); border: 2px solid #f0d89a55; box-shadow: 0 0 0 1px #0005; touch-action: none; }
 .joystick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, var(--si), var(--boton)); border: 2px solid #f0d89aaa; box-shadow: var(--sombra); color: var(--oro); display: grid; place-items: center; }
-#andar { pointer-events: none; }
+#andar { pointer-events: none; } #hud #andar.fijo { left: calc(max(var(--izq), 14px) + 12px); bottom: calc(var(--aba) + 16px); margin: 0; opacity: .42; transition: opacity .2s; } #hud #andar.fijo.si { opacity: .95; }
 #hud #mirar { right: calc(max(var(--der), 14px) + 12px); bottom: calc(var(--aba) + 16px); margin: 0; pointer-events: auto; opacity: .72; } #hud #mirar.si { opacity: 1; } #mirar::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
 #hud #correr { right: calc(max(var(--der), 14px) + 118px); bottom: calc(var(--aba) + 108px); width: 50px; height: 50px; padding: 0; border-radius: 50%; border: 2px solid #f0d89a88; background: radial-gradient(circle at 50% 35%, var(--si), var(--boton)); color: var(--texto); opacity: .78; touch-action: none; } #hud #correr.si { opacity: 1; color: #1d1510; background: radial-gradient(circle at 50% 35%, #f6d98a, var(--marca)); border-color: #fff1c2; box-shadow: 0 0 12px #e3b85a99; } #correr::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
 
@@ -48,7 +48,7 @@ h3 { font: 600 15px/1.2 Georgia, 'Times New Roman', serif; color: var(--oro); }
 .medidor.mojado::after { content: ''; position: absolute; right: 1px; bottom: 1px; width: 7px; height: 7px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: #58b4ef; box-shadow: 0 0 0 1px #14111a; }
 .medidor.bajo { opacity: 1; animation: late 2s ease-in-out infinite; } .medidor.grave { animation-duration: .8s; } .medidor.grave > svg:first-child circle { fill: #7c1c14d9; } @keyframes late { 50% { transform: scale(1.16); } }
 
-@media (max-width: 640px) { #cuerpo { gap: 0; } }
+@media (max-width: 640px) { #cuerpo { gap: 0; } #hud #andar.fijo { bottom: calc(var(--aba) + 66px); } }
 
 /* --- La mochila: bolsitas de cuero en una correa. Se corre a la izquierda en pantallas angostas --- */
 #hud { --lado: clamp(33px, 5vw, 45px); --ancho: calc(var(--lado) * 8 + 29px); --mochila: max(calc(var(--izq) + 5px), min(calc(50% - var(--ancho) / 2), calc(100% - max(var(--der), 14px) - 222px - var(--ancho)))); }

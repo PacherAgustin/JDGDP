@@ -28,6 +28,12 @@ const { chromium } = require('playwright');
     const a = await estado(); await dedos('touchMove', [0, L[0] + 230, L[1]]); await cuadros(12); j = await caja('andar'); ver('la base no se desliza aunque el dedo se vaya lejos', Math.abs(j.x - L[0]) < 1 && Math.abs(j.y - L[1]) < 1, j); const b = await estado(); await foto('caminar');
     const enPantalla = (x, y) => [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2]; let m = enPantalla(b.e - a.e, b.s - a.s); ver('va hacia la derecha de la pantalla', m[0] > 0.8 && Math.abs(m[1]) < 0.5, m); ver('camina a paso normal', b.paso === 2, b);
     await dedos('touchEnd'); await cuadros(6); e = await estado(); ver('al soltar se frena', e.rumbo === null && e.v < 0.05, e); ver('y el joystick desaparece', await p.evaluate(() => document.getElementById('andar').hidden));
+    // El joystick fijo, que se elige en Opciones.
+    await p.evaluate(() => { document.getElementById('abrir').click(); document.querySelector('[data-joystick="fijo"]').click(); }); await foto('opcion-joystick'); await p.evaluate(() => document.getElementById('cerrar-opciones').click()); await cuadros(3); const F = await caja('andar'), quieto = await caja('mirar');
+    ver('el joystick fijo se ve sin tocarlo, a la misma altura que el derecho', F.ve && Math.abs(F.y - quieto.y) < 1 && F.i > 47, F); await foto('fijo');
+    await dedos('touchStart', [0, F.x + 40, F.y + 30]); await cuadros(4); e = await estado(); j = await caja('andar'); ver('fijo, la dirección sale de su centro y no se corre', e.rumbo !== null && Math.abs(j.x - F.x) < 1 && Math.abs(j.y - F.y) < 1, [e, j]); await foto('fijo-usado'); await dedos('touchEnd'); await cuadros(6); ver('al soltarlo se frena y sigue a la vista', (await estado()).rumbo === null && (await caja('andar')).ve);
+    await dedos('touchStart', [0, 420, 130]); await dedos('touchMove', [0, 380, 130]); await cuadros(4); ver('fijo, tocar lejos de él no hace caminar', (await estado()).rumbo === null); await dedos('touchEnd'); await cuadros(2);
+    await p.evaluate(() => document.querySelector('[data-joystick="libre"]').click()); await cuadros(3); ver('libre otra vez, no se ve hasta tocar', await p.evaluate(() => document.getElementById('andar').hidden && localStorage.getItem('survival-joystick') === 'libre'));
     // Correr.
     await p.tap('#correr'); await dedos('touchStart', [0, ...L]); await dedos('touchMove', [0, L[0], L[1] - 60]); await cuadros(10); e = await estado(); ver('con el botón de correr, corre', e.paso === 3 && e.v > 2.5, e); await foto('correr');
     // Los dos joysticks a la vez.
