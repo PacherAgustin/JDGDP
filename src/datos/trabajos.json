@@ -1,0 +1,13 @@
+[
+  { "clave": "comida", "nombre": "Juntar comida", "tipo": "recolectar", "habilidad": "recoleccion", "produce": { "fresca": 16 }, "temporada": [1, 1.15, 1, 0.3], "limite": "silvestre", "ninos": true },
+  { "clave": "madera", "nombre": "Juntar madera", "tipo": "recolectar", "habilidad": "madera", "produce": { "madera": 12 }, "temporada": [1, 1, 1, 0.8], "puesto": "lenador" },
+  { "clave": "fibras", "nombre": "Juntar fibras", "tipo": "recolectar", "habilidad": "recoleccion", "produce": { "fibras": 13 }, "temporada": [1, 1.1, 1, 0.4] },
+  { "clave": "piedra", "nombre": "Juntar piedra", "tipo": "recolectar", "habilidad": "recoleccion", "produce": { "piedra": 11 }, "temporada": [1, 1, 1, 0.7] },
+  { "clave": "caza", "nombre": "Cazar", "tipo": "cazar", "habilidad": "caza", "produce": { "fresca": 3, "cuero": 0.7 }, "animales": 5, "temporada": [1, 1, 1, 0.8], "puesto": "caza" },
+  { "clave": "huerta", "nombre": "Trabajar la huerta", "tipo": "huerta", "habilidad": "huerta", "siembra": 34, "cosecha": 90, "produce": { "fresca": 1 }, "temporada": [1, 1, 1, 0], "requiere": "huerta" },
+  { "clave": "ahumar", "nombre": "Atender el ahumadero", "tipo": "ahumar", "habilidad": "artesania", "capacidad": 40, "temporada": [1, 1, 1, 1], "requiere": "ahumadero" },
+  { "clave": "construir", "nombre": "Construir", "tipo": "obras", "obra": "edificio", "habilidad": "construccion", "temporada": [1, 1, 1, 0.8] },
+  { "clave": "fabricar", "nombre": "Fabricar", "tipo": "obras", "obra": "receta", "habilidad": "artesania", "temporada": [1, 1, 1, 1], "puesto": "taller" },
+  { "clave": "flores", "nombre": "Juntar flores", "tipo": "recolectar", "habilidad": "recoleccion", "produce": { "flores": 8 }, "temporada": [1.2, 1, 0.5, 0], "decorativo": true, "ninos": true },
+  { "clave": "descansar", "nombre": "Descansar", "tipo": "descansar", "temporada": [1, 1, 1, 1], "ninos": true }
+]

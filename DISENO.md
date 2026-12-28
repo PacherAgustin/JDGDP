@@ -54,6 +54,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Los fundadores mueren como cualquier otro. Si muere uno, se sigue con el que queda.
 - [C] Cuando la salud llega a cero, morir o sobrevivir depende de qué le pasó, no de una regla única.
 - [C] Más adelante hay centros de salud. Con ellos se salvan las lesiones que no son mortales; las mortales siguen matando.
+- [C] En el prototipo de la etapa 1, salud cero es muerte inmediata, siempre con aviso previo. Antes de la etapa 4 hay que decidir si eso reemplaza a la tabla de abajo.
 - [H] Cómo se cumple eso, sin azar, para que se pueda entender y evitar:
 
 | Gravedad | Sin centro de salud | Con centro de salud |
@@ -141,7 +142,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Moneda antes de la etapa 12b. Cuando exista, los aldeanos no pagan: no hay ricos ni pobres.
 - [C] Rotar la cámara como función del jugador antes de la etapa 8.
 
-## 13. Decisiones tomadas en la etapa 0
+## 13. Decisiones tomadas
 
 | Decisión | Motivo | Estado |
 |---|---|---|
@@ -155,6 +156,9 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Estilo sobrio y realista | Elección directa, conociendo su costo en pantalla chica y rendimiento | [C] |
 | Electricidad como etapa 13 | Da un horizonte largo sin frenar el MVP | [C] |
 | Guerra opcional como etapa 14, se puede apagar al crear la partida | La conquista motiva después de la meta, pero choca con el ritmo pausado | [C] |
+| Etapa 1: con salud cero se muere enseguida | Elección directa. Se compensa con daño gradual y avisos, para que un solo error no termine la partida | [C] |
+| Etapa 1: para la meta cuentan también niños y bebés | Deja dos caminos para crecer: viajeros y familias | [C] |
+| Etapa 1: el azar siempre se avisa un turno antes | Partidas distintas sin perder por mala suerte | [C] |
 | Animales que atacan: solo idea | Mantener el foco del MVP | [C] |
 
 ## 14. Tensiones abiertas

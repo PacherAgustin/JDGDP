@@ -1,4 +1,4 @@
-# Publica la carpeta "sitio" en GitHub Pages cada vez que cambia "main".
+# Prueba el juego, arma la carpeta "sitio" y la publica en GitHub Pages cada vez que cambia "main".
 name: Publicar
 
 on:
@@ -25,6 +25,12 @@ jobs:
       url: ${{ steps.publicacion.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: sitio

@@ -1,0 +1,10 @@
+{
+  "turnosPorEstacion": 2,
+  "anosPorTurno": 0.75,
+  "estaciones": [
+    { "nombre": "Primavera", "frio": [2, 1], "silvestre": 24 },
+    { "nombre": "Verano", "frio": [0, 0], "silvestre": 28 },
+    { "nombre": "Otoño", "frio": [2, 4], "silvestre": 24 },
+    { "nombre": "Invierno", "frio": [8, 8], "silvestre": 4 }
+  ]
+}

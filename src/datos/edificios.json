@@ -1,0 +1,10 @@
+[
+  { "clave": "fogata", "nombre": "Fogata", "costo": { "madera": 2, "piedra": 3 }, "trabajo": 0.4, "maximo": 1, "detalle": "Da calor, permite ahumar un poco de comida y atrae viajeros." },
+  { "clave": "refugio", "nombre": "Refugio de hojas", "costo": { "madera": 5, "fibras": 8 }, "trabajo": 0.8, "camas": 2, "calor": 2, "detalle": "2 lugares para dormir. Protege 2 del frío." },
+  { "clave": "cabana", "nombre": "Cabaña de madera", "costo": { "madera": 16, "fibras": 6, "piedra": 6 }, "trabajo": 1.8, "camas": 4, "calor": 4, "familia": true, "detalle": "4 lugares para dormir. Protege 4 del frío y permite tener hijos." },
+  { "clave": "lenador", "nombre": "Puesto de leñador", "costo": { "madera": 8, "piedra": 5 }, "trabajo": 0.8, "lugares": 2, "factor": 1.5, "maximo": 2, "detalle": "2 personas juntan un 50% más de madera." },
+  { "clave": "caza", "nombre": "Puesto de caza", "costo": { "madera": 7, "fibras": 6 }, "trabajo": 0.8, "lugares": 2, "factor": 1.4, "maximo": 2, "detalle": "2 personas cazan un 40% más." },
+  { "clave": "huerta", "nombre": "Huerta", "costo": { "madera": 5, "fibras": 5 }, "trabajo": 0.8, "lugares": 2, "guarda": 130, "maximo": 4, "detalle": "Se trabaja en primavera y verano, y se cosecha en otoño. Lo que no se cosecha se hiela en invierno." },
+  { "clave": "ahumadero", "nombre": "Ahumadero", "costo": { "madera": 9, "piedra": 7 }, "trabajo": 1, "lugares": 1, "maximo": 2, "detalle": "Con una persona, conserva mucha más comida que la fogata." },
+  { "clave": "taller", "nombre": "Taller", "costo": { "madera": 10, "piedra": 6 }, "trabajo": 1, "lugares": 2, "factor": 1.7, "maximo": 1, "detalle": "2 personas fabrican un 70% más rápido." }
+]

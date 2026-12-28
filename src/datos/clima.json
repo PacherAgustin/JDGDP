@@ -1,0 +1,9 @@
+[
+  { "clave": "normal", "nombre": "Tiempo normal", "peso": 10, "estaciones": [0, 1, 2, 3], "aviso": "Sin novedades en el cielo." },
+  { "clave": "frio", "nombre": "Ola de frío", "peso": 4, "estaciones": [0, 2, 3], "frio": 2, "aviso": "Viene una ola de frío: +2 de frío." },
+  { "clave": "templado", "nombre": "Días templados", "peso": 4, "estaciones": [0, 2, 3], "frio": -1, "aviso": "Vienen días templados: -1 de frío." },
+  { "clave": "sequia", "nombre": "Sequía", "peso": 4, "estaciones": [1], "silvestre": 0.55, "huerta": 0.6, "aviso": "Viene una sequía: habrá menos comida silvestre y la huerta crecerá menos." },
+  { "clave": "lluvias", "nombre": "Buenas lluvias", "peso": 4, "estaciones": [0, 1], "silvestre": 1.3, "huerta": 1.25, "aviso": "Vienen buenas lluvias: más comida silvestre y mejor huerta." },
+  { "clave": "manada", "nombre": "Pasa una manada", "peso": 3, "estaciones": [0, 2], "animales": 12, "aviso": "Se acerca una manada: habrá más animales para cazar." },
+  { "clave": "huida", "nombre": "Los animales se alejan", "peso": 3, "estaciones": [1, 2, 3], "animales": -10, "aviso": "Los animales se están alejando: habrá menos para cazar." }
+]

@@ -34,6 +34,7 @@ Juego web de gestión de aldeas, pausado y 3D low-poly, pensado para Safari en i
 - El juego nunca reasigna aldeanos solo.
 
 ## Publicación
-- La página sale de la carpeta `sitio/` por medio de `.github/workflows/publicar.yml`, solo con lo que está en `main`.
+- La página sale de la carpeta `sitio/` por medio de `.github/workflows/publicar.yml`, solo con lo que está en `main`. `sitio/` se arma sola al publicar (`npm run build`): no se edita ni se guarda.
+- Antes de guardar cambios: `npm test`, `npm run build` y, si cambian reglas o números, `npm run balance`.
 - Enlace: https://pacheragustin.github.io/JDGDP/
 - Pedí aprobación antes de pasar cambios a `main`.

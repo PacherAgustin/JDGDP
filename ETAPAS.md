@@ -2,15 +2,16 @@
 
 ## Estado actual
 
-- **Etapa 0: documentos aprobados. Falta ver la página "Funciona" en el iPhone.**
-- Etapa 1: sin empezar. Empieza en una sesión nueva, cuando la persona dueña del proyecto lo pida.
+- Etapa 0: terminada. La página se vio en el iPhone.
+- **Etapa 1: programada y probada en la computadora. Falta publicarla y jugar una partida completa en el iPhone.**
+- Después sigue la puerta 1. No empezar la etapa 2 sin aprobarla.
 
 ## Lista de etapas
 
 | Etapa | Contenido | Estado |
 |---|---|---|
-| 0 | Documentos y reglas. Página de prueba en GitHub Pages | Documentos aprobados; falta ver la página en el iPhone |
-| 1 | Prototipo con botones, sin 3D | Pendiente |
+| 0 | Documentos y reglas. Página de prueba en GitHub Pages | Terminada |
+| 1 | Prototipo con botones, sin 3D | Programado; falta probarlo en el iPhone |
 | **PUERTA 1** | **Prueba personal** | Pendiente |
 | 2 | Simulación: grilla, ticks, guardado, 100 partidas automáticas sin errores y un material de prueba agregado solo con datos | Pendiente |
 | 3 | Pradera 3D con cámara fija y colocación táctil. Botón interno que gira la cámara 90° | Pendiente |
@@ -54,11 +55,32 @@ Objetivo: saber si las decisiones son interesantes antes de gastar trabajo en 3D
 - Solo dificultad normal.
 - Si muere un fundador se sigue con el otro. Perder es definitivo.
 
-### Hipótesis para confirmar al empezar la etapa
-- Cumplir la meta no corta la partida: se puede seguir sin límite, también después del año 5.
-- Si termina el año 5 sin llegar a 12 habitantes, se muestra el resultado como "meta no cumplida" y se puede seguir jugando.
-- Salud cero por hambre o por frío: grave, un turno para salvarlo con comida y calor. Por las dos cosas a la vez: muere.
+### Decisiones tomadas al empezar la etapa
+- Para la meta cuentan todos: adultos, niños y bebés nacidos.
+- Cumplir la meta no corta la partida. Si termina el año 5 sin llegar, se muestra "meta no cumplida" y se puede seguir.
+- Salud cero: muere enseguida. Para que un solo error no termine la partida, desde salud llena nadie muere en un solo turno, y el juego avisa antes de pasar un turno en el que alguien moriría.
+- El clima, los animales y los viajeros cambian de una partida a otra, y se avisan un turno antes.
+- Dificultad: jugando con cuidado se llega a la meta en unas 2 de cada 3 partidas.
 - Sin vejez en esta etapa.
+
+### Balance medido
+200 partidas automáticas de 5 años por estrategia. Se repite con `npm run balance`.
+
+| Estrategia | Llega a la meta | Se pierde |
+|---|---|---|
+| Refugios baratos | 85% | 0% |
+| Equilibrada | 72% | 0% |
+| Cuero para bolsas | 72% | 0% |
+| Sin puestos ni herramientas | 72% | 17% |
+| Huerta y ahumado | 68% | 0% |
+| Cazadores | 30% | 5% |
+| Familias, con pocos viajeros | 27% | 0% |
+| Un turno por año sin decidir | 27% | 5% |
+| Viajeros, sin hijos | 15% | 1% |
+| Descuidada: no guarda nada | 0% | 87% |
+| Descuidada: solo junta comida, y al azar | 0% | 100% |
+
+Son jugadores automáticos, no personas: sirven para comparar estrategias, no para saber si divierte ni qué porcentaje va a ganar una persona.
 
 ### Pruebas y registro
 - Probar el balance con partidas automáticas de estrategias distintas: ninguna debe ganar siempre.
@@ -87,3 +109,4 @@ Hay que decir si el registro contradice lo que se cuenta. Si no se cumple, se pr
 ## Historial
 
 - **Etapa 0:** tres rondas de preguntas, documentos y página de prueba.
+- **Etapa 1:** cuatro decisiones, prototipo con botones, 26 pruebas automáticas y balance por estrategia.
