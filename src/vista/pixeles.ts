@@ -10,7 +10,7 @@ function aOklab(r: number, g: number, b: number): [number, number, number] {
 }
 /** Tabla que lleva cualquier color al más parecido de la paleta. */
 function tabla(): THREE.Data3DTexture {
-  const N = 32, d = new Uint8Array(N * N * N * 4);
+  const N = 40, d = new Uint8Array(N * N * N * 4);
   const pal = Object.values(paleta).flat().map((h) => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255]; return { c, o: aOklab(c[0] / 255, c[1] / 255, c[2] / 255) }; });
   for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) {
     const o = aOklab(r / (N - 1), g / (N - 1), b / (N - 1)); let mejor = 1e9, c = pal[0].c;
@@ -24,8 +24,9 @@ function tabla(): THREE.Data3DTexture {
 /** Dibuja la escena en chico, la pasa a la paleta, marca contornos y la agranda con píxeles nítidos. */
 export class Pixeles {
   readonly destino = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
-  private u = { tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.42 }, uPaleta: { value: 1 }, uSat: { value: 1.18 }, uTinte: { value: new THREE.Color(1, 1, 1) }, uSombra: { value: new THREE.Color(0, 0, 0) } };
-  get ajustes() { return this.u; }
+  private u = { tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) } };
+  /** En 0 muestra los colores sin pasar por la paleta; sirve para armarla (herramientas/preparar-paleta.py). */
+  set conPaleta(v: boolean) { this.u.uPaleta.value = v ? 1 : 0; }
   private escena = new THREE.Scene(); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   constructor() {
     const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u,
@@ -42,7 +43,7 @@ export class Pixeles {
           c = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0.0, 1.0);
           c = mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4))-0.055, step(0.0031308, c));
           float l = dot(c, vec3(0.3,0.59,0.11)); c = clamp(mix(vec3(l), c, uSat), 0.0, 1.0);
-          vec3 enPaleta = texelFetch(tTabla, ivec3(c*31.0+0.5), 0).rgb;
+          vec3 enPaleta = texelFetch(tTabla, ivec3(c*39.0+0.5), 0).rgb;
           float v = max(c.r, max(c.g, c.b)), q = (floor(v*7.0)+0.5)/7.0; vec3 liso = c*mix(1.0, q/max(v, 0.01), 0.75);
           gl_FragColor = vec4(mix(liso, enPaleta, uPaleta), 1.0);
         }` });

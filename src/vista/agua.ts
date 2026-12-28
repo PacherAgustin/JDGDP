@@ -59,13 +59,14 @@ export class Agua {
     });
     this.malla = new THREE.Mesh(g, mat); this.malla.renderOrder = 1;
   }
-  /** Dibuja el paisaje dado vuelta para el reflejo. */
-  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera) {
+  /** Dibuja dado vuelta lo que haya visible en la escena, para el reflejo. */
+  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, elegir: (caja: THREE.Matrix4) => void) {
     const e = this.espejo; e.copy(cam);
     const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
-    const ojo = cam.position.clone(); const mira = ojo.clone().add(dir); ojo.y = 2 * NIVEL - ojo.y; mira.y = 2 * NIVEL - mira.y;
+    const ojo = cam.position.clone(), mira = ojo.clone().add(dir); ojo.y = 2 * NIVEL - ojo.y; mira.y = 2 * NIVEL - mira.y;
     e.position.copy(ojo); e.up.set(0, 1, 0); e.lookAt(mira); e.updateMatrixWorld(); e.projectionMatrix.copy(cam.projectionMatrix);
-    this.matriz.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(e.matrixWorldInverse);
+    const caja = new THREE.Matrix4().multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse); elegir(caja);
+    this.matriz.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(caja);
     const fondo = escena.background; escena.background = null;
     gl.setClearColor(0x000000, 0); gl.setRenderTarget(this.destino); gl.clear(); gl.render(escena, e); gl.setRenderTarget(null);
     escena.background = fondo;

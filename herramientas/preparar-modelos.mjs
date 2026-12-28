@@ -81,6 +81,9 @@ for (const [especie, e] of Object.entries(ESPECIES)) e.semillas.forEach((semilla
   const lejos = compactar(simplificar(b.indices, pos, b.indices.length / 3 * 0.22, 0.2), [[pos, 3], [b.normals, 3], [uv, 2], [colT, 3]]);
   malla(`${especie}${v}_tronco_lejos`, { idx: lejos[0], pos: lejos[1], nor: lejos[2], uv: lejos[3], col: lejos[4] });
 
+  const sombra = compactar(simplificar(b.indices, pos, 90, 1), [[pos, 3], [b.normals, 3], [uv, 2], [colT, 3]]);
+  malla(`${especie}${v}_tronco_sombra`, { idx: sombra[0], pos: sombra[1], nor: sombra[2], uv: sombra[3], col: sombra[4] });
+
   // Hojas: cada tarjeta es una ramita. La luz se calcula como si la copa fuera un volumen redondeado.
   const tarjetas = []; const [ax, ay] = ATLAS[e.hoja];
   const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
@@ -112,6 +115,7 @@ for (const [especie, e] of Object.entries(ESPECIES)) e.semillas.forEach((semilla
   };
   malla(`${especie}${v}_hojas`, hojas(tarjetas, 1, false));
   malla(`${especie}${v}_hojas_lejos`, hojas(tarjetas.filter((_, i) => i % 5 < 2), 1.5, false));
+  malla(`${especie}${v}_hojas_sombra`, hojas(tarjetas.filter((_, i) => i % 5 === 0), 1.85, true));
 });
 
 // --- Rocas y troncos caídos ---

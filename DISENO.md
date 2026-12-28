@@ -130,10 +130,11 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Se juega con el iPhone en horizontal. Safari no deja girar la pantalla desde la página: si está en vertical, se muestra un aviso para girarlo.
 - [C] Lo que se busca: un paisaje realista visto en diagonal desde arriba, como Age of Empires o Anno 1800. No gusta el aspecto de papel dibujado.
 - [C] Se hace en 3D, no con imágenes ya hechas. El aspecto realista se descartó al verlo en el iPhone.
-- [H] Estilo nuevo a elegir entre muestras. Pedido: pixel art con muchos píxeles.
+- [C] Estilo: pixel art de píxeles finos, con paleta fija de colores vivos y contorno suave. Se logra dibujando la escena 3D en chico, así que conserva estaciones, sombras y giro.
+- [C] La cámara no tiene perspectiva: lo lejano se ve del mismo tamaño que lo cercano, como en los juegos clásicos de gestión.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
-- [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, texturas chicas, menos detalle en lo que está lejos, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
+- [H] Este estilo exige más al teléfono y se lee peor en pantalla chica. Para cuidarlo: una sola luz con sombras, pocos píxeles, menos detalle en lo que está lejos, y contraste e íconos claros en lo que se puede tocar. Se confirma midiendo en las etapas 2 y 4; si no rinde, se simplifican primero las sombras.
 
 ## 11. Reglas técnicas
 
@@ -160,7 +161,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Niveles leve, grave y mortal, sin azar | Hace entendible la regla anterior y deja lugar al centro de salud | [H] |
 | Perder es definitivo | Que cada decisión pese | [C] |
 | Tres dificultades, dos de ellas recién en la etapa 7 | La puerta 1 debe medir un solo juego para poder comparar partidas | [C] |
-| Estilo sobrio y realista | Elección directa, conociendo su costo en pantalla chica y rendimiento | [C] |
+| Pixel art fino con colores vivos, en lugar del estilo sobrio y realista | Al verlo en el iPhone, el realista parecía de bajo presupuesto. Se eligió entre cuatro muestras; la ilustrada gustó por sus colores, pero exige más al teléfono | [C] |
 | Electricidad como etapa 13 | Da un horizonte largo sin frenar el MVP | [C] |
 | Guerra opcional como etapa 14, se puede apagar al crear la partida | La conquista motiva después de la meta, pero choca con el ritmo pausado | [C] |
 | Etapa 1: con salud cero se muere enseguida | Elección directa. Se compensa con daño gradual y avisos, para que un solo error no termine la partida | [C] |
@@ -168,7 +169,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Etapa 1: el azar siempre se avisa un turno antes | Partidas distintas sin perder por mala suerte | [C] |
 | Se descartan los turnos | La persona dueña probó el prototipo de la etapa 1 y no le resultó divertido. Lo que busca es ver vivir la aldea en tiempo real | [C] |
 | El juego es horizontal | Pedido directo | [C] |
-| 3D realista en lugar de imágenes ya hechas | Con imágenes habría que rehacer todo por cada giro y estación, y se ven borrosas al acercar | [C] |
+| 3D en lugar de imágenes ya hechas | Con imágenes habría que rehacer todo por cada giro y estación, y se ven borrosas al acercar | [C] |
 | Órdenes de dos formas: trabajo fijo y tocar un objeto puntual | Elección directa, sabiendo que complica más que una sola | [C] |
 | Las unidades se suman al llegar al acopio | Hace que importen la distancia, los caminos y la carretilla | [C] |
 | Animales que atacan: solo idea | Mantener el foco del MVP | [C] |
@@ -178,4 +179,4 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 1. **Conquista y ritmo pausado.** Lo que motiva después de la meta (conquistar) tira en otra dirección que la visión (construir con calma). Por eso la guerra es opcional y va última. Hasta entonces, lo que sostiene el juego después de la meta es mejorar la aldea y descubrir procesos. La puerta 1 dirá si alcanza.
 2. **Derrota definitiva y primer año difícil.** Con 2 personas, dos descuidos pueden borrar la partida. Si en la puerta 1 se pierde seguido en el primer invierno, se cambian los números o los avisos antes que agregar contenido.
 3. **"Termina en un pueblo" y electricidad.** El pueblo sigue siendo el final del MVP. La electricidad es un horizonte posterior, y se decide si se hace después de la puerta 2.
-4. **Estilo realista y 50 aldeanos a x5 en un iPhone.** Se resuelve midiendo, no opinando.
+4. **Gráficos y 50 aldeanos a x5 en un iPhone.** Se resuelve midiendo, no opinando.

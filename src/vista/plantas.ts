@@ -81,11 +81,11 @@ function materialPiedra(nombre: string, r: Recursos, musgo: number): THREE.Mater
   return mat;
 }
 
-interface Grupo { lista: Planta[]; matriz: Float32Array; esfera: Float32Array; cerca: THREE.InstancedMesh[]; lejos: THREE.InstancedMesh[]; sombra: THREE.InstancedMesh[] }
+interface Grupo { lista: Planta[]; matriz: Float32Array; esfera: Float32Array; cerca: THREE.InstancedMesh[]; lejos: THREE.InstancedMesh[]; sombra: THREE.InstancedMesh[]; reflejo: THREE.InstancedMesh[]; enOrilla: number[] }
 
 /** Árboles y arbustos: en cada movimiento se eligen los que se ven y con cuánto detalle. */
 export class Plantas {
-  readonly visibles = new THREE.Group(); readonly sombras = new THREE.Group();
+  readonly visibles = new THREE.Group(); readonly sombras = new THREE.Group(); readonly reflejos = new THREE.Group();
   private grupos: Grupo[] = [];
   private frustum = new THREE.Frustum(); private pv = new THREE.Matrix4(); private esf = new THREE.Sphere();
   constructor(m: Mapa, r: Recursos) {
@@ -113,10 +113,10 @@ export class Plantas {
       this.grupos.push({ lista, matriz, esfera,
         cerca: [hacer(`${k}_tronco`, mt, this.visibles, null), hacer(`${k}_hojas`, mh, this.visibles, null)],
         lejos: [hacer(`${k}_tronco_lejos`, mt, this.visibles, null), hacer(`${k}_hojas_lejos`, mh, this.visibles, null)],
-        sombra: [...(arb ? [] : [hacer(`${k}_tronco_lejos`, nada, this.sombras, nada)]), hacer(`${k}_hojas_lejos`, nadaHojas, this.sombras, ms)] });
+        sombra: [...(arb ? [] : [hacer(`${k}_tronco_sombra`, nada, this.sombras, nada)]), hacer(`${k}_hojas_sombra`, nadaHojas, this.sombras, ms)],
+        reflejo: arb ? [] : [hacer(`${k}_tronco_sombra`, mt, this.reflejos, null), hacer(`${k}_hojas_lejos`, mh, this.reflejos, null)],
+        enOrilla: arb ? [] : lista.flatMap((p, i) => (m.orilla(p.este, p.sur) < 12 ? [i] : [])) });
     }
-    // Las hojas van después de los troncos para aprovechar lo ya tapado.
-    for (const g of this.grupos) for (const x of [g.cerca[1], g.lejos[1]]) x.renderOrder = 2;
   }
   private llenar(mallas: THREE.InstancedMesh[], n: number) {
     for (const x of mallas) { x.count = n; x.visible = n > 0; x.instanceMatrix.clearUpdateRanges(); x.instanceMatrix.addUpdateRange(0, n * 16); x.instanceMatrix.needsUpdate = true; }
@@ -134,18 +134,23 @@ export class Plantas {
       this.llenar(g.cerca, a); this.llenar(g.lejos, b);
     }
   }
-  /** Los que pueden dar sombra en lo que se ve: un poco más que los visibles. */
-  elegirSombras(caja: THREE.Matrix4) {
+  /** Los que pueden dar sombra en lo que se ve: un poco más que los visibles, y con menos detalle. */
+  elegirSombras(caja: THREE.Matrix4) { this.elegirPara(caja, (g) => g.sombra, null); }
+  /** Solo los de la orilla se reflejan en el río. */
+  elegirReflejo(caja: THREE.Matrix4) { this.elegirPara(caja, (g) => g.reflejo, (g) => g.enOrilla); }
+  private elegirPara(caja: THREE.Matrix4, mallas: (g: Grupo) => THREE.InstancedMesh[], cuales: ((g: Grupo) => number[]) | null) {
     this.frustum.setFromProjectionMatrix(caja);
     for (const g of this.grupos) {
-      let n = 0;
-      for (let i = 0; i < g.lista.length; i++) {
-        const e = g.esfera, k = i * 4; this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
+      const lista = mallas(g), indices = cuales?.(g); let n = 0;
+      if (!lista.length) continue;
+      for (let j = 0; j < (indices?.length ?? g.lista.length); j++) {
+        const i = indices ? indices[j] : j, e = g.esfera, k = i * 4;
+        this.esf.center.set(e[k], e[k + 1], e[k + 2]); this.esf.radius = e[k + 3];
         if (!this.frustum.intersectsSphere(this.esf)) continue;
-        for (const x of g.sombra) (x.instanceMatrix.array as Float32Array).set(g.matriz.subarray(i * 16, i * 16 + 16), n * 16);
+        for (const x of lista) (x.instanceMatrix.array as Float32Array).set(g.matriz.subarray(i * 16, i * 16 + 16), n * 16);
         n++;
       }
-      this.llenar(g.sombra, n);
+      this.llenar(lista, n);
     }
   }
 }

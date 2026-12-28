@@ -11,6 +11,7 @@ button:active { background: rgba(90, 84, 58, .85); }
 #resultado h2 { font-size: 18px; margin-bottom: 6px; } #resultado p { margin-top: 8px; font-size: 14px; }
 #resultado table { width: 100%; border-collapse: collapse; } #resultado th { font-weight: 500; opacity: .75; font-size: 13px; }
 #resultado th, #resultado td { text-align: right; padding: 4px 0 4px 14px; } #resultado th:first-child, #resultado td:first-child { text-align: left; padding-left: 0; }
+#copiar { margin-top: 10px; width: 100%; background: #6b6135; }
 #carga, #vertical { position: absolute; inset: 0; background: #20261d; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; }
 #carga { transition: opacity .7s; } .lista #carga { opacity: 0; pointer-events: none; }
 #carga div { width: 220px; height: 5px; border-radius: 3px; background: rgba(242, 236, 221, .16); overflow: hidden; } #avance { display: block; height: 100%; width: 0; background: #b9a567; transition: width .2s; }

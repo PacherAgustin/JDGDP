@@ -49,7 +49,7 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
       vec3 tp = mix(texture2D(tPasto, p*0.36).rgb, texture2D(tPasto, p.yx*0.11+0.37).rgb, 0.42);
       float lp = dot(tp, vec3(0.3,0.55,0.15));
       vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (g-0.5)*0.8 + (n-0.5)*0.35, 0.0, 1.0));
-      vec3 pasto = mix(tp*0.9, tono*(0.62+lp*0.75), 0.95) * (0.86+0.12*step(0.42,n)+0.12*step(0.62,n+(f-0.5)*0.25));
+      vec3 pasto = mix(tp*0.9, tono*(0.62+lp*0.75), 0.95) * (0.93+0.04*step(0.40,n+(f-0.5)*0.2)+0.09*step(0.64,n+(f-0.5)*0.35));
       vec3 tb = mix(texture2D(tBosque, p*0.24).rgb, texture2D(tBosque, p.yx*0.083+0.2).rgb, 0.4);
       float lb = dot(tb, vec3(0.3,0.55,0.15));
       vec3 piso = mix(mix(vec3(lb), tb, 0.55)*vec3(0.86,0.82,0.7), tb*vec3(1.25,0.85,0.5), uHojarasca*0.55);
@@ -97,7 +97,7 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
 }
 
 /** Pasto: matas que acompañan a la cámara. La tarjeta gráfica las ubica y las apoya en el suelo. */
-export function crearPasto(): THREE.Group {
+export function crearPasto() {
   const grupo = new THREE.Group();
   const capa = (lado: number, cuantas: number, hojas: number, detalle: boolean, alto: number, semilla: number) => {
     const az = new Azar(semilla), pos: number[] = [], dato: number[] = [], idx: number[] = [];
@@ -108,11 +108,8 @@ export function crearPasto(): THREE.Group {
       if (detalle) { punto(0, -1); punto(0, 1); punto(0.55, -0.75); punto(0.55, 0.75); punto(1, 0); idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2, n + 2, n + 3, n + 4); }
       else { punto(0, -1); punto(0, 1); punto(1, 0); idx.push(n, n + 1, n + 2); }
     }
-    const b = new THREE.InstancedBufferGeometry();
-    b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); b.setAttribute('punta', new THREE.Float32BufferAttribute(dato, 1)); b.setIndex(idx);
-    const inst = new Float32Array(cuantas * 4);
-    for (let i = 0; i < cuantas; i++) { inst[i * 4] = az.sig() * lado; inst[i * 4 + 1] = az.sig() * lado; inst[i * 4 + 2] = az.sig() * 6.283; inst[i * 4 + 3] = az.sig(); }
-    b.setAttribute('mata', new THREE.InstancedBufferAttribute(inst, 4)); b.instanceCount = cuantas;
+    const forma = new THREE.BufferGeometry();
+    forma.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); forma.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); forma.setAttribute('punta', new THREE.Float32BufferAttribute(dato, 1)); forma.setIndex(idx);
     const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
     mat.customProgramCacheKey = () => 'pasto' + detalle;
     mat.onBeforeCompile = (s) => {
@@ -147,10 +144,28 @@ export function crearPasto(): THREE.Group {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCol;').replace('#include <map_fragment>', 'diffuseColor.rgb = vCol;')
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
-    const malla = new THREE.Mesh(b, mat); malla.frustumCulled = false; malla.receiveShadow = true; grupo.add(malla);
-    return malla;
+    // Se reparte en parcelas para dibujar solo las que caen en la pantalla.
+    const N = 7, paso = lado / N, porParcela = Math.round(cuantas / (N * N));
+    return Array.from({ length: N * N }, (_, q) => {
+      const x0 = (q % N) * paso, z0 = Math.floor(q / N) * paso, inst = new Float32Array(porParcela * 4);
+      for (let i = 0; i < porParcela; i++) inst.set([x0 + az.sig() * paso, z0 + az.sig() * paso, az.sig() * 6.283, az.sig()], i * 4);
+      const b = new THREE.InstancedBufferGeometry(); b.index = forma.index;
+      for (const k of ['position', 'normal', 'punta']) b.setAttribute(k, forma.getAttribute(k));
+      b.setAttribute('mata', new THREE.InstancedBufferAttribute(inst, 4)); b.instanceCount = porParcela;
+      const malla = new THREE.Mesh(b, mat); malla.frustumCulled = false; malla.receiveShadow = true; grupo.add(malla);
+      return { malla, x: x0 + paso / 2, z: z0 + paso / 2, lado, radio: paso * 0.71 + 1.5 };
+    });
   };
-  const cerca = capa(48, 17000, 6, true, 0.42, 11); const lejos = capa(118, 26000, 6, false, 0.46, 12);
-  grupo.userData.zoom = (z: number) => { cerca.visible = z < 46; lejos.visible = true; };
-  return grupo;
+  const cerca = capa(48, 17000, 6, true, 0.42, 11), lejos = capa(118, 26000, 6, false, 0.46, 12);
+  const frustum = new THREE.Frustum(), esfera = new THREE.Sphere();
+  const elegir = (cam: THREE.OrthographicCamera, zoom: number, altura: (e: number, s: number) => number) => {
+    frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const c = U.uCentro.value;
+    for (const [parcelas, sirve] of [[cerca, zoom < 46], [lejos, true]] as const) for (const p of parcelas) {
+      const x = p.x + p.lado * Math.floor((c.x - p.x) / p.lado + 0.5), z = p.z + p.lado * Math.floor((c.y - p.z) / p.lado + 0.5);
+      esfera.center.set(x, altura(x, z), z); esfera.radius = p.radio;
+      p.malla.visible = sirve && frustum.intersectsSphere(esfera);
+    }
+  };
+  return { grupo, elegir };
 }

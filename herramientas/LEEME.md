@@ -10,6 +10,8 @@ En una carpeta de trabajo aparte (`BASE`):
 3. `node herramientas/preparar-modelos.mjs BASE src/recursos/modelos.glb`
 4. `python3 herramientas/preparar-texturas.py BASE src/recursos` (necesita Pillow y NumPy)
 
+`preparar-paleta.py` rehace `src/datos/paleta.json` a partir de capturas del juego sin paleta en las cuatro estaciones.
+
 ## De dónde sale cada cosa
 
 | Archivo | Origen | Licencia |
