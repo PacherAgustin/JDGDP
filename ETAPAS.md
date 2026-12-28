@@ -4,7 +4,7 @@
 
 - **Etapa S1a hecha, falta que la persona dueña la pruebe en el iPhone** y apruebe los resultados. Hasta entonces no se empieza la S1b.
 - Publicada el 28/12/2026, con su aprobación, en lugar del prototipo. La probó el mismo día en Ultra y pidió cambios de movimiento, vista y pasto, después que los árboles se abran para ver al personaje y que los pies no patinen: están hechos (ver `PEDIDOS.md`) y publicados, también con su aprobación.
-- Tercera tanda, del mismo día: pasto parejo, arbustos y piedras chicas que se atraviesan, y agua en la que se camina y se nada. Publicada con su aprobación. **Falta que la pruebe y diga si da gusto moverse y si hay tirones.**
+- Tercera tanda, del mismo día: pasto parejo, arbustos y piedras chicas que se atraviesan, y agua en la que se camina y se nada. Publicada con su aprobación. La probó y pidió arreglar los arbustos, que se deformaban al cruzarlos. Arreglado en la rama de trabajo; **falta su aprobación para publicarlo**. Después falta que diga si da gusto moverse y si hay tirones.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
 ## Lista de etapas
@@ -73,7 +73,8 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 
 ### Qué no se pudo comprobar
 - Cuántos cuadros por segundo da el iPhone y si se sienten tirones. A media distancia se dibuja más que en el prototipo: hay que mirar "medio".
-- En su registro de Ultra (40 a 42 cuadros por segundo) los tirones más largos, de 60 a 97 ms, fueron casi todos al mandar a dibujar y mientras medía. Sospecha sin confirmar: la subida de datos a la placa cuando llega una zona.
+- En su último registro de Ultra dio 47 a 49 cuadros por segundo jugando y 32 a 37 al medir. Con la mitad de los puntos no mejoró: ahí el freno no es la nitidez; puede ser la cantidad de triángulos o el teléfono caliente.
+- En su registro anterior de Ultra (40 a 42 cuadros por segundo) los tirones más largos, de 60 a 97 ms, fueron casi todos al mandar a dibujar y mientras medía. Sospecha sin confirmar: la subida de datos a la placa cuando llega una zona.
 - Si los joysticks quedan cómodos en la mano y si da gusto moverse.
 
 ### Para tener en cuenta en la S1b

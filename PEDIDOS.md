@@ -91,6 +91,10 @@ Lo que decidió al preguntarle:
 - [x] Pasto: suelo parejo, sin manchas, y hojas que se distinguen sobre él.
 - [x] Las piedras chicas no frenan; los arbustos se atraviesan más lento, con más esfuerzo, y se apartan. También el pasto y los juncos. Troncos, tocones, árboles caídos y piedras grandes siguen siendo duros.
 - [x] El agua frena de a poco, y donde no se hace pie se nada. Ondas, estela, salpicaduras, espuma, ropa mojada que gotea y se seca.
+Al probarlo (28/12/2026, con video):
+> Al pasar a través de los arbustos parece que soy un agujero negro, se curvan las texturas de los arbustos. Si te parece mejor busca arbustos nuevos gratis y que puedan ser atravesados y que tengan buen movimiento como el prompt que te pasé
+
+- [x] Cada vara del arbusto se inclina entera desde la raíz, con sus hojas y bayas, y vuelve con un vaivén. Se dejaron los mismos arbustos: ya están armados vara por vara, y los que se bajan vienen en un solo bloque.
 - [ ] El sonido de las ramas y del chapoteo va con todos los demás sonidos juntos, después de la PUERTA A (elegido por la persona dueña; ver `IDEAS.md`).
 - [ ] Los animales usan estas mismas reglas cuando existan, en la S7.
 

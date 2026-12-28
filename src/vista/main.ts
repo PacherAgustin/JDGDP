@@ -177,7 +177,7 @@ async function empezar() {
     if (elegida) { controles.mandar(); resto += dt * TICKS; while (resto >= 1 && ticks < 6) { j.avanzar(); resto--; ticks++; } if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
     controles.actualizar(ms);
     if (elegida) personaje.dibujar(j.persona, resto, dt, reloj, j.apunta !== null); else personaje.mostrar(parejas(), cam.giro, reloj);
-    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.pasos.rapidez); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); }
+    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); }
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir(); personaje.sombrear(amb.directa);
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt);
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.

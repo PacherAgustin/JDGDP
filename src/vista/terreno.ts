@@ -164,7 +164,7 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
         float v = sin(uTiempo*1.7 + lugar.x*0.45 + lugar.y*0.3) + 0.5*sin(uTiempo*3.1 + lugar.x*1.7);
         transformed.xz += vec2(0.06, 0.035)*v*punta*punta*tam;
         transformed += vec3(lugar.x, campo.r - 0.02, lugar.y);
-        if (distance(lugar, uCuerpo.xy) < 1.4) transformed += roce(transformed, punta*min(tam, 1.0)*0.55);
+        if (distance(lugar, uCuerpo.xy) < 1.4) transformed += roce(lugar, punta*min(tam, 1.0)*0.55);
         vec3 tono = mix(uPasto, uPastoSeco, clamp(uSeco*0.55 + (gr-0.5)*0.9 + (nn-0.5)*0.55 + (fract(mata.w*13.7)-0.5)*0.35, 0.0, 1.0));
         vCol = tono * mix(mix(0.34, 0.98, punta) * (0.84+0.3*nn), mix(0.66, 1.26, punta) * (0.88+0.10*nn+0.16*fract(mata.w*29.3)), uReal);
         float flor = step(0.972, fract(mata.w*91.7)) * step(0.45, hierba) * uFlores;

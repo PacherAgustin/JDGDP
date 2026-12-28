@@ -1,4 +1,4 @@
-import { apartar } from './roce';
+import { apartar, type Vara } from './roce';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Azar } from '../sim/azar';
@@ -33,33 +33,34 @@ const ESPECIES: Especie[] = [
   { varas: 25, alto: 1.2, abre: 0.66, arco: 0.5, hojas: 9, desde: 0.22, tallo: '#8b7a62', verde: '#4f8038', claro: '#7da447', otono: '#c4a63e', guarda: 0, brillo: 0.35, parte: (az) => lobulada(az.entre(0.072, 0.094)) },
 ];
 
-export interface Mata { tallos: THREE.BufferGeometry; hojas: THREE.BufferGeometry[] }
+export interface Mata { tallos: THREE.BufferGeometry; hojas: THREE.BufferGeometry[]; /** Puntos a lo largo de cada vara, para colgar los racimos. */ varas: { en: THREE.Vector3; vara: Vara }[] }
 const matas: (Mata | undefined)[] = [];
 /** Los tallos y las hojas en tres detalles: de cerca, a media distancia y de lejos. */
 export function mataDe(cual: number): Mata {
   if (matas[cual]) return matas[cual];
-  const e = ESPECIES[cual], az = new Azar(301 + cual), tallos: THREE.BufferGeometry[] = [], sueltas: { m: THREE.Matrix4; h: Suelta; azar: number }[] = [], R = Math.max(e.abre, 0.5), color = new THREE.Color(e.tallo);
+  const e = ESPECIES[cual], az = new Azar(301 + cual), tallos: THREE.BufferGeometry[] = [], sueltas: { m: THREE.Matrix4; h: Suelta; azar: number; vara: Vara }[] = [], varas: Mata['varas'] = [], R = Math.max(e.abre, 0.5), color = new THREE.Color(e.tallo);
   for (let v = 0; v < e.varas; v++) {
     const g = v * 2.39996 + az.entre(-0.3, 0.3), abre = e.abre * Math.sqrt((v + 0.6) / e.varas) * az.entre(0.85, 1.12), alto = e.alto * az.entre(0.8, 1.08) * (1 - 0.22 * (v / e.varas)), base = new THREE.Vector3(Math.sin(g) * 0.1, 0, Math.cos(g) * 0.1);
     const en = (t: number) => new THREE.Vector3(base.x + Math.sin(g) * abre * Math.pow(t, 1.35), Math.max(0.03, alto * t * (1 + e.arco * (1 - t)) / (1 + e.arco * 0.25)), base.z + Math.cos(g) * abre * Math.pow(t, 1.35));
-    const b = afinar(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.33, 0.66, 1].map(en)), 5, 0.0095, 4), 5).toNonIndexed(), n = b.getAttribute('position').count; b.deleteAttribute('uv'); b.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [color.r, color.g, color.b]).flat(), 3)); tallos.push(b);
+    const fin = en(1), suya = (v * 0.618) % 1, vara = (t: number): Vara => [fin.x, fin.z, t, suya]; for (const t of [0.5, 0.62, 0.75, 0.88, 1]) varas.push({ en: en(t), vara: vara(t) });
+    const tubo = afinar(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.33, 0.66, 1].map(en)), 5, 0.0095, 4), 5); tubo.setAttribute('vara', new THREE.Float32BufferAttribute(Array.from({ length: tubo.getAttribute('position').count }, (_, i) => vara(Math.floor(i / 5) / 5)).flat(), 4)); const b = tubo.toNonIndexed(), n = b.getAttribute('position').count; b.deleteAttribute('uv'); b.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [color.r, color.g, color.b]).flat(), 3)); tallos.push(b);
     for (let i = 0; i < e.hojas; i++) {
       const t = e.desde + ((1 - e.desde) * (i + 0.7)) / e.hojas, p = en(Math.min(1, t)), hacia = g + (i % 2 ? 1 : -1) * az.entre(0.5, 1.5) * (i === e.hojas - 1 ? 0.2 : 1), o = new THREE.Object3D();
-      o.position.copy(p); o.rotation.set(az.entre(-0.1, 0.55), hacia, az.entre(-0.3, 0.3), 'YXZ'); o.scale.setScalar(az.entre(0.85, 1.2)); o.updateMatrix(); sueltas.push({ m: o.matrix.clone(), h: e.parte(az), azar: az.entre(0, 1) });
+      o.position.copy(p); o.rotation.set(az.entre(-0.1, 0.55), hacia, az.entre(-0.3, 0.3), 'YXZ'); o.scale.setScalar(az.entre(0.85, 1.2)); o.updateMatrix(); sueltas.push({ m: o.matrix.clone(), h: e.parte(az), azar: az.entre(0, 1), vara: vara(Math.min(1, t)) });
     }
   }
   const armar = (cada: number, agranda: number) => {
-    const pos: number[] = [], nor: number[] = [], uv: number[] = [], dato: number[] = [], x = new THREE.Vector3(), agr = new THREE.Matrix4().makeScale(agranda, agranda, agranda);
-    sueltas.forEach(({ m, h, azar }, i) => {
+    const pos: number[] = [], nor: number[] = [], uv: number[] = [], dato: number[] = [], cuelga: number[] = [], x = new THREE.Vector3(), agr = new THREE.Matrix4().makeScale(agranda, agranda, agranda);
+    sueltas.forEach(({ m, h, azar, vara }, i) => {
       if (i % cada) return; const g = new THREE.BufferGeometry(); g.setIndex(h.idx); g.setAttribute('position', new THREE.Float32BufferAttribute(h.pos, 3)); g.computeVertexNormals(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m, agr)); const p = g.getAttribute('position'), n = g.getAttribute('normal');
       for (const k of h.idx) {
         x.fromBufferAttribute(p, k); const borde = Math.min(1.2, Math.hypot(x.x, x.z) / R), hondo = Math.max(0, e.alto * (1 - 0.55 * borde * borde) - x.y), lejos = Math.max(Math.exp(-hondo * 2.6), Math.min(1, borde) ** 3), vol = new THREE.Vector3(x.x / R, 0.55 + x.y * 0.5, x.z / R).normalize(); pos.push(x.x, x.y, x.z);
-        x.fromBufferAttribute(n, k); if (x.y < 0) x.negate(); x.add(vol).normalize(); nor.push(x.x, x.y, x.z); uv.push(h.uv[k * 2], h.uv[k * 2 + 1]); dato.push(0.2 + 0.8 * lejos, azar, p.getY(k) / e.alto);
+        x.fromBufferAttribute(n, k); if (x.y < 0) x.negate(); x.add(vol).normalize(); nor.push(x.x, x.y, x.z); uv.push(h.uv[k * 2], h.uv[k * 2 + 1]); dato.push(0.2 + 0.8 * lejos, azar, p.getY(k) / e.alto); cuelga.push(...vara);
       }
     });
-    const b = new THREE.BufferGeometry(); for (const [n, l, k] of [['position', pos, 3], ['normal', nor, 3], ['uvh', uv, 2], ['dato', dato, 3]] as const) b.setAttribute(n, new THREE.Float32BufferAttribute(l, k)); return b;
+    const b = new THREE.BufferGeometry(); for (const [n, l, k] of [['position', pos, 3], ['normal', nor, 3], ['uvh', uv, 2], ['dato', dato, 3], ['vara', cuelga, 4]] as const) b.setAttribute(n, new THREE.Float32BufferAttribute(l, k)); return b;
   };
-  return (matas[cual] = { tallos: mergeGeometries(tallos)!, hojas: [armar(1, 1), armar(2, 1.32), armar(4, 1.75)] });
+  return (matas[cual] = { tallos: mergeGeometries(tallos)!, hojas: [armar(1, 1), armar(2, 1.32), armar(4, 1.75)], varas });
 }
 /** Más gruesa en la base y fina en la punta. */
 function afinar(g: THREE.TubeGeometry, tramos: number) { const p = g.getAttribute('position'), n = p.count / (tramos + 1); for (let t = 0; t <= tramos; t++) { const c = new THREE.Vector3(), v = new THREE.Vector3(); for (let i = 0; i < n - 1; i++) c.add(v.fromBufferAttribute(p, t * n + i)); c.divideScalar(n - 1); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, t * n + i).sub(c).multiplyScalar(2.1 - 1.5 * (t / tramos)).add(c); p.setXYZ(t * n + i, v.x, v.y, v.z); } } return g; }
@@ -67,7 +68,7 @@ const VIENTO = /* glsl */ `float soplo = 0.6 + 0.4*sin(uTiempo*0.42 - instanceMa
 const listos = new Map<string, THREE.Material>();
 /** Los materiales de una mata: tallos, hojas, lo que hace sombra (el que se dibuja y el de la profundidad). */
 export function materialesDeMata(cual: number): { tallos: THREE.Material; hojas: THREE.Material; llano: THREE.Material; sombra: THREE.Material } {
-  const e = ESPECIES[cual], hacer = <M extends THREE.Material>(clave: string, mat: M, f: (s: THREE.WebGLProgramParametersWithUniforms) => void): M => { const k = clave; if (listos.has(k)) return listos.get(k) as M; mat.customProgramCacheKey = () => `mata${clave.replace(/\d/, '')}`; mat.onBeforeCompile = f; if (clave !== 'llano') apartar(mat); listos.set(k, mat); return mat; };
+  const e = ESPECIES[cual], hacer = <M extends THREE.Material>(clave: string, mat: M, f: (s: THREE.WebGLProgramParametersWithUniforms) => void): M => { const k = clave; if (listos.has(k)) return listos.get(k) as M; mat.customProgramCacheKey = () => `mata${clave.replace(/\d/, '')}`; mat.onBeforeCompile = f; if (clave.startsWith('hojas') || clave === 'tallos') apartar(mat, 'mata'); /* la sombra queda quieta: se rehace cada tanto */ listos.set(k, mat); return mat; };
   const u = { uVerde: { value: new THREE.Color(e.verde) }, uClaro: { value: new THREE.Color(e.claro) }, uOtonal: { value: new THREE.Color(e.otono) }, uGuarda: { value: e.guarda }, uBrillo: { value: e.brillo } };
   const vertice = (s: THREE.WebGLProgramParametersWithUniforms, extra: string) => { Object.assign(s.uniforms, U, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTiempo, uCaida, uGuarda; attribute vec2 uvh; attribute vec3 dato; varying vec2 vEn; varying vec4 vDato; varying vec3 vSitio;').replace('#include <begin_vertex>', `#include <begin_vertex>\n${VIENTO}\n${extra}`); };
   const cae = `vEn = uvh; vDato = vec4(dato, fract(instanceMatrix[3].x*3.7 + instanceMatrix[3].z*5.3)); vSitio = position + instanceMatrix[3].xyz; transformed += normal*sin(uTiempo*5.7 + dato.y*43.0)*0.006*soplo; if (dato.y < uCaida*1.02*(1.0 - uGuarda)) transformed = vec3(0.0, -50.0, 0.0);`;
