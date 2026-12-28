@@ -35,7 +35,10 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Nadar empapa y da frío hasta secarse; por el vado se mojan solo las botas. El fuego seca.
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
 - [H] Lleva una mochila con lugar limitado. Con mucho peso camina más lento.
-- [C] Cuerpo de proporciones reales, cara simple, codos, rodillas y pies, y ropa hecha de piezas sueltas que se ven puestas. Siempre tiene algo puesto.
+- [C] Cuerpo de proporciones reales (1,78 y 1,70 metros), cara simple y ropa hecha de piezas sueltas que se ven puestas. Siempre tiene algo puesto: empieza solo con una prenda mínima y se viste con lo que fabrica, desde la S3.
+- [C] Ella, pelo largo y suelto; él, corto. El pelo se mueve con el paso, el viento y el agua; el de él, menos.
+- [C] La piel se ensucia con barro y polvo, y el agua la limpia.
+- [C] El sol broncea de a poco y, de golpe, quema. No hace falta ropa para quemarse. [H] La quemadura aparece horas después, da calor y sed, se cura con sombra, agua y descanso, y sola no mata.
 
 ## 4. Salud, muerte y modos
 
@@ -56,6 +59,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Claros y praderas amplias para construir. Los arbustos crecen en manchones; las piedras, sueltas o en grupos, de distintos tamaños, y las grandes dan más.
 - [C] El río se puede cruzar nadando por cualquier lado, y uno queda empapado. Por los vados, donde es bajo y se ve más claro, se cruza caminando y se mojan solo las botas. El agua frena más cuanto más honda.
 - [C] Las piedras chicas, las flores y el pasto no frenan. Los arbustos se atraviesan, más lento. Los troncos caídos se pasan por arriba. Árboles, tocones y piedras grandes no se atraviesan.
+- [C] Todo tiene medidas reales: árboles de 12 a 17 metros con el grosor de tronco real, arbustos entre la rodilla y la cintura.
 - [H] Los materiales especiales están lejos: es la razón para explorar.
 - [C] No se rompe el terreno bloque por bloque ni hay túneles.
 
@@ -109,7 +113,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] iPhone en horizontal. Si está en vertical, un aviso pide girarlo.
 - [C] 3D visto en diagonal desde arriba, sin perspectiva. La cámara sigue al personaje.
 - [C] Estilo: pixel art de píxeles finos, con paleta fija de colores vivos y contorno suave, hecho a partir de la escena 3D.
-- [C] Cinco niveles de gráficos: muy bajo, bajo, medio, alto y ultra. Hasta medio son píxeles cada vez más finos; alto y ultra, sin píxeles. Todo lo nuevo tiene que verse bien en bajo y en alto.
+- [C] Cinco niveles de gráficos: muy bajo, bajo, medio, alto y ultra. Hasta medio son píxeles cada vez más finos; alto y ultra, sin píxeles. [C] El personaje usa siempre su propia paleta de pocos colores y un contorno, para que no parezca de otro juego. Todo lo nuevo tiene que verse bien en bajo y en alto.
 - [C] Alto y ultra son para equipos más potentes. La fluidez en el iPhone 14 Plus se cuida en bajo y medio.
 - [C] El sol sigue un recorrido real según la hora y la estación, y las sombras se mueven con él. Las estaciones cambian el paisaje de a poco.
 - [C] Plantas, animales y objetos se basan en especies y cosas reales.

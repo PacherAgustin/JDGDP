@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     await abrir('/?pixel=4&graficos=muy-bajo'); await foto('elegir');
     await dedos('touchStart', [0, ...L]); await dedos('touchMove', [0, L[0] + 60, L[1]]); await cuadros(5); await dedos('touchEnd'); ver('mientras se elige, no camina', (await estado()).tick === 0);
     await p.tap('[data-sexo="hombre"]'); await cuadros(4); let e = await estado(); ver('se elige el hombre y empieza a correr el tiempo', e.sexo === 'hombre' && e.tick > 0, e);
-    ver('la vista se aleja sola al empezar', await p.waitForFunction(() => window.prueba.cam.distancia > 29.9).then(() => true, () => false));
+    ver('la vista se aleja sola al empezar', await p.waitForFunction(() => window.prueba.cam.distancia > 23.9).then(() => true, () => false));
     // Joystick de la izquierda.
     await dedos('touchStart', [0, ...L]); await cuadros(2); let j = await caja('andar'); ver('el joystick aparece donde se apoya el dedo', Math.abs(j.x - L[0]) < 1 && Math.abs(j.y - L[1]) < 1, j); ver('apoyar el dedo sin moverlo no hace caminar', (await estado()).rumbo === null);
     await dedos('touchMove', [0, L[0] + 20, L[1]]); await cuadros(3); ver('poco inclinado, va despacio', (await estado()).paso === 1);

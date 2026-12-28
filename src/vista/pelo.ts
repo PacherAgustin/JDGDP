@@ -74,11 +74,11 @@ export class PeloLargo implements Pelo {
       if (i % NUDOS === 0) { antes[j] = x[j]; antes[j + 1] = x[j + 1]; antes[j + 2] = x[j + 2]; x[j] = tx; x[j + 1] = ty; x[j + 2] = tz; continue; }
       // Parte del movimiento de la cabeza lo lleva consigo: al agacharse cae con ella en vez de quedar en el aire.
       const lx = (quiere[j] - previo[j]) * parte * 0.3, ly = (quiere[j + 1] - previo[j + 1]) * parte * 0.72, lz = (quiere[j + 2] - previo[j + 2]) * parte * 0.3; x[j] += lx; antes[j] += lx; x[j + 1] += ly; antes[j + 1] += ly; x[j + 2] += lz; antes[j + 2] += lz;
-      const vx = x[j] - antes[j], vy = x[j + 1] - antes[j + 1], vz = x[j + 2] - antes[j + 2], hondo = a.agua ? Math.min(1, Math.max(0, 0.01 - x[j + 1]) * 40) : 0; let ax: number, ay: number, az: number, frena: number, tira: number;
+      const vx = x[j] - antes[j], vz = x[j + 2] - antes[j + 2], sube = x[j + 1] - ty; let vy = x[j + 1] - antes[j + 1]; const hondo = a.agua ? Math.min(1, Math.max(0, 0.01 - x[j + 1]) * 40) : 0; let ax: number, ay: number, az: number, frena: number, tira: number;
       // El aire empuja más cuanto más rápido va; mojado pesa y casi no se levanta. Abajo del agua flota, se abre y todo pasa más despacio.
       const f = i * 1.7, rx = a.e * (0.8 + 0.35 * Math.sin(a.reloj * 2.3 + f)) - vx / PASO, ry = 0.25 * Math.sin(a.reloj * 3.1 + f * 1.3) - vy / PASO, rz = a.s * (0.8 + 0.35 * Math.sin(a.reloj * 1.9 + f * 0.7)) - vz / PASO, c = Math.min(0.24 * Math.hypot(rx, ry, rz), 1) * seco * s;
-      ax = rx * c + cae.x * s; ay = ry * c + cae.y * s; az = rz * c + cae.z * s; frena = 0.985 - 0.012 * a.mojado; tira = 0.5 * Math.pow(0.012 + 0.01 * a.mojado, s);
-      const sube = x[j + 1] - ty; if (sube > 0) ay -= G * s * Math.min(1, sube * 16); // lo que queda en el aire, cae
+      ax = rx * c + cae.x * s; ay = ry * c + cae.y * s; az = rz * c + cae.z * s; frena = 0.955 - 0.012 * a.mojado; /* las hebras se rozan entre sí: el pelo no sigue de largo como un látigo */ tira = 0.5 * Math.pow(0.012 + 0.01 * a.mojado, s);
+      if (sube > 0 && !hondo) { ay -= G * s * Math.min(1, sube * 16); if (vy > 0) vy *= Math.max(0, 1 - sube * 8); } // lo que queda en el aire, cae
       if (hondo) { ax += (Math.sin(a.reloj * 0.9 + f) * 1.4 - ax) * hondo; ay += (4.5 * s + Math.sin(a.reloj * 1.1 + f * 2) * 0.8 - ay) * hondo; az += (Math.cos(a.reloj * 0.8 + f * 1.4) * 1.4 - az) * hondo; frena += (0.86 - frena) * hondo; tira *= 1 - 0.75 * hondo; }
       antes[j] = x[j]; antes[j + 1] = x[j + 1]; antes[j + 2] = x[j + 2]; x[j] += vx * frena + ax * PASO * PASO; x[j + 1] += vy * frena + ay * PASO * PASO; x[j + 2] += vz * frena + az * PASO * PASO;
       x[j] += (tx - x[j]) * tira; x[j + 1] += (ty - x[j + 1]) * tira; x[j + 2] += (tz - x[j + 2]) * tira;

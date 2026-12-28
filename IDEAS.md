@@ -8,7 +8,6 @@ Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están 
 
 | Idea | Etapa sugerida | Costo | Notas |
 |---|---|---|---|
-| El personaje empieza casi sin ropa y se viste con lo que fabrica | S3, con la ropa | Bajo | Con prendas mínimas de tela. Se ve el progreso y se entiende el frío. Hasta que se pueda hacer ropa, empieza con la de ahora |
 | Frambuesa, mora, arándano y grosella como alimentos distintos | S3 o S5 | Bajo | Ya se ven distintos. Daría temporadas y duración propias, a cambio de una mochila con más cosas |
 | Aserradero: de los troncos salen tablas | S4, para la casa | Medio | Un puesto más, con piezas de casa mejor terminadas |
 | Ladrillos y hornos | Después de la S4 | Medio | Casas más firmes y abrigadas |

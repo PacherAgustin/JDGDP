@@ -170,13 +170,14 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 
 ## Etapa S2: cuerpo y movimientos
 
-- [ ] **Cuerpo:** proporciones humanas reales, cara muy simple y limpia, piel y pelo que responden a la luz, y un esqueleto con codos, rodillas y pies. La ropa va en piezas sueltas sobre el cuerpo, que siempre tiene algo puesto.
-- [ ] **Movimientos** (caminar y correr con rodillas y codos, y los pies apoyados en el terreno, ya están desde la S1a; falta el resto): pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar).
+- [x] **Cuerpo:** (28/12/2026, sin ropa por piezas: va en la S3) proporciones humanas reales, cara muy simple y limpia, piel y pelo que responden a la luz, y un esqueleto con codos, rodillas y pies. La ropa va en piezas sueltas sobre el cuerpo, que siempre tiene algo puesto.
+- [x] **Movimientos:** (28/12/2026) (caminar y correr con rodillas y codos, y los pies apoyados en el terreno, ya están desde la S1a; falta el resto): pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar).
 - [ ] **Ropa que se mueve** (pedido el 28/12/2026):
 
 > Simulación ligera de telas modulares en 3D optimizada para altos FPS (sin simulación completa de tela de alta resolución): usar aproximación híbrida con vértice-shader (ondas direccionales, inercia por velocidad y ráfagas de viento) combinada con cadenas cortas de huesos/springs limitados en capas, faldones o cintas. Respetar los límites de distancia y cámara (desactivar o congelar simulación lejos, reducir iteraciones en planos medios y usar LODs), evitar colisiones de malla complejas contra todo el cuerpo (usar cápsulas o esferas simples de colisión y anclajes limpios), mantener la coherencia con las texturas PBR y la ropa generada en el juego, y amortiguar rebotes para evitar vibraciones o estiramientos.
 
-- [ ] **Gestos de construir detallados:** cavar, cargar piedras, martillar, subirse a poner el techo.
+- [x] **Gestos de construir detallados:** cavar, cargar piedras, martillar, atar y apoyar. Hecho el 28/12/2026.
+- [ ] Subirse a poner el techo: hoy se estira en puntas de pie. Va en la parte 2.
 - [ ] **Huellas:** pisadas según el suelo (barro, tierra, pasto aplastado, nieve), senderos que se forman donde más se pasa y que se borran con el tiempo. Con un límite de memoria.
 
 **Cómo entenderlo:** en la S2 se hace con la ropa que ya lleva puesta (la falda es lo primero: hoy es rígida y solo se abre con la zancada); la ropa fabricada de la S3 usa lo mismo. La tela, el pelo y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, no con una simulación física completa. Con un solo personaje hay más margen que antes para el detalle.
@@ -215,6 +216,13 @@ Lo que decidió al preguntarle, el 28/12/2026:
 - La ropa que se mueve, las huellas y los senderos van después, en otra sesión.
 - "No importa que afecte a mi partida guardada, lo importante es que quede bien hecho."
 
+Hecho el 28/12/2026, falta que lo pruebe en el iPhone:
+- [x] Los dos cuerpos, con la cara limpia y el pelo que se mueve con el paso, el viento y el agua.
+- [x] El mundo a medidas reales.
+- [x] Barro, polvo y agua en la piel.
+- [x] Recolectar, talar, construir y nadar, con las manos y los pies en su lugar.
+- [ ] Llevar lo que se junta al bolsillo o a la mochila que se vean puestos: en la S3. Hoy la mano va a la cintura.
+
 ### El sol en la piel (pedido el 28/12/2026, mientras se hacían los cuerpos)
 
 > Sistema realista de exposición solar acumulativa sobre la piel (quemadura solar aguda y bronceado/oscurecimiento progresivo) integrado con el shader PBR, la ropa modular y el ciclo día/noche del juego:
@@ -229,7 +237,9 @@ Lo que agregó enseguida, el 28/12/2026:
 
 > Las quemaduras tienen que ser sin ropa también, no hace falta ropa para quemarse
 
-**Cómo entenderlo:** se hace en la S2 sobre la piel descubierta, con lo que el juego ya tiene: sol, hora, estación, nubes, lluvia, sombra de árboles y techos, y agua. La ropa de hoy (calzón y banda) ya tapa. Las marcas al sacarse prendas y los remedios van en la S3, cuando existan.
+**Cómo entenderlo:** se hace en la S2 sobre la piel descubierta, con lo que el juego ya tiene: sol, hora, estación, nubes, lluvia, sombra de árboles y techos, y agua. La ropa de hoy (calzón y banda) ya tapa. Las marcas al sacarse prendas y los remedios van en la S3, cuando existan. Las nubes y la lluvia todavía no existen: se suman en la S6, por `nubes` en `src/sim/piel.ts`.
+
+- [x] Bronceado, quemadura, descamado y recuperación sobre la piel descubierta. Hecho el 28/12/2026, falta que lo pruebe en el iPhone.
 
 **Decidido el 28/12/2026:** el sendero marcado por el paso es solo un dibujo; no se camina más rápido por ahí.
 

@@ -10,7 +10,9 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **Lo que sigue es la S2, elegido por la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: programada, falta que la pruebe en el iPhone. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
+- **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
 - **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 
@@ -21,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Pendiente |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 programada, sin probar en el iPhone. Falta la parte 2 |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -131,6 +133,26 @@ Comprobado: 80 pruebas; 8 de 8 jugadores automáticos viven diez días, y 3 de 3
 - Si es divertido, y si el hambre, la sed y el veneno aprietan mucho o poco. El jugador automático sabe dónde está todo; una persona tarda más.
 - Si se nota solo con mirar qué agua es la limpia.
 
+## Detalle de la etapa S2
+
+### Parte 1: cuerpos, movimientos y medidas (28/12/2026)
+- **Los dos cuerpos** están calcados de modelos libres de MakeHuman: 1,78 y 1,70 metros. Ella, pelo largo y suelto; él, corto. Llevan solo un calzón corto, y ella además una banda. La ropa llega en la S3.
+- **Píxeles:** el personaje tiene su propia paleta de pocos colores, contorno y ojos de un punto. En alto y ultra no hay píxeles, pero usa los mismos colores.
+- **Medidas reales:** árboles de 12 a 17 metros con troncos del grosor real, arbustos entre la rodilla y la cintura, pasto más bajo, y un río donde no se hace pie. Por zona hay menos de la mitad de árboles que antes, porque cada uno ocupa más lugar.
+- **La vista empieza más cerca** (24 en vez de 30), porque el personaje quedaba chico al lado de todo. Lo decidió quien programó.
+- **Movimientos:** se agacha y agarra con la mano; tala a dos manos con astillas y el árbol que tiembla; construye de rodillas con las manos en la pieza; bebe con las manos juntas; vadea, y nada con brazadas y patada.
+- **Antes de cada trabajo camina hasta el lugar justo.** Si se mueve el joystick, lo deja.
+- **La piel** junta barro en las piernas, polvo al trabajar, se moja y se limpia en el agua. Con el sol se broncea de a poco o se quema de golpe: la quemadura aparece horas después, da calor y sed, se pela y se cura con sombra, agua y descanso.
+
+Comprobado: 102 pruebas; 8 de 8 jugadores automáticos viven diez días; ocho partidas caminando 15 minutos a ciegas, con 5 segundos trabados como máximo; toques simulados; capturas en bajo, alto y ultra. Contra la versión anterior, acá cada cuadro tarda entre lo mismo y 18 % más, sobre todo de cerca. Rehacer las sombras, que pasa cada tanto al caminar, tarda entre 1,3 y 3,6 veces más, porque los árboles son más grandes.
+
+No se pudo comprobar: cuántos cuadros por segundo da el iPhone, si se sienten tirones al caminar por el bosque (lo primero para mirar, por las sombras), y si el sol quema mucho o poco para el gusto de quien juega.
+
+Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniendo en una esquina de la obra, sobre todo en el lugar para guardar.
+
+### Parte 2: pendiente
+Ropa que se mueve con el viento y el paso, huellas según el suelo y senderos (solo un dibujo), y subirse a poner el techo. Está en `PEDIDOS.md`.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.
@@ -145,7 +167,9 @@ Comprobado: 80 pruebas; 8 de 8 jugadores automáticos viven diez días, y 3 de 3
 | Sobrevivir, sin gráficos | `src/sim/cuerpo.ts` (el metabolismo), `juego.ts` (las manos, dormir y morir), `cosas.ts` (materiales, recetas y mochila), `obras.ts` (construir pieza por pieza), `frio.ts` (grados y sol). Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
 | Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
-| Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `personaje.ts`, `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
+| Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
+| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `pelo.ts`, `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json`, que escribe la herramienta |
+| La piel, sin gráficos | `src/sim/piel.ts` y `src/datos/piel.json`: sol por cada parte del cuerpo, barro y polvo |
 | Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
 | Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación |
 
@@ -159,5 +183,6 @@ Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas gua
 - **Lo que se dibuja por primera vez traba el juego** si no se preparó antes. Con zonas nuevas a cada rato, es el punto a cuidar.
 - Acá no hay tarjeta gráfica: medir en esta máquina sirve para comparar versiones, no para saber cuánto rinde el iPhone.
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
+- Los cuerpos hechos con fórmulas no convencieron; calcados de modelos profesionales libres, sí. Para algo así, buscar primero un modelo libre.
 - Las pruebas de solo números no ven todo: una vez alguien quedó yendo y viniendo toda una noche y lo mostró un video. Mirar también cómo se mueve.
 - Los carteles que aparecen solos molestan. Lo que hay que saber se muestra con íconos y en paneles.

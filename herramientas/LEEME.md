@@ -16,6 +16,16 @@ En una carpeta de trabajo aparte (`BASE`):
 
 Las fotos de las construcciones en los gráficos altos salen de `herramientas/preparar-obra.py`; al principio del archivo dice qué bajar y cómo usarlo.
 
+## Los cuerpos
+
+`cuerpos.glb`, `piel_*.webp`, `pelo.webp`, `lino*.webp` y `src/datos/cuerpo.json` se rehacen así, con NumPy y Pillow:
+1. Armar una carpeta `FUENTES` con estas adentro:
+   - `mpfb2`: la carpeta `anny/data/mpfb2` del paquete de Python `anny` 0.6.2 (`pip download --no-deps anny==0.6.2`, y descomprimirlo). Trae la malla, las formas y el esqueleto de MakeHuman.
+   - `sistema`, `hair01`, `cejas`, `skins02`: los paquetes [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), [hair01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html), eyebrows01 y skins02, descomprimidos.
+   - `tela`: color y relieve de [rough_linen](https://polyhaven.com/a/rough_linen), en JPG 1K.
+2. `python3 -I herramientas/preparar-cuerpos.py FUENTES TRABAJO src/recursos src/datos/cuerpo.json` (con `mallas` al final no rehace las fotos).
+3. `node herramientas/empaquetar-cuerpos.mjs BASE TRABAJO src/recursos/cuerpos.glb`
+
 `preparar-paleta.py` rehace `src/datos/paleta.json` a partir de capturas del juego sin paleta en las cuatro estaciones.
 
 ## De dónde sale cada cosa
@@ -36,7 +46,14 @@ Las fotos de las construcciones en los gráficos altos salen de `herramientas/pr
 | `veta.webp` | Poly Haven, [white_oak_veneer](https://polyhaven.com/a/white_oak_veneer) | CC0 |
 | `piedra*.webp` | Poly Haven, [rock_01](https://polyhaven.com/a/rock_01) | CC0 |
 | Plantas de bayas, pie de los árboles y piezas de construcciones, peces y caña de pescar | Hechos por código (`bayas.ts`, `personaje.ts`, `pies.ts`, `piezas.ts`, `piezas-finas.ts` y, en `viejo/`, `peces.ts` y `gente.ts`) | Propia |
+| Cuerpos, ojos, pestañas y esqueleto (`cuerpos.glb`), `piel_hombre.webp`, `piel_mujer.webp` | [MakeHuman](https://static.makehumancommunity.org/about/license.html): malla base y recursos del sistema | CC0 |
+| Pelo (`cuerpos.glb`, `pelo.webp`) | MakeHuman, paquete hair01: `sonntag78_junglebook_hair` (ella) y `culturalibre_hair_02` (él) | CC0, ver abajo |
+| Cejas y relieve de la piel (`piel_*.webp`, `piel_n.webp`) | MakeHuman, paquetes eyebrows01 y skins02 | CC0 |
+| `lino.webp`, `lino_n.webp` | Poly Haven, [rough_linen](https://polyhaven.com/a/rough_linen) | CC0 |
+| Prendas mínimas, soga y movimientos | Hechos por código (`preparar-cuerpos.py`, `posturas.ts`, `gestos.ts`) | Propia |
 | `ondas_n.webp` | Hecha por `preparar-texturas.py` | Propia |
+
+**Sobre los peinados:** la página y la ficha del paquete dicen CC0, pero dentro de los archivos `.mhclo` de esos dos queda una línea vieja que dice "AGPL3", que la pone sola la herramienta que los exporta. Por las dudas ese archivo no se usa: de cada peinado se toman solo la forma (`.obj`) y la foto.
 
 CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, Copyright (c) 2024 Daniel Greenheck, MIT License*, cuyo texto completo está en `herramientas/LICENCIA-ez-tree.txt`.
 
@@ -49,5 +66,9 @@ Las demás usan un navegador (Playwright) y el juego servido con `npm run build 
 - `node herramientas/caminata.cjs http://localhost:4173/ "semilla=7&graficos=bajo"`: camina sola varios kilómetros y muestra si crece la memoria, si alguna zona llegó tarde y cuánto trabajo da cada cuadro.
 - `node herramientas/medir-recorrido.cjs [dirección] [gráficos]`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.
 - `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.
+
+Para mirar al personaje y los árboles de cerca, con `npx vite --port 4310` andando (no se publican):
+- `node herramientas/ver-posturas.cjs lista.json salida.png`: una hoja de fotos con las posturas que se pidan. Qué se puede pedir está en `banco.ts`.
+- `http://127.0.0.1:4310/herramientas/arboles.html`: los árboles de perfil junto a una persona de 1,75 metros.
 
 Para probar, la dirección acepta `?semilla=7&sexo=mujer&graficos=medio&modo=permanente&lugar=este,sur`. Con `modo=paseo` no hay hambre ni sed. Con `semilla` no se toca la partida guardada.

@@ -12,10 +12,10 @@ export class Camara {
   /** Resto que queda al ajustar la cámara a la grilla, en píxeles: así el paisaje se desliza sin temblar. */
   readonly corre = new THREE.Vector2();
   /** Lo que queda en el medio de la pantalla. */ readonly centro = new THREE.Vector3();
-  distancia = 30; giro = Math.PI / 4;
+  distancia = 24; giro = Math.PI / 4;
   /** Cuando es falso, no sigue a nadie (se usa al medir). */ activa = true;
   /** Hacia dónde se asoma, en metros. Lo pide el joystick derecho. */ readonly asoma = new THREE.Vector2(); private corrida = new THREE.Vector2(); private adelanto = new THREE.Vector2(); private sigue = new THREE.Vector2();
-  private filas = 321; private aspecto = 2; private giroPedido = Math.PI / 4; private zoomPedido = 30;
+  private filas = 321; private aspecto = 2; private giroPedido = Math.PI / 4; private zoomPedido = 24;
   constructor(private altura: (e: number, s: number) => number) {}
   /** Solo para probar: el juego no gira la vista. */
   girar() { this.giroPedido += Math.PI / 2; }
