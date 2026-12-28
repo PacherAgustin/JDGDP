@@ -1,13 +1,13 @@
 // Recorre el camino del botón "Medir" y cuenta cuánto se manda a dibujar a cada distancia, sin dibujarlo: así da siempre lo mismo.
 // La velocidad real solo se sabe en el iPhone; esto sirve para comparar antes y después de un cambio.
-// Uso: npm run build && npx vite preview --port 4173, y aparte: node herramientas/medir-recorrido.cjs [dirección]
+// Uso: npm run build && npx vite preview --port 4173, y aparte: node herramientas/medir-recorrido.cjs [dirección] [gráficos: minimo, bajo, medio, alto, ultra]
 const { chromium } = require('playwright');
 (async () => {
   const navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await navegador.newPage({ viewport: { width: 926, height: 428 } }); p.on('pageerror', (e) => console.log('ERROR', e.message));
   // Los cuadros se piden a mano, para que no dependan de la velocidad de esta máquina.
   await p.addInitScript(() => { const real = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (window.aMano ? (window.cuadro = f, 0) : real(f)); });
-  await p.goto((process.argv[2] ?? 'http://localhost:4173') + '/?pixel=1'); await p.waitForSelector('.lista', { timeout: 50000 });
+  await p.goto((process.argv[2] ?? 'http://localhost:4173') + '/?semilla=7&graficos=' + (process.argv[3] ?? 'bajo')); await p.waitForSelector('.lista', { timeout: 50000 });
   await p.evaluate(() => { window.aMano = true; }); await p.waitForFunction(() => window.cuadro, null, { timeout: 20000 });
   console.log(await p.evaluate(() => {
     const { gl, cam, plantas } = window.prueba, CUADROS = 360, salida = []; let cuenta, t = performance.now() + 1e7;

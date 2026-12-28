@@ -1,8 +1,14 @@
 {
-  "nota": "Momentos del día. 'desde' es el amanecer o el anochecer de cada estación (calendario.json) y 'mas' las horas de diferencia. 'tinte' colorea toda la imagen; 'sol' y 'fuerza', la luz directa; 'cielo', la luz pareja; 'noche' va de 0 a 1 y enciende el resplandor de los fuegos. 'sombra': cada cuántos grados del sol se dibuja de nuevo, y cuánto se suma por cada punto de velocidad; tiene que ser tan poco que se vea moverse de corrido. 'relevo': cuándo cambia el sol por la luna y en cuántas horas se apaga cada uno.",
+  "nota": "Momentos del día. 'desde' es el amanecer o el anochecer de cada estación (calendario.json) y 'mas' las horas de diferencia. 'tinte' colorea toda la imagen; 'sol' y 'fuerza', la luz directa; 'cielo', la luz pareja; 'noche' va de 0 a 1 y enciende el resplandor de los fuegos. 'sombra': cada cuántos grados del sol se dibuja de nuevo, y cuánto se suma por cada punto de velocidad; tiene que ser tan poco que se vea moverse de corrido. 'latitud' (norte) y 'declinacion' (una por estación, en grados) dan el recorrido del sol; 'alturaMinima' es lo más bajo que se dibuja, para que las sombras no sean interminables. 'colores' es el color del sol según su altura en grados y 'bruma', la del sol bajo: los dos, solo en los gráficos altos. 'relevo': cuándo cambia el sol por la luna y en cuántas horas se apaga cada uno.",
   "sombra": { "grados": 0.07, "porVelocidad": 0.02 },
   "relevo": { "antes": 0.4, "dura": 0.8, "pareja": 0.5 },
-  "alturaMinima": 20,
+  "latitud": 45,
+  "declinacion": [8, 22, -6, -20],
+  "alturaMinima": 18,
+  "bruma": 0.05,
+  "colores": [
+    { "altura": -6, "sol": "#7f97d8" }, { "altura": 0, "sol": "#ff9a55" }, { "altura": 6, "sol": "#ffb878" }, { "altura": 16, "sol": "#ffdcae" }, { "altura": 34, "sol": "#fff5e6" }, { "altura": 50, "sol": "#ffffff" }
+  ],
   "luna": [-0.5, 1, 0.35],
   "momentos": [
     { "desde": "amanece", "mas": -1.4, "tinte": "#6c86c4", "sol": "#b9ccff", "fuerza": 0.5, "cielo": 0.95, "noche": 1 },

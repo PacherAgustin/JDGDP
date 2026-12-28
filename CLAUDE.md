@@ -2,7 +2,7 @@
 
 Juego web de gestión de aldeas en tiempo real, de ritmo pausado, en 3D y en horizontal, pensado para Safari en iPhone. Nunca por turnos.
 
-**Al empezar cada sesión leé `ETAPAS.md`** (estado actual y qué toca hacer). Leé `DISENO.md` antes de decidir algo sobre el juego. Las ideas sueltas van en `IDEAS.md`.
+**Al empezar cada sesión leé `ETAPAS.md`** (estado actual y qué toca hacer). Leé `DISENO.md` antes de decidir algo sobre el juego. Las ideas sueltas van en `IDEAS.md`. Los pedidos ya aprobados para otras etapas, en `PEDIDOS.md`.
 
 ## Con quién trabajás
 - La persona dueña del proyecto no programa y solo tiene un iPhone 14 Plus. Hablale en español simple, sin jerga.
@@ -13,6 +13,8 @@ Juego web de gestión de aldeas en tiempo real, de ritmo pausado, en 3D y en hor
 - Una etapa por sesión. No empieces la siguiente sin su aprobación.
 - No pases una PUERTA sin que confirme los resultados.
 - Al empezar una etapa, preguntá solo lo necesario para esa etapa, con opciones: qué gana, qué pierde, cuánto complica y cuál recomendás.
+- **Al empezar una etapa, leé `PEDIDOS.md` y hacé los pedidos de esa etapa sin esperar que los repita:** ya están aprobados. Preguntá solo lo que ahí figura como "Hay que decidir". Los que valen para todas las etapas se cumplen siempre.
+- Si pide algo que es de otra etapa, decíselo y guardalo textual en `PEDIDOS.md`, en su etapa.
 - Pará y avisá cada vez que tenga que probar algo.
 - Probá lo que puedas antes de decir que funciona, y decí qué no pudiste probar.
 - Si una idea es mala o cara, o si sus respuestas se contradicen, decilo antes de hacerla.

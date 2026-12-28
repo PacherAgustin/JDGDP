@@ -1,6 +1,6 @@
 # Ideas futuras
 
-Nada de esta lista se programa sin aprobación. El costo es aproximado:
+Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están en `PEDIDOS.md`, por etapa. El costo es aproximado:
 - **Bajo:** casi todo son datos o un cambio chico.
 - **Medio:** una parte de una etapa.
 - **Alto:** una etapa completa.
@@ -29,6 +29,13 @@ Nada de esta lista se programa sin aprobación. El costo es aproximado:
 | Arbustos nuevos que nacen de las bayas caídas, al lado de los que ya hay | 5, con el suelo y los cultivos | Medio | Pedido directo. Da un motivo para no juntar todo. Hace falta un límite para que no llenen el mapa ni tapen los caminos |
 | Los troncos van primero al aserradero | 9, con el aserradero | Bajo | Pedido directo. Sin aserradero, la madera se usa como sale |
 | Girar los edificios en ángulos más finos | 4, con los caminos | Bajo | Hoy giran de a cuartos de vuelta. Hay que revisar por dónde pasa la gente y cómo se pegan a los caminos |
-| Formas más detalladas para los gráficos altos: gente con cara y manos, techos con volumen, fuego y humo suaves | 6, junto con el aspecto de los aldeanos | Alto | Tienen texturas, pero las formas siguen siendo simples y de cerca se nota, sobre todo en la gente |
+| Formas más detalladas para los gráficos altos: gente con cara y manos, fuego, humo y juncos | 6, junto con el aspecto de los aldeanos | Medio | Árboles, plantas, río y edificios ya están. La gente es lo que más desentona de cerca |
 | Nieve sobre los techos | 3b | Bajo | En invierno el suelo y los árboles se cubren, los edificios no |
 | Mostrar para cuántos días alcanza la comida | 3b | Bajo | Se sacó de arriba por pedido. Hoy se ve al tocar las bayas en la lista de alimentos. Va a importar para el invierno |
+| Clima: nubes, lluvia, tormenta y nevada, con su luz | 5, con los cultivos | Alto | Pedido directo, texto en `PEDIDOS.md` (B). Riesgo: más trabajo para el teléfono justo en los momentos más oscuros |
+| Mundos distintos en cada partida: relieve, ríos, costas, biomas y claros | 4 (claros, relieve y río) y 11 (biomas y costas) | Muy alto | Pedido directo (C). Hoy cada partida ya sale distinta, pero siempre es una pradera con un río. Cambia el mapa: las partidas viejas necesitan el suyo |
+| Gestos sociales: saludarse, pausas junto al fuego, mirar una obra | 3b | Bajo | Pedido directo (A). Solo para mirar, sin ánimo ni relaciones |
+| Esquivar a los demás y recorridos fluidos | 4, con los caminos | Alto | Pedido directo (A). Importa con mucha gente; se mide con 50 |
+| Huellas y senderos que se forman solos | 4; lluvia y nieve, en la 5 | Medio | Pedido directo (A). No se guardan con la partida |
+| Roles que cambian solos | Sin etapa: hay que decidirlo en la 3b | Medio | Pedido directo (A), pero choca con que el juego nunca reasigna solo. Opciones en `PEDIDOS.md` |
+| Frambuesa, mora, arándano y grosella como alimentos distintos | 5 | Bajo | Ya se ven distintos. Daría temporadas y duración propias, a cambio de una lista de alimentos más larga |

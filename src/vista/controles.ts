@@ -105,7 +105,7 @@ export class Controles {
   }
   private mover(este: number, sur: number, orientacion: Orientacion) {
     const p = this.puesto!, l = this.aldea, x = (v: number, tope: number) => Math.round(Math.min(tope, Math.max(0, v)) * 100) / 100; este = x(este, l.ancho); sur = x(sur, l.alto);
-    Object.assign(p, { este, sur, orientacion }, l.evaluar(p.clave, este, sur, orientacion)); this.fantasma.mostrar(p.clave, este, sur, orientacion, !p.motivo, p.despejar.map((id) => l.fuentes[id]));
+    Object.assign(p, { este, sur, orientacion }, l.evaluar(p.clave, este, sur, orientacion)); this.fantasma.mostrar(p.clave, este, sur, orientacion, !p.motivo, p.despejar.map((id) => l.fuentes[id]), l.proximo);
     this.escribirPuesto();
   }
   private agarrar(x: number, y: number): ((x: number, y: number) => void) | null {

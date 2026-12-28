@@ -5,12 +5,24 @@ import type { Mapa } from './mapa';
  * Partidas guardadas. Cuando cambie la forma de los datos: subir VERSION y agregar la migración desde la anterior.
  * El mapa sale de la semilla y no se guarda: si algún día cambia cómo se arma, las partidas viejas necesitan el mapa viejo (lo cuida una prueba).
  */
-export const VERSION = 2;
+export const VERSION = 3;
 type Guardada = Record<string, unknown> & { version?: number };
+/** Piezas por etapa antes y después de la versión 3. Quedan escritas acá: los datos pueden volver a cambiar, esta cuenta no. */
+const PASOS_2: Record<string, [number[], number[]]> = { refugio: [[4, 10, 3, 16], [4, 10, 3, 13]], almacen: [[6, 10, 6, 12, 16, 6, 16], [6, 10, 6, 6, 8, 4, 16]] };
+function pasar(faltan: number[], antes: number[], ahora: number[]): number[] {
+  const f = new Set(faltan), r: number[] = []; let a = 0, b = 0;
+  antes.forEach((n, i) => { for (let k = 0; k < ahora[i]; k++) if (f.has(a + Math.floor(((k + 0.5) * n) / ahora[i]))) r.push(b + k); a += n; b += ahora[i]; });
+  return r.length ? r : [b - 1]; // si algo faltaba, algo tiene que quedar por poner
+}
 /** La clave es la versión de la que se parte. Ejemplo: 1: (v) => ({ ...v, version: 2, nuevo: 0 }) */
 export const MIGRACIONES: Record<number, (vieja: Guardada) => Guardada> = {
   // Se puede trabajar en la hora de descanso.
   1: (v) => ({ ...v, version: 2, gente: (v.gente as object[]).map((g) => ({ ...g, desvelo: 0 })) }),
+  // Cada pieza de una obra pasa a ser una unidad de su receta. Las obras empezadas conservan lo avanzado de cada etapa.
+  2: (v) => ({ ...v, version: 3,
+    edificios: (v.edificios as { clave: string; faltan: number[] }[]).map((e) => { const p = PASOS_2[e.clave]; return p && e.faltan.length ? { ...e, faltan: pasar(e.faltan, p[0], p[1]) } : e; }),
+    // Quien justo estaba poniendo una pieza la vuelve a elegir.
+    gente: (v.gente as { accion: { tipo: string } }[]).map((g) => ({ ...g, pieza: null, accion: g.accion.tipo === 'construir' ? { tipo: 'nada', falta: 0, total: 0 } : g.accion })) }),
 };
 
 export const guardar = (a: Aldea): string => JSON.stringify({ version: VERSION, ...a.foto() });

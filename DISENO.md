@@ -117,7 +117,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Los materiales se juntan de a 1, a la vista. Cuanta más habilidad, menos tarda cada unidad.
 - [C] Cada unidad se suma al total cuando se deja en el acopio, no al juntarla.
-- [H] Lo que se puede contar a simple vista coincide con la cantidad real: la fogata muestra las 6 piedras que pide.
+- [C] Lo que se puede contar a simple vista coincide con la cantidad real: cada edificio muestra exactamente las piezas que pide su receta, ni una más ni una menos.
 - [C] Cada trabajador lleva lo que produce. Al llenar el almacenamiento interno (por ejemplo, 20 maderas), lo lleva al almacén y mientras tanto no produce.
 - [C] También entrega al final de la jornada, y hay un botón "Llevar ahora".
 - [C] Los trabajadores buscan en el almacén los materiales que necesitan. Cada aldeano busca ahí su comida y su leña.
@@ -147,6 +147,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] En Opciones hay una sola lista de gráficos: muy bajo, bajo (el de siempre), medio, alto y ultra. Hasta medio son píxeles cada vez más finos; alto y ultra, sin píxeles. Todo lo que se agregue al juego tiene que verse bien en bajo y en alto.
 - [C] Las sombras se mueven con el sol, sin fundirse unas en otras. Las estaciones cambian el paisaje de a poco, con el punto máximo a los 2 días y medio.
 - [C] Los edificios se ven bien armados desde todos lados, también a medio construir. Los materiales guardados se ven acomodados y bajo techo, nunca en torres.
+- [C] Cada edificio tiene diez variantes que cambian forma, medidas y lugar de las piezas, con los mismos materiales y la misma cantidad. Es solo aspecto.
+- [C] Alto y ultra tienen río, árboles, plantas, edificios y sombras detallados, fieles a especies y objetos reales. El sol sigue un recorrido real según la hora y la estación en todos los gráficos.
 - [C] La cámara no tiene perspectiva: lo lejano se ve del mismo tamaño que lo cercano, como en los juegos clásicos de gestión.
 - [C] Vista aérea diagonal. La cámara se mueve y se acerca, pero no gira hasta la etapa 8.
 - [C] Prioridad: Safari en iPhone y controles táctiles.
@@ -193,6 +195,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 | Colocación libre, sin cuadros | Pedido directo. Los edificios giran de a cuartos de vuelta | [C] |
 | Obras por fases y pieza por pieza | Pedido directo: que se vea a la gente construir todo | [C] |
 | Gráficos sin píxeles, como opción | Pedido directo. El realista se había descartado en la etapa 2 por verse de bajo presupuesto; ahora tiene más texturas y mejor luz, y no se lo llama realista porque no lo es. Costo: cada cosa nueva hay que revisarla de las dos formas | [C] |
+| El modelo sigue a la receta, no al revés | Pedido directo. Subir los costos hasta igualar los modelos viejos habría triplicado la madera del almacén y alargado el comienzo | [C] |
 | Con hambre se come antes de seguir trabajando | Pedido directo. No es una reasignación: conserva su trabajo | [C] |
 | HUD oscuro como Anno 1800, en lugar del de madera | Al verlo en fotos, el de madera no gustó | [C] |
 | Sin hora en pantalla | La gente de la aldea no sabe qué hora es | [C] |

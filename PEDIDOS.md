@@ -1,0 +1,98 @@
+# Pedidos guardados para más adelante
+
+Textos de la persona dueña del proyecto, tal como los escribió, puestos en la etapa que les toca. **Al empezar una etapa, los de esa etapa se activan solos: ya están aprobados.** Hay que:
+
+1. Leer los de esa etapa y los que valen para todas.
+2. Preguntar solo lo que figura en "Hay que decidir".
+3. Hacerlos y, al terminar, marcarlos como hechos acá, con la fecha.
+
+Si un pedido abarca varias etapas, el texto está una sola vez y cada etapa dice qué parte le toca. "Cómo entenderlo" es una nota de trabajo, no parte del pedido.
+
+## Valen para todas las etapas
+
+Ya están aplicados a lo que existe. Cada edificio, planta o material nuevo tiene que cumplirlos.
+
+> Variaciones modulares de cada estructura (máximo 10 variantes distintas por tipo) usando exactamente el mismo tipo de madera y acabado PBR, pero con geometría y disposición de piezas diferentes en cada variante: distintas longitudes, grosores y curvaturas de troncos/vigas, cambios en el ángulo del techo, distribución asimétrica de aberturas, apoyos o escalones, y pequeñas diferencias de silueta y volumen entre cada ejemplar.
+
+> Consistencia estricta de materiales y correspondencia visual con el costo en todas las estructuras: reutilizar exactamente el mismo conjunto de materiales, texturas PBR y acabados en cada construcción, variando libremente la forma, distribución, altura, proporción y silueta de cada ejemplar, pero asegurando que el conteo visual de piezas/elementos en el modelo 3D refleje fielmente la cantidad exacta de recursos que exige su receta (sin ocultar ni inflar piezas respecto al costo requerido).
+
+Lo cuida `pruebas/receta.test.ts`: un edificio nuevo que no cumpla hace fallar la prueba.
+
+> Generación de modelos 3D y assets fieles a la realidad a partir de referencias fotográficas y botánicas reales, adaptados a la perspectiva cenital y dirección artística del juego: recrear objetos, estructuras y recursos (incluyendo bayas comestibles como frambuesas, moras, arándanos y grosellas) basados en especies biológicas y objetos reales documentados, replicando con precisión botánica su morfología, proporciones, hojas, racimos y madurez. Integrar cada elemento manteniendo de forma estricta las texturas PBR, resolución, iluminación ambiental cálida y nivel de detalle visual del entorno actual del juego, asegurando total coherencia gráfica sin desentonar con el estilo 3D existente.
+
+> Optimización máxima de rendimiento 3D manteniendo la fidelidad visual: instancing por GPU (indirect draw) para estructuras, variantes y follaje, LOD escalonados con transiciones suaves, culling agresivo (frustum, oclusión y distancia), streaming asíncrono de assets, compresión de texturas y atlas/trim sheets, reducción de overdraw en transparencias, batching de materiales y shaders ligeros con presupuesto de CPU/GPU estable.
+
+## Pedido A: comportamiento de los aldeanos y huellas
+
+> Sistema avanzado de IA y comportamiento realista de aldeanos en 3D (inspirado en Age of Empires, Anno 1800 y juegos de gestión de ciudades): asignar roles dinámicos, prioridades de necesidades (descanso, alimentación, refugio, trabajo), cadenas de recolección-transporte-almacenamiento-construcción, rutinas horarias (día/noche y clima) y pequeñas interacciones sociales espontáneas (saludos, pausas junto al fuego, observación de obras). Implementar pathfinding fluido con navmesh dinámico y evitación local de obstáculos y multitudes (RVO/steering) sin atascos ni giros bruscos, locomoción suave con interpolación de aceleración/frenado, transiciones naturales entre animaciones (caminar, cargar peso, talar, construir, descansar) e IK básico en pies para adaptarse al terreno.
+>
+> Además, añadir un sistema de huellas y pisadas dinámicas en el terreno gestionado mediante un caché eficiente (render target persistente o pool circular de decals con límite de memoria): marcar pisadas según el tipo de superficie (barro, tierra, hierba aplastada, nieve) e intensidad del tránsito para formar senderos naturales. El rastro debe desvanecerse de forma realista con el paso del tiempo, acelerarse con la lluvia, viento o nueva nevada, y limpiarse por completo al recargar la partida si se desea ahorrar memoria.
+
+## Pedido B: luz y clima
+
+> Sistema dinámico de iluminación solar realista en 3D con trayectoria física según hora, latitud y estación (amanecer, cenit, ocaso, acimut y elevación), temperatura de color variable (ámbar cálido en horizontes, blanco neutro al mediodía, azul frío en crepúsculo) y adaptación automática de luz directa, luz ambiental del cielo, niebla atmosférica y contraste según el clima (soleado, parcialmente nublado, nublado denso, lluvia, tormenta y nevada), manteniendo transiciones suaves sin saltos bruscos.
+
+El sol y sus colores ya están (etapa 3a). Falta el clima.
+
+## Pedido C: mundos
+
+> Generación procedural de mundos aleatorios con semilla variable en cada partida (sin división por chunks): relieve multicapa (Perlin/Simplex), ríos y costas variables, biomas distintos en cada mapa y distribución orgánica de árboles con claros amplios, praderas vacías y zonas despejadas naturales para construir, excluyendo agua, pendientes pronunciadas y bordes de río.
+
+## Pedido D: caminos
+
+> Las estructuras (que no sean fogatas o el refugio improvisado) se tienen que poder usar solamente si están conectados con caminos de tierra (de momento de tierra) si no están conectados directamente o están muy lejos de un camino, la estructura queda inutilizable hasta conectarlo, se tienen que poder crear como cualquier otra estructura, los aldeanos tienen que poder hacer los caminos; si una estructura está cerca de un camino, se crea un camino automáticamente desde la entrada hasta la parte del camino más cercano. Los aldeanos tienen que usar los caminos, se mueven a velocidad normal por ahí mientras que si caminan por donde no hay camino, caminan más lento, crea un sistema de pathfinding complejo y súper completo para los aldeanos.
+
+## Pedido E: bayas, piedras y árboles
+
+> Los spawns de los materiales como las piedras, bayas y eso no tiene que ser muy aleatorio; si hay bayas en una parte, lo normal sería que las bayas caigan al suelo y crezcan nuevos arbustos de allí, no alejados unos de otros. Las piedras pueden estar esparcidas pero también juntos, de distintos tamaños y anclado a eso la cantidad de piedras que pueden dar.
+>
+> Los árboles se tienen que caer de forma realista al suelo, cuando cae al suelo cortan esa madera y esa madera se usa para leña o construcción. Cuando haya aserraderos esa madera va primero ahí y se asserran.
+
+---
+
+## Al empezar la etapa 3b
+
+- [ ] **Del A, los movimientos:** arrancar y frenar de a poco, giros suaves, pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar) y pies apoyados en el terreno. Junto con los codos y rodillas ya previstos.
+- [ ] **Del A, los gestos sociales:** saludarse al cruzarse, pausas junto al fuego, mirar una obra.
+- [ ] **Del A, las necesidades:** sumar el frío y el refugio al orden que ya existe (comer, dormir, trabajar).
+
+**Cómo entenderlo:** los gestos sociales son solo para mirar. No cambian el trabajo ni la salud, y no agregan ánimo ni relaciones, que están fuera del juego.
+
+**Hay que decidir:** "roles dinámicos" choca con una regla del proyecto: el juego nunca reasigna aldeanos solo.
+- *Dejar la regla (recomendada).* Dentro de su trabajo, cada uno decide solo cuándo comer, abrigarse, descansar y qué ir a buscar. Se gana peso en cada decisión de quién hace qué; se pierde comodidad con mucha gente. No complica.
+- *Un trabajo de reemplazo elegido por quien juega*, para cuando el principal no tiene nada que hacer. Se gana comodidad y la regla se respeta; complica un poco la lista de la gente.
+- *Roles automáticos.* Menos toques, pero el juego decide lo que hoy es la decisión principal. No conviene.
+
+## Al empezar la etapa 4
+
+- [ ] **D entero.** Ver también "Detalle de la etapa 4" en `ETAPAS.md`.
+- [ ] **Del A, los recorridos:** caminos fluidos, sin atascos ni giros bruscos, y esquivar a los demás. Hacerlo junto con D: es el mismo sistema.
+- [ ] **Del A, las huellas:** pisadas según el suelo, senderos que se forman donde más se pasa y que se borran con el tiempo.
+- [ ] **Del A, la cadena de trabajo** completa: juntar, llevar, guardar y construir.
+- [ ] **Del E:** arbustos en manchones, piedras de distintos tamaños, y árboles que caen y se cortan en el suelo.
+- [ ] **Del C, la parte del mapa actual:** claros y praderas para construir, relieve en capas y río distinto en cada partida. Cambiar el mapa una sola vez, junto con el tamaño y las partidas viejas.
+
+**Cómo entenderlo:** la simulación sigue usando celdas; en lugar de un "navmesh" se suaviza el recorrido sobre ellas, que con este mapa da lo mismo y es más barato. Esquivar multitudes recién importa con 50 personas: medirlo en el iPhone.
+
+**Hay que decidir:** si el sendero marcado por el paso es solo un dibujo (recomendada: el camino construido sigue valiendo la pena) o si también se camina más rápido por ahí.
+
+## Al empezar la etapa 5
+
+- [ ] **Del B, el clima:** soleado, algo nublado, muy nublado, lluvia, tormenta y nevada, con su luz, su niebla y cambios graduales. Va con los cultivos, porque ahí la lluvia empieza a importar.
+- [ ] **Del A, lo que depende del clima:** rutinas con lluvia o nieve, y huellas que se borran más rápido con lluvia, viento o nieve nueva.
+- [ ] **Del E:** arbustos nuevos que nacen de las bayas caídas.
+- [ ] **De los modelos botánicos:** las cuatro bayas ya se ven distintas, pero son un solo alimento. Proponer si pasan a ser cuatro, con temporada y duración propias.
+
+**Hay que decidir:** si el clima es solo para mirar o cambia algo (cultivos, fuego al aire libre, ritmo de trabajo). Recomendada: que afecte cultivos y fuego, con aviso previo.
+
+## Al empezar la etapa 6
+
+- [ ] **De los modelos fieles a la realidad:** la gente, que sigue siendo de formas simples al lado de árboles y edificios detallados. Cara, manos y ropa, junto con niños y ancianos.
+
+## Al empezar la etapa 9
+
+- [ ] **Del E:** los troncos van primero al aserradero y salen tablas.
+
+## Al empezar la etapa 11
+
+- [ ] **Del C, el resto:** biomas distintos en cada mapa, costas y pendientes pronunciadas donde no se construye.

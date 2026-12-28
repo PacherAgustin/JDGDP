@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Aldea, TICKS } from '../src/sim/aldea';
+import { Aldea, TICKS, tipoEdificio } from '../src/sim/aldea';
 import { crearMapa } from '../src/sim/mapa';
+import { totalPiezas } from '../src/sim/obras';
 import { abrir, guardar, VERSION } from '../src/sim/partida';
 import { TICKS_DIA } from '../src/sim/reloj';
 import { Jugador, revisar } from './jugador';
@@ -33,6 +34,17 @@ describe('guardar y seguir', () => {
   it('una partida guardada antes de las órdenes de noche se abre y sigue', () => {
     const a = new Aldea(7, mapa), j = new Jugador(a, ['fogata', 'refugio', 'almacen'], 3); for (let s = 0; s < 1500; s++) j.segundo();
     const vieja = JSON.parse(guardar(a)); vieja.version = 1; for (const g of vieja.gente) delete g.desvelo; const b = abrir(JSON.stringify(vieja), mapa); expect(b.gente.every((g) => g.desvelo === 0)).toBe(true); for (let i = 0; i < 9000; i++) b.avanzar(); expect(revisar(b)).toEqual([]);
+  });
+  it('una obra a medio hacer de la versión anterior conserva lo avanzado y se termina', () => {
+    const viejas: Record<string, number[]> = { refugio: [4, 10, 3, 16], almacen: [6, 10, 6, 12, 16, 6, 16] };
+    for (const clave of ['refugio', 'almacen']) for (const parte of [0.2, 0.5, 0.8, 0.99]) {
+      const a = new Aldea(7, mapa), j = new Jugador(a, [clave], 1); for (let s = 0; s < 1500 && !a.edificios.some((e) => e.clave === clave); s++) j.segundo();
+      const vieja = JSON.parse(guardar(a)), e = vieja.edificios.find((x: { clave: string }) => x.clave === clave), total = viejas[clave].reduce((x, y) => x + y, 0), puestas = Math.floor(total * parte);
+      vieja.version = 2; e.terminado = false; e.puesto = { ...tipoEdificio(clave).costo }; e.faltan = Array.from({ length: total - puestas }, (_, i) => puestas + i); vieja.gente[0].pieza = total - 1;
+      const b = abrir(JSON.stringify(vieja), mapa), o = b.edificios.find((x) => x.clave === clave)!, t = tipoEdificio(clave), n = totalPiezas(t);
+      expect(o.faltan.length).toBeGreaterThan(0); expect(Math.max(...o.faltan)).toBeLessThan(n); expect(Math.abs(1 - o.faltan.length / n - parte)).toBeLessThan(0.15); expect(b.gente.every((g) => g.pieza === null)).toBe(true);
+      for (const g of b.gente) b.ordenar({ tipo: 'obra', edificio: o.id, aldeano: g.id }); for (let i = 0; i < 14400 && !o.terminado; i++) b.avanzar(); expect(o.terminado).toBe(true); expect(revisar(b)).toEqual([]);
+    }
   });
   it('no abre algo roto ni de una versión que no conoce', () => {
     const texto = guardar(new Aldea(7, mapa));

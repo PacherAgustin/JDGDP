@@ -142,6 +142,8 @@ export class Aldea implements Grilla {
   segundos(): number { return this.tick / TICKS; }
   get hora(): number { return horaDe(this.tick); }
   tipo(e: Edificio): TipoEdificio { return tipoEdificio(e.clave); }
+  /** El número que va a llevar el próximo edificio. */
+  get proximo(): number { return this.siguiente; }
   edificio(id: number | null | undefined): Edificio | undefined { return id === null || id === undefined ? undefined : this.edificios.find((e) => e.id === id); }
   /** Lo que hay guardado de un material entre todos los depósitos. */
   guardado(m: string): number { return this.edificios.reduce((n, e) => n + (e.guarda[m] ?? 0), 0); }

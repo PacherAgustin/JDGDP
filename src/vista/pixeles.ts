@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import paleta from '../datos/paleta.json';
 import { U } from './ambiente';
+import { Oclusion } from './sombras';
 
 /** De un color sRGB (0 a 1) a un espacio donde la distancia se parece a la que ve el ojo (OKLab). */
 function aOklab(r: number, g: number, b: number): [number, number, number] {
@@ -27,8 +28,9 @@ export const FUEGOS = 4;
 /** Dibuja la escena en chico, la pasa a la paleta, marca contornos y la agranda con píxeles nítidos. */
 export class Pixeles {
   readonly destino = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
-  private u = { tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) },
-    uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uReal: U.uReal, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
+  private oclusion = new Oclusion(); private fina = false;
+  private u = { tOclusion: { value: this.oclusion.destino.texture }, uOclusion: { value: 0 }, tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla() }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) },
+    uAire: { value: new THREE.Vector4() }, uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uReal: U.uReal, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
   /** En 0 muestra los colores sin pasar por la paleta; sirve para armarla (herramientas/preparar-paleta.py). */
   set conPaleta(v: boolean) { this.u.uPaleta.value = v ? 1 : 0; }
   private escena = new THREE.Scene(); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -36,13 +38,20 @@ export class Pixeles {
     const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: /* glsl */ `varying vec2 vUv; precision highp sampler3D;
-        uniform sampler2D tColor, tFondo; uniform sampler3D tTabla; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche, uReal; uniform mat4 uInversa; uniform vec4 uFuegos[4];
+        uniform sampler2D tColor, tFondo, tOclusion; uniform float uOclusion; uniform sampler3D tTabla; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche, uReal; uniform vec4 uAire; uniform mat4 uInversa; uniform vec4 uFuegos[4];
         float fondo(ivec2 p){ return texelFetch(tFondo, clamp(p, ivec2(0), ivec2(uTam)-1), 0).r*uRango; }
         void main(){
           ivec2 p = clamp(ivec2(floor(vUv*uTam + uCorre)), ivec2(0), ivec2(uTam)-1);
           vec3 c = uReal > 0.5 ? texture2D(tColor, vUv + uCorre/uTam).rgb : texelFetch(tColor, p, 0).rgb;
           float d = fondo(p), salto = max(max(fondo(p+ivec2(1,0)), fondo(p-ivec2(1,0))), max(fondo(p+ivec2(0,1)), fondo(p-ivec2(0,1)))) - d;
           if (uReal < 0.5) c *= mix(1.0, uContorno, smoothstep(0.9, 1.5, salto)); // contorno: lo que tapa a algo que está más atrás
+          if (uOclusion > 0.0) {
+            // Se promedian los vecinos que están a la misma profundidad. Oscurece menos donde ya da el sol, y deja la sombra un poco fría.
+            vec2 q = (vec2(p) + 0.5)*0.5 - 0.5; ivec2 b = ivec2(floor(q + 0.5)), tope = textureSize(tOclusion, 0) - 1; float z = texelFetch(tFondo, p, 0).r, suma = 0.0, peso = 0.0;
+            for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) { vec3 t = texelFetch(tOclusion, clamp(b + ivec2(i, j) - ivec2(q.x < float(b.x), q.y < float(b.y)), ivec2(0), tope), 0).rgb; float w = 1.0/(0.06 + abs(t.g + t.b/255.0 - z)*uRango); suma += t.r*w; peso += w; }
+            float tapa = pow(1.0 - suma/peso, 1.15)*uOclusion*mix(1.0, 0.55, smoothstep(0.10, 0.55, dot(c, vec3(0.3,0.59,0.11)))); c *= 1.0 - tapa*vec3(0.98,0.93,0.80);
+          }
+          if (uAire.a > 0.0) c = mix(c, uAire.rgb, uAire.a*(0.35 + 0.65*vUv.y)); // bruma: más espesa a lo lejos
           c = c*(uReal > 0.5 ? vec3(1.06, 1.0, 0.97) : uTinte) + uSombra;
           c = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0.0, 1.0);
           c = mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4))-0.055, step(0.0031308, c));
@@ -62,20 +71,22 @@ export class Pixeles {
     this.escena.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
   }
   /** Bordes suavizados, y si al agrandar se mezclan los puntos vecinos. */
-  calidad(real: boolean, suavizado: number) {
+  calidad(real: boolean, suavizado: number, fina: boolean) {
+    this.fina = fina; this.u.uOclusion.value = fina ? 1 : 0;
     const t = this.destino, n = real ? suavizado : 0, f = real ? THREE.LinearFilter : THREE.NearestFilter; if (t.samples === n && t.texture.magFilter === f) return;
     t.samples = n; t.texture.magFilter = t.texture.minFilter = f; t.dispose();
   }
-  tamano(w: number, h: number) { this.destino.setSize(w, h); this.u.uTam.value.set(w, h); }
+  tamano(w: number, h: number) { this.destino.setSize(w, h); this.u.uTam.value.set(w, h); this.oclusion.tamano(w, h); }
   /** Color de la hora, cuánto es de noche y dónde hay fuego encendido. */
-  iluminar(tinte: THREE.Color, noche: number, fuegos: THREE.Vector3[], cerca: THREE.Vector3, vaiven: number) {
-    this.u.uHora.value.copy(tinte); this.u.uNoche.value = noche;
+  iluminar(tinte: THREE.Color, noche: number, aire: THREE.Color, bruma: number, fuegos: THREE.Vector3[], cerca: THREE.Vector3, vaiven: number) {
+    this.u.uAire.value.set(aire.r, aire.g, aire.b, bruma); this.u.uHora.value.copy(tinte); this.u.uNoche.value = noche;
     const l = fuegos.length > FUEGOS ? [...fuegos].sort((a, b) => a.distanceToSquared(cerca) - b.distanceToSquared(cerca)) : fuegos;
     this.u.uFuegos.value.forEach((v, i) => { const f = l[i]; if (f) v.set(f.x, f.y + 0.6, f.z, vaiven); else v.w = 0; });
   }
   dibujar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, corre: THREE.Vector2) {
     this.u.uCorre.value.copy(corre); this.u.uInversa.value.multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse); this.u.uRango.value = cam.far - cam.near;
     gl.setRenderTarget(this.destino); gl.clear(); gl.render(escena, cam);
+    if (this.fina) this.oclusion.dibujar(gl, this.destino.depthTexture!, cam);
     gl.setRenderTarget(null); gl.render(this.escena, this.cam);
   }
 }

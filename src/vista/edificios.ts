@@ -3,7 +3,8 @@ import { Aldea, Cantidades, Edificio, MATERIALES, Orientacion, tipoEdificio, Tip
 import { Azar } from '../sim/azar';
 import type { Mapa } from '../sim/mapa';
 import { etapaDe, lugarEnElPiso, sinUsar, totalPiezas, zonasDe } from '../sim/obras';
-import { ATADO, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HOJAS_TECHO, MONTON, PAJA_TECHO, PALO, POSTE, SOGA, TABLA } from './piezas';
+import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PAJA_TECHO, PALO, PALO_ARCO, PALO_S, POSTE, SOGA, TABLA } from './piezas';
+import { materialFino, piezasFinas } from './piezas-finas';
 import { soloSombra } from './plantas';
 import type { Recursos } from './recursos';
 import { materialPiezas } from './telas';
@@ -13,6 +14,8 @@ const ARRIBA = new THREE.Vector3(0, 1, 0);
 type Suelo = (este: number, sur: number) => number;
 /** Una forma puesta en su lugar definitivo. */
 interface Parte { g: THREE.BufferGeometry; m: THREE.Matrix4 }
+/** Diez por tipo. Dos edificios hechos uno después del otro nunca salen iguales. */
+export const varianteDe = (id: number) => (Math.abs(id) * 7) % 10;
 type Escala = number | [number, number, number];
 
 /**
@@ -43,11 +46,19 @@ class Armador {
     });
     return r;
   }
-  private ubicar(e: Edificio) { this.e = { este: e.este, sur: e.sur, giro: GIRO[e.orientacion], piso: this.suelo(e.este, e.sur) }; }
+  /** Cuál de los diez ejemplares de su tipo es. Solo cambia cómo se ve: el lugar que ocupa, la entrada y lo que cuesta son iguales. */
+  variante = 0;
+  /** El azar de esta variante: siempre sale lo mismo para el mismo edificio. */
+  azar(semilla: number) { return new Azar(semilla * 101 + this.variante * 7919 + 13); }
+  /** Una medida repartida entre las diez variantes, para que ninguna repita: "orden" (1, 3, 7 o 9) cambia a cuál le toca cada una. */
+  entre(orden: number, desde: number, hasta: number, corre = 0) { return desde + ((hasta - desde) * ((this.variante * orden + corre) % 10)) / 9; }
+  /** Un palo derecho, arqueado o en S. */
+  vara(v: Azar) { return [PALO, PALO_ARCO, PALO_S][v.entero(3)]; }
+  private ubicar(e: Edificio) { this.variante = varianteDe(e.id); this.e = { este: e.este, sur: e.sur, giro: GIRO[e.orientacion], piso: this.suelo(e.este, e.sur) }; }
   /** Un palo entre dos puntos. */
-  palo(a: [number, number, number], b: [number, number, number], grueso = 1) {
+  palo(a: [number, number, number], b: [number, number, number], grueso = 1, forma = PALO) {
     const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), r = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.clone().normalize()), 'YXZ');
-    this.poner(PALO, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, [r.x, r.y, r.z], [d.length(), grueso, grueso]);
+    this.poner(forma, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, [r.x, r.y, r.z], [d.length(), grueso, grueso]);
   }
   /**
    * Una pila de un material dentro de un rectángulo del piso: base ancha, cada capa más chica que la de abajo y nunca una torre.
@@ -83,17 +94,19 @@ class Armador {
   /** Las pilas que quedaron en el suelo. */
   suelta(este: number, sur: number, material: string, n: number) { this.e = { este, sur, giro: (este * 7) % 3, piso: this.suelo(este, sur) }; this.pila(material, n, 0, 0, 0.9, 0.9); }
   fuego() { this.fuegos.push(new THREE.Vector3(this.e.este, this.e.piso, this.e.sur)); }
-  mallas(mat: THREE.Material, sombra: boolean): THREE.InstancedMesh[] {
-    return [...this.piezas].map(([g, l]) => { const m = new THREE.InstancedMesh(g, mat, l.length); l.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = m.receiveShadow = sombra; m.frustumCulled = false; m.renderOrder = -1; if (sombra) soloSombra(m); return m; });
+  /** Con "fino", cada pieza que tenga versión detallada la usa. */
+  mallas(mat: THREE.Material, sombra: boolean, fino: THREE.Material | null = null): THREE.InstancedMesh[] {
+    const finas = fino ? piezasFinas() : null;
+    return [...this.piezas].filter(([g]) => fino || g !== ATADURA).map(([g, l]) => { const f = finas?.get(g), m = new THREE.InstancedMesh(f ?? g, f ? fino! : mat, l.length); l.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.todas = (m.instanceMatrix.array as Float32Array).slice(); m.userData.de = g; m.castShadow = m.receiveShadow = sombra; m.frustumCulled = false; m.renderOrder = -1; if (sombra) soloSombra(m); return m; });
   }
 }
 
 /** El acopio no se construye: una baranda atrás y el frente abierto. */
 const corral = (a: Armador, t: TipoEdificio) => {
-  const x = t.ancho / 2 - 0.08, z = t.alto / 2 - 0.08;
-  for (const p of [-x, 0, x]) a.poner(POSTE, p, 0, -z, [0, p, 0], [1, 1.1, 1], true);
-  for (const p of [-x, x]) a.poner(POSTE, p, 0, z, [0, p, 0], [1, 0.6, 1], true);
-  for (const y of [0.42, 0.85]) a.poner(PALO, 0, y, -z, [0, 0, 0.01], [t.ancho * 0.96, 0.9, 0.9], true);
+  const x = t.ancho / 2 - 0.08, z = t.alto / 2 - 0.08, v = a.azar(3), medio = v.entre(-0.35, 0.35) * x, sube = v.entre(-0.05, 0.05), altos = [v.entre(0.98, 1.25), v.entre(0.95, 1.15), v.entre(0.98, 1.25)], rieles = [0.42, 0.85].map((y) => ({ y: y + v.entre(-0.05, 0.05), largo: v.entre(0.94, 1.06), palo: a.vara(v) }));
+  [-x, medio, x].forEach((p, i) => a.poner(POSTE, p, 0, -z, [0, p, 0], [v.entre(0.95, 1.2), altos[i], v.entre(0.95, 1.2)], true));
+  for (const p of [-x, x]) a.poner(POSTE, p, 0, z, [0, p, 0], [1, v.entre(0.45, 0.72), 1], true);
+  for (const r of rieles) { a.poner(r.palo, 0, r.y, -z, [0, 0, sube], [t.ancho * 0.96 * r.largo, 0.9, 0.9], true); for (const p of [-x + 0.03, medio, x - 0.03]) a.poner(ATADURA, p, r.y + p * sube, -z, [0, 0.35, Math.PI / 2], [1.3, 1.12, 1.12], true); }
 };
 /** Lo guardado, cada material en su lugar. Al aire libre van en dos filas; bajo techo, uno al lado del otro, desde el frente hacia el fondo. */
 const guardado = (a: Armador, t: TipoEdificio, guarda: Cantidades) => {
@@ -106,53 +119,66 @@ type Dibujo = (a: Armador, t: TipoEdificio) => ((() => void)[] | (() => void)[][
 
 const fogata: Dibujo = (a, t) => {
   // Una piedra por cada una que se lleva. El tamaño sale de cuántas pide la obra, para que entre todas cierren el aro, y empieza girado para que ninguna quede justo detrás del fuego.
-  const total = t.costo.piedra, palos = t.costo.madera, aro = 0.58, tam = (aro * 6.283) / total / 0.39;
-  return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + Math.round(total * 0.375) + 0.5) / total) * 6.283 + 3.927; a.poner(CANTO, Math.cos(g) * aro, 0.08, Math.sin(g) * aro, [i, i * 2, 0], tam, true); }),
-    Array.from({ length: palos }, (_, i) => () => { const g = (i / palos) * 6.283; a.poner(PALO, Math.cos(g) * 0.2, 0.34, Math.sin(g) * 0.2, [0, -g, -1.02], 0.85); })];
+  const v = a.azar(5), total = t.costo.piedra, palos = t.costo.madera, aro = v.entre(0.55, 0.61), oval = v.entre(0.94, 1.06), tam = (aro * 6.283) / total / 0.39, armado = a.variante % 3, piedras = Array.from({ length: total }, () => [v.entre(0.9, 1.12), v.entre(-0.03, 0.03), v.entre(0, 6)]), leños = Array.from({ length: palos }, () => [a.vara(v), v.entre(0.78, 0.94), v.entre(-0.12, 0.12)] as const);
+  return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + Math.round(total * 0.375) + 0.5) / total) * 6.283 + 3.927, [k, r, q] = piedras[i]; a.poner(CANTO, Math.cos(g) * (aro + r) * oval, 0.08, (Math.sin(g) * (aro + r)) / oval, [q, i * 2, 0], tam * k, true); }),
+    Array.from({ length: palos }, (_, i) => () => {
+      const [g0, largo, corre] = leños[i], g = (i / palos) * 6.283 + corre;
+      if (armado === 1) { const piso = Math.floor(i / 2), l = i % 2 ? 1 : -1; a.poner(g0, piso % 2 ? 0 : l * 0.15, 0.1 + piso * 0.1, piso % 2 ? l * 0.15 : 0, [0, (piso % 2 ? 0 : Math.PI / 2) + corre, 0], largo * 0.8); } // en cuadro, de a dos
+      else if (armado === 2) a.poner(g0, Math.cos(g) * 0.3, 0.17, Math.sin(g) * 0.3, [0, -g, -0.28], largo * 0.85); // en estrella
+      else a.poner(g0, Math.cos(g) * 0.2, 0.34, Math.sin(g) * 0.2, [0, -g, -1.02 + corre * 0.5], largo); // parados, en punta
+    })];
 };
+
+/**
+ * En el refugio y el almacén cada función de estas listas pone una sola pieza, y cada pieza es una unidad de la receta. Las variantes mueven, alargan o cambian de lugar esas mismas piezas: nunca agregan ni sacan.
+ * El orden es el de las zonas de los datos: lo que se pone va donde está parada la persona.
+ */
+type Poner = () => void;
 
 /** Dos aguas de ramas y hojas apoyadas en una vara larga, abierto adelante. */
 const refugio: Dibujo = (a, t) => {
-  const x = t.ancho / 2 - 0.05, z = t.alto / 2 - 0.1, alto = 1.95, largo = Math.hypot(x, alto), baja = Math.atan2(alto, x), palos: (() => void)[] = [], techo: (() => void)[] = [];
-  for (const s of [-z, z]) for (const l of [-1, 1]) palos.push(() => a.palo([l * x, -0.1, s], [-l * 0.14, alto + 0.2, s], 1.2));
-  palos.push(() => a.palo([0, alto + 0.02, -z - 0.15], [0, alto + 0.02, z + 0.2], 1.3));
-  palos.push(() => a.poner(TABLA, 0, 0.05, -0.1, [0, 0, 0], [t.ancho * 0.7, 1, 8], true)); // la cama de adentro
-  for (const l of [1, -1]) for (const s of [0.35, -0.35]) palos.push(() => a.palo([l * x, -0.1, l * s], [0, alto, l * s], 1));
-  // De abajo hacia arriba, para que cada hilera tape a la anterior.
-  for (const l of [-1, 1]) for (const c of [-l * 0.5, l * 0.5]) for (let fila = 0; fila < 4; fila++) techo.push(() => {
-    const k = (fila + 0.42) / 4; a.poner(HOJAS_TECHO, l * x * (1 - k), alto * k + 0.07 + fila * 0.012, c * z * 1.02 + 0.04, [baja, (l * Math.PI) / 2, 0], [z * 1.09, 1, (largo / 4) * 1.16]); // acostada sobre la pendiente
-  });
-  // La última hilera se cierra con hojas dobladas sobre la vara.
-  techo.push(() => { for (const l of [-1, 1]) a.poner(HOJAS_TECHO, l * 0.13, alto + 0.05, 0.04, [0.75, (l * Math.PI) / 2, 0], [2.2 * z, 1, 0.36]); });
-  // El fondo cierra el triángulo entero, con sus palos por afuera.
-  const fondo = FONDO_REFUGIO.map((g, i) => () => { a.poner(g, 0, 0, -z + 0.02); const h = (alto * (i + 0.5)) / 3, m = x * (1 - h / alto) - 0.02; a.palo([-m, h, -z - 0.09], [m, h, -z - 0.09], 0.75); });
-  return [[], palos, fondo, techo];
+  const v = a.azar(11), x = (t.ancho / 2 - 0.05) * a.entre(7, 0.86, 1), z = t.alto / 2 - 0.1, atras = a.entre(3, 1.6, 2.1), adelante = atras * a.entre(9, 0.96, 1.16, 4), alto = (s: number) => atras + (adelante - atras) * ((s / z + 1) / 2), cruce = v.entre(0.1, 0.24), sale = v.entre(0.12, 0.42), lado = a.variante % 2 ? 1 : -1, inclina = (adelante - atras) / (2 * z);
+  // Atrás y adelante, dos palos cruzados; encima, la vara.
+  const cruz = (s: number): Poner[] => [-1, 1].map((l) => { const g = v.entre(1.05, 1.4), pasa = v.entre(0.1, 0.34), p = a.vara(v); return () => a.palo([l * x, -0.1, s], [-l * cruce * (1 + pasa), alto(s) + 0.1 + pasa, s], g, p); });
+  const vara: Poner = () => a.palo([0, alto(-z) + 0.02, -z - 0.15], [0, alto(z) + 0.02, z + sale], 1.3), cama: Poner = () => a.poner(TABLA, 0, 0.05, -0.1, [0, 0, 0], [t.ancho * 0.7, 1, 8], true);
+  const costilla = (l: number, s: number): Poner => { const p = a.vara(v), g = v.entre(0.85, 1.15); return () => a.palo([l * x, -0.1, s], [0, alto(s), s], g, p); }, dos = (l: number) => [costilla(l, l * v.entre(0.25, 0.5)), costilla(l, -l * v.entre(0.25, 0.5))];
+  const costados: Record<number, Poner[]> = { 1: dos(1), [-1]: dos(-1) }; let frente = cama;
+  // Algunos cambian una costilla por un puntal, por un tronco para sentarse o por un palo que cierra media entrada: la cantidad es la misma.
+  const cual = a.variante % 5; if (cual === 1 || cual === 4) frente = () => a.palo([0, -0.05, z + sale + 0.12], [0, alto(z) - 0.02, z + sale * 0.7], 1.05, PALO_ARCO); if (cual === 2) frente = () => a.poner(PALO, -lado * (x - 0.42), 0.09, z + 0.16, [0, lado * 0.25, 0], [0.75, 1.9, 1.9], true);
+  if (frente !== cama) costados[lado] = [costilla(lado, v.entre(-0.15, 0.15)), cama]; if (cual > 2) costados[-lado] = [costilla(-lado, v.entre(-0.2, 0.1)), () => a.palo([-lado * x * 0.66, -0.05, z + 0.12], [-lado * 0.05, alto(z) * 0.78, z + 0.02], 0.95, PALO_S)];
+  // De abajo hacia arriba, para que cada hilera tape a la anterior. La última pieza cierra la cumbre.
+  const techo: Poner[] = [-1, 1].flatMap((l) => [-l * 0.5, l * 0.5].flatMap((c) => [0, 1, 2].map((fila) => { const mueve = v.entre(-0.035, 0.035), gira = v.entre(-0.03, 0.03); return () => {
+    const k = (fila + 0.42) / 3, h = alto(c * z), largo = Math.hypot(x, h); a.poner(HOJAS_TECHO, l * x * (1 - k), h * k + 0.07 + fila * 0.014, c * z * 1.02 + 0.04 + mueve, [Math.atan2(h, x), (l * Math.PI) / 2, gira + l * inclina * k], [z * 1.09, 1, (largo / 3) * 1.14]); // acostada sobre la pendiente
+  }; })));
+  techo.push(() => a.poner(HOJAS_CUMBRERA, 0, alto(0) + 0.07, 0.04, [0, Math.PI / 2, inclina], [2.2 * z, 1.05, 1]));
+  // El fondo cierra el triángulo entero.
+  const fondo = FONDO_REFUGIO.map((g): Poner => () => a.poner(g, 0, 0, -z + 0.02, [0, 0, 0], [x / (t.ancho / 2 - 0.05), atras / 1.95, 1]));
+  return [[], [...cruz(-z), ...cruz(z), vara, frente, ...costados[1], ...costados[-1]], fondo, techo];
 };
 
-/** Galpón de troncos: piso de tablas, techo de paja a dos aguas sobre todo el piso, paredes atrás y el frente abierto con lo guardado a la vista. Vale para cualquier edificio sin dibujo propio. */
+/** Galpón abierto: piso de tablas anchas, paredes bajas de troncos gruesos, dos postes altos que sostienen la cumbre y techo de paja a dos aguas. Vale para cualquier edificio sin dibujo propio. */
 const galpon: Dibujo = (a, t) => {
-  const x = t.ancho / 2 - 0.12, z = t.alto / 2 - 0.1, corte = z * 0.28, alto = Math.min(1.8, t.ancho * 0.55), cumbre = alto + z * 0.62, medio = (corte - z) / 2;
-  const cimientos = Array.from({ length: 10 }, (_, i) => () => { const g = (i / 10) * 6.283, s = Math.max(Math.abs(Math.cos(g)), Math.abs(Math.sin(g))); for (const [d, k] of [[-0.17, 1], [0.17, 1.25]]) { const h = g + d; a.poner(CANTO, (Math.cos(h) / s) * x, 0.03, (Math.sin(h) / s) * z, [i, i + k, 0], k * 1.1, true); } });
-  const postes = [[-x, -z], [x, -z], [x, corte], [x, z], [-x, z], [-x, corte]].map(([px, pz]) => () => a.poner(POSTE, px, -0.4, pz, [0, px, 0], [1.35, alto + 0.4, 1.35]));
-  const tablas = Math.round((2 * z) / 0.24), piso = Array.from({ length: tablas }, (_, i) => () => a.poner(TABLA, 0, 0.16, -z + 0.12 + i * ((2 * z - 0.24) / (tablas - 1)), [0, 0, 0], [2 * x + 0.1, 1, 1.15]));
-  // De abajo hacia arriba, una pared por vez, hasta tocar las vigas.
-  const troncos = Math.round((alto - 0.28) / 0.165), costado = (px: number) => Array.from({ length: troncos }, (_, i) => () => a.poner(PALO, px, 0.3 + i * 0.165, medio, [0, Math.PI / 2, 0], [z + corte + 0.1, 1.6, 1.6]));
-  const paredes = [costado(x), Array.from({ length: troncos }, (_, i) => () => a.poner(PALO, 0, 0.28 + i * 0.165, -z, [0, 0, 0], [2 * x + 0.15, 1.6, 1.6])), costado(-x)];
-  // Cada punta lleva su triángulo de troncos, cada vez más cortos, hasta la cumbre.
-  const tijera = (px: number, cierra: boolean) => () => {
-    a.palo([px, alto, -z - 0.22], [px, cumbre + 0.02, 0], 1.3); a.palo([px, alto, z + 0.22], [px, cumbre + 0.02, 0], 1.3); if (!cierra) { a.palo([px, alto, 0], [px, cumbre, 0], 1.1); return; }
-    for (let y = alto + 0.02; y < cumbre - 0.14; y += 0.155) a.poner(PALO, px, y, 0, [0, Math.PI / 2, 0], [2 * z * (1 - (y - alto) / (cumbre - alto)), 1.5, 1.5]);
-  };
-  const vigas = [z, -z].map((pz) => () => a.palo([-x - 0.15, alto, pz], [x + 0.15, alto, pz], 1.5)); vigas.push(tijera(x, true), tijera(0, false), tijera(-x, true), () => a.palo([-x - 0.25, cumbre, 0], [x + 0.25, cumbre, 0], 1.5));
-  const techo: (() => void)[] = [], columnas = Math.max(2, Math.round(t.ancho)), ancho = (2 * x + 0.5) / columnas, baja = Math.atan2(cumbre - alto, z), largo = Math.hypot(z, cumbre - alto) + 0.36;
-  for (const l of [1, -1]) for (let c = 0; c < columnas; c++) for (let fila = 0; fila < 2; fila++) techo.push(() => {
-    const px = -l * (c - (columnas - 1) / 2) * ancho; for (const k of fila ? [0.4, 0.14] : [0.86, 0.63]) { const d = largo * k; a.poner(PAJA_TECHO, px, cumbre + 0.09 - Math.sin(baja) * d + (1 - k) * 0.06, l * Math.cos(baja) * d, [baja - 0.05, l > 0 ? 0 : Math.PI, 0], [ancho * 1.03, 1.15, largo * 0.34]); }
-    if (fila) a.poner(PAJA_TECHO, px, cumbre + 0.13, l * 0.1, [0.32, l > 0 ? 0 : Math.PI, 0], [ancho * 1.03, 1, 0.3]); // la cumbrera
-  });
+  const v = a.azar(17), x = t.ancho / 2 - 0.12, z = t.alto / 2 - 0.1, alto = Math.min(1.8, t.ancho * 0.55) * a.entre(3, 0.86, 1.12), cumbre = alto + z * a.entre(7, 0.42, 0.95, 4), centro = z * a.entre(9, -0.34, 0.24, 2), alero = a.entre(1, 0.22, 0.5, 3), vuelo = a.entre(3, 0.14, 0.46, 7);
+  const corre = v.entre(-0.12, 0.12), cimientos = Array.from({ length: 10 }, (_, i): Poner => { const tam = v.entre(1.45, 1.95), chato = v.entre(0.8, 1.1), g = (i / 10) * 6.283 + corre + v.entre(-0.06, 0.06), s = Math.max(Math.abs(Math.cos(g)), Math.abs(Math.sin(g))); return () => a.poner(CANTO, (Math.cos(g) / s) * x, 0.03, (Math.sin(g) / s) * z, [0, i * 1.7, 0], [tam, tam * chato * 0.85, tam], true); });
+  // Los de las esquinas llegan a las vigas; los del medio, a la cumbre.
+  const postes = [[-x, -z], [x, -z], [x, centro], [x, z], [-x, z], [-x, centro]].map(([px, pz]): Poner => { const g = v.entre(1.22, 1.6), h = pz === centro ? cumbre : alto; return () => a.poner(POSTE, px, -0.4, pz, [0, px, 0], [g, h + 0.4, g]); });
+  const paso = (2 * z) / 6, piso = Array.from({ length: 6 }, (_, i): Poner => { const punta = v.entre(-0.06, 0.12), corta = v.entre(0, 0.08); return () => a.poner(TABLA, punta / 2, 0.16, -z + paso * (i + 0.5), [0, 0, 0], [2 * x + 0.12 + punta - corta, 1, (paso * 0.96) / 0.2]); });
+  // Dos troncos a cada costado y cuatro atrás. Según la variante van juntos, como un zócalo, o separados hasta el techo, como una baranda.
+  const pared = (n: number, orden: number, corren: number) => { const g = v.entre(2.35, 2.75), junto = 0.108 * g, tope = (alto - 0.5) / n, sep = junto + (Math.max(junto, Math.min(tope, n > 2 ? tope : 0.62)) - junto) * a.entre(orden, 0, 1, corren); return Array.from({ length: n }, (_, i) => ({ y: 0.2 + junto / 2 + i * sep, g: g * v.entre(0.94, 1.05), punta: v.entre(0.04, 0.24), corre: v.entre(-0.05, 0.05) })); };
+  const costado = (px: number, orden: number, corren: number): Poner[] => pared(2, orden, corren).map((p) => { const hasta = z * a.entre(orden, -0.1, 0.98, corren + 3), largo = z + hasta + p.punta; return () => a.poner(PALO, px, p.y, (hasta - z) / 2 - 0.02, [0, Math.PI / 2, 0], [largo, p.g, p.g]); });
+  const paredes = [...costado(x, 7, 0), ...pared(4, 3, 1).map((p): Poner => () => a.poner(PALO, p.corre, p.y, -z, [0, 0, 0], [2 * x + p.punta, p.g, p.g])), ...costado(-x, 3, 5)];
+  const viga = (pz: number): Poner => { const p = a.vara(v), g = v.entre(1.35, 1.6), s = v.entre(0.1, 0.3); return () => a.palo([-x - s, alto, pz], [x + s, alto, pz], g, p); };
+  // La cuarta viga cambia de lugar: un tirante de adelante hacia atrás, o una diagonal a un costado del frente.
+  const cual = a.variante % 3, tx = a.entre(9, -0.5, 0.5) * x, l = cual === 1 ? 1 : -1, cuarta: Poner = cual ? () => a.palo([l * x, alto - 0.62, z], [l * (x - 0.62), alto - 0.02, z], 1.2, PALO_ARCO) : () => a.palo([tx, alto + 0.05, -z - 0.15], [tx, alto + 0.05, z + 0.2], 1.35);
+  const vigas = [viga(z), viga(-z), () => a.palo([-x - vuelo - 0.04, cumbre, centro], [x + vuelo + 0.04, cumbre, centro], 1.5), cuarta];
+  // Cuatro columnas de dos paños por lado: el de abajo primero, y el de arriba lo pisa y tapa la cumbre.
+  const ancho = (2 * x + 2 * vuelo) / 4, techo = [1, -1].flatMap((s) => { const base = s > 0 ? z - centro : z + centro, baja = Math.atan2(cumbre - alto, base), largo = Math.hypot(base, cumbre - alto) + alero; return [0, 1, 2, 3].flatMap((c) => [0.66, 0.23].map((k): Poner => { const d = largo * k + v.entre(-0.03, 0.03), px = -s * (c - 1.5) * ancho; return () => a.poner(PAJA_TECHO, px, cumbre + 0.09 - Math.sin(baja) * d + (1 - k) * 0.06, centro + s * Math.cos(baja) * d, [baja - 0.05, s > 0 ? 0 : Math.PI, 0], [ancho * 1.03, 1.25, largo * 0.51]); })); });
   const todo = [[], cimientos, postes, piso, paredes, vigas, techo]; if (t.clave === 'almacen') return todo;
-  const l = todo.flat(2) as (() => void)[], n = totalPiezas(t); let p = 0; return t.etapas.map((e) => { const desde = Math.round((p * l.length) / n); p += e.piezas; return l.slice(desde, Math.round((p * l.length) / n)); });
+  const lista = todo.flat(), n = totalPiezas(t); let p = 0; return t.etapas.map((e) => { const desde = Math.round((p * lista.length) / n); p += e.piezas; return lista.slice(desde, Math.round((p * lista.length) / n)); });
 };
 const DIBUJOS: Record<string, Dibujo> = { fogata, refugio, almacen: galpon };
+/** Qué piezas se ven en cada paso de una obra, sin dibujar nada: para comprobar que coinciden con la receta. */
+export const piezasALaVista = (clave: string, id: number): THREE.BufferGeometry[][] => { const t = tipoEdificio(clave); return new Armador(() => 0).partes({ id, clave, este: 0, sur: 0, ancho: t.ancho, alto: t.alto, orientacion: 'sur' } as Edificio).map((l) => l.map((x) => x.g)); };
 
 /** Un fuego encendido: llamas, humo y resplandor en el piso. */
 class Fuego {
@@ -183,16 +209,33 @@ const TOPE = 160;
 /** Dibuja los edificios, lo que guardan, las pilas del suelo y las piezas que se están poniendo. */
 export class Edificios {
   readonly grupo = new THREE.Group();
-  private mat: THREE.Material; private firmas = ['', ''];
+  private mat: THREE.Material; private fino: THREE.Material | null = null; private firmas = ['', ''];
   /** Lo terminado y las obras van por separado: cada pieza que se pone solo rehace las obras. */
   private capas = [new THREE.Group(), new THREE.Group()]; private fuegos: Fuego[] = []; private animado = -1;
   private partes = new Map<number, Parte[][]>(); private sueltas = new Map<THREE.BufferGeometry, THREE.InstancedMesh>(); private enMano = new Map<number, Set<number>>();
   /** Dónde hay fuego encendido, para alumbrar de noche. */
   encendidos: THREE.Vector3[] = [];
-  constructor(private mapa: Mapa, r: Recursos) {
+  constructor(private mapa: Mapa, private r: Recursos) {
     this.mat = materialPiezas(r);
     this.grupo.add(...this.capas); this.encender([new THREE.Vector3()]); this.encender([]);
-    for (const g of [PALO, CANTO, TABLA, POSTE, HOJAS_TECHO, PAJA_TECHO, ...FONDO_REFUGIO]) { const m = new THREE.InstancedMesh(g, this.mat, TOPE); m.count = 0; m.visible = false; m.frustumCulled = false; m.receiveShadow = true; this.sueltas.set(g, m); this.grupo.add(m); }
+    for (const g of [PALO, PALO_ARCO, PALO_S, ATADURA, CANTO, TABLA, POSTE, HOJAS_TECHO, PAJA_TECHO, ...FONDO_REFUGIO]) { const m = new THREE.InstancedMesh(g, this.mat, TOPE); m.count = 0; m.visible = false; m.frustumCulled = false; m.receiveShadow = true; this.sueltas.set(g, m); this.grupo.add(m); }
+  }
+  /** Pasa a las piezas detalladas o a las de siempre. Después hay que llamar a "rehacer". */
+  detallar(si: boolean) {
+    if (si === !!this.fino) return; this.fino = si ? materialFino(this.r) : null; this.firmas = ['', ''];
+    const finas = si ? piezasFinas() : null; for (const [g, m] of this.sueltas) { m.geometry = finas?.get(g) ?? g; m.material = this.fino && finas!.has(g) ? this.fino : this.mat; }
+  }
+  private frustum = new THREE.Frustum(); private pv = new THREE.Matrix4(); private esf = new THREE.Sphere();
+  /** Manda a dibujar solo las piezas que se ven o que pueden hacer sombra en lo que se ve. Cada clase de pieza cambia de detalle a una distancia apenas distinta, para que no se note el salto. */
+  elegir(cam: THREE.OrthographicCamera, distancia: number, hasta: number) {
+    this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); this.esf.radius = 11;
+    const cerca = this.fino && piezasFinas(), lejos = this.fino && piezasFinas(false);
+    for (const c of this.capas) c.children.forEach((o, j) => {
+      const m = o as THREE.InstancedMesh, { todas, de } = m.userData as { todas: Float32Array; de: THREE.BufferGeometry }, d = m.instanceMatrix.array as Float32Array; let n = 0;
+      for (let i = 0; i < todas.length; i += 16) { this.esf.center.set(todas[i + 12], todas[i + 13], todas[i + 14]); if (this.frustum.intersectsSphere(this.esf)) { d.set(todas.subarray(i, i + 16), n * 16); n++; } }
+      m.count = m.userData.eran = n; m.visible = n > 0; m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = n > 0;
+      if (cerca && lejos && cerca.has(de)) m.geometry = (distancia > hasta * (0.9 + (0.2 * (j % 7)) / 6) ? lejos : cerca).get(de)!;
+    });
   }
   private partesDe(e: Edificio): Parte[][] { let l = this.partes.get(e.id); if (!l) this.partes.set(e.id, (l = new Armador(this.mapa.altura).partes(e))); return l; }
   rehacer(a: Aldea) {
@@ -203,7 +246,7 @@ export class Edificios {
       const firma = JSON.stringify([lista, i ? [...this.enMano].map(([k, v]) => [k, ...v]) : pilas]); if (firma === this.firmas[i]) return; this.firmas[i] = firma;
       const capa = this.capas[i], armador = new Armador(this.mapa.altura); for (const o of capa.children) (o as THREE.InstancedMesh).dispose(); capa.clear();
       for (const e of lista) armador.edificio(e, this.partesDe(e), this.enMano.get(e.id) ?? new Set()); if (!i) for (const p of pilas) armador.suelta(p.este, p.sur, p.material!, p.queda);
-      const mallas = armador.mallas(this.mat, true); if (mallas.length) capa.add(...mallas); if (!i) this.encender(armador.fuegos);
+      const mallas = armador.mallas(this.mat, true, this.fino); if (mallas.length) capa.add(...mallas); if (!i) this.encender(armador.fuegos);
     });
   }
   /** Las piezas que alguien está poniendo: salen de las manos, van hasta su lugar y se acomodan. */
@@ -213,7 +256,7 @@ export class Edificios {
       const { tipo, edificio, pieza, falta, total } = g.accion, e = tipo === 'construir' ? a.edificio(edificio) : undefined, l = lugar.get(g.id); if (!e || !l) continue;
       const hecho = 1 - Math.max(0, falta - parte) / total, k = Math.min(1, Math.max(0, (hecho - 0.22) / 0.45)), va = k * k * (3 - 2 * k), golpe = hecho > 0.67 ? Math.abs(Math.sin(hecho * 40)) * 0.03 : 0;
       for (const x of this.partesDe(e)[pieza!] ?? []) {
-        const malla = this.sueltas.get(x.g), n = cuenta.get(x.g) ?? 0; if (!malla || n >= TOPE) continue; cuenta.set(x.g, n + 1);
+        const malla = this.sueltas.get(x.g), n = cuenta.get(x.g) ?? 0; if (!malla || n >= TOPE || (x.g === ATADURA && !this.fino)) continue; cuenta.set(x.g, n + 1);
         x.m.decompose(p1, q1, e1); p0.set(l.x + Math.sin(g.mira) * 0.5, l.y + 0.95, l.z + Math.cos(g.mira) * 0.5); q0.setFromAxisAngle(ARRIBA, g.mira); q0.slerp(q1, va);
         p0.lerp(p1, va); p0.y += Math.sin(va * Math.PI) * 0.35 + golpe; e1.multiplyScalar(0.55 + 0.45 * va); malla.setMatrixAt(n, m.compose(p0, q0, e1));
       }
@@ -243,11 +286,12 @@ export class Fantasma {
   private flecha = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.45, 0), new THREE.Vector2(0.45, 0), new THREE.Vector2(0, -0.6)])).rotateX(-Math.PI / 2), this.colorFlecha);
   private marcas = new THREE.InstancedMesh(new THREE.RingGeometry(0.55, 0.8, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ff7a3c', depthTest: false, depthWrite: false }), 40);
   constructor(private altura: Suelo) { this.detras.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() { if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;'); }; this.piso.renderOrder = 4; this.flecha.renderOrder = 5; this.marcas.renderOrder = 5; this.marcas.frustumCulled = false; this.grupo.add(this.cuerpo, this.marcas); this.grupo.visible = false; }
-  mostrar(clave: string, este: number, sur: number, orientacion: Orientacion, bien: boolean, despejar: { este: number; sur: number }[]) {
+  mostrar(clave: string, este: number, sur: number, orientacion: Orientacion, bien: boolean, despejar: { este: number; sur: number }[], id = 0) {
     const t = tipoEdificio(clave);
-    if (clave !== this.clave) {
-      this.clave = clave; for (const o of this.cuerpo.children) if (o instanceof THREE.InstancedMesh) o.dispose(); this.cuerpo.clear();
-      const armador = new Armador(() => 0), e: Edificio = { id: -1, clave, este: 0, sur: 0, ancho: t.ancho, alto: t.alto, orientacion: 'sur', puesto: {}, avance: 1, terminado: true, faltan: [], despejar: [], firme: true, guarda: {}, perdido: {} };
+    // Se muestra la misma variante que se va a construir.
+    if (`${clave}${id}` !== this.clave) {
+      this.clave = `${clave}${id}`; for (const o of this.cuerpo.children) if (o instanceof THREE.InstancedMesh) o.dispose(); this.cuerpo.clear();
+      const armador = new Armador(() => 0), e: Edificio = { id, clave, este: 0, sur: 0, ancho: t.ancho, alto: t.alto, orientacion: 'sur', puesto: {}, avance: 1, terminado: true, faltan: [], despejar: [], firme: true, guarda: {}, perdido: {} };
       armador.edificio(e, armador.partes(e), new Set());
       const atras = armador.mallas(this.detras, false); for (const x of atras) x.renderOrder = 6; this.cuerpo.add(...armador.mallas(this.mat, false), ...atras, this.piso, this.flecha); this.piso.scale.set(t.ancho, 1, t.alto); this.piso.position.y = 0.06; this.flecha.position.set(0, 0.07, t.alto / 2 + 0.25);
     }

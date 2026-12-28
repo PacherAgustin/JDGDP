@@ -6,6 +6,7 @@
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
 - **Etapa 2: terminada.** La escena viva funciona bien en el iPhone: los peores momentos dan 41 cuadros por segundo de cerca, 39 a media distancia y 32 de lejos.
+- **Pedidos guardados:** al empezar cada etapa, leer los suyos en `PEDIDOS.md` y hacerlos.
 - **Etapa 3, partida en dos.** La 3a se probó dos veces en el iPhone y se corrigió lo que falló; falta probar esa tercera versión. **No empezar la 3b sin su aprobación.** Ver "Detalle de la etapa 3a".
 
 ## Lista de etapas
@@ -142,9 +143,24 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - [x] El cartel y el árbol de arriba muestran siempre la estación que se ve, también con el botón de prueba "Ver". Al tocarlos se agrega el día.
 - [x] Fuera del panel de la gente la alimentación, cómo durmió y las habilidades. Ícono de hambre y cámara que va hasta la persona.
 
+### Gráficos altos y edificios con su costo a la vista
+Pedidos directos, hechos después de la segunda prueba. Todo lo de imagen se ve en **alto** y **ultra**; los otros tres conservan su aspecto y su costo.
+- [x] Río con olas chicas que se mueven, reflejo, fondo que se pierde con la profundidad, espuma y luz en el lecho (`agua.ts`, `olas.ts`).
+- [x] Árboles con racimos de hojas, corteza con relieve, luz que atraviesa las hojas y viento; raíces, matas de pasto, hojas caídas y musgo al pie (`plantas.ts`, `pies.ts`).
+- [x] Sombras nítidas donde algo toca el suelo y suaves a lo lejos, y rincones más oscuros (`sombras.ts`). No usa cascadas: la cámara no tiene perspectiva y una sola sombra alcanza para toda la pantalla.
+- [x] Cuatro plantas de bayas según especies reales: frambuesa, mora, arándano y grosella (`bayas.ts`). Para las reglas siguen siendo un solo alimento.
+- [x] Sol con recorrido real según la hora, la estación y una latitud de 45°, en todos los gráficos. En los altos, además, ámbar al salir y al ponerse, blanco al mediodía y sombra azul (`luz.json`, `ambiente.ts`).
+- [x] Madera, piedra y paja recién trabajadas, con relieve (`piezas-finas.ts`).
+- [x] Diez variantes de cada edificio, en todos los gráficos. Dependen del número del edificio, así que no cambian al volver a abrir la partida. Al colocarlo se ve la que va a salir.
+- [x] **Lo que se ve es lo que cuesta:** cada pieza es una unidad de la receta, en las diez variantes. Los costos y el tiempo de obra no cambiaron; cambiaron los modelos. El almacén dibujaba unas 70 maderas y cuesta 24: por eso ahora es un galpón abierto con troncos gruesos. Lo cuida `pruebas/receta.test.ts`.
+- [x] Las partidas pasan a la versión 3: las obras a medio hacer conservan lo avanzado.
+- [x] Rendimiento: menos detalle a la distancia, cambiando de a pocas plantas; solo se dibuja lo que se ve; las fotos que usan solo los altos se bajan al elegirlos; y si el teléfono no llega, baja un poco la nitidez en lugar de trabarse (`Alivio` en `graficos.ts`). En esta máquina, un cuadro en alto con 20 edificios pasó de 770 a 390 milisegundos de cerca, de 1.300 a 660 a media distancia y de 1.300 a 970 de lejos; en bajo, de 290 a 230. **No dice cuánto rinde el iPhone**: acá se dibuja sin placa gráfica. En alto cuesta unas tres veces más que en bajo.
+- Dos cosas pedidas no convienen en Safari: que la placa arme sola la lista de lo que dibuja ("indirect draw", no existe ahí) y descartar lo tapado preguntándole a la placa (llega tarde y titila). En su lugar se dibuja por grupos y de adelante hacia atrás.
+
 ### Falta probar en el iPhone
+- [ ] Alto y ultra: si van fluidos, si el teléfono se calienta y si se nota el cambio de detalle al alejarse.
+- [ ] Que la partida guardada abra bien, sobre todo con una obra a medio hacer.
 - [ ] Que siga fluido, con "Medir" en bajo. Se calcula una sombra en vez de dos, pero se la dibuja más seguido.
-- [ ] Alto y ultra, que piden mucho más. Es lo que más puede fallar: acá no se puede probar la placa gráfica del iPhone.
 - [ ] Ver pasar un final de estación.
 - [ ] Tocar a alguien en la lista y tocar el ícono de hambre: que la cámara llegue bien y no moleste que lo siga.
 - [ ] Abrir la lista de la gente, el mapa y las flechas de velocidad.
@@ -160,6 +176,8 @@ Objetivo: vivir los días de la aldea y construir donde uno quiera. El peligro l
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
 
 ## Para empezar la etapa 3b
+
+Primero, los pedidos de la 3b en `PEDIDOS.md`.
 
 La salud y el frío de cada persona tampoco se muestran con barras ni números: avisan con un ícono a la izquierda, como el hambre.
 

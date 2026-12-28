@@ -3,6 +3,7 @@ import type { Mapa } from '../sim/mapa';
 import { Azar } from '../sim/azar';
 import type { Recursos } from './recursos';
 import { RUIDO, U } from './ambiente';
+import { OLAS } from './olas';
 
 const PASO = 0.75;
 
@@ -36,15 +37,22 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
   const grupo = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, normalMap: r.tex.suelo_n, normalScale: new THREE.Vector2(0.9, 0.9) });
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, { tPasto: { value: r.tex.pasto }, tBosque: { value: r.tex.bosque }, tGuijarros: { value: r.tex.guijarros }, tGuijarrosN: { value: r.tex.guijarros_n } });
+    Object.assign(s.uniforms, U, { tPasto: { value: r.tex.pasto }, tBosque: { value: r.tex.bosque }, tGuijarros: { value: r.tex.guijarros }, tGuijarrosN: { value: r.tex.guijarros_n }, tOndas: { value: r.tex.ondas_n } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suelo; varying vec3 vSuelo; varying vec3 vMundo;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = suelo; vMundo = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSuelo; varying vec3 vMundo;
       uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca; uniform sampler2D uPisadas; uniform vec4 uPisadasCaja;
-      float gGuijarro, gNieve; ${RUIDO}`)
+      uniform sampler2D uPies; uniform vec4 uPiesCaja; uniform float uRio, uTiempo, uZoom; uniform vec3 uOjo, uDirSol;
+      float gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS}`)
       .replace('#include <map_fragment>', `
-      vec2 p = vMundo.xz; float orilla = vSuelo.x, bosque = vSuelo.y;
+      // Bajo el agua no se ve el punto que está justo detrás, sino el que alcanza la luz doblada por las olas.
+      gP = vMundo.xz; gHondo = uRio*max(-vMundo.y, 0.0); gVista = gSol = 0.0;
+      if (gHondo > 0.0) {
+        vec2 sup = gP + uOjo.xz*(gHondo/uOjo.y); vec3 dobla = refract(-uOjo, normalDe((olas(sup, uTiempo) + rizos(sup, uTiempo)*0.55)*1.5), 0.75);
+        gP = sup - dobla.xz*(gHondo/dobla.y); gVista = -gHondo/dobla.y; gSol = -gHondo/refract(-uDirSol, vec3(0.0, 1.0, 0.0), 0.75).y;
+      }
+      vec2 p = gP; float orilla = vSuelo.x, bosque = vSuelo.y;
       float g = ruido2(p*0.09), n = ruido2(p*0.55+9.0), f = ruido2(p*2.3);
       vec3 tp = mix(texture2D(tPasto, p*0.36).rgb, texture2D(tPasto, p.yx*0.11+0.37).rgb, 0.42);
       float lp = dot(tp, vec3(0.3,0.55,0.15));
@@ -65,18 +73,36 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
       col = mix(col, barro, 0.75*smoothstep(3.6, 1.2, orilla + (n-0.5)*3.0));
       col = mix(col, tg*0.92, gGuijarro);
       col *= mix(1.0, 0.5, smoothstep(0.75, 0.05, orilla)); // piedra mojada
+      float junto = 0.0;
+      if (uRio > 0.5) {
+        // Al pie de los árboles: hojas caídas, tierra removida entre las raíces, algo de musgo y sombra de contacto.
+        vec3 pie = texture2D(uPies, (p - uPiesCaja.xy)/uPiesCaja.zw).rgb*smoothstep(0.6, 1.6, orilla); vec3 hf = texture2D(tBosque, p*0.62 + 0.3).rgb; float lh = dot(hf, vec3(0.3,0.55,0.15)), fino = ruido2(p*7.0);
+        float hojas = smoothstep(0.26, 0.60, pie.r + (f-0.5)*0.35 + (fino-0.5)*0.25), removida = smoothstep(0.25, 0.70, pie.g + (fino-0.5)*0.35), musgo = smoothstep(0.50, 0.75, n*0.55 + fino*0.40 + pie.r*0.25)*smoothstep(0.10, 0.45, pie.r)*(1.0 - uSeco*0.5);
+        vec3 seca = mix(vec3(lh), hf, 0.7)*mix(vec3(0.80,0.68,0.50), vec3(1.25,0.80,0.45), uHojarasca);
+        col = mix(col, seca, hojas*0.72); col = mix(col, vec3(0.110,0.066,0.036)*(0.45 + lb*3.6 + fino*0.3), removida*0.78); col = mix(col, vec3(0.085,0.125,0.028)*(0.6 + lp*2.2), musgo*0.50); junto = pie.b;
+      }
       // Tierra pisada alrededor de los edificios, con el borde irregular. Bajo la fogata queda negra.
       vec2 enMapa = (p - uPisadasCaja.xy)/uPisadasCaja.zw, q = all(equal(enMapa, clamp(enMapa, 0.0, 1.0))) ? texture2D(uPisadas, enMapa).rg*2.0 : vec2(2.0);
       float pisada = smoothstep(1.0, 0.82, q.x + (n-0.5)*0.22 + (f-0.5)*0.24), quemada = smoothstep(1.1, 0.55, q.y + (f-0.5)*0.3);
       col = mix(col, mix(vec3(0.165,0.082,0.036), vec3(0.030,0.018,0.012), quemada)*(0.65+lb*3.0), pisada*0.95);
       gNieve = uNieve * (1.0 - pisada*0.95) * smoothstep(0.5, 1.5, orilla + (n-0.5)*0.8) * smoothstep(0.08, 0.42, 0.62 - mb*0.2 + (n-0.5)*0.75 + (f-0.5)*0.35);
       col = mix(col, vec3(0.80,0.84,0.90)*(0.93+0.1*f), gNieve*0.95);
-      diffuseColor.rgb = col * mix(vec3(0.42,0.45,0.5), vec3(1.0), vSuelo.z);`)
+      diffuseColor.rgb = col * mix(vec3(0.42,0.45,0.5), vec3(1.0), vSuelo.z) * (1.0 - 0.50*junto*junto);`)
       .replace('#include <normal_fragment_maps>', `
-      vec3 na = texture2D(normalMap, vMundo.xz*0.33).xyz*2.0-1.0, nb = texture2D(tGuijarrosN, vMundo.xz*0.42).xyz*2.0-1.0;
+      vec3 na = texture2D(normalMap, gP*0.33).xyz*2.0-1.0, nb = texture2D(tGuijarrosN, gP*0.42).xyz*2.0-1.0;
       vec3 nm = mix(na, nb*vec3(1.5,1.5,1.0), gGuijarro); nm.xy *= 1.0-gNieve*0.75;
       normal = normalize((viewMatrix*vec4(normalize(inverseTransformDirection(normal, viewMatrix) + vec3(nm.x, 0.0, -nm.y)*0.85), 0.0)).xyz);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, smoothstep(0.7, 0.1, vSuelo.x));');
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, smoothstep(0.7, 0.1, vSuelo.x)*step(gHondo, 0.0));')
+      // Absorción según lo que recorre la luz, desde el sol hasta el fondo y desde el fondo hasta el ojo. Las cáusticas van solo en la luz directa: en la sombra no hay.
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      if (gHondo > 0.0) {
+        vec3 rayo = refract(-uDirSol, vec3(0.0, 1.0, 0.0), 0.75); vec2 pc = gP - rayo.xz*gSol;
+        float foco = smoothstep(0.02, 0.30, gHondo)*mix(1.0, 0.45, smoothstep(0.5, 1.4, gHondo))*smoothstep(80.0, 34.0, uZoom);
+        float luz = caustica(pc*0.95 + olas(pc, uTiempo*0.8)*4.0, uTiempo*0.55 + 23.0);
+        reflectedLight.directDiffuse *= exp(-ABSORBE*gSol)*(1.0 + (min(luz, 1.6)*4.6 - 0.40)*foco); reflectedLight.indirectDiffuse *= exp(-ABSORBE*gHondo);
+        reflectedLight.directSpecular *= 0.0; reflectedLight.indirectSpecular *= 0.0;
+        vec3 vuelve = exp(-ABSORBE*gVista); reflectedLight.directDiffuse *= vuelve; reflectedLight.indirectDiffuse *= vuelve;
+      }`);
   };
 
   // Se parte en trozos para no dibujar lo que queda fuera de la pantalla.
@@ -95,7 +121,7 @@ export function crearTerreno(m: Mapa, c: Campo, r: Recursos): THREE.Group {
     const b = new THREE.BufferGeometry();
     b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     b.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); b.setAttribute('suelo', new THREE.Float32BufferAttribute(suelo, 3)); b.setIndex(idx);
-    const malla = new THREE.Mesh(b, mat); malla.receiveShadow = true; grupo.add(malla);
+    const malla = new THREE.Mesh(b, mat); malla.receiveShadow = true; malla.renderOrder = 0.5; grupo.add(malla); // después de las plantas: lo que ya taparon no se calcula
   }
   return grupo;
 }

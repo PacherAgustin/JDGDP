@@ -9,18 +9,33 @@ export const U = {
   /** Tierra pisada (rojo) y quemada (verde) por los edificios: lo pinta `pisadas.ts`. La caja es este, sur, ancho y alto. */
   uPisadas: { value: null as THREE.Texture | null }, uPisadasCaja: { value: new THREE.Vector4(0, 0, 1, 1) },
   /** En 1, los gráficos mejorados: texturas en las piezas y movimiento sin escalones. */ uReal: { value: 0 },
+  /** En 1, el río detallado: ver `olas.ts`. */ uRio: { value: 0 },
   uTiempo: { value: 0 }, uOjo: { value: new THREE.Vector3(0, 1, 0) }, uNieve: { value: 0 }, uCaida: { value: 0 }, uFlores: { value: 0 }, uHojarasca: { value: 0 }, uSeco: { value: 0 },
   uPasto: { value: new THREE.Color() }, uPastoSeco: { value: new THREE.Color() },
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },
   uCielo: { value: new THREE.Color() }, uBruma: { value: new THREE.Color() }, uSol: { value: new THREE.Color() },
   uDirSol: { value: new THREE.Vector3(-0.95, 1.05, 0.18).normalize() },
-  uCentro: { value: new THREE.Vector2() }, uZoom: { value: 40 },
+  uPies: { value: null as THREE.Texture | null }, uPiesCaja: { value: new THREE.Vector4() }, uCentro: { value: new THREE.Vector2() }, uZoom: { value: 40 },
   uCampo: { value: null as THREE.Texture | null }, uCampoCaja: { value: new THREE.Vector4() },
 };
 type Especie = keyof (typeof datos)[0]['hojas'];
 export const HOJAS = Object.fromEntries((Object.keys(datos[0].hojas) as Especie[]).map((k) => [k, { uHoja: { value: new THREE.Color() }, uOtono: { value: 0 } }])) as Record<string, { uHoja: { value: THREE.Color }; uOtono: { value: number } }>;
 export const ESTACIONES = datos.map((e) => e.nombre);
 const MOMENTOS = luz.momentos.map((m) => ({ ...m, tinte: new THREE.Color(m.tinte).convertLinearToSRGB(), sol: new THREE.Color(m.sol) }));
+
+const FRIO = new THREE.Color(0.94, 0.98, 1.07);
+
+const LATITUD = THREE.MathUtils.degToRad(luz.latitud);
+/**
+ * Hacia dónde está el sol. "t" va de 0 (sale) a 1 (se pone); la declinación, en grados, es la de la estación.
+ * Sale por el este, pasa por el sur al mediodía y se pone por el oeste: en verano alto y por el noreste y el noroeste, en invierno bajo y corto. El reloj del juego decide a qué hora sale y se pone; la geometría, por dónde.
+ */
+export function solEn(t: number, declinacion: number, v: THREE.Vector3): THREE.Vector3 {
+  const d = THREE.MathUtils.degToRad(declinacion), medio = Math.acos(THREE.MathUtils.clamp(-Math.tan(LATITUD) * Math.tan(d), -1, 1)), H = (2 * t - 1) * medio;
+  return v.set(-Math.cos(d) * Math.sin(H), Math.max(0, Math.sin(LATITUD) * Math.sin(d) + Math.cos(LATITUD) * Math.cos(d) * Math.cos(H)), Math.sin(LATITUD) * Math.cos(d) * Math.cos(H) - Math.cos(LATITUD) * Math.sin(d));
+}
+/** Altura del sol en grados; bajo el horizonte es negativa. */
+const alturaDelSol = (h: number, sale: number, seVa: number, declinacion: number): number => h >= sale && h <= seVa ? THREE.MathUtils.radToDeg(Math.asin(solEn((h - sale) / (seVa - sale), declinacion, new THREE.Vector3()).y)) : -10 * Math.min(2, Math.min(Math.abs(h - sale), Math.abs(h - seVa), 24 - Math.abs(h - sale), 24 - Math.abs(h - seVa)));
 
 /** La estación y la hora hechas luz. La hora no se escribe en ningún lado: se tiene que notar acá. */
 export class Ambiente {
@@ -29,12 +44,12 @@ export class Ambiente {
   /** Cuánta luz directa hay. */ directa = 1;
   readonly cielo = new THREE.HemisphereLight();
   /** Color que tiñe la imagen terminada, y cuánto es de noche. */
-  readonly tinte = new THREE.Color(1, 1, 1); noche = 0;
+  readonly tinte = new THREE.Color(1, 1, 1); noche = 0; /** Cuánta bruma hay en el aire con el sol bajo, de 0 a 1. */ bruma = 0;
   /** Estación que se muestra a la fuerza, para probar. */
   forzada: number | null = null;
   private mezcla: Mezcla = { de: 0, a: 0, k: 1 }; private reloj = 0; private hora = 12; private luna = false;
   /** Luz de la estación, antes de aplicarle la hora. */
-  private base = { sol: new THREE.Color(), fuerzaSol: 0, fuerzaCielo: 0 };
+  private base = { cielo: new THREE.Color(), sol: new THREE.Color(), fuerzaSol: 0, fuerzaCielo: 0 };
   constructor(escena: THREE.Scene) {
     escena.background = U.uBruma.value;
     escena.add(this.sol, this.sol.target, this.cielo); this.mezclar(); this.iluminar(1);
@@ -63,15 +78,26 @@ export class Ambiente {
     // El sol va del este al oeste. Se apaga del todo antes de que tome su lugar la luna, que queda quieta, y al revés a la mañana.
     const sale = amanece - luz.relevo.antes, seVa = anochece + luz.relevo.antes, dia = h > sale && h < seVa, dura = luz.relevo.dura, objetivo = new THREE.Vector3();
     if (!dia) objetivo.set(luz.luna[0], luz.luna[1], luz.luna[2]).normalize();
-    else { const t = (h - sale) / (seVa - sale), g = THREE.MathUtils.degToRad(luz.alturaMinima + (180 - 2 * luz.alturaMinima) * t); objetivo.set(Math.cos(g), Math.sin(g), 0.17).normalize(); }
+    else { solEn((h - sale) / (seVa - sale), THREE.MathUtils.lerp(luz.declinacion[de], luz.declinacion[llega], va), objetivo);
+      // Al ras del horizonte las sombras serían interminables: la altura nunca baja del mínimo, y se acerca a él de a poco.
+      const alto = Math.hypot(THREE.MathUtils.radToDeg(Math.asin(objetivo.y)), luz.alturaMinima), g = THREE.MathUtils.degToRad(alto), plano = Math.hypot(objetivo.x, objetivo.z) || 1; objetivo.set((objetivo.x / plano) * Math.cos(g), Math.sin(g), (objetivo.z / plano) * Math.cos(g)); }
     // Si quedó muy atrás, por ejemplo al abrir una partida en pausa, se corrige ya.
     const atraso = THREE.MathUtils.radToDeg(this.dir.angleTo(objetivo)), nueva = this.luna === dia || atraso > 1 || (puede && atraso > luz.sombra.grados + luz.sombra.porVelocidad * ritmo);
     if (nueva) { this.dir.copy(objetivo); this.luna = !dia; }
     const delSol = sube(h, sale, sale + dura) * (1 - sube(h, seVa - dura, seVa)), deLaLuna = h < 12 ? 1 - sube(h, sale - dura, sale) : sube(h, seVa, seVa + dura), fuerza = num(a.fuerza, b.fuerza);
     const color = new THREE.Color().lerpColors(a.sol, b.sol, k).multiply(this.base.sol); this.directa = dia ? delSol : deLaLuna;
+    // En los gráficos altos el color sale de la altura real del sol, y se reparte: la luz directa va del ámbar al blanco y la sombra se pone azul. Por eso la imagen entera se tiñe menos.
+    let bajo = 0; this.bruma = 0;
+    if (U.uReal.value) {
+      const altura = alturaDelSol(h, amanece, anochece, THREE.MathUtils.lerp(luz.declinacion[de], luz.declinacion[llega], va)), l = luz.colores; let j = l.findIndex((x) => x.altura > altura); if (j < 0) j = l.length; const p = l[Math.max(0, j - 1)], q = l[Math.min(l.length - 1, j)], f = p === q ? 0 : (altura - p.altura) / (q.altura - p.altura);
+      if (dia) color.copy(new THREE.Color(p.sol).lerp(new THREE.Color(q.sol), f)).multiply(this.base.sol);
+      bajo = sube(altura, -9, -1) * (1 - sube(altura, 6, 26)); const gris = (this.tinte.r + this.tinte.g + this.tinte.b) / 3; this.tinte.lerp(new THREE.Color(gris * 1.05, gris * 1.03, gris * 1.02), 0.8 * (1 - this.noche * 0.7)); this.bruma = bajo * luz.bruma * (h < 12 ? 1 : 0.55);
+    }
     this.sol.color.copy(color); this.sol.intensity = this.base.fuerzaSol * fuerza * this.directa;
+    // En los gráficos altos lo que queda en sombra recibe luz de cielo, apenas más fría.
+    this.cielo.color.copy(this.base.cielo); if (U.uReal.value) this.cielo.color.multiply(FRIO).lerp(new THREE.Color(this.base.cielo.r * 0.66, this.base.cielo.g * 0.84, this.base.cielo.b * 1.22), bajo * 0.8);
     // Lo que se apaga de luz directa vuelve como luz pareja: sin sombras, pero no más oscuro.
-    this.cielo.intensity = this.base.fuerzaCielo * num(a.cielo, b.cielo) + this.base.fuerzaSol * fuerza * (1 - this.directa) * luz.relevo.pareja;
+    this.cielo.intensity = this.base.fuerzaCielo * num(a.cielo, b.cielo) + this.base.fuerzaSol * fuerza * (1 - this.directa) * luz.relevo.pareja; this.cielo.intensity *= 1 + 0.22 * bajo;
     U.uSol.value.copy(color).multiplyScalar(Math.min(1, fuerza) * this.directa); U.uDirSol.value.copy(this.dir);
     return nueva;
   }
@@ -84,7 +110,7 @@ export class Ambiente {
     color(U.uPasto.value, e0.pasto, e1.pasto); color(U.uPastoSeco.value, e0.pastoSeco, e1.pastoSeco); color(U.uAgua.value, e0.agua, e1.agua); color(U.uAguaBaja.value, e0.aguaBaja, e1.aguaBaja);
     color(U.uCielo.value, e0.cielo, e1.cielo); color(U.uBruma.value, e0.bruma, e1.bruma);
     const b = this.base; color(b.sol, e0.sol, e1.sol); b.fuerzaSol = num(e0.fuerzaSol, e1.fuerzaSol); b.fuerzaCielo = num(e0.fuerzaCielo, e1.fuerzaCielo);
-    color(this.cielo.color, e0.cielo, e1.cielo); color(this.cielo.groundColor, e0.suelo, e1.suelo);
+    color(b.cielo, e0.cielo, e1.cielo); color(this.cielo.groundColor, e0.suelo, e1.suelo);
     for (const [n, h] of Object.entries(HOJAS)) { const q = n as Especie; color(h.uHoja.value, e0.hojas[q], e1.hojas[q]); h.uOtono.value = num(e0.otono[q], e1.otono[q]); }
   }
 }

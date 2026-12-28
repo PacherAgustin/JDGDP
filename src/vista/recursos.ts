@@ -7,6 +7,13 @@ const imagenes = import.meta.glob('../recursos/*.webp', { eager: true, query: '?
 
 export interface Recursos { tex: Record<string, THREE.Texture>; geo: Record<string, THREE.BufferGeometry> }
 
+/** Fotos que solo usan los gráficos altos: se bajan la primera vez que se eligen. Mientras tanto se ve un gris liso. */
+const SOLO_FINAS = new Set(['paja', 'paja_n', 'veta', 'piedra', 'piedra_n']); let pedidas = false;
+export async function traerFinas(r: Recursos): Promise<void> {
+  if (pedidas) return; pedidas = true;
+  await Promise.all(Object.entries(imagenes).map(async ([ruta, url]) => { const n = ruta.split('/').pop()!.replace('.webp', ''); if (!SOLO_FINAS.has(n)) return; try { const t = await new THREE.TextureLoader().loadAsync(url); r.tex[n].image = t.image; r.tex[n].dispose(); r.tex[n].needsUpdate = true; } catch { pedidas = false; } }));
+}
+const gris = () => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d')!; x.fillStyle = '#8080ff'; x.fillRect(0, 0, 1, 1); return new THREE.Texture(c); };
 export async function cargar(avance: (parte: number) => void): Promise<Recursos> {
   const nombres = Object.keys(imagenes); let listos = 0;
   const paso = () => avance(++listos / (nombres.length + 1));
@@ -15,7 +22,7 @@ export async function cargar(avance: (parte: number) => void): Promise<Recursos>
   await Promise.all([
     ...nombres.map(async (ruta) => {
       const n = ruta.split('/').pop()!.replace('.webp', '');
-      const t = await cargador.loadAsync(imagenes[ruta]);
+      const t = SOLO_FINAS.has(n) ? gris() : await cargador.loadAsync(imagenes[ruta]); t.needsUpdate = true;
       t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
       if (!n.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace;
       tex[n] = t; paso();

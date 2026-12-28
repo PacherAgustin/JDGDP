@@ -2,7 +2,7 @@ import datos from '../datos/graficos.json';
 
 export interface Opcion { clave: string; nombre: string; /** Puntos de la pantalla que mide cada píxel. Sin esto, son los gráficos mejorados. */ punto?: number; trabajo: string }
 /** Cuánto trabaja el teléfono: tamaño de las sombras, cuánto pasto, hasta dónde se ven los árboles con detalle, reflejos y, sin píxeles, finura y bordes. */
-export interface Trabajo { clave: string; sombra: number; pasto: number; detalle: number[]; reflejo: number; punto: number; suavizado: number }
+export interface Trabajo { clave: string; sombra: number; pasto: number; detalle: number[]; reflejo: number; punto: number; suavizado: number; /** Río y árboles detallados. */ fino: boolean }
 export const OPCIONES: Opcion[] = datos.opciones; const TRABAJO: Trabajo[] = datos.trabajo, LUGAR = 'aldea-graficos';
 /** Lo que se guardaba cuando estilo y calidad se elegían por separado. */
 const vieja = (g: { estilo?: string; calidad?: string }) => g.estilo === 'realista' ? (g.calidad === 'ultra' ? 'ultra' : 'alto') : g.estilo && ({ bajo: 'muy-bajo', medio: 'bajo', alto: 'medio' } as Record<string, string>)[g.estilo];
@@ -28,4 +28,20 @@ export class Graficos {
   /** Un escalón menos de trabajo, con el mismo aspecto. Falso si ya está en el último. */
   bajar(): boolean { if (!this.fila) return false; this.fila--; return true; }
   get texto(): string { return `${this.opcion.nombre}${this.fila === this.suya() ? '' : ` aliviado a ${this.trabajo.clave}`}`; }
+}
+
+/** Cuánto más grueso se dibuja para no perder fluidez: 1 es lo elegido y 1,6 lo máximo. Baja rápido y sube despacio, para no ir y venir. */
+export class Alivio {
+  cuanto = 1; private suma = 0; private n = 0; private firme = 0; private antes = 0; private espera = 0;
+  /** Recibe cuánto tardó cada cuadro. Verdadero si hay que cambiar el tamaño del dibujo. */
+  cuadro(ms: number): boolean {
+    if (ms > 200) return false; // volvió de otra aplicación
+    this.suma += ms; if (++this.n < 45) return false; const medio = this.suma / this.n; this.suma = this.n = 0;
+    // Si achicar no sirvió, el límite es otro, como el ahorro de batería: se vuelve atrás y no se insiste por un rato.
+    if (this.antes) { const sirvio = medio < this.antes * 0.96; this.antes = 0; if (!sirvio) { this.cuanto = Math.max(1, this.cuanto / 1.12); this.espera = 60; return true; } }
+    if (this.espera) { this.espera--; return false; }
+    if (medio > 23 && this.cuanto < 1.59) { this.cuanto = Math.min(1.6, this.cuanto * 1.12); this.antes = medio; this.firme = -12; return true; }
+    if (medio < 17.6 && this.cuanto > 1 && ++this.firme > 8) { this.cuanto = Math.max(1, this.cuanto / 1.12); this.firme = 0; return true; }
+    return false;
+  }
 }
