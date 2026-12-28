@@ -10,6 +10,10 @@ En una carpeta de trabajo aparte (`BASE`):
 3. `node herramientas/preparar-modelos.mjs BASE src/recursos/modelos.glb`
 4. `python3 herramientas/preparar-texturas.py BASE src/recursos` (necesita Pillow y NumPy)
 
+5. Si cambió `modelos.glb` o `hojas.webp`, elegir de nuevo las hojas de la vista de lejos (si no, el juego avisa al abrir que no coinciden):
+   - `python3 -c "from PIL import Image; open('BASE/alfa.raw','wb').write(Image.open('src/recursos/hojas.webp').convert('RGBA').getchannel('A').tobytes())"`
+   - `node herramientas/elegir-hojas.mjs BASE BASE/alfa.raw src/recursos/modelos.glb src/recursos/hojas-fondo.json`
+
 `preparar-paleta.py` rehace `src/datos/paleta.json` a partir de capturas del juego sin paleta en las cuatro estaciones.
 
 ## De dónde sale cada cosa

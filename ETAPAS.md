@@ -5,7 +5,7 @@
 - Etapa 0: terminada. La página se vio en el iPhone.
 - **Etapa 1: terminada. El prototipo por turnos se descartó: no resultó divertido.** Sus archivos de datos y su balance sirven como punto de partida.
 - **Puerta 1: no aprobada.** El prototipo no mostraba lo que importa: ver vivir la aldea en tiempo real. Sigue sin saberse si las decisiones con los materiales son interesantes.
-- **Etapa 2: en curso.** Está todo programado: escena, aldeanos, órdenes, fogata y velocidades. Falta que la persona dueña lo pruebe en el iPhone y pegue el registro. Ver "Avance de la etapa 2".
+- **Etapa 2: en curso.** Está todo programado: escena, aldeanos, órdenes, fogata y velocidades. Falta confirmar en el iPhone que la vista de lejos llega a 30 y que el manejo es cómodo. Ver "Avance de la etapa 2".
 
 ## Lista de etapas
 
@@ -74,7 +74,11 @@ Hambre, frío, muerte, otros edificios ni guardado. Eso es la etapa 3.
 - [x] Aldeanos que caminan esquivando obstáculos, órdenes de las dos formas, recolección de a 1, acopio, habilidad, fogata, pausa y velocidades. Reglas en `src/sim/aldea.ts` y números en `src/datos/aldea.json`.
 - [x] Detrás de un árbol, el aldeano se ve como una silueta tramada.
 - [x] Registro para copiar (menú "Prueba" o al terminar de medir): aparato, tirones y su causa, errores, estado de la aldea y órdenes. Con la semilla y las órdenes se repite la partida. Si la página se cierra de golpe, el registro anterior aparece la vez siguiente.
-- [ ] **La persona dueña prueba los aldeanos en el iPhone, mide y pega el registro.** Los peores momentos tienen que llegar a 30.
+- [x] Aldeanos probados en el iPhone, con registro. Medición: promedio 55 cerca, 57 media y 42 lejos; peores momentos 39, 41 y 27. Al repetir la partida con el registro dio exactamente lo mismo, sin errores.
+- [x] Segundo alivianado de la vista lejana. Lo que frena de lejos es la cantidad de piezas, no los píxeles pintados. Ahora los árboles lejanos usan la mitad de hojas, elegidas entre las que más se ven, y el reflejo del río se renueva solo cuando la vista se sale de su margen. En el recorrido de "Medir", el promedio por cuadro bajó de 945 a 553 mil triángulos, menos que a media distancia.
+- [x] Lo que se dibuja por primera vez se prepara durante la carga: antes trababa hasta 0,35 segundos al acercar la cámara o encender la fogata.
+- [ ] **La persona dueña repite la medición y pega el registro.** Los peores momentos tienen que llegar a 30. Si de lejos no alcanza, lo siguiente es reemplazar los árboles lejanos por imágenes hechas al cargar: sin perspectiva, se verían casi iguales.
+- [ ] La persona dueña dice si es fácil tocar a la gente, los árboles y las piedras, si los botones tienen buen tamaño y si el ritmo a x1 le gusta.
 - [ ] Borrar la simulación por turnos (`estado`, `ordenes`, `trabajo`, `turno`, `guardado`, `datos`, sus pruebas y `npm run balance`). Se hace en la etapa 3, cuando sus reglas de comida, frío y clima pasen a la nueva.
 
 ### Queda lista cuando

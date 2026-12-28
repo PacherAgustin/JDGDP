@@ -13,10 +13,12 @@ export class Edificios {
   readonly grupo = new THREE.Group();
   private mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   private piezas = new Map<THREE.BufferGeometry, THREE.Matrix4[]>(); private firma = '';
-  private quietos = new THREE.Group(); private fuegos = new THREE.Group(); private llamas: { malla: THREE.Mesh; fase: number }[] = []; private humo: THREE.InstancedMesh; private resplandor: THREE.Mesh | null = null;
+  private quietos = new THREE.Group(); private llamas: THREE.Mesh[] = [];
+  readonly fuego = new THREE.Group();
+  private humo = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: '#a9aca6', transparent: true, opacity: 0.55, depthWrite: false }), 9);
+  private resplandor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { f: { value: 1 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 p; uniform float f; void main(){ float d = 1.0 - length(p.xz)/2.6; gl_FragColor = vec4(vec3(1.0,0.42,0.10)*0.42*f*d*d, 1.0); }' }));
   constructor(private mapa: Mapa) {
-    this.humo = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: '#a9aca6', transparent: true, opacity: 0.55, depthWrite: false }), 9); this.humo.frustumCulled = false; this.humo.visible = false;
-    this.grupo.add(this.quietos, this.fuegos, this.humo);
+    this.armarFuego(); this.grupo.add(this.quietos, this.fuego);
   }
   private poner(g: THREE.BufferGeometry, x: number, z: number, y: number, rot: THREE.Euler, escala: THREE.Vector3 | number, base?: number) {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, (base ?? this.mapa.altura(x, z)) + y, z), new THREE.Quaternion().setFromEuler(rot), typeof escala === 'number' ? new THREE.Vector3(escala, escala, escala) : escala);
@@ -32,9 +34,8 @@ export class Edificios {
   /** Devuelve si hubo que rehacer algo, para renovar también las sombras. */
   rehacer(a: Aldea): boolean {
     const firma = JSON.stringify([a.edificios, a.acopio]); if (firma === this.firma) return false; this.firma = firma;
-    for (const g of [this.quietos, this.fuegos]) { for (const o of g.children) { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) o.geometry.dispose(); } g.clear(); }
-    this.piezas.clear();
-    this.llamas = []; this.resplandor = null; this.humo.visible = false;
+    for (const o of this.quietos.children) { if (o instanceof THREE.InstancedMesh) o.dispose(); else if (o instanceof THREE.Mesh) o.geometry.dispose(); }
+    this.quietos.clear(); this.piezas.clear(); this.fuego.visible = false;
     for (const e of a.edificios) if (e.clave === 'acopio') this.acopio(a, e); else this.fogata(e);
     a.edificios.slice(0, PISOS).forEach((e, i) => U.uPisos.value[i].set(e.este + e.ancho / 2, e.sur + e.alto / 2, Math.max(e.ancho, e.alto) * (e.ancho > 1 ? 0.62 : 1.15)));
     for (const [g, l] of this.piezas) { const m = new THREE.InstancedMesh(g, this.mat, l.length); l.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = -1; soloSombra(m); this.quietos.add(m); }
@@ -65,23 +66,26 @@ export class Edificios {
       const g = (i / t.costo.madera) * 6.283, parado = e.avance * t.costo.madera > i + 0.5;
       if (parado) this.poner(PALO, cx + Math.cos(g) * 0.2, cz + Math.sin(g) * 0.2, 0.34, E(0, -g, -1.02), 0.85, y0); else this.poner(PALO, cx - 0.1, cz + 0.95 + i * 0.13, 0.07, E(0, 0.1 * i), 0.9);
     }
-    if (!e.terminado) return;
-    const cono = (r: number, h: number, color: string, y: number) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color })); m.position.set(cx, y0 + y, cz); m.renderOrder = 1; this.fuegos.add(m); this.llamas.push({ malla: m, fase: this.llamas.length }); };
-    cono(0.4, 0.95, '#e8561c', 0.12); cono(0.29, 0.72, '#ff9a26', 0.16); cono(0.16, 0.45, '#ffe27a', 0.2);
-    for (let i = 0; i < 3; i++) { cono(0.13, 0.5, i % 2 ? '#ff9a26' : '#e8561c', 0.14); const m = this.llamas[this.llamas.length - 1].malla; m.position.x += Math.cos(i * 2.1) * 0.27; m.position.z += Math.sin(i * 2.1) * 0.27; }
-    const luz = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { f: { value: 1 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 p; uniform float f; void main(){ float d = 1.0 - length(p.xz)/2.6; gl_FragColor = vec4(vec3(1.0,0.42,0.10)*0.42*f*d*d, 1.0); }' }));
-    luz.position.set(cx, y0 + 0.12, cz); luz.renderOrder = 3; this.fuegos.add(luz); this.resplandor = luz;
-    this.humo.visible = true; this.humo.userData = { x: cx, y: y0 + 1, z: cz };
+    if (e.terminado) this.encender(cx, y0, cz);
   }
+  /** El fuego se arma una sola vez y después solo se ubica: armarlo cada vez trababa el juego. */
+  private armarFuego() {
+    const rojo = new THREE.MeshBasicMaterial({ color: '#e8561c' }), naranja = new THREE.MeshBasicMaterial({ color: '#ff9a26' }), claro = new THREE.MeshBasicMaterial({ color: '#ffe27a' });
+    const cono = (r: number, h: number, mat: THREE.Material, y: number, giro = -1) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6).translate(0, h / 2, 0), mat); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.27, y, giro < 0 ? 0 : Math.sin(giro) * 0.27); m.renderOrder = 1; this.fuego.add(m); this.llamas.push(m); };
+    cono(0.4, 0.95, rojo, 0.12); cono(0.29, 0.72, naranja, 0.16); cono(0.16, 0.45, claro, 0.2);
+    for (let i = 0; i < 3; i++) cono(0.13, 0.5, i % 2 ? naranja : rojo, 0.14, i * 2.1);
+    this.resplandor.position.y = 0.12; this.resplandor.renderOrder = 3; this.humo.position.y = 1; this.humo.frustumCulled = false;
+    this.fuego.add(this.resplandor, this.humo); this.fuego.visible = false;
+  }
+  encender(x: number, y: number, z: number) { this.fuego.position.set(x, y, z); this.fuego.visible = true; }
   /** Vuelven a verse después de haber hecho las sombras. */
   reponer() { for (const x of this.quietos.children) if (x instanceof THREE.InstancedMesh && !x.count) x.count = x.userData.eran as number; }
   animar(reloj: number) {
-    const t = Math.floor(reloj * 9) / 9;
-    for (const { malla, fase } of this.llamas) { const k = Math.sin(t * 9 + fase * 2.3) * 0.5 + Math.sin(t * 5.3 + fase) * 0.5; malla.scale.set(1 + k * 0.1, 1 + k * 0.24, 1 + k * 0.1); malla.rotation.y = t * 2 + fase; }
-    if (this.resplandor) (this.resplandor.material as THREE.ShaderMaterial).uniforms.f.value = 1 + 0.14 * Math.sin(t * 8);
-    if (!this.humo.visible) return;
-    const { x, y, z } = this.humo.userData as { x: number; y: number; z: number }, o = new THREE.Object3D();
-    for (let i = 0; i < 9; i++) { const k = (t * 0.22 + i / 9) % 1; o.position.set(x + Math.sin(k * 5 + i) * 0.16 + k * 0.9, y + k * 3.4, z + k * 0.25); o.rotation.y = i; o.scale.setScalar((0.5 + k * 1.5) * Math.min(1, (1 - k) * 3)); o.updateMatrix(); this.humo.setMatrixAt(i, o.matrix); }
+    if (!this.fuego.visible) return;
+    const t = Math.floor(reloj * 9) / 9, o = new THREE.Object3D();
+    this.llamas.forEach((m, fase) => { const k = Math.sin(t * 9 + fase * 2.3) * 0.5 + Math.sin(t * 5.3 + fase) * 0.5; m.scale.set(1 + k * 0.1, 1 + k * 0.24, 1 + k * 0.1); m.rotation.y = t * 2 + fase; });
+    this.resplandor.material.uniforms.f.value = 1 + 0.14 * Math.sin(t * 8);
+    for (let i = 0; i < 9; i++) { const k = (t * 0.22 + i / 9) % 1; o.position.set(Math.sin(k * 5 + i) * 0.16 + k * 0.9, k * 3.4, k * 0.25); o.rotation.y = i; o.scale.setScalar((0.5 + k * 1.5) * Math.min(1, (1 - k) * 3)); o.updateMatrix(); this.humo.setMatrixAt(i, o.matrix); }
     this.humo.instanceMatrix.needsUpdate = true;
   }
 }

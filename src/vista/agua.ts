@@ -5,12 +5,16 @@ import type { Campo } from './terreno';
 import { RUIDO, U } from './ambiente';
 
 export const NIVEL = 0;
+/** Cuánto más grande que la pantalla se dibuja el reflejo. */
+const MARGEN = 1.4;
 /** El río: transparente en la orilla, oscuro en lo hondo, con reflejo de los árboles y el cielo. */
 export class Agua {
   readonly malla: THREE.Mesh;
-  private destino = new THREE.WebGLRenderTarget(512, 236, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  private destino = new THREE.WebGLRenderTarget(Math.round(512 * MARGEN), Math.round(236 * MARGEN), { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   private espejo = new THREE.OrthographicCamera();
-  private matriz = { value: new THREE.Matrix4() };
+  private matriz = { value: new THREE.Matrix4() }; private onda = { value: new THREE.Vector2() };
+  /** Desde dónde se dibujó el último reflejo. */
+  private ultimo = { giro: 1e9, ancho: 0, alto: 0, lugar: new THREE.Vector3(), derecha: new THREE.Vector3(), arriba: new THREE.Vector3() };
   constructor(m: Mapa, c: Campo, r: Recursos) {
     const pos: number[] = [], prof: number[] = [], idx: number[] = [], indice = new Map<number, number>(), P = 0.75;
     const v = (i: number, j: number) => {
@@ -27,11 +31,11 @@ export class Agua {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('prof', new THREE.Float32BufferAttribute(prof, 1)); g.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false,
-      uniforms: { ...U, tOndas: { value: r.tex.ondas_n }, tReflejo: { value: this.destino.texture }, uEspejo: this.matriz },
+      uniforms: { ...U, tOndas: { value: r.tex.ondas_n }, tReflejo: { value: this.destino.texture }, uEspejo: this.matriz, uOnda: this.onda },
       vertexShader: /* glsl */ `attribute float prof; varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ; uniform mat4 uEspejo;
         void main(){ vProf = prof; vP = position; vR = uEspejo*vec4(position,1.0); vec4 mv = modelViewMatrix*vec4(position,1.0); vZ = -mv.z; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: /* glsl */ `varying float vProf; varying vec3 vP; varying vec4 vR; varying float vZ;
-        uniform sampler2D tOndas, tReflejo; uniform float uTiempo, uNieve; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO}
+        uniform sampler2D tOndas, tReflejo; uniform float uTiempo, uNieve; uniform vec2 uOnda; uniform vec3 uOjo, uAgua, uAguaBaja, uCielo, uBruma, uSol, uDirSol; ${RUIDO}
         void main(){
           vec2 p = vP.xz; float t = uTiempo;
           vec3 a = texture2D(tOndas, p*vec2(0.16,0.10) + vec2(0.0,-t*0.045)).xyz*2.0-1.0;
@@ -40,7 +44,7 @@ export class Agua {
           vec3 n = normalize(vec3(a.x*0.6+b.x*0.5, 5.2, a.y*0.6+b.y*0.5));
           vec3 ojo = uOjo;
           float fr = 0.035 + 0.965*pow(1.0 - max(dot(ojo, n), 0.0), 5.0); fr = clamp(fr*2.4 + 0.34*smoothstep(0.02, 0.5, vProf), 0.0, 0.85);
-          vec2 uvR = vR.xy/vR.w + n.xz*vec2(0.10, 0.16);
+          vec2 uvR = vR.xy/vR.w + n.xz*uOnda;
           vec4 re = texture2D(tReflejo, uvR, 1.6);
           vec3 cielo = mix(uBruma, uCielo*0.75, 0.6)*(0.42 + 0.085*a.x + 0.06*b.y)*vec3(0.42,0.80,1.0);
           vec3 reflejo = cielo*(1.0-re.a) + re.rgb*0.9; // el reflejo guarda cobertura, no un borde duro
@@ -59,12 +63,24 @@ export class Agua {
     });
     this.malla = new THREE.Mesh(g, mat); this.malla.renderOrder = 1;
   }
+  /**
+   * Si el último reflejo todavía alcanza. Con esta cámara el reflejo no cambia al desplazarse, solo se corre junto con el río:
+   * por eso se dibuja más grande que la pantalla y se renueva recién cuando la vista está por salirse, se gira o se acerca mucho.
+   */
+  alcanza(cam: THREE.OrthographicCamera, giro: number): boolean {
+    const u = this.ultimo; this.onda.value.set(0.10 * cam.right / u.ancho, 0.16 * cam.top / u.alto);
+    if (Math.abs(giro - u.giro) > 1e-3 || cam.top < (u.alto / MARGEN) * 0.75) return false;
+    const d = cam.position.clone().sub(u.lugar);
+    return Math.abs(d.dot(u.derecha)) + cam.right * 1.06 < u.ancho && Math.abs(d.dot(u.arriba)) + cam.top * 1.06 < u.alto;
+  }
   /** Dibuja dado vuelta lo que haya visible en la escena, para el reflejo. */
-  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, elegir: (caja: THREE.Matrix4) => void) {
-    const e = this.espejo; e.copy(cam);
+  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, giro: number, elegir: (caja: THREE.Matrix4) => void) {
+    const e = this.espejo, u = this.ultimo; e.copy(cam);
+    e.left *= MARGEN; e.right *= MARGEN; e.top *= MARGEN; e.bottom *= MARGEN; e.updateProjectionMatrix();
+    Object.assign(u, { giro, ancho: e.right, alto: e.top }); u.lugar.copy(cam.position); u.derecha.setFromMatrixColumn(cam.matrixWorld, 0); u.arriba.setFromMatrixColumn(cam.matrixWorld, 1);
     const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
     const ojo = cam.position.clone(), mira = ojo.clone().add(dir); ojo.y = 2 * NIVEL - ojo.y; mira.y = 2 * NIVEL - mira.y;
-    e.position.copy(ojo); e.up.set(0, 1, 0); e.lookAt(mira); e.updateMatrixWorld(); e.projectionMatrix.copy(cam.projectionMatrix);
+    e.position.copy(ojo); e.up.set(0, 1, 0); e.lookAt(mira); e.updateMatrixWorld();
     const caja = new THREE.Matrix4().multiplyMatrices(e.projectionMatrix, e.matrixWorldInverse); elegir(caja);
     this.matriz.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(caja);
     const fondo = escena.background; escena.background = null;

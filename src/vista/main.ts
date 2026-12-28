@@ -94,11 +94,17 @@ async function empezar() {
   pedir('medir').onclick = () => { pedir('opciones').hidden = true; medidor.medir(); };
   pedir('abrir-prueba').onclick = () => { pedir('opciones').hidden = !pedir('opciones').hidden; };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  const controles = new Controles(a, cam, gente, mapa.altura, (t) => registro.evento(t));
+  const controles = new Controles(a, cam, gente, mapa.altura, (t) => registro.evento(t), (que) => registro.toque(que));
   registro.equipo(gl.getContext(), () => `píxel ${grosor}, dibujo ${pix.destino.width}x${pix.destino.height}`);
   botonEstacion.textContent = ESTACIONES[0];
 
   let previo = performance.now(), cuadro = 0, reloj = 0, resto = 0, cambios = -1, sombraVieja = false, ultimaSombra = -99, revisado = 0, antesTri = 0, antesCpu = 0, previoSombras = false, previoReflejo = false, previoTicks = 0, previoMovio = false, reflejoViejo = true, ultimoReflejo = -9;
+  const ubicar = () => {
+    cam.colocar(); cam.cam.getWorldDirection(U.uOjo.value).negate(); U.uZoom.value = cam.distancia;
+    U.uCentro.value.set(cam.centro.x - Math.sin(cam.giro) * cam.distancia * 0.09, cam.centro.z - Math.cos(cam.giro) * cam.distancia * 0.09);
+  };
+  const elegir = () => { plantas.elegir(cam.cam, cam.distancia); pasto.elegir(cam.cam, cam.distancia, mapa.altura); };
+  const reflejo = () => { mostrar('reflejo'); agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja)); mostrar('todo'); };
   const dibujar = (ahora: number) => {
     requestAnimationFrame(dibujar);
     const ms = ahora - previo, dt = Math.min(0.1, ms / 1000); previo = ahora; cuadro++;
@@ -114,29 +120,33 @@ async function empezar() {
     if (ticks && a.tick - revisado >= 10) { revisado = a.tick; registro.revisar(); }
     if (a.cambios !== cambios) { cambios = a.cambios; piedras.actualizar(a); sombraVieja = true; edificios.rehacer(a); }
     gente.dibujar(a, resto, reloj, controles.elegido); edificios.animar(reloj); controles.actualizar(ms);
-    const cambia = amb.actualizar(dt); cam.actualizar(dt);
-    U.uCentro.value.set(cam.centro.x - Math.sin(cam.giro) * cam.distancia * 0.09, cam.centro.z - Math.cos(cam.giro) * cam.distancia * 0.09); U.uZoom.value = cam.distancia;
-    cam.cam.getWorldDirection(U.uOjo.value).negate();
+    const cambia = amb.actualizar(dt); cam.actualizar(dt); ubicar();
     const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.giro.toFixed(3)}`, movio = clave !== antes; antes = clave;
-    if (movio) { plantas.elegir(cam.cam, cam.distancia < 30); pasto.elegir(cam.cam, cam.distancia, mapa.altura); }
+    if (movio || cambia) elegir();
     // Si cambió algo de la aldea, la sombra se renueva como mucho una vez cada medio segundo.
     const renovar = sombraVieja && cuadro - ultimaSombra > 30, huboSombras = sombras((cambia && cuadro % 6 === 0) || renovar);
     if (huboSombras) { sombraVieja = false; ultimaSombra = cuadro; }
     let huboReflejo = false;
-    if (movio || cambia) reflejoViejo = true;
+    if (cambia || !agua.alcanza(cam.cam, cam.giro)) reflejoViejo = true;
     // Nunca en el mismo cuadro que las sombras, para no juntar dos trabajos pesados.
     if (reflejoViejo && !huboSombras && cuadro - ultimoReflejo >= 3) {
       reflejoViejo = false; huboReflejo = true; ultimoReflejo = cuadro;
-      mostrar('reflejo'); agua.reflejar(gl, escena, cam.cam, (caja) => plantas.elegirReflejo(caja)); mostrar('todo');
+      reflejo();
     }
     pix.dibujar(gl, escena, cam.cam, cam.corre);
     antesCpu = performance.now() - inicio; antesTri = gl.info.render.triangles; previoSombras = huboSombras; previoReflejo = huboReflejo; previoTicks = ticks; previoMovio = movio;
     medidor.trabajo(antesCpu);
   };
-  edificios.rehacer(a); sombras(true); barra.style.width = '100%';
+  // Lo que se dibuja por primera vez siempre tarda más: se hace una pasada por todo detrás de la pantalla de carga.
+  const preparar = () => {
+    const d = cam.distancia; plantas.preparando = true; edificios.encender(cam.centro.x, 1, cam.centro.z);
+    for (const x of [16, 42, 78]) { cam.distancia = x; ubicar(); elegir(); gente.dibujar(a, 0, 0, 0); sombras(true); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
+    plantas.preparando = false; edificios.fuego.visible = false; cam.distancia = d; ubicar();
+  };
+  edificios.rehacer(a); preparar(); sombras(true); barra.style.width = '100%';
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { forzarSombras: () => sombras(true), aldea: a, gente, controles, registro, cam, amb, ponerEstacion, gl, medidor, pix } });
+  Object.assign(window, { prueba: { forzarSombras: () => sombras(true), plantas, agua, edificios, aldea: a, gente, controles, registro, cam, amb, ponerEstacion, gl, medidor, pix } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });

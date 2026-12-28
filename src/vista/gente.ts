@@ -8,7 +8,7 @@ type Pieza = [forma: THREE.BufferGeometry, color: string, x: number, y: number, 
 /** Junta formas simples en una sola, cada una con su color. */
 export function armar(piezas: Pieza[]): THREE.BufferGeometry {
   return mergeGeometries(piezas.map(([g, color, x, y, z]) => {
-    const b = g.toNonIndexed(), n = b.getAttribute('position').count, c = new THREE.Color(color); b.deleteAttribute('uv'); b.translate(x, y, z);
+    const b = g.index ? g.toNonIndexed() : g.clone(), n = b.getAttribute('position').count, c = new THREE.Color(color); b.deleteAttribute('uv'); b.translate(x, y, z);
     b.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3)); return b;
   }))!;
 }

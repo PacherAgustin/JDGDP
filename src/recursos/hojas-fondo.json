@@ -1,0 +1,49 @@
+{
+ "agranda": 1.08,
+ "arboles": {
+  "roble0": {
+   "hojas": 480,
+   "quedan": "88zfM88A8zPDM4AwXz94dw47zMDgPMbDj4MMTzLLP4MT28w0Lzw1c3cwMw80gHAzAC0PczcE/8wzwI8/"
+  },
+  "roble1": {
+   "hojas": 480,
+   "quedan": "sP/jf/PTMzAF488H/wghDzACN8E7CwpwD+8EEz/x/AOjPxMfc/PFwyNw+0wAgQy/P4G8A8MP0ENA/8Df"
+  },
+  "roble2": {
+   "hojas": 480,
+   "quedan": "z/xAPD/zz77C8//zpzIzWQMAMzMPAACzPPTwAAPODx+PCzxdPwfz8kw/NMM3GzEzLwPAIf/w/HMAxwMD"
+  },
+  "fresno0": {
+   "hojas": 480,
+   "quedan": "z//Dz7P8gNM/P9QHT8k7y4/A8NMt/z/gw8yDHsED8AC/9QyDDRwEM/DAQzbFMfAUDfvbTakBP90hYwAi"
+  },
+  "fresno1": {
+   "hojas": 480,
+   "quedan": "A/P/z+MzP/8Ac0PXDw0I/4GfvRz/BsMw+sw/w4AzMnMPBDzsPURyLzwMRwCz8MMD/8P3AO0wIP8OIDBE"
+  },
+  "alamo0": {
+   "hojas": 316,
+   "quedan": "8yN8P/OA/Q+wP/wSTDjzMfTN8PBfDzPMB/f9IBAgMM/IzAPMMww8BA=="
+  },
+  "alamo1": {
+   "hojas": 316,
+   "quedan": "s0/Rs4P87DfDATL8MB/Q/HzMXPwAcL8dUtNJrUPPPnXA8wDPEwVSAA=="
+  },
+  "pino0": {
+   "hojas": 280,
+   "quedan": "AI///P7wktB8sNDAjjAw09TP/XCKMI8BDDOAz/E80r/zA88="
+  },
+  "pino1": {
+   "hojas": 280,
+   "quedan": "8O6PKCgDIPbPPPH+wGP0svQ8BjJPIcwC8//HOP/wQALPjDw="
+  },
+  "arbusto0": {
+   "hojas": 288,
+   "quedan": "P9MA08cQxw18EXMD/DgDMvzNQAD/PP+D/88g8w8AM8MfA0z/"
+  },
+  "arbusto1": {
+   "hojas": 288,
+   "quedan": "wxQBgMNzABvwywzDxwuLAP/8wys/Lw2o88s9DMffwu9/DTMT"
+  }
+ }
+}

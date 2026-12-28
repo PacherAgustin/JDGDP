@@ -91,6 +91,5 @@ export class Camara {
       this.centro.x += this.impulso.x; this.centro.z += this.impulso.y; this.impulso.multiplyScalar(Math.exp(-dt * 5.5));
     } else if (this.dedos.size) this.impulso.multiplyScalar(Math.exp(-dt * 9));
     this.centro.y += (Math.max(0, this.altura(this.centro.x, this.centro.z)) - this.centro.y) * (1 - Math.exp(-dt * 4));
-    this.colocar();
   }
 }

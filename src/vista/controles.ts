@@ -11,7 +11,7 @@ const ALCANCE = 30, ALTO: Record<string, number> = { arbol: 4.5, tronco: 0.3, pi
 export class Controles {
   elegido: number | null = null; velocidad = 1;
   private anterior = 1; private espera = 0; private escrito = new Map<string, string>(); private cierre = 0; private pulsando = false;
-  constructor(private aldea: Aldea, private cam: Camara, private gente: Gente, private altura: (e: number, s: number) => number, private anotar: (t: string) => void) {
+  constructor(private aldea: Aldea, private cam: Camara, private gente: Gente, private altura: (e: number, s: number) => number, private anotar: (t: string) => void, private contar: (que: string) => void) {
     cam.alTocar = (x, y) => this.tocar(x, y);
     pedir('gente').onclick = (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) this.elegir(Number(b.dataset.id) === this.elegido ? null : Number(b.dataset.id)); };
     pedir('ordenes').onclick = (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) this.ordenar(b.dataset.orden!); };
@@ -42,7 +42,7 @@ export class Controles {
     // Primero la gente, que es chica y se mueve; después árboles, troncos y piedras.
     let quien: Aldeano | null = null, mejor = ALCANCE;
     for (const a of this.aldea.gente) { const l = this.gente.lugar.get(a.id); if (!l) continue; const d = lejos(v.set(l.x, l.y + 1, l.z)); if (d < mejor) { mejor = d; quien = a; } }
-    if (quien) return this.elegir(quien.id);
+    if (quien) { this.contar('persona'); return this.elegir(quien.id); }
     let cual: Fuente | null = null; mejor = ALCANCE;
     for (const f of this.aldea.fuentes) {
       if (!f.queda) continue;
@@ -51,6 +51,7 @@ export class Controles {
       const b = this.cam.aPantalla(v.set(f.este, h + ALTO[f.tipo], f.sur)), dx = b.x - a.x, dy = b.y - a.y, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
       const d = Math.hypot(a.x + dx * t - x, a.y + dy * t - y); if (d < mejor) { mejor = d; cual = f; }
     }
+    this.contar(cual ? TIPOS_FUENTE[(cual as Fuente).tipo].nombre.toLowerCase() : 'nada');
     if (!cual) return this.elegir(null);
     const t = TIPOS_FUENTE[cual.tipo], a = this.aldea.gente.find((g) => g.id === this.elegido);
     if (!a) return this.avisar(`${t.nombre}: quedan ${cual.queda} ${t.unidad}. Elegí a alguien para que venga acá.`);

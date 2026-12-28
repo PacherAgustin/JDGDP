@@ -11,7 +11,9 @@ export interface Cuadro { ms: number; cpu: number; sombras: boolean; reflejo: bo
 export class Registro {
   private inicio = performance.now(); private eventos: string[] = []; private tirones: { peso: number; texto: string }[] = [];
   private minutos: string[] = []; private min = { n: 0, ms: 0, peor: 0, lentos: 0 }; private causas: Record<string, number> = {};
-  private aparato: string[] = []; private medicion = 'Medición: sin hacer'; private anterior = ''; private quietos = new Map<number, { x: number; y: number; desde: number }>();
+  private aparato: () => string[] = () => []; private antes: Cuadro[] = []; private toques: Record<string, number> = {};
+  /** Cuadros y tiempo según la distancia de la cámara, quieta o moviéndose. */
+  private zonas = ['cerca', 'media', 'lejos'].map((nombre) => ({ nombre, quieta: { n: 0, ms: 0 }, moviendo: { n: 0, ms: 0 } })); private medicion = 'Medición: sin hacer'; private anterior = ''; private quietos = new Map<number, { x: number; y: number; desde: number }>();
   private listo = false; private avisados = new Set<string>();
   constructor(private aldea: () => Aldea | null) {
     addEventListener('error', (e) => this.error(`${e.message} @${(e.filename ?? '').split('/').pop()}:${e.lineno}:${e.colno}`));
@@ -31,18 +33,25 @@ export class Registro {
   error(texto: string) { const k = texto.slice(0, 80); if (this.avisados.has(k) || this.avisados.size > 25) return; this.avisados.add(k); this.evento(`ERROR ${texto}`); }
   equipo(gl: WebGLRenderingContext | WebGL2RenderingContext, texto: () => string) {
     const ext = gl.getExtension('WEBGL_debug_renderer_info'), ua = navigator.userAgent;
-    this.aparato = [`${/iPhone|iPad/.test(ua) ? 'iPhone' : 'otro'} iOS ${/OS (\d+[_\d]*)/.exec(ua)?.[1]?.replace(/_/g, '.') ?? '-'} Safari ${/Version\/([\d.]+)/.exec(ua)?.[1] ?? '-'}`, `pantalla ${screen.width}x${screen.height}@${devicePixelRatio}, ventana ${innerWidth}x${innerHeight}`,
-      `gráficos ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)}, textura máx ${gl.getParameter(gl.MAX_TEXTURE_SIZE)}`, texto()];
+    const tarjeta = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), maxima = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    // Se lee al copiar, porque el tamaño cambia al girar el teléfono.
+    this.aparato = () => [`${/iPhone|iPad/.exec(ua)?.[0] ?? (navigator.maxTouchPoints > 1 ? 'táctil, Safari en modo computadora' : 'computadora')}, Safari ${/Version\/([\d.]+)/.exec(ua)?.[1] ?? '-'}`,
+      `pantalla ${screen.width}x${screen.height}@${devicePixelRatio}, ventana ${innerWidth}x${innerHeight}, ${texto()}`, `gráficos ${tarjeta}, textura máx ${maxima}`];
     gl.canvas.addEventListener('webglcontextlost', () => { this.error('el teléfono cortó los gráficos (contexto perdido)'); this.guardar(true); });
   }
   arranque() { this.listo = true; this.evento(`listo, carga ${((performance.now()) / 1000).toFixed(1)} s`); this.inicioCuadros = performance.now(); }
   private inicioCuadros = 0;
+  toque(que: string) { this.toques[que] = (this.toques[que] ?? 0) + 1; }
   cuadro(c: Cuadro) {
+    // La tarjeta gráfica trabaja atrasada: un tirón puede venir de lo que se le pidió hasta dos cuadros antes.
+    const previos = this.antes; this.antes = [c, ...previos].slice(0, 2);
     if (!this.listo || c.ms > 1500 || performance.now() - this.inicioCuadros < 1500) return;
+    const zona = this.zonas[c.zoom < 30 ? 0 : c.zoom < 55 ? 1 : 2][c.movio ? 'moviendo' : 'quieta']; zona.n++; zona.ms += c.ms;
     const m = this.min; m.n++; m.ms += c.ms; m.peor = Math.max(m.peor, c.ms); if (c.ms > 34) m.lentos++;
     if (m.ms > 60000) this.cerrarMinuto();
     if (c.ms > 34) {
-      const causa = `${c.sombras ? 'sombras ' : ''}${c.reflejo ? 'reflejo ' : ''}${c.cpu > 12 ? 'procesador ' : ''}${c.movio ? 'cámara ' : ''}`.trim() || 'sin causa clara';
+      const pesado = (x: Cuadro) => [x.sombras && 'sombras', x.reflejo && 'reflejo', x.cpu > 12 && 'procesador'].filter(Boolean).join(' '), atras = previos.map(pesado).find(Boolean);
+      const causa = pesado(c) || (atras ? `después de ${atras}` : c.movio ? 'cámara' : 'sin causa clara');
       this.causas[causa] = (this.causas[causa] ?? 0) + 1;
       this.tirones.push({ peso: c.ms, texto: `${this.hora()} ${Math.round(c.ms)}ms cpu${c.cpu.toFixed(0)} tri${Math.round(c.triangulos / 1000)}k zoom${Math.round(c.zoom)} ticks${c.ticks} [${causa}]` });
       if (this.tirones.length > 40) this.tirones.sort((a, b) => b.peso - a.peso).length = 20;
@@ -66,8 +75,10 @@ export class Registro {
   texto(): string {
     const a = this.aldea(), peores = [...this.tirones].sort((x, y) => y.peso - x.peso).slice(0, 12), m = this.min;
     return [
-      `REGISTRO ALDEA v${__VERSION__} · ${this.hora()} de juego abierto`, ...this.aparato, this.medicion,
+      `REGISTRO ALDEA v${__VERSION__} · ${this.hora()} de juego abierto`, ...this.aparato(), this.medicion,
       `cuadros/s por minuto: ${[...this.minutos, m.n > 30 ? `${Math.round((1000 * m.n) / m.ms)}(peor ${Math.round(m.peor)}ms, lentos ${m.lentos})` : ''].filter(Boolean).join(' · ') || '-'}`,
+      `cuadros/s según distancia (cámara quieta / moviendo): ${this.zonas.map((z) => `${z.nombre} ${[z.quieta, z.moviendo].map((x) => (x.n > 30 ? Math.round((1000 * x.n) / x.ms) : '-')).join('/')}`).join(' · ')}`,
+      `toques en el mapa: ${Object.entries(this.toques).map(([k, n]) => `${k} ${n}`).join(' · ') || '-'}`,
       `tirones por causa: ${Object.entries(this.causas).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || 'ninguno'}`,
       ...(peores.length ? ['peores tirones:', ...peores.map((t) => `  ${t.texto}`)] : []),
       ...(a ? [`partida: semilla ${a.semilla}, tick ${a.tick}, acopio ${JSON.stringify(a.acopio)}, edificios ${a.edificios.map((e) => `${e.clave}@${e.este},${e.sur} ${e.terminado ? 'listo' : `${Math.round(e.avance * 100)}%`}`).join('; ')}`,
