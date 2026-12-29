@@ -14,7 +14,7 @@ import { SombraPropia } from '../src/vista/sombra';
  * Sirve para mirar de cerca si las manos llegan, si los pies patinan y si algo se atraviesa. Se usa desde `herramientas/ver-posturas.cjs` y no se publica.
  */
 export interface Cuadro {
-  sexo?: Sexo; /** Metros por segundo hacia donde mira, y cuánto dobla por segundo. */ v?: number; dobla?: number; /** Metros de agua. */ agua?: number; /** Segundos desde que empieza hasta la foto. */ t?: number;
+  sexo?: Sexo; /** Metros por segundo hacia donde mira, y cuánto dobla por segundo. */ v?: number; dobla?: number; /** Hacia dónde va respecto de donde mira, en grados: 90, de costado; 180, para atrás. */ rumbo?: number; /** Metros de agua. */ agua?: number; /** Segundos desde que empieza hasta la foto. */ t?: number;
   /** Lo que está haciendo: qué, cuánto tarda, a qué distancia y altura está, y por dónde va (0 a 1). */ accion?: Partial<Accion> & { que: Accion['que']; k: number; lejos?: number; costado?: number };
   /** Una obra a medio hacer, para poner la pieza que sigue. */ obra?: Partial<Obra> & { clave: string }; /** Un tronco adelante: radio. */ tronco?: number;
   /** Un pedazo del mundo de verdad (semilla 7): el tronco caído o la piedra baja número "n", desde cuántos metros y en qué ángulo llega, y el joystick: segundo, hacia dónde respecto de eso (grados, o nada para frenar) y paso. */ pista?: { que: 'tronco' | 'piedra'; n: number; lejos?: number; angulo?: number; ordenes: [number, number | null, (1 | 2 | 3)?][] };
@@ -48,7 +48,7 @@ async function empezar() {
     const FPS = 60, total = a ? (a.total ?? 45) : 0, dura = a ? (a.k * total) / TICKS : (c.t ?? 1.5); let reloj = 3, resto = 0;
     const cuadro = (anda: boolean, t: number) => {
       if (c.pista && anda) { while (ordenes.length && ordenes[0][0] <= t) { const [, rumbo, paso] = ordenes.shift()!; j.ordenar({ tipo: 'mover', rumbo, paso }); } resto += TICKS / FPS; while (resto >= 1) { resto--; j.avanzar(); } w.dibujar(j, resto, 1 / FPS, (reloj += 1 / FPS)); return; }
-      resto += TICKS / FPS; while (resto >= 1) { resto--; p.antesEste = p.este; p.antesSur = p.sur; p.antesMira = p.mira; if (anda) { p.mira += (c.dobla ?? 0) / TICKS; p.este += (Math.sin(p.mira) * (c.v ?? 0)) / TICKS; p.sur += (Math.cos(p.mira) * (c.v ?? 0)) / TICKS; } }
+      resto += TICKS / FPS; while (resto >= 1) { resto--; p.antesEste = p.este; p.antesSur = p.sur; p.antesMira = p.mira; if (anda) { p.mira += (c.dobla ?? 0) / TICKS; const g = p.mira + ((c.rumbo ?? 0) * Math.PI) / 180; p.este += (Math.sin(g) * (c.v ?? 0)) / TICKS; p.sur += (Math.cos(g) * (c.v ?? 0)) / TICKS; } }
       j.accion = a && anda ? { este: p.este + Math.sin(p.mira) * (a.lejos ?? 0.5) + Math.cos(p.mira) * (a.costado ?? 0), sur: p.sur + Math.cos(p.mira) * (a.lejos ?? 0.5) - Math.sin(p.mira) * (a.costado ?? 0), ...a, total, falta: total - t * TICKS + resto } as Accion : null; if (c.obra && j.accion) j.accion.id = 3; w.pieza = obras.poniendo(j, w.lugar, p.mira, resto); if (c.tronco && a) (w as unknown as { buscada: unknown }).buscada = { clave: 'arboles:0,0:1', cosa: { radio: c.tronco, escala: 1 } }; w.dibujar(j, resto, 1 / FPS, (reloj += 1 / FPS));
     };
     for (let i = 0; i < 50; i++) cuadro(false, 0); const n = Math.round(dura * FPS); for (let i = 1; i <= n; i++) cuadro(true, i / FPS); return { j, w };

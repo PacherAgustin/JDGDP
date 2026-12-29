@@ -31,7 +31,7 @@ export type Orden = Mover | Mirar | Usar | Mano | Elegir
 
 export interface Persona {
   sexo: Sexo; este: number; sur: number; /** Dónde estaba en el tick anterior, para dibujar el movimiento de corrido. */ antesEste: number; antesSur: number;
-  ve: number; vs: number; /** Hacia dónde mira, en radianes: 0 es el sur y crece hacia el este. */ mira: number; antesMira: number; /** Metros caminados en total. */ andado: number; /** Si va nadando: ya no hace pie. */ nada: boolean;
+  ve: number; vs: number; /** Hacia dónde mira, en radianes: 0 es el sur y crece hacia el este. */ mira: number; antesMira: number; /** Metros caminados en total. */ andado: number; /** Si va nadando: ya no hace pie. */ nada: boolean; /** Cuánto se aparta de donde quiere ir para rodear algo, en radianes: cambia de a poco. */ desvia: number;
 }
 export { CAUSAS, type Causa, type Cuerpo, NECESIDADES, type Necesidad } from './cuerpo';
 /** Lo que está haciendo con las manos. Todo lleva tiempo: "falta" y "total" van en ticks. */
@@ -58,6 +58,10 @@ export interface Foto {
 
 const P = datos.persona, A = datos.agua, DT = 1 / TICKS, V = VIDA, H = 1 / TICKS_HORA;
 const VELOCIDAD = [0, P.despacio, P.caminar, P.correr];
+/** Qué parte de la velocidad queda al ir hacia un lado mirando para otro. "de" es el coseno del ángulo: 1 de frente, 0 de costado y -1 para atrás. */
+const deLado = (de: number, costado: number, espalda: number) => costado + (de > 0 ? 1 - costado : costado - espalda) * de;
+/** Cómo cambia la velocidad en una cuesta: "sube" son los metros que sube por cada metro que avanza. */
+export function enCuesta(sube: number): number { const C = datos.cuesta; if (sube >= 0) return 1 / (1 + C.subida * sube); const b = -sube; return b < C.comoda ? 1 + ((C.empuja - 1) * b) / C.comoda : C.empuja / (1 + C.bajada * (b - C.comoda)); }
 const rumboAMira = (rumbo: number) => Math.PI - (rumbo / RUMBOS) * 2 * Math.PI;
 /** Hasta dónde llega un arbusto de tamaño 1. */
 const COPA = datosMundo.arbusto.copa;
@@ -79,7 +83,7 @@ export class Juego {
   tramos: { foto: Foto; ordenes: { tick: number; orden: Orden }[] }[] = [];
   constructor(readonly semilla: number, sexo: Sexo, mundo?: Mundo, readonly modo: Modo = 'normal') {
     this.mundo = mundo ?? new Mundo(semilla); this.mundo.empezarDeNuevo(); this.inicio = this.mundo.inicio(); const { este, sur } = this.inicio; this.seco = { este, sur };
-    this.persona = { sexo, este, sur, antesEste: este, antesSur: sur, ve: 0, vs: 0, mira: 0.785, antesMira: 0.785, andado: 0, nada: false };
+    this.persona = { sexo, este, sur, antesEste: este, antesSur: sur, ve: 0, vs: 0, mira: 0.785, antesMira: 0.785, andado: 0, nada: false, desvia: 0 };
   }
   get hora(): number { return horaDe(this.tick); }
   /** Lo que tiene en la mano. */
@@ -113,6 +117,7 @@ export class Juego {
     else if (o.tipo === 'dormir') this.acostarse(null);
   }
 
+  /** La velocidad que intenta llevar, hacia dónde va respecto de su frente y cuánto barro pisa: de ahí sale cuánto le cuesta. */ private ritmo = 0; private torcido = 1; private embarrado = 0;
   avanzar() {
     if (this.fin) return;
     const p = this.persona, o = this.pide, c = this.cuerpo; p.antesEste = p.este; p.antesSur = p.sur; p.antesMira = p.mira;
@@ -120,18 +125,22 @@ export class Juego {
     // El agua frena de a poco, más cuanto más hondo. Cuando ya no hace pie, nada; y vuelve a caminar un poco antes, para no ir y venir en el borde.
     const hondo = -this.mundo.altura(p.este, p.sur), hundido = Math.max(0, Math.min(1, hondo / A.hondo)); if (hondo > A.nada) p.nada = true; else if (hondo < A.hacePie) p.nada = false; if (hondo < 0.1) { this.seco.este = p.este; this.seco.sur = p.sur; }
     let qe = 0, qs = 0; const paso = o.paso === 3 && (c.jadea || c.energia < V.energia.sinCorrer) ? 2 : o.paso, maleza = p.nada ? 0 : this.mundo.maleza(p.este, p.sur);
-    if (rumbo !== null) { const g = (rumbo / RUMBOS) * 2 * Math.PI; let v = p.nada ? A.nado[paso - 1] : VELOCIDAD[paso] * (1 - (1 - A.lento) * hundido); v *= this.empuje() * (a?.que === 'golpe' ? 0.35 : a ? 0.6 : 1) * (1 - (1 - P.enMaleza) * maleza); if (!p.nada && this.mundo.sobreTronco(p.este, p.sur)) v *= P.sobreTronco; if (this.apunta !== null) { const c = seno(((rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2); v *= P.deCostado + (c > 0 ? 1 - P.deCostado : P.deCostado - P.deEspaldas) * c; } qe = seno(g) * v; qs = -seno(g + Math.PI / 2) * v; }
-    else if (pasos) { const v = Math.min(pasos.v, VELOCIDAD[2] * this.empuje() * (1 - (1 - P.enMaleza) * maleza)); qe = pasos.e * v; qs = pasos.s * v; }
+    if (rumbo !== null) { const g = (rumbo / RUMBOS) * 2 * Math.PI; const s0 = seno(g), s1 = -seno(g + Math.PI / 2), barro = p.nada ? 0 : this.mundo.barro(p.este, p.sur), de = this.apunta === null ? 1 : seno(((rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2);
+      // Lo que intenta: corriendo, baja a medida que se queda sin aire. Todo lo demás se lo saca el camino.
+      let v = p.nada ? A.nado[paso - 1] : paso === 3 && this.modo !== 'paseo' ? P.correrSinAire + (P.correr - P.correrSinAire) * (c.aliento / 100) : VELOCIDAD[paso]; this.ritmo = v; this.torcido = de; this.embarrado = barro;
+      v *= p.nada ? 1 - A.carga * this.carga : (1 - (1 - A.lento) * hundido) * (1 - (1 - P.enBarro) * barro) * (hundido > 0.3 ? 1 : enCuesta(this.mundo.altura(p.este + s0 * 0.5, p.sur + s1 * 0.5) - this.mundo.altura(p.este - s0 * 0.5, p.sur - s1 * 0.5)));
+      v *= this.empuje() * (a?.que === 'golpe' ? 0.35 : a ? 0.6 : 1) * (1 - (1 - P.enMaleza) * maleza); if (!p.nada && this.mundo.sobreTronco(p.este, p.sur)) v *= P.sobreTronco; v *= p.nada ? deLado(de, A.deCostado, A.deEspaldas) : paso === 3 ? deLado(de, P.correrDeCostado, P.correrDeEspaldas) : deLado(de, P.deCostado, P.deEspaldas); qe = s0 * v; qs = s1 * v; }
+    else if (pasos) { const v = Math.min(pasos.v, VELOCIDAD[2] * this.empuje() * (1 - (1 - P.enMaleza) * maleza)); qe = pasos.e * v; qs = pasos.s * v; this.ritmo = pasos.v; this.torcido = 1; this.embarrado = 0; } else { this.ritmo = raiz(p.ve, p.vs); this.torcido = 1; this.embarrado = 0; }
     const de = qe - p.ve, ds = qs - p.vs, falta = raiz(de, ds), puede = (p.nada ? (rumbo === null ? A.desliza : A.brazada) : (rumbo === null ? P.frena : P.arranca) * (1 - 0.8 * hundido)) * DT, k = falta > puede ? puede / falta : 1;
     p.ve += de * k; p.vs += ds * k; const rapidez = raiz(p.ve, p.vs);
     if (rapidez > 1e-4) this.mover(p.ve * DT, p.vs * DT); else p.ve = p.vs = 0;
     const fe = p.este - p.antesEste, fs = p.sur - p.antesSur, anduvo = raiz(fe, fs), va = raiz(p.ve, p.vs); p.andado += anduvo; if (a?.va && anduvo < 0.02) a.va = Math.max(1, a.va - 3); // si algo no lo deja llegar, lo hace desde ahí
     // Mira hacia donde trabaja o hacia donde se le pide. Si no, hacia donde quiere ir, sin esperar a frenar; al rodear algo se va volviendo, sin apuro, a medias hacia donde de verdad va: si apenas lo roza, no se sacude.
-    let hacia: number | null = this.apunta !== null ? rumboAMira(this.apunta) : null, roza = false;
+    let hacia: number | null = this.apunta !== null ? rumboAMira(this.apunta) : null, aparta = 0;
     if (quieto) { hacia = null; const cama = this.obra(this.duerme?.obra ?? undefined); if (cama) { const [x, y] = FRENTE[cama.orientacion]; hacia = angulo(x, y); } else if (a && !this.duerme) { const x = a.este - p.este, y = a.sur - p.sur; if (pasos && pasos.falta > 0.5) hacia = angulo(pasos.e, pasos.s); else if (raiz(x, y) > 0.05) hacia = angulo(x, y); } }
     else if (a?.que === 'golpe' && a.id !== undefined) hacia = angulo(a.este - p.este, a.sur - p.sur); // de frente a lo que está cortando
-    else if (hacia === null && rumbo !== null) { hacia = rumboAMira(rumbo); roza = anduvo > 0.3 * rapidez * DT && fe * p.ve + fs * p.vs < 0.92 * anduvo * va; if (roza) { let d = angulo(fe, fs) - hacia; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; hacia += d * P.rodea; } }
-    if (hacia !== null) { let d = hacia - p.mira; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; const tope = (p.nada ? A.gira : P.gira) * (quieto ? 0.4 : 1) * DT; p.mira += Math.max(-tope, Math.min(tope, d * (quieto ? 0.3 : roza ? 0.2 : 0.6))); }
+    else if (hacia === null && rumbo !== null) { hacia = rumboAMira(rumbo); if (anduvo > 0.3 * rapidez * DT && fe * p.ve + fs * p.vs < 0.92 * anduvo * va) { aparta = angulo(fe, fs) - hacia; aparta = (aparta - Math.round(aparta / (2 * Math.PI)) * 2 * Math.PI) * P.rodea; } hacia += p.desvia += (aparta - p.desvia) * P.seAparta; } else p.desvia = 0;
+    if (hacia !== null) { let d = hacia - p.mira; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; const tope = (p.nada ? A.gira : P.gira) * (quieto ? 0.4 : 1) * DT; p.mira += Math.max(-tope, Math.min(tope, d * (quieto ? 0.3 : 0.6))); }
     if (this.modo !== 'paseo') this.vivir(hondo, this.seEsfuerza(anduvo, pasos ? 2 : paso, hundido, maleza, anduvo > 0.02 ? (this.mundo.altura(p.este, p.sur) + hondo) / anduvo : 0), anduvo);
     this.tick++; if (this.tick % 30 === 0) this.arder(); if (this.tick % 300 === 0) this.mundo.olvidar(p.este, p.sur, 220);
   }
@@ -139,8 +148,8 @@ export class Juego {
   // --- El cuerpo ---
   /** Qué parte de su velocidad le queda por el peso y por cómo está. */
   empuje(): number {
-    const c = this.cuerpo, f = V.freno, peor = Math.min(c.comida, c.agua, c.calor, 100 - c.acalorado, 100 - c.veneno); let v = 1 - (1 - V.peso.minimo) * this.carga;
-    if (peor < f.desde) v *= f.minimo + ((1 - f.minimo) * peor) / f.desde; if (c.energia < V.energia.sinCorrer) v *= f.sinEnergia; return v;
+    const c = this.cuerpo, f = V.freno, peor = Math.min(c.salud, c.comida, c.agua, c.calor, 100 - c.acalorado, 100 - c.veneno); let v = 1 - (1 - V.peso.minimo) * this.carga;
+    if (peor < f.desde) v *= f.minimo + ((1 - f.minimo) * peor) / f.desde; if (c.energia < f.cansado) v *= f.sinEnergia + ((1 - f.sinEnergia) * c.energia) / f.cansado; return v;
   }
   /** Cuánto calor le llega de un fuego, de 0 a 1. */
   alFuego(e: number, s: number, bajoTecho = !!this.techo(e, s)): number { let k = 0; for (const o of this.obras) if (o.lena && terminada(o)) { const d = raiz(o.este - e, o.sur - s); if (d < FUEGO.alcance) k = Math.max(k, 1 - (0.4 * d) / FUEGO.alcance); else if (bajoTecho && d < FUEGO.alcanceTecho) k = Math.max(k, 0.5); } return k; }
@@ -153,7 +162,8 @@ export class Juego {
   /** Cuánto se esfuerza con lo que está haciendo. "sube": metros que subió por cada metro caminado. */
   private seEsfuerza(anduvo: number, paso: number, hundido: number, maleza: number, sube: number): number {
     const E = V.esfuerzo, a = this.accion; if (this.dormido) return E.durmiendo; const p = this.persona, camina = anduvo > 0.005; let x = E.quieto;
-    if (p.nada) x = camina ? E.nadar[paso - 1] : E.nadar[0] * 0.8; else if (camina) x = 1 + ([E.quieto, E.despacio, E.caminar, E.correr][paso] - 1) * (1 + E.carga * this.carga) * (1 + E.maleza * maleza) * (1 + E.agua * hundido) * (1 + Math.min(E.subidaMaxima, Math.max(0, sube) * E.subida));
+    const lado = this.torcido, cuesta = (costado: number, espalda: number) => 1 + (1 - Math.abs(lado)) * (costado - 1) + Math.max(0, -lado) * (espalda - 1);
+    if (p.nada) x = camina ? E.nadar[paso - 1] * cuesta(E.nadarDeCostado, E.nadarDeEspaldas) * (1 + 0.3 * E.carga * this.carga) : E.nadar[0] * 0.8; else if (camina) x = 1 + (E.porMetro * this.ritmo + E.corriendo * this.ritmo * this.ritmo * this.ritmo) * cuesta(E.deCostado, E.deEspaldas) * (1 + E.carga * this.carga) * (1 + E.maleza * maleza) * (1 + E.barro * this.embarrado) * (1 + E.agua * hundido) * (1 + Math.min(E.subidaMaxima, Math.max(0, sube) * E.subida));
     return a ? Math.max(x, (E.acciones as Record<string, number>)[a.que] ?? E.manos) : x;
   }
   /** Si hay un árbol o un techo que le haga sombra. */

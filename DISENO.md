@@ -27,7 +27,10 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Se maneja con joystick y botones. El joystick de moverse aparece donde se apoya el dedo o, si se elige en Opciones, queda fijo y siempre a la vista, tenue.
 - [C] Se elige hombre o mujer al empezar.
-- [C] Se mueve ágil: gira y arranca enseguida. [H] Camina a 3,8 metros por segundo y corre a 6,8.
+- [C] Se mueve a la velocidad de una persona, en metros por segundo: camina a 1,4; de costado a 1; para atrás a 0,9; despacio a 0,8. Corre a 5,6 descansado y baja hasta 4 a medida que se queda sin aire. Nada entre 1 y 1,8; de costado, al 60 %; para atrás, a la mitad.
+- [C] Lo frenan la cuesta, la maleza, el barro, el agua, el peso, el cansancio, el frío, el calor y el veneno. Una bajada suave ayuda un poco.
+- [C] Caminar gasta poco; de costado y para atrás, algo más; correr y nadar, mucho más.
+- [H] Arranca, frena y gira en menos de medio segundo, sin patinar.
 - [C] Puede correr. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
 - [C] Necesidades: hambre, sed, frío y cansancio. [C] Se gastan según el esfuerzo, el peso, el frío y el calor, y por hora de juego. [H] Frenan al personaje de a poco y, en cero, le sacan salud. También se puede sufrir un golpe de calor.
 - [C] Lo que le pasa se nota en su cuerpo: respiración, vapor, sudor, temblor, postura, paso y vista nublada.
@@ -37,7 +40,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [H] Lleva una mochila con lugar limitado. Con mucho peso camina más lento.
 - [C] Cuerpo de proporciones reales (1,78 y 1,70 metros), cara simple y ropa hecha de piezas sueltas que se ven puestas. Siempre tiene algo puesto: empieza solo con una prenda mínima y se viste con lo que fabrica, desde la S3.
 - [C] Ella, pelo largo y suelto; él, corto. El pelo se mueve con el paso, el viento y el agua; el de él, menos.
-- [C] La piel se ensucia con barro y polvo, y el agua la limpia.
+- [C] La piel se ensucia con barro y polvo, y el agua la limpia. [C] El barro está en la orilla y se pega en lo que pisa: la planta y el borde de cada pie, distinto cada vez.
+- [C] El medidor de la temperatura está partido: el frío crece hacia la izquierda y el calor hacia la derecha, con el dibujo del que gana en el medio.
 - [C] El sol broncea de a poco y, de golpe, quema. No hace falta ropa para quemarse. [H] La quemadura aparece horas después, da calor y sed, se cura con sombra, agua y descanso, y sola no mata.
 
 ## 4. Salud, muerte y modos

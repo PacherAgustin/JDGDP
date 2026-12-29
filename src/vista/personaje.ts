@@ -57,7 +57,7 @@ export class Personaje {
   /** Lo que hace sombra, aparte: ver `sombra.ts`. */ readonly bultos = new THREE.Scene();
   private enLaMano = new Map<string, THREE.Mesh>(); private matMano: THREE.Material; private lleva: string | null = null;
   /** Lo que se suaviza entre cuadros: cuánto está en el agua, cuánto se tumba hacia adentro de la curva y cuánto está acostado. */
-  private agua = 0; private ladea = 0; private traba = 0; private hondo = 0; private nado = 0; private nada: Nado = { brazada: 0, estira: 0, crol: 0 }; private tumba = 0; private antesPies = [true, true]; private ocupado = 0;
+  private agua = 0; private ladea = 0; private traba = 0; private hondo = 0; private nado = 0; private nada: Nado = { brazada: 0, estira: 0, crol: 0, lado: 0, atras: 0 }; private tumba = 0; private antesPies = [true, true]; private ocupado = 0;
   /** Hasta dónde se mojó, contando desde los pies, y cuánto le queda; y hace cuánto que salió. */ private mojado = { alto: 0, queda: 0, afuera: 99 };
   /** Lo que el cuerpo le hace al agua en este cuadro: ver `estela.ts`. */ readonly enAgua: EnAgua = { lugar: this.lugar, hondo: 0, nado: 0, ve: 0, vs: 0, golpes: [], moja: 0, suda: 0 };
   /** Lo que se le nota de cómo está, suavizado, y por dónde va la respiración. */ nota: SeNota = { agitado: 0, tiembla: 0, encorva: 0, mareo: 0, nubla: 0, suda: 0, vaho: 0 }; pulmon = 0; private rodillas = 0; readonly boca = new THREE.Vector3();
@@ -135,8 +135,9 @@ export class Personaje {
   private nadar(p: Persona, dt: number, y: number, ve: number, vs: number) {
     const v = Math.hypot(ve, vs), A = this.enAgua, m = p.mira, n = this.nada, mide = this.figura.K.alto; A.golpes.length = 0;
     this.nado = va(this.nado, p.nada ? 1 : 0, dt, 4.5); if (this.nado < 0.002) this.nado = 0;
-    // De costado o para atrás no se estira: flota parado. Despacio nada pecho y más rápido, crol.
-    const frente = ve * Math.sin(m) + vs * Math.cos(m); n.estira = va(n.estira, p.nada ? THREE.MathUtils.smoothstep(frente, 0.25, 0.9) : 0, dt, 3.5); if (n.estira < 0.002) n.estira = 0; n.crol = va(n.crol, THREE.MathUtils.smoothstep(frente, 1.3, 1.6), dt, 2.5); if (n.crol < 0.002) n.crol = 0; if (n.crol > 0.998) n.crol = 1;
+    // De frente, despacio o normal nada pecho y rápido, crol. Mirando para otro lado queda más derecho: de costado tira con un brazo y tijeretea; para atrás se recuesta, patalea y rema con las manos.
+    const frente = ve * Math.sin(m) + vs * Math.cos(m); n.estira = va(n.estira, p.nada ? THREE.MathUtils.smoothstep(frente, 0.2, 0.7) : 0, dt, 3.5); if (n.estira < 0.002) n.estira = 0; n.crol = va(n.crol, THREE.MathUtils.smoothstep(frente, 1.5, 1.68), dt, 2.5); if (n.crol < 0.002) n.crol = 0; if (n.crol > 0.998) n.crol = 1;
+    const costado = ve * Math.cos(m) - vs * Math.sin(m), k = p.nada ? 1 : 0; n.lado = va(n.lado, k * THREE.MathUtils.clamp(costado / 0.6, -1, 1), dt, 4); n.atras = va(n.atras, k * THREE.MathUtils.smoothstep(-frente, 0.1, 0.45), dt, 4);
     const antes = n.brazada; n.brazada = (n.brazada + dt * (0.4 + 0.17 * v)) % 1; const paso = (w: number) => (antes < w && n.brazada >= w) || (n.brazada < antes && (antes < w || n.brazada >= w)), golpe = (x: number, z: number, fuerza: number) => A.golpes.push({ x: p.este + Math.sin(m) * z + Math.cos(m) * x, z: p.sur + Math.cos(m) * z - Math.sin(m) * x, fuerza });
     if (this.nado > 0.6 && n.estira > 0.5) {
       if (n.crol > 0.5) { for (const [i, l] of [[0, -1], [1, 1]]) if (paso((1 - i * 0.5) % 1 || 0.001)) golpe(l * 0.17, 0.75, 0.24); for (let q = 0; q < 6; q++) if (paso((q + 0.5) / 6)) golpe(q % 2 ? 0.1 : -0.1, -0.35 - mide * 0.9, 0.12 + v * 0.03); }

@@ -290,6 +290,54 @@ Lo que agregó enseguida, el 28/12/2026:
 
 **Decidido el 28/12/2026:** el sendero marcado por el paso es solo un dibujo; no se camina más rápido por ahí.
 
+### Pasos, barro y pruebas (pedido el 29/12/2026, después de probar los personajes nuevos)
+
+> A pasar por los troncos caídos o piedras en el suelo, el personaje hace movimientos extraños que no caracterizan a movimientos realistas. El barro que se genera en las piernas tiene varios puntos débiles: 1- el barro siempre es exactamente del mismo largos y de la misma cantidad. 2- el barro llega hasta las rodillas siendo que la tierra solo lo está tocando su pie, en todo caso tiene que ser la planta del pie la que se tiene que ensuciar. 3- en el suelo hay pasto y piedritas cerca del agua, en ninguna parte hay barro.
+
+> También al dar el primer paso, el torso va primero y luego las dos piernas al mismo tiempo y luego decide cuál pierna va adelante; queda mal
+
+> Cuando arregles todo, haz cientos de pruebas con muchas formas de caminar, correr, hacia cualquier dirección, pasos pequeños caminando y corriendo, etc. hasta encontrar un error, si luego de cientos de pruebas no hay nada que parece raro avísame y lo pruebo yo mismo.
+
+- [x] Hecho el 29/12/2026, falta que lo pruebe en el iPhone. **Para todas las sesiones:** mostrarle los errores encontrados al terminar las pruebas; lo pidió.
+
+### Velocidades de una persona de verdad (pedido el 29/12/2026)
+
+> Sistema de locomoción y velocidades direccionales calibradas a promedios reales (en metros por segundo, m/s) para personajes jugables, manteniendo sincronía total con zero foot-sliding, IK de pies/manos, resistencia ambiental y física del agua ya definidas en el juego:
+>
+> - **Velocidades base en tierra (terreno plano, sin carga ni fatiga):**
+>   - *Caminar hacia adelante:* ~1,3–1,5 m/s.
+>   - *Caminar de costado (strafe / paso lateral):* ~0,9–1,1 m/s (~70–75% del avance frontal), con cruce o ajuste biomecánico de zancada sin perder el contacto limpio con el suelo.
+>   - *Caminar marcha atrás (mirando de frente):* ~0,8–1,0 m/s (~60–65% del avance frontal), con orientación de torso y cabeza fija hacia el objetivo/frente, transferencia de peso en talón/puntera invertida y chequeo de obstáculos traseros.
+>   - *Correr hacia adelante:* ~4,0–6,0 m/s (ajustable según condición física y sprint sostenido, evitando velocidades arcade irreales).
+>   - *Transiciones direccionales:* interpolación suave de velocidad y cadencia al girar o cambiar de dirección (evitando cortes bruscos o patinaje en el suelo).
+>
+> - **Velocidades y cinemática en agua (vadeo y natación):**
+>   - *Natación hacia adelante:* ~1,0–1,8 m/s (según estilo, flotabilidad y ropa/mochila equipadas), con brazadas y pataleo coordinados.
+>   - *Natación de costado:* ~0,6–1,0 m/s (~55–65% del avance frontal), con estabilización de caderas, brazadas asimétricas y arrastre lateral proporcional.
+>   - *Natación marcha atrás (manteniendo vista al frente):* ~0,5–0,8 m/s (~45–55% del avance frontal), usando sculling/pataleo inverso, cabeza elevada o alineada al frente y menor eficiencia propulsora.
+>   - *Vadeo intermedio:* transición continua desde caminar/strafe/retroceso con arrastre hidráulico hasta flotación completa según profundidad.
+>
+> - **Modificadores físicos, climáticos y metabólicos:**
+>   - *Pendientes y terreno:* penalización en subidas, leve impulso controlado en bajadas y ajuste de inclinación de pelvis/pies.
+>   - *Obstáculos y vegetación:* reducción progresiva en arbustos/maleza y lodo/barro espeso; sin bloqueo en flores o piedras pequeñas.
+>   - *Carga, ropa y humedad:* reducir velocidades máximas según peso de mochila/herramientas, rigidez de armaduras/ropa mojada y arrastre del agua.
+>   - *Estado físico:* modular por estamina, fatiga acumulada, temperatura corporal (frío/calor), dolor/lesiones o envenenamiento, manteniendo siempre la velocidad del controlador acoplada a la animación para cero deslizamiento.
+>
+> - **Rebalanceo automático de energía y atributos de supervivencia:**
+>   - *Consumo de energía/estamina por dirección y medio:* ajustar el gasto energético según la eficiencia biomecánica real de cada movimiento. Caminar hacia adelante en plano consume energía mínima; caminar de costado o marcha atrás consume ligeramente más por esfuerzo de estabilización; correr incrementa el gasto de forma exponencial; y nadar (especialmente de costado o marcha atrás) o vadear contra corriente genera el mayor consumo de energía por unidad de tiempo.
+>   - *Impacto en hambre, sed y fatiga acumulada:* recalibrar las tasas de gasto calórico e hidratación en proporción a estas velocidades reales y al esfuerzo sostenido (cargar peso, subir pendientes o atravesar arbustos/agua a menor velocidad pero con mayor esfuerzo muscular aumenta la fatiga acumulada, la sed por sudoración y la demanda calórica).
+>   - *Escalado de temperatura corporal:* sincronizar la generación de calor metabólico con la intensidad real de cada desplazamiento (correr o nadar rápido genera calor corporal que ayuda contra el frío pero acelera el sobrecalentamiento y la deshidratación en clima cálido; el agua fría acelera la pérdida térmica al reducir la velocidad de natación).
+>   - *Coherencia con el ciclo día/noche y recuperación:* asegurar que las distancias recorridas a velocidades humanas reales se equilibren con la duración del día/noche, evitando que el personaje agote su energía, hambre o sed de forma injusta al desplazarse por el mapa, y ajustando las tasas de recuperación de estamina al detenerse o caminar lentamente.
+
+- [x] Velocidades de frente, de costado, para atrás y corriendo, en tierra y nadando; cuestas, maleza, barro, agua y peso de la mochila; cansancio, frío, calor y veneno; y el gasto de cada una. Hecho el 29/12/2026, falta que lo pruebe en el iPhone.
+- **Queda para otras etapas,** porque depende de cosas que no existen: peso y rigidez de la ropa, armadura y ropa mojada, en la S3; lesiones, dolor y lluvia, en la S6; corriente del río, en la S5.
+
+### El medidor de la temperatura (pedido el 29/12/2026)
+
+> Divide el coso de temperatura para que muestre el calor y el frío, mitad frío hacia la izquierda y mitad calor hacia la derecha, con el icono del dominante.
+
+- [x] Hecho el 29/12/2026, falta que lo pruebe en el iPhone.
+
 ## Etapa S3: fabricar
 
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
@@ -303,6 +351,7 @@ Lo que agregó enseguida, el 28/12/2026:
 
 - [ ] La ropa del personaje anterior: vestido rojo con cinto amarillo y bolsillo; túnica beige con cinto, pantalón azul grisáceo y botas. Su forma está en el historial, en `muneco.ts` del commit `9ca21d1`.
 - [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
+- [ ] Del pedido de las velocidades (textual en la S2): la ropa, la armadura y la ropa mojada frenan según su peso, en tierra y nadando. Entran por `carga` en `src/sim/juego.ts`.
 - [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
 
 **Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
@@ -415,6 +464,7 @@ Por tandas:
 ## Etapa S5: explorar
 
 - [ ] Biomas distintos, costas y lagos, montañas y cañones, y pendientes pronunciadas donde no se construye.
+- [ ] Del pedido de las velocidades (textual en la S2): corriente en el río, que empuja y cansa más al ir en contra.
 - [ ] Materiales que solo están lejos.
 - [ ] La tanda grande de especies de plantas y hongos, según el bioma (pedido textual en la S3).
 - [ ] Mapa que se va descubriendo.
@@ -435,7 +485,7 @@ El sol y sus colores ya están. Falta el clima.
 
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S3.
-- [ ] Heridas y cómo curarlas.
+- [ ] Heridas y cómo curarlas. El dolor y las lesiones frenan el paso, y la lluvia también (textual en la S2, velocidades).
 - [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
 - [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
 

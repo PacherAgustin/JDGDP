@@ -53,7 +53,7 @@ Las demás usan un navegador (Playwright) y el juego servido con `npm run build 
 - `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.
 
 Para mirar al personaje y los árboles de cerca, con `npx vite --port 4310` andando (no se publican):
-- `node herramientas/ver-posturas.cjs lista.json salida.png`: una hoja de fotos con las posturas que se pidan. Qué se puede pedir está en `banco.ts`.
+- `node herramientas/ver-posturas.cjs lista.json salida.png`: una hoja de fotos con las posturas que se pidan. Qué se puede pedir está en `banco.ts`: por ejemplo, `pista` pone troncos y piedras en el camino, y `rumbo` lo hace ir de costado o para atrás.
 - `http://127.0.0.1:4310/herramientas/arboles.html`: los árboles de perfil junto a una persona de 1,75 metros.
 
 Para probar, la dirección acepta `?semilla=7&sexo=mujer&graficos=medio&modo=permanente&lugar=este,sur`. Con `modo=paseo` no hay hambre ni sed. Con `semilla` no se toca la partida guardada.

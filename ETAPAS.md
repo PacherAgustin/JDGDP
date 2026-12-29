@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación, "para ver si están bien": falta que lo pruebe en el iPhone.** Al empezar la próxima sesión, preguntarle qué le pareció. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho el mismo día y guardado en la rama; falta que apruebe publicarlo y que lo pruebe.** Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -113,7 +113,7 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 ### El metabolismo
 Pedido textual en `PEDIDOS.md`. Cuentas en `src/sim/cuerpo.ts`, números en `supervivencia.json` y `calendario.json`.
 - **Comida y agua** se gastan según lo que se hace, el peso, la subida, las plantas y el agua. El calor da más sed y el frío fuerte, más hambre. Un día de trabajo normal gasta entre un tercio y dos tercios de la comida.
-- **Frío y calor** salen de los grados de la hora y la estación, del sol o la sombra, de la ropa mojada, del fuego, del techo y de moverse. El anillo del frío se vuelve un sol naranja si el cuerpo se calienta de más. Curan el calor la sombra, el descanso y el agua.
+- **Frío y calor** salen de los grados de la hora y la estación, del sol o la sombra, de la ropa mojada, del fuego, del techo y de moverse. El anillo está partido: frío a la izquierda, calor a la derecha. Curan el calor la sombra, el descanso y el agua.
 - **El aire** es aparte del cansancio: se corre unos 40 segundos seguidos y vuelve en unos 11 parado. Cansado, con hambre, sed, frío, calor, veneno o mucho peso, alcanza para menos. Es la línea fina alrededor del anillo del cansancio.
 - **El cansancio** solo baja durmiendo, o de a poco quieto en el refugio o junto al fuego.
 - **El agua sucia** hace efecto entre 1 y 4 horas de juego después, no siempre igual, y peor la de los charcos. En el anillo, lo pálido es lo que falta hacer efecto. Da náusea, cansancio y mareo antes de sacar salud. Se va antes durmiendo y con agua limpia.
@@ -143,11 +143,24 @@ Comprobado: 80 pruebas; 8 de 8 jugadores automáticos viven diez días, y 3 de 3
 - **La vista empieza más cerca** (24 en vez de 30), porque el personaje quedaba chico al lado de todo. Lo decidió quien programó.
 - **Movimientos:** se agacha y agarra con la mano; tala a dos manos con astillas y el árbol que tiembla; construye de rodillas con las manos en la pieza; bebe con las manos juntas; vadea, y nada con brazadas y patada.
 - **Antes de cada trabajo camina hasta el lugar justo.** Si se mueve el joystick, lo deja.
-- **La piel** junta barro en las piernas, polvo al trabajar, se moja y se limpia en el agua. Con el sol se broncea de a poco o se quema de golpe: la quemadura aparece horas después, da calor y sed, se pela y se cura con sombra, agua y descanso.
+- **La piel** junta barro en la planta de los pies, polvo al trabajar, se moja y se limpia en el agua. Con el sol se broncea de a poco o se quema de golpe: la quemadura aparece horas después, da calor y sed, se pela y se cura con sombra, agua y descanso.
 
 Comprobado: 102 pruebas; 8 de 8 jugadores automáticos viven diez días; ocho partidas caminando 15 minutos a ciegas, con 5 segundos trabados como máximo; toques simulados; capturas en bajo, alto y ultra. Contra la versión anterior, acá cada cuadro tarda entre lo mismo y 18 % más, sobre todo de cerca. Rehacer las sombras, que pasa cada tanto al caminar, tarda entre 1,3 y 3,6 veces más, porque los árboles son más grandes.
 
 No se pudo comprobar: cuántos cuadros por segundo da el iPhone, si se sienten tirones al caminar por el bosque (lo primero para mirar, por las sombras), y si el sol quema mucho o poco para el gusto de quien juega.
+
+#### Segunda vuelta: pasos, barro y velocidades reales (29/12/2026)
+- **Velocidades** en `juego.json`, y lo que gasta cada una en `supervivencia.json`. Caminar es casi tres veces más lento que antes: el agua limpia, a unos 105 metros, queda a 75 segundos caminando y a unos 25 corriendo.
+- **Por minuto,** en primavera: caminando gasta 4 de comida y 5 de agua; corriendo, 11 y 12; quieto, 2 y 3. Se corre unos 40 segundos seguidos.
+- **Pasos:** el primero lo da una sola pierna y la otra empuja; los troncos se pisan arriba o se pasan de largo; al rozar un árbol el cuerpo se aparta de a poco.
+- **Barro:** está en la orilla, en manchones, y se pega en cada pie por separado.
+- **Nadar de costado y para atrás** tienen sus propias brazadas.
+
+Comprobado: 111 pruebas; 8 de 8 viven diez días; toques simulados; y recorridos al azar con toques cortos, giros en seco, círculos, troncos, piedras, de costado y para atrás: unos 8.000 con las velocidades viejas y 6.600 con las nuevas, en dos mundos. Ninguno se rompe. En 3 de cada 100 las piernas se cruzan o quedan atrás un par de décimas de segundo, casi siempre al doblar en seco.
+
+**Aprendido:** los recorridos no vieron un error grave que una foto del juego sí mostró: el personaje desaparecía al empezar quieto, porque el primer cuadro llega sin que pase tiempo. Ahora se prueban cuadros desparejos y de tiempo cero. Mirar siempre también el juego de verdad.
+
+No se pudo comprobar: si caminar a esta velocidad se siente lento. Preguntárselo apenas lo pruebe.
 
 Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniendo en una esquina de la obra, sobre todo en el lugar para guardar.
 

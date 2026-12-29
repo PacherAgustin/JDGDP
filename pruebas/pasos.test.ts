@@ -37,8 +37,13 @@ const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 2): Orden => ({ tipo: 'mo
 const bien = (n: Nota) => { /* medio centímetro, y solo al pivotar sobre la punta en un giro en seco */ expect(n.corre, ver(n)).toBeLessThan(0.005); expect(n.estira, ver(n)).toBeLessThan(1.002); expect(n.hunde, ver(n)).toBeLessThan(0.05); expect(n.salto, ver(n)).toBeLessThan(0.42); expect(n.cadera, ver(n)).toBeLessThan(0.075); expect(n.dobla, ver(n)).toBeLessThan(0.75); };
 
 describe('los pasos', () => {
-  it.each([['despacio', 1, 1.2, 3.3, 0], ['caminando', 2, 2.6, 4.2, 0.35], ['corriendo', 3, 3.4, 5, 0.6]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, menos, mas, aire) => {
-    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso)]], 9); expect(n.metros).toBeGreaterThan(12); if (process.env.VER) console.log(_, ver(n)); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
+  it.each([['despacio', 1, 1.1, 2, 0], ['caminando', 2, 1.6, 2.3, 0], ['corriendo', 3, 2.8, 3.8, 0.6]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, menos, mas, aire) => {
+    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso)]], 9); expect(n.metros).toBeGreaterThan([0, 5.5, 10, 30][paso]); if (process.env.VER) console.log(_, ver(n)); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
+  });
+  it('con cuadros desparejos, y hasta sin que pase tiempo, el cuerpo sigue entero', () => {
+    for (const s of [7, 402528]) { const j = new Juego(s, 'hombre'), m = MEDIDAS.hombre.pierna, W = new Pasos({ altura: (e, q) => j.mundo.altura(e, q), duros: (e, q, r, f) => j.mundo.duros(e, q, r, f), troncos: (e, q, r, f) => j.mundo.troncos(e, q, r, f) }, m), az = new Azar(s), p = j.persona; j.ordenar(mover(libre(j), 2));
+      for (let i = 0; i < 900; i++) { if (i > 60) j.avanzar(); if (i > 60 && i % 90 === 0) j.ordenar(mover(az.entero(RUMBOS), (1 + az.entero(3)) as 1)); W.actualizar([0, 0.008, 0.016, 0.033, 0.12, 0.3][i ? az.entero(6) : 0], p.este, p.sur, p.ve, p.vs, p.mira);
+        for (const v of [W.cadera.x, W.cadera.y, W.cadera.z, ...W.pies.flatMap((q) => [...q.tobillo.toArray(), ...q.giro.toArray()])]) expect(Number.isFinite(v), `cuadro ${i}`).toBe(true); if (i < 60) for (const q of W.pies) expect(Math.hypot(q.tobillo.x - p.este, q.tobillo.z - p.sur), `cuadro ${i}`).toBeLessThan(0.3); } }
   });
   it('arrancar, doblar en seco, volverse y frenar', () => {
     const g: [number, Orden][] = []; for (let i = 0; i < 24; i++) g.push([i * 0.55, mover(i % 6 === 5 ? null : (i * 47) % RUMBOS, ((i % 3) + 1) as 1 | 2 | 3)]);
@@ -54,7 +59,7 @@ describe('los pasos', () => {
       // Sale de un costado, en ángulo, y termina del otro lado o arriba.
       const ae = Math.cos(c.giro), as = -Math.sin(c.giro), torcido = ((c.id % 5) - 2) * 0.22, de = -as * Math.cos(torcido) + ae * Math.sin(torcido), ds = ae * Math.cos(torcido) + as * Math.sin(torcido), e0 = c.este - de * 2.5, s0 = c.sur - ds * 2.5;
       const j0 = new Juego(7, 'hombre', m), f = j0.foto(); Object.assign(f.persona, { este: e0, sur: s0, antesEste: e0, antesSur: s0 }); const j = Juego.deFoto(f, m); let llano = true; for (let x = 0; x <= 5; x += 0.1) if (!j.libre(e0 + de * x, s0 + ds * x) || m.altura(e0 + de * x, s0 + ds * x) < 0.1) llano = false; if (!llano) continue;
-      const rumbo = ((Math.round((Math.atan2(de, -ds) / (2 * Math.PI)) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, n = andar(j, [[0.2, mover(rumbo, paso)], ...(para ? [[0.93, mover(null)] as [number, Orden]] : [])], para ? 3 : [0, 4.5, 2.2, 1.5][paso], undefined, true), p = j.persona, fue = (p.este - e0) * de + (p.sur - s0) * ds, costado = Math.abs((p.este - e0) * ds - (p.sur - s0) * de);
+      const rumbo = ((Math.round((Math.atan2(de, -ds) / (2 * Math.PI)) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, n = andar(j, [[0.2, mover(rumbo, paso)], ...(para ? [[1.95, mover(null)] as [number, Orden]] : [])], para ? 4 : [0, 9, 5.6, 2][paso], undefined, true), p = j.persona, fue = (p.este - e0) * de + (p.sur - s0) * ds, costado = Math.abs((p.este - e0) * ds - (p.sur - s0) * de);
       cruces++; if (!para) { expect(fue).toBeGreaterThan(3.2); if (fue < 5) expect(costado).toBeLessThan(0.25); } for (const k of ['cadera', 'salto', 'corre', 'estira'] as const) peor[k] = Math.max(peor[k], n[k]);
       if (para) { expect(n.pasos_.pies.every((q) => q.apoyado && q.hace > 0.4)).toBe(true); if (m.sobreTronco(p.este, p.sur)) encima++; }
       // Ningún pie apoyado queda hundido en la madera.

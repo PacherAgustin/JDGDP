@@ -13,7 +13,7 @@ import type { Recursos } from './recursos';
 export const ESTADO = {
   /** Hasta dónde se mojó, contando desde los pies, y cuánto le queda, de 0 a 1. */ uMoja: { value: new THREE.Vector2() },
   /** Cuánto suda y cuánto polvo tiene. */ uSucio: { value: new THREE.Vector2() },
-  /** El barro de cada pie: cuánto tiene y hasta qué altura, primero el de x negativa. */ uBarro: { value: new THREE.Vector4() },
+  /** El barro de cada pie: cuánto tiene y hasta qué altura, primero el de x negativa. */ uBarro: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 const DECLARA = /* glsl */ `
   attribute vec4 dato; varying vec4 vDato; varying vec3 vReposo;`;

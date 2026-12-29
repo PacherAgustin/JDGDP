@@ -1,7 +1,9 @@
 {
-  "nota": "Velocidades en metros por segundo. 'frena' y 'arranca', en metros por segundo cada segundo. 'gira', en radianes por segundo. 'deCostado' y 'deEspaldas', qué parte de la velocidad queda al ir para un lado mirando para otro. 'rodea', cuánto se vuelve hacia donde de verdad va al rodear un obstáculo (0 nada, 1 del todo).",
+  "nota": "Velocidades en metros por segundo, de una persona de verdad en llano, sin carga y descansada. Corre a 'correr' con el aire lleno y va bajando hasta 'correrSinAire'. 'frena' y 'arranca', en metros por segundo cada segundo. 'gira', en radianes por segundo. 'deCostado' y 'deEspaldas', qué parte de la velocidad queda al ir para un lado mirando para otro. 'rodea', cuánto se vuelve hacia donde de verdad va al rodear un obstáculo (0 nada, 1 del todo). 'enMaleza', 'enBarro' y 'sobreTronco', qué parte de la velocidad queda en lo más difícil.",
+  "notaCuesta": "'subida': cuánto frena cada metro que sube por metro que avanza. Una bajada suave ayuda hasta 'empuja'; más empinada que 'comoda' vuelve a frenar, según 'bajada'.",
+  "cuesta": { "subida": 2.4, "empuja": 1.06, "comoda": 0.1, "bajada": 1.1 },
   "ticksPorSegundo": 30,
-  "persona": { "radio": 0.28, "despacio": 1.7, "caminar": 3.8, "correr": 6.8, "arranca": 48, "frena": 45, "gira": 24, "deCostado": 0.85, "deEspaldas": 0.65, "enMaleza": 0.55, "sobreTronco": 0.7, "rodea": 0.6 },
-  "notaAgua": "Todo en metros y metros por segundo. Caminando, el agua frena de a poco hasta 'hondo', donde queda 'lento' de la velocidad. Desde 'nada' ya no se hace pie; se vuelve a caminar en 'hacePie'. 'nado' es la velocidad despacio, normal y rápido; 'brazada' y 'desliza', cuánto gana y cuánto pierde por segundo.",
-  "agua": { "hondo": 1.2, "lento": 0.34, "nada": 1.3, "hacePie": 1.15, "nado": [1.1, 1.8, 2.6], "brazada": 5, "desliza": 2.4, "gira": 5 }
+  "persona": { "radio": 0.28, "despacio": 0.8, "caminar": 1.4, "correr": 5.6, "correrSinAire": 4, "arranca": 9, "frena": 10, "gira": 7.5, "deCostado": 0.72, "deEspaldas": 0.62, "correrDeCostado": 0.52, "correrDeEspaldas": 0.48, "enMaleza": 0.55, "enBarro": 0.78, "sobreTronco": 0.7, "rodea": 0.6, "seAparta": 0.14 },
+  "notaAgua": "Todo en metros y metros por segundo. Caminando, el agua frena de a poco hasta 'hondo', donde queda 'lento' de la velocidad. Desde 'nada' ya no se hace pie; se vuelve a caminar en 'hacePie'. 'nado' es la velocidad despacio, normal y rápido; 'brazada' y 'desliza', cuánto gana y cuánto pierde por segundo. 'carga', cuánto más lento nada con la mochila llena, aparte de lo que ya frena en tierra.",
+  "agua": { "hondo": 1.2, "lento": 0.34, "nada": 1.3, "hacePie": 1.15, "nado": [1.0, 1.4, 1.8], "deCostado": 0.6, "deEspaldas": 0.5, "carga": 0.25, "brazada": 1.8, "desliza": 1, "gira": 3.5 }
 }
