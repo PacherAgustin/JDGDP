@@ -311,6 +311,11 @@ export class Plantas {
     for (const [g, t] of mias) { const i = g.trozos.findIndex((x) => x.orden < t.orden); g.trozos.splice(i < 0 ? g.trozos.length : i, 0, t); } this.zonas.set(clave, mias.map(([g]) => g));
   }
   private cayendo: { t: number; trozo: Trozo; i: number; eje: THREE.Vector3; base: THREE.Matrix4 }[] = [];
+  private hojas = new Map<string, number>();
+  /** Hasta qué altura se ve el tronco: donde empieza a taparlo la copa, sin contar las ramitas sueltas de abajo. */
+  hastaLasHojas(p: { especie: string; variante: number; escala: number }): number {
+    const k = `${p.especie}${p.variante}`; let h = this.hojas.get(k); if (h === undefined) { const a = this.r.geo[`${k}_hojas`].attributes.position, l = Array.from({ length: a.count }, (_, i) => a.getY(i)).sort((x, y) => x - y); this.hojas.set(k, (h = Math.max(1.5, l[Math.floor(l.length * 0.06)]))); } return h * p.escala;
+  }
   /** Vuelca un árbol recién talado hacia un lado. Hay que llamar a "caer" en cada cuadro, y cuando termina, sacarlo de su zona. */
   tumbar(clave: string, este: number, sur: number, haciaEste: number, haciaSur: number): boolean {
     for (const g of this.grupos) if (g.especie !== 'arbusto') for (const trozo of g.trozos) if (trozo.clave === clave) for (let i = 0; i < trozo.n; i++) { const a = i * 16; if (Math.abs(trozo.matriz[a + 12] - este) > 0.02 || Math.abs(trozo.matriz[a + 14] - sur) > 0.02) continue; if (!this.cayendo.some((c) => c.trozo === trozo && c.i === i)) this.cayendo.push({ t: 0, trozo, i, eje: new THREE.Vector3(haciaSur, 0, -haciaEste).normalize(), base: this.temblando.find((c) => c.trozo === trozo && c.i === i)?.base ?? new THREE.Matrix4().fromArray(trozo.matriz, a) }); return true; }

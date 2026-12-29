@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint y elegir dónde queda el joystick fijo. **Hecho el 29/12/2026 y guardado en la rama: falta que apruebe publicarlo y que lo pruebe.** Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint, elegir dónde queda el joystick fijo, tocar las cosas para elegir qué hacer, arrastrar la vista y el HUD con el estilo de Anno 1800. **Hecho el 29/12/2026 y guardado en la rama: falta que apruebe publicarlo y que lo pruebe.** Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -100,7 +100,7 @@ Mochila, juntar, hambre, sed, frío, fabricar ni construir: son de la S1b.
 - **Medidores:** anillos completos y muy chicos, cada uno con su dibujo y su color. Laten cuando algo anda mal.
 - **Al morir en modo normal,** lo que se llevaba queda tirado donde cayó, sin plazo, y una flecha lleva hasta ahí. Si muere otra vez, la flecha señala lo último.
 - **Agua:** se agregaron charcos y ojos de agua, sin marcas en la pantalla. La del río y la de los charcos envenena de a poco (pedido de la persona dueña).
-- **El ojo de agua es limpio.** Lo decidió quien programó, para que haya una forma de cuidarse: falta que la persona dueña lo confirme. El botón de la mano muestra una gota celeste si es limpia y una verde si envenena.
+- **El ojo de agua es limpio.** Lo decidió quien programó, para que haya una forma de cuidarse: falta que la persona dueña lo confirme. El menú al tocar el agua muestra una gota celeste si es limpia y una verde si envenena.
 - **Mojarse da frío:** nadar empapa; por el vado, solo las botas. El fuego seca.
 
 ### Qué se comprobó acá
@@ -166,9 +166,14 @@ Comprobado: 111 pruebas; 8 de 8 viven diez días; toques simulados; y recorridos
 - **El aire:** el esprint a fondo dura unos 27 segundos (130 metros); el trote rápido, cerca de 1 minuto; el trote suave, 3 minutos y medio. La caminata rápida no lo gasta.
 - **El lugar del joystick fijo** se guarda en el teléfono, contado desde la izquierda y desde abajo. Entra siempre entero, en la mitad izquierda y sin tapar los medidores ni la mochila.
 
-Comprobado: 116 pruebas; 8 de 8 viven diez días; toques simulados del botón, la distancia y la mira; y 3.400 recorridos al azar más, en dos mundos, sin errores graves.
+#### Cuarta vuelta: tocar las cosas, arrastrar la vista y el HUD nuevo (29/12/2026)
+- **Menú al tocar:** `src/vista/toque.ts` busca qué hay bajo el dedo; `posibles` y la orden `hacer`, en `src/sim/juego.ts`, dicen qué se puede y lo hacen. El camino hasta ahí lo busca `src/sim/ruta.ts`: rodea lo duro y el agua honda. Las distancias, en `supervivencia.json` ("tocar"), y lo del dedo, en `controles.json`.
+- **De reserva:** el botón de la mano y el joystick derecho que usa la herramienta vuelven poniendo `true` en `controles.json`.
+- **HUD:** un solo estilo; se sacó la opción de color de los paneles. No tiene nada nuevo adentro.
 
-No se pudo comprobar: si es cómodo mantener el dedo a mitad de camino en el iPhone, y si el esprint dura lo que se espera.
+Comprobado: 123 pruebas; 8 de 8 viven diez días; toques simulados de todo; 3.400 recorridos al azar con las velocidades nuevas; y 9.000 elecciones al azar a menos de 8 metros en tres mundos: llegó y lo hizo en todas menos 3, que estaban del otro lado del río.
+
+No se pudo comprobar: si es cómodo mantener el dedo a mitad de camino en el iPhone, si el esprint dura lo que se espera, y si con el dedo de verdad se le acierta fácil a las cosas chicas.
 
 Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniendo en una esquina de la obra, sobre todo en el lugar para guardar.
 

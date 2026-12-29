@@ -10,7 +10,7 @@
   <title>Survival</title>
   <link rel="icon" href="data:,">
 </head>
-<body data-estilo="oscuro">
+<body>
   <canvas id="escena"></canvas>
   <div id="hud">
     <div id="cuadros" hidden></div>
@@ -19,36 +19,35 @@
     <button id="abrir" class="caja" aria-label="Opciones"></button>
     <div id="andar" class="joystick" hidden><i></i></div>
     <div id="ubicando" hidden><p class="caja">Tocá donde quieras el joystick. Podés arrastrarlo; al soltar, queda ahí</p></div>
-    <div id="mirar" class="joystick" aria-label="Usar lo que se tiene en la mano o asomar la vista"><i></i></div>
+    <div id="mirar" class="joystick" aria-label="Hacia dónde mira"><i></i></div>
     <button id="correr" aria-label="Correr"></button>
     <button id="mano" aria-label="Usar la mano" hidden></button>
     <div id="mochila"><div id="lugares"></div><button id="armar" aria-label="Hacer"></button></div>
     <div id="lugar" class="caja" hidden></div>
+    <div id="marca" hidden></div><div id="menu" hidden></div>
     <div id="colocar" hidden><button id="girar-obra" aria-label="Girar"></button><button id="poner-obra" aria-label="Poner"></button><button id="cancelar-obra" aria-label="Cancelar"></button><span id="motivo" class="caja" hidden></span></div>
-    <div id="fabricar" class="caja" hidden></div>
-    <div id="guardado" class="caja" hidden></div>
+    <div id="fabricar" class="papel" hidden></div>
+    <div id="guardado" class="papel" hidden></div>
     <div id="aviso" class="caja" hidden></div>
     <div id="sueno" hidden></div>
     <div id="muerte" hidden></div>
     <div id="fin" hidden></div>
-    <div id="opciones" class="caja" hidden>
+    <div id="opciones" class="papel" hidden>
       <h3>Opciones</h3><button class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
       <small>Gráficos. Alto y Ultra calientan más el teléfono y gastan más batería</small><div id="graficos" class="grilla cinco"></div>
       <small>Joystick para moverse</small>
       <div class="grilla con-mira"><button data-joystick="libre">Donde apoyo el dedo</button><button data-joystick="fijo">Fijo y a la vista</button><button id="ubicar" aria-label="Elegir dónde queda el joystick fijo"></button></div>
-      <small>Color de los paneles</small>
-      <div class="grilla"><button data-estilo-boton="oscuro">Oscuro</button><button data-estilo-boton="pergamino">Pergamino</button></div>
       <small>Partida: se guarda sola en este teléfono</small>
       <div class="grilla uno"><button id="de-nuevo">Empezar de nuevo</button></div>
       <small>Para probar. <span id="donde"></span></small>
       <div class="grilla"><button id="medir">Medir</button><button id="registro">Copiar registro</button><button id="comienzo">Flecha al comienzo</button><button id="estacion"></button><button id="girar">Girar cámara</button></div>
     </div>
-    <div id="elegir" hidden><h1>¿Cómo y con quién vas a jugar?</h1><div id="modos"></div><div class="quien"><button data-sexo="mujer">Mujer</button><button data-sexo="hombre">Hombre</button></div></div>
+    <div id="elegir" hidden><h1>¿Cómo y con quién vas a jugar?</h1><div id="modos"></div><div class="quien"><button class="principal" data-sexo="mujer">Mujer</button><button class="principal" data-sexo="hombre">Hombre</button></div></div>
   </div>
-  <div id="resultado" hidden></div>
+  <div id="resultado" class="papel" hidden></div>
   <div id="carga"><p>Preparando el mundo…</p><div><span id="avance"></span></div></div>
   <div id="vertical">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#b9a567" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="21" width="52" height="28" rx="5"/><path d="M22 13a18 18 0 0 1 20 0M42 6v7h-7"/></svg>
+    <svg viewBox="0 0 64 64" fill="none" stroke="#c9b48a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="21" width="52" height="28" rx="5"/><path d="M22 13a18 18 0 0 1 20 0M42 6v7h-7"/></svg>
     <p>Girá el teléfono para jugar</p>
   </div>
   <script type="module" src="/src/vista/main.ts"></script>

@@ -1,4 +1,5 @@
 import calendario from '../datos/calendario.json';
+import datos from '../datos/controles.json';
 import { FUERZAS, type Juego, type Mover, RUMBOS } from '../sim/juego';
 import { estacionDe, fechaDe } from '../sim/reloj';
 import { ESTACIONES } from './ambiente';
@@ -9,34 +10,36 @@ import { ico } from './iconos';
 const $ = (id: string) => document.getElementById(id)!;
 /** Radio del joystick en puntos de la pantalla; hasta dónde no cuenta todavía, y hasta dónde va a la velocidad más baja: de ahí al borde, cuanto más lejos, más rápido. */
 const RADIO = 52, MUERTO = 8, CERCA = 14; /** Con el joystick fijo, hasta qué distancia de su centro cuenta el dedo: bastante más que el dibujo, para no errarle. */ const ALCANCE = 105; /** Radio del dibujo del joystick. */ const BASE = 59;
-const ESTILO = 'survival-estilo', JOYSTICK = 'survival-joystick', LUGAR = 'survival-joystick-lugar', leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const JOYSTICK = 'survival-joystick', LUGAR = 'survival-joystick-lugar', leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const CARDINALES = ['norte', 'noreste', 'este', 'sudeste', 'sur', 'sudoeste', 'oeste', 'noroeste'];
-interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: number }
+interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: number; /** Dónde se apoyó, y si ya no puede ser un toque: se movió o llegó otro dedo. */ xa: number; ya: number; movio: boolean }
 
 /**
  * Joysticks, botones y paneles. A la izquierda, el joystick aparece donde se apoya el dedo y queda ahí hasta soltarlo; en Opciones se puede dejar siempre en el mismo lugar, a la vista.
- * El de la derecha está siempre en el mismo lugar y, con las manos vacías, hace mirar hacia ese lado y asoma la vista. Dos dedos fuera de los joysticks acercan y alejan.
+ * El de la derecha está siempre en el mismo lugar y hace mirar hacia ese lado. Un dedo en la mitad derecha, fuera de los botones, arrastra la vista; dos dedos acercan y alejan.
+ * Un toque corto en cualquier parte del mundo es para elegir qué hacer con lo que hay ahí: ver `toque.ts`.
  */
 export class Controles {
   /** Mientras se elige el personaje no se mueve nada. */ activo = false; /** Estación que se muestra a la fuerza, para probar. */ mirando: () => number | null = () => null; alCambiarGraficos: () => void = () => {};
-  /** Avisa que se tocó el mundo: se cierran los paneles. */ alTocar: () => void = () => {};
+  /** Avisa que se tocó el mundo: se cierran los paneles. */ alTocar: () => void = () => {}; /** Un toque corto en el mundo, y dónde. */ alElegir: (x: number, y: number) => void = () => {};
   private reloj = 0; private anda: Dedo | null = null; private sueltos = new Map<number, Dedo>(); private mira: Dedo | null = null; private teclas = new Set<string>(); private paso: Mover['paso'] = 1; private puesto: Record<string, string> = {}; private espera = 0; private flecha = false; private fijo = false; private cartel = 0;
   constructor(private juego: () => Juego, private cam: Camara, private grafs: Graficos, lienzo: HTMLElement) {
-    const dedo = (e: PointerEvent): Dedo => ({ id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp });
+    const dedo = (e: PointerEvent): Dedo => ({ id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, xa: e.clientX, ya: e.clientY, movio: false }), mueve = (d: Dedo, e: PointerEvent) => { d.x = e.clientX; d.y = e.clientY; if (Math.hypot(d.x - d.xa, d.y - d.ya) > datos.quieto) d.movio = true; };
     lienzo.addEventListener('pointerdown', (e) => {
-      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); this.panel(false); this.alTocar(); const d = dedo(e), a = this.anda;
+      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); const d = dedo(e), a = this.anda; d.movio = ['opciones', 'fabricar', 'guardado'].some((id) => !$(id).hidden); /* cerrar un panel no elige nada */ this.panel(false); this.alTocar(); if (this.sueltos.size) { d.movio = true; for (const x of this.sueltos.values()) x.movio = true; }
       // Un segundo dedo enseguida del primero, sin haber movido todavía, es para acercar o alejar.
-      if (a && !this.sueltos.size && e.timeStamp - a.t < 350 && Math.hypot(a.x - a.x0, a.y - a.y0) < MUERTO) { this.anda = null; this.sueltos.set(a.id, a).set(d.id, d); }
+      if (a && !this.sueltos.size && e.timeStamp - a.t < 350 && Math.hypot(a.x - a.x0, a.y - a.y0) < MUERTO) { this.anda = null; a.movio = d.movio = true; this.sueltos.set(a.id, a).set(d.id, d); }
       else if (!a && !this.sueltos.size && e.clientX < innerWidth / 2 && this.agarra(d)) this.anda = d; else this.sueltos.set(d.id, d);
     });
     lienzo.addEventListener('pointermove', (e) => {
-      if (this.anda?.id === e.pointerId) { this.anda.x = e.clientX; this.anda.y = e.clientY; return; }
-      const d = this.sueltos.get(e.pointerId); if (!d) return; const o = [...this.sueltos.values()].find((x) => x !== d), antes = o && Math.hypot(d.x - o.x, d.y - o.y); d.x = e.clientX; d.y = e.clientY;
-      if (o && antes! > 10) this.cam.zoom(antes! / Math.max(10, Math.hypot(d.x - o.x, d.y - o.y)));
+      if (this.anda?.id === e.pointerId) { mueve(this.anda, e); return; }
+      const d = this.sueltos.get(e.pointerId); if (!d) return; const o = [...this.sueltos.values()].find((x) => x !== d), antes = o && Math.hypot(d.x - o.x, d.y - o.y); mueve(d, e);
+      if (o) this.juntos = e.timeStamp; if (o && antes! > 10) this.cam.zoom(antes! / Math.max(10, Math.hypot(d.x - o.x, d.y - o.y)));
     });
     const mirar = $('mirar');
     mirar.addEventListener('pointerdown', (e) => { if (!this.activo || this.mira) return; e.preventDefault(); mirar.setPointerCapture(e.pointerId); const r = mirar.getBoundingClientRect(); this.mira = { ...dedo(e), x0: r.left + r.width / 2, y0: r.top + r.height / 2 }; });
     mirar.addEventListener('pointermove', (e) => { if (this.mira?.id === e.pointerId) { this.mira.x = e.clientX; this.mira.y = e.clientY; } });
+    lienzo.addEventListener('pointerup', (e) => { const d = this.anda?.id === e.pointerId ? this.anda : this.sueltos.get(e.pointerId); if (!d || d.movio || e.timeStamp - d.t > datos.corto) return; if (d === this.anda && this.fijo && Math.hypot(d.xa - d.x0, d.ya - d.y0) < BASE) return; this.alElegir(d.xa, d.ya); });
     const soltar = (e: PointerEvent) => { if (this.anda?.id === e.pointerId) this.anda = null; if (this.mira?.id === e.pointerId) this.mira = null; this.sueltos.delete(e.pointerId); };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) { lienzo.addEventListener(t, soltar); mirar.addEventListener(t, soltar); }
     // Safari agranda la página o abre la lupa si no se lo impide.
@@ -51,13 +54,11 @@ export class Controles {
     $('abrir').innerHTML = ico('engranaje', 22); $('cerrar-opciones').innerHTML = ico('mal', 18);
     $('abrir').onclick = () => this.panel(!!$('opciones').hidden); $('cerrar-opciones').onclick = () => this.panel(false);
     $('arco').onclick = () => { this.cartel = $('fecha').hidden ? 3500 : 0; this.espera = 0; };
-    for (const b of document.querySelectorAll<HTMLElement>('[data-estilo-boton]')) b.onclick = () => this.estilo(b.dataset.estiloBoton!); this.estilo(leer(ESTILO) ?? leer('aldea-estilo') ?? 'oscuro');
     for (const b of document.querySelectorAll<HTMLElement>('[data-joystick]')) b.onclick = () => this.fijar(b.dataset.joystick === 'fijo'); this.fijar(leer(JOYSTICK) === 'fijo'); this.alUbicar();
     $('graficos').innerHTML = OPCIONES.map((o) => `<button data-g="${o.clave}">${o.nombre}</button>`).join(''); $('graficos').onclick = (e) => { const g = (e.target as HTMLElement).closest<HTMLElement>('[data-g]')?.dataset.g; if (!g || g === this.grafs.opcion.clave) return; this.grafs.elegir(g); this.marcar(); setTimeout(() => this.alCambiarGraficos(), 30); }; this.marcar();
     $('comienzo').onclick = () => { this.flecha = !this.flecha; this.espera = 0; };
   }
   private marcar() { for (const b of $('graficos').children) b.classList.toggle('si', (b as HTMLElement).dataset.g === this.grafs.opcion.clave); }
-  private estilo(e: string) { const c = e === 'pergamino' ? e : 'oscuro'; document.body.dataset.estilo = c; try { localStorage.setItem(ESTILO, c); } catch { /* sin permiso */ } for (const b of document.querySelectorAll<HTMLElement>('[data-estilo-boton]')) b.classList.toggle('si', b.dataset.estiloBoton === c); }
   /** Joystick de moverse: siempre en el mismo lugar y a la vista, o donde se apoye el dedo. */
   private fijar(si: boolean) { this.fijo = si; this.anda = null; try { localStorage.setItem(JOYSTICK, si ? 'fijo' : 'libre'); } catch { /* sin permiso */ } for (const b of document.querySelectorAll<HTMLElement>('[data-joystick]')) b.classList.toggle('si', (b.dataset.joystick === 'fijo') === si); const a = $('andar'); a.classList.toggle('fijo', si); this.poneFijo(); }
   /** Dónde queda el joystick fijo: su centro, en puntos desde la izquierda y desde abajo. Nada, si no se eligió. */
@@ -117,14 +118,14 @@ export class Controles {
       o = { tipo: 'mover', rumbo: this.rumbo(p.x, p.y, antes.rumbo), paso: this.paso, fuerza: igual ? antes.fuerza : Math.round(exacta) };
     }
     if (o.rumbo !== antes.rumbo || (o.rumbo !== null && (o.paso !== antes.paso || o.fuerza !== antes.fuerza))) j.ordenar(o);
-    const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), tira = l < MUERTO ? null : this.rumbo(x, y, j.usa ?? j.apunta), con = j.herramienta;
-    // Con una herramienta en la mano la usa hacia ese lado; si no, mira y asoma la vista.
+    const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), tira = l < MUERTO ? null : this.rumbo(x, y, j.usa ?? j.apunta), con = datos.joystickUsa ? j.herramienta : null;
     const usa = con ? tira : null, mira = con ? null : tira; if (usa !== j.usa) j.ordenar({ tipo: 'usar', rumbo: usa }); if (mira !== j.apunta) j.ordenar({ tipo: 'mirar', rumbo: mira });
     if (con !== this.con) { this.con = con; $('mirar').querySelector('i')!.innerHTML = ico(con ?? 'ojo', con ? 34 : 26); }
-    this.cam.asomar(mira === null ? 0 : x / Math.max(l, RADIO), mira === null ? 0 : y / Math.max(l, RADIO));
+    // Un solo dedo, apoyado en la mitad derecha, arrastra la vista. Al soltarlo, vuelve.
+    const s = this.sueltos.size === 1 ? [...this.sueltos.values()][0] : null; this.cam.arrastrar(s?.movio && s.xa > innerWidth / 2 && s.t > this.juntos ? { x: (s.x - s.xa) / innerHeight, y: (s.y - s.ya) / innerHeight } : null);
     this.dibujar();
   }
-  private con: string | null | undefined = undefined;
+  private con: string | null | undefined = undefined; /** Cuándo hubo dos dedos por última vez: el que queda al levantar el otro no arrastra. */ private juntos = -1;
   private dibujar() {
     const a = this.anda, base = $('andar'), bola = (de: HTMLElement, d: Dedo | null) => { const x = d ? d.x - d.x0 : 0, y = d ? d.y - d.y0 : 0, k = Math.min(1, RADIO / (Math.hypot(x, y) || 1)); (de.querySelector('i') as HTMLElement).style.transform = `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`; };
     base.hidden = !a && !(this.fijo && this.activo); base.classList.toggle('si', !!a); if (a && !this.fijo) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; } bola(base, a); bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira);

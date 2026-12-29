@@ -128,12 +128,14 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 11. Controles y pantalla
 
 - [C] Joystick izquierdo para moverse: aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí, sin seguir al dedo. Inclinarlo poco es ir despacio.
-- [C] Joystick derecho, siempre en el mismo lugar: usa lo que se tiene en la mano hacia ese lado (talar, picar, pegar). Con las manos vacías, asoma la vista hacia ese lado; al soltarlo, vuelve. El personaje siempre queda a la vista.
+- [C] Joystick derecho, siempre en el mismo lugar: solo hace mirar hacia ese lado. Pegar y atacar, en la S7, se decide entonces.
+- [C] La vista se corre arrastrando un dedo en la mitad derecha, fuera de los botones; al soltarlo, vuelve. El personaje siempre queda a la vista.
 - [C] Mientras se usa el joystick derecho, todo el cuerpo mira hacia ese lado, aunque camine para otro: va de costado o para atrás hasta que se lo suelta. [H] De costado y de espaldas va un poco más lento.
-- [C] Un botón de la mano cuyo dibujo cambia según lo que se puede hacer cerca: agarrar, abrir, tomar agua.
+- [C] Tocar algo del mundo abre un menú con todo lo que se le puede hacer, y también lo de al lado o lo que quedó escondido atrás. En los árboles cuenta el tronco, no las hojas. Hasta 8 metros, camina solo hasta ahí rodeando lo que haya; más lejos, el menú sale apagado. Mover el joystick lo deja.
+- [C] Todo el HUD, siempre, con un estilo parecido al de Anno 1800, solo en colores y formas.
 - [C] Abajo, un inventario como el de Minecraft, con la forma y los colores del juego.
 - [H] Correr es un botón que se prende y se apaga. Con dos dedos se acerca o se aleja la vista.
-- [C] Paneles oscuros pegados a los bordes, con dibujos propios. En Opciones se puede cambiar a pergamino.
+- [C] Lo que está siempre a la vista, en barras oscuras pegadas a los bordes; lo que se abre, en hojas crema con cabecera violeta. Dibujos propios y un solo estilo.
 - [C] Botones chicos y sin carteles que aparezcan solos: lo importante avisa con íconos.
 - [C] La salud, el hambre, la sed, el frío, el cansancio y el envenenamiento se ven siempre, en anillos completos y muy chicos, cada uno con su dibujo y su color. [H] Laten cuando algo anda mal.
 
@@ -143,7 +145,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Otras personas: habitantes, visitantes, hijos.
 - [C] Animales que atacan y pelea, hasta la S7.
 - [H] Jugar de a varios, enfermedades contagiosas, ánimo, moneda y comercio.
-- [H] Girar la cámara como función del jugador. Asomarla hacia un lado, sí.
+- [H] Girar la cámara como función del jugador. Arrastrarla hacia un lado, sí.
 
 ## 13. Riesgos
 

@@ -342,6 +342,25 @@ Lo que agregó enseguida, el 28/12/2026:
 
 - [x] Las dos cosas, hechas el 29/12/2026. Falta que las pruebe en el iPhone.
 
+### Tocar las cosas, mover la cámara y el estilo del HUD (pedido el 29/12/2026)
+
+> También elimina el movimiento de la cámara con el joystick derecho, ese joystick solo tiene que girar hacia donde mira el personaje.
+> Para mover la cámara se tiene que mover arrastrando la parte izquierda de la pantalla, cualquier zona que no sea botón o joystick.
+>
+> También quiero que por ejemplo para talar un árbol, tenga que apretar el árbol (no las hojas) y me sale un menú de opciones cercanas al árbol, talar, cortar corteza, etc. si hay una piedra detrás de justo donde toque el árbol, también sale recoger piedra, entonces no se pierden opciones por colocación aleatoria de objetos naturales. Está regla con todos los objetos, tomar agua, recoger bayas, seguir construyendo, etc. el botón de la mano de momento lo sacamos y dejamos por si acaso un backup.
+
+Después corrigió: "El arrastre para mover la cámara para ver lejos del personaje tiene que ser en la parte derecha de la pantalla, error mío". Al soltar, la vista vuelve. Muy lejos no se puede, sin el mensaje de "acercate más". Y:
+
+> "De lejos" sería muy lejos, si está en un radio medio, el jugador camina hasta el objeto seleccionado para interactuar
+
+> Todo el HUD cámbialo y hazlo SIEMPRE con el estilo parecido al de Anno 1800 con los mismo colores y formas del HUD.
+> Cuando hayan muchas mesas de trabajo el HUD actual se va a quedar corto ya que vamos a necesitar más secciones: construcción, herramientas, etc. todavía no lo añadas si no es necesario.
+
+> Solo cambiar los colores y formas del HUD, no añadir cosas del anno 1800 al juego, no añadir el mapa, etc.
+
+- [x] Todo, hecho el 29/12/2026. Reemplaza lo pedido antes: que el joystick derecho use la herramienta, el botón de la mano y la mochila sin cuadrados. "Cortar corteza" va en la S3 con las demás reglas de materiales: aparece en el mismo menú.
+- [x] El botón de la mano y el joystick que usa la herramienta están de reserva en `src/datos/controles.json`.
+
 ### El medidor de la temperatura (pedido el 29/12/2026)
 
 > Divide el coso de temperatura para que muestre el calor y el frío, mitad frío hacia la izquierda y mitad calor hacia la derecha, con el icono del dominante.
@@ -355,6 +374,7 @@ Lo que agregó enseguida, el 28/12/2026:
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
 - [ ] **Pesca** con caña.
 - [ ] **Árboles:** caen al suelo de forma creíble, y ahí se corta la madera, que sirve para leña o para construir.
+- [ ] **Secciones en el HUD** (construcción, herramientas y demás), cuando haya varias mesas de trabajo y la hoja "Hacer" quede corta. Pedido el 29/12/2026, textual en la S2. Con el estilo de siempre.
 - [ ] **Reglas más extensas para trabajar los materiales** (preguntó el 29/12/2026 en qué etapa van; al empezar la S3, confirmar cuáles):
 
 > En qué etapa se hacen las reglas del juego más extensas? Por ejemplo, sacar corteza de los troncos de los árboles y luego troncos grandes
