@@ -453,6 +453,19 @@ Después de ver las primeras fotos:
 
 **Decidido el 29/12/2026:** el reparto de arriba, con saltar y treparse en la parte 2 de la S2. Se salta con un botón redondo cerca del de esprintar; "Treparse" sale en el menú al tocar la piedra o la construcción.
 
+### Sentarse y gestos según lo que pasa (pedido el 29/12/2026, después de publicar la parte 2)
+
+Eligió "Sentarse a descansar" (en el suelo, un tronco, una piedra o junto al fuego, desde el menú de tocar; recupera el aire y el cansancio mejor que parado) y además:
+
+> Gestos según lo que pasa: acercar las manos al fuego (solo si el jugador está más de 1,5 sg quieto cerca del fuego, porque si pasa cerca de la fogata y la mano siguen el fuego, va a quedar como una mano con imán); sacude las manos y el pelo uno por uno al salir del agua, con partículas bien hechas que caen al suelo, la mujer escurre su pelo hacia atrás para que esté menos mojada; se tapa los ojos con las manos con mucho sol solo si el sol está de frente al personaje y si no está haciendo algo más, que no quede como una mano con imán a la cabeza todo el tiempo.
+
+- [x] Sentarse a descansar. **Hecho el 29/12/2026.**
+- [x] Manos al fuego: después de 1,5 segundos quieto, dura unos 10 segundos y descansa entre 5 y 10. **Hecho el 29/12/2026.**
+- [x] Sacudirse al salir del agua: una mano, la otra y el pelo; el pelo solo si se mojó la cabeza. **Hecho el 29/12/2026.**
+- [x] Taparse del sol: unos 3 segundos, y pasa cerca de un minuto o más hasta que se repite. **Hecho el 29/12/2026.**
+
+Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.

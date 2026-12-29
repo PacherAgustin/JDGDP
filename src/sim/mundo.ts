@@ -49,6 +49,8 @@ const LARGO_CAIDO = 2.1;
 /** El tronco caído como se pisa, con escala 1: medio largo, medio ancho y altura de arriba. Sale de medir el modelo. */
 const TRONCO = { largo: 2.34, ancho: 0.18, alto: 0.335 };
 
+/** A qué altura queda lo cortado de un tocón de tamaño 1. */
+export const ASIENTO_TOCON = 0.26;
 const COPAS: Record<string, number> = Object.fromEntries([...datos.especies, datos.arbusto].map((e) => [e.clave, e.copa]));
 /** Hasta dónde llega la copa de una planta, en metros. */
 export const copaDe = (p: Planta): number => COPAS[p.especie] * p.escala;
@@ -283,6 +285,11 @@ export class Mundo {
       const d = 0.5 * c.escala, h = (a: number, b: number) => this.altura(c.este + a, c.sur + b), k = x * ae + y * as; // está acostado sobre la pendiente
       hacer(cruza, -as, ae, ancho, h(0, 0) + TRONCO.alto * c.escala + (((h(d, 0) - h(-d, 0)) * ae + (h(0, d) - h(0, -d)) * as) / (2 * d)) * k, queda);
     }
+  }
+  /** El punto del lomo de un tronco caído más cercano a otro, sin llegar a las puntas; y hacia dónde queda un costado. */
+  lomo(c: Cosa, e: number, s: number): { este: number; sur: number; ne: number; ns: number; alto: number } {
+    const ae = seno(c.giro + Math.PI / 2), as = -seno(c.giro), m = TRONCO.largo * c.escala - 0.35, k = Math.max(-m, Math.min(m, (e - c.este) * ae + (s - c.sur) * as)), d = 0.5 * c.escala, h = (a: number, b: number) => this.altura(c.este + a, c.sur + b);
+    return { este: c.este + ae * k, sur: c.sur + as * k, ne: -as, ns: ae, alto: h(0, 0) + TRONCO.alto * c.escala + (((h(d, 0) - h(-d, 0)) * ae + (h(0, d) - h(0, -d)) * as) / (2 * d)) * k };
   }
   sobreTronco(e: number, s: number): boolean { let si = false; this.troncos(e, s, 0.2, () => { si = true; }); return si; }
   /** Si hay algo duro a menos de cierta distancia de su borde. */

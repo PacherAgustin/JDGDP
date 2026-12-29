@@ -167,14 +167,16 @@ class Fuego {
   private static color = (c: string, adelante: number) => new THREE.MeshBasicMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -adelante });
   private static mats = [Fuego.color('#e8561c', 0), Fuego.color('#ff9a26', 24000), Fuego.color('#ffe27a', 40000)];
   private static formas = [[0.36, 1], [0.25, 0.7], [0.14, 0.42], [0.14, 0.55]].map(([r, h]) => new THREE.LatheGeometry([[0.6, 0], [1, 0.15], [0.84, 0.38], [0.4, 0.7], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)), 7).scale(r, h, r));
-  /** La claridad en el piso, que sigue la pendiente. */ readonly piso: THREE.Mesh;
-  private static disco = new THREE.CircleGeometry(2.6, 24).rotateX(-Math.PI / 2);
-  private static brillo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -30000, uniforms: { f: { value: 1 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 p; uniform float f; void main(){ float d = 1.0 - length(p.xz)/2.6; gl_FragColor = vec4(vec3(1.0,0.42,0.10)*0.42*f*d*d, 1.0); }' });
+  /** La claridad en el piso. Copia la forma del suelo punto por punto: así queda pegada y no ilumina de más las piernas del que está al lado. */ readonly piso: THREE.Mesh;
+  private static disco = new THREE.RingGeometry(0.001, 2.6, 24, 7).rotateX(-Math.PI / 2);
+  private static brillo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -3000, uniforms: { f: { value: 1 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 p; uniform float f; void main(){ float d = 1.0 - length(p.xz)/2.6; gl_FragColor = vec4(vec3(1.0,0.42,0.10)*0.42*f*d*d, 1.0); }' });
   constructor() {
     const llama = (forma: number, color: number, y: number, giro = -1) => { const m = new THREE.Mesh(Fuego.formas[forma], Fuego.mats[color]); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.27, y, giro < 0 ? 0 : Math.sin(giro) * 0.27); m.renderOrder = 1; this.grupo.add(m); this.llamas.push(m); };
     llama(0, 0, 0.1); llama(1, 1, 0.12); llama(2, 2, 0.14); for (let i = 0; i < 3; i++) llama(3, i % 2, 0.12, i * 2.1);
-    const piso = (this.piso = new THREE.Mesh(Fuego.disco, Fuego.brillo)); piso.position.y = 0.12; piso.renderOrder = 3; this.humo.position.y = 1; this.humo.frustumCulled = false; this.humo.renderOrder = 2; this.grupo.add(piso, this.humo);
+    const piso = (this.piso = new THREE.Mesh(Fuego.disco.clone(), Fuego.brillo)); piso.renderOrder = 3; this.humo.position.y = 1; this.humo.frustumCulled = false; this.humo.renderOrder = 2; this.grupo.add(piso, this.humo);
   }
+  /** Ya puesto en su lugar: el resplandor toma la forma del suelo. */
+  apoyar(suelo: (e: number, s: number) => number) { const { x, y, z } = this.grupo.position, l = this.piso.geometry.getAttribute('position'); for (let i = 0; i < l.count; i++) l.setY(i, suelo(x + l.getX(i), z + l.getZ(i)) - y + 0.03); l.needsUpdate = true; this.piso.geometry.computeBoundingSphere(); }
   animar(t: number, cual: number) {
     const o = new THREE.Object3D();
     this.llamas.forEach((m, i) => { const fase = i + cual * 1.7, k = Math.sin(t * 9 + fase * 2.3) * 0.5 + Math.sin(t * 5.3 + fase) * 0.5; m.scale.set(1 + k * 0.1, 1 + k * 0.24, 1 + k * 0.1); m.rotation.set(k * 0.1, 0, Math.sin(t * 7 + fase * 1.7) * 0.13); });
@@ -245,7 +247,7 @@ export class Obras {
   /** Los fuegos se arman una sola vez y después solo se ubican: armarlos cada vez trababa el juego. */
   encender(l: THREE.Vector3[]) {
     this.encendidos = l; while (this.fuegos.length < l.length) { const f = new Fuego(); this.fuegos.push(f); this.grupo.add(f.grupo); }
-    this.fuegos.forEach((f, i) => { f.grupo.visible = i < l.length; const p = l[i]; if (p) { f.grupo.position.copy(p); const h = this.suelo, d = 1.6; f.piso.quaternion.setFromUnitVectors(ARRIBA, new THREE.Vector3((h(p.x - d, p.z) - h(p.x + d, p.z)) / (2 * d), 1, (h(p.x, p.z - d) - h(p.x, p.z + d)) / (2 * d)).normalize()); } }); this.animado = -1;
+    this.fuegos.forEach((f, i) => { f.grupo.visible = i < l.length; const p = l[i]; if (p) { f.grupo.position.copy(p); f.apoyar(this.suelo); } }); this.animado = -1;
   }
   /** Durante la carga, todo lo que va a aparecer se dibuja una vez, para que no trabe después. */
   muestra(si: boolean, x = 0, z = 0) {

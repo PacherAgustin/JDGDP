@@ -37,7 +37,7 @@ function plantar(p: Postura, s: Pasos, en: Lugar, i: Lado, x: number, z: number,
   const m = p.pies[i], f = s.pies[i], k = 1; /* el paso de una pose a la otra lo hace `Enlace` */ s.plantar(f, x, z, en.mira, abre, talon, F, Q2); en.adentro(F); Q2.premultiply(en.inv); const lejos = Math.hypot(F.x - m.p.x, F.z - m.p.z); m.p.lerp(F, k); m.p.y += Math.min(0.09, lejos * 0.4) * Math.sin(Math.PI * k); /* para correrse, se levanta */ m.q.slerp(Q2, k); m.punta = L(m.punta, Math.max(0, talon), k); m.rodilla.lerp(T.set(LADOS[i] * 0.22 + Math.sin(abre), 0, 1), k);
 }
 /** La mano floja sobre la rodilla del mismo lado. Muy agachado, el hombro queda tan cerca que la mano cuelga por delante. */
-function enRodilla(p: Postura, K: Esqueleto, i: Lado, m: Mano) {
+export function enRodilla(p: Postura, K: Esqueleto, i: Lado, m: Mano) {
   const l = LADOS[i], H = K.en('pelvis', K.punto('cadera', i)), c = K.rodilla(p, i).lerp(H, 0.14).add(v3(l * 0.01, 0.055, 0.045)), falta = Math.max(0, 0.43 - c.distanceTo(K.hombro(i, A))); c.add(v3(-l * 0.1, -0.8, 0.75).multiplyScalar(falta)); K.agarrar(m, i, c, v3(-l * 0.3, -0.6 - falta * 2, 0.7), v3(-l, 0, -0.1), 0.35); m.codo.set(l, -0.25, -0.3); return m;
 }
 /** La mano junto a la cintura, donde se guarda lo que se junta. */

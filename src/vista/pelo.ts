@@ -10,7 +10,7 @@ import { type Muneco, NUDOS } from './muneco';
  * El corto tiene unas pocas matas que apenas se levantan y vuelven.
  * Las mallas y los hilos los arma `muneco.ts`. La cuenta de la curva es la misma allá que acá.
  */
-export interface Aire { /** Velocidad del viento, en metros por segundo. */ e: number; s: number; /** Cuánto está mojado, de 0 a 1. */ mojado: number; /** Si hay agua a la altura cero del mundo. */ agua: boolean; reloj: number }
+export interface Aire { /** Velocidad del viento, en metros por segundo. */ e: number; s: number; /** Cuánto está mojado, de 0 a 1. */ mojado: number; /** Si hay agua a la altura cero del mundo. */ agua: boolean; reloj: number; /** Las manos lo juntan: entre qué dos puntos del mundo, y cuánto. */ junta: { a: THREE.Vector3; b: THREE.Vector3; k: number } | null }
 /** Lo que necesita cualquier material para dibujar el pelo en su lugar. */
 export interface Peinado { uniforms: Record<string, { value: unknown }>; declara: string; pone: string }
 export interface Pelo { readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; /** Si la malla va pegada a la cabeza (y se mueve con ella) o ya viene ubicada en el cuerpo. */ readonly pegado: boolean; actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire): void }
@@ -85,6 +85,9 @@ export class PeloLargo implements Pelo {
       for (let i = 0; i < n; i++) { if (i % NUDOS === 0) continue; const j = i * 3, o = j - 3, dx = x[j] - x[o], dy = x[j + 1] - x[o + 1], dz = x[j + 2] - x[o + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, e = (d - largo[i]) / d, w = i % NUDOS === 1 ? 1 : 0.62; x[j] -= dx * e * w; x[j + 1] -= dy * e * w; x[j + 2] -= dz * e * w; if (w < 1) { x[o] += dx * e * 0.38; x[o + 1] += dy * e * 0.38; x[o + 2] += dz * e * 0.38; } }
       // Dos hilos vecinos no se abren tanto como para mostrar el hueco, ni se pisan. Mojados, se juntan.
       for (const p of this.pares) { const j = p.a * 3, o = p.b * 3, dx = x[o] - x[j], dy = x[o + 1] - x[j + 1], dz = x[o + 2] - x[j + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, max = p.d * (1.22 - 0.3 * a.mojado) + 0.004, min = p.d * (0.7 - 0.2 * a.mojado), e = d > max ? (d - max) / d : d < min ? (d - min) / d : 0; if (e) { const w = e * 0.22; x[j] += dx * w; x[j + 1] += dy * w; x[j + 2] += dz * w; x[o] -= dx * w; x[o + 1] -= dy * w; x[o + 2] -= dz * w; } }
+      if (a.junta) { // apretado con las manos: de la nuca para abajo queda hecho un solo mechón
+        const { a: de, b: hasta, k: fuerza } = a.junta, dy = hasta.y - de.y; for (let i = 0; i < n; i++) { if (i % NUDOS === 0) continue; const j = i * 3; if (x[j + 1] > de.y) continue; const q = dy < -0.02 ? Math.min(1, (x[j + 1] - de.y) / dy) : 1, cx = de.x + (hasta.x - de.x) * q - x[j], cz = de.z + (hasta.z - de.z) * q - x[j + 2], d = Math.sqrt(cx * cx + cz * cz); if (d < 0.024 || d > 0.24) continue; const w = ((d - 0.024) / d) * 0.3 * fuerza; x[j] += cx * w; x[j + 2] += cz * w; }
+      }
       if (v < 2) for (let i = 0; i < n; i++) { if (i % NUDOS === 0) continue; const j = i * 3; V.set(x[j], x[j + 1], x[j + 2]); for (let t = 0; t < m; t++) { const r = radio[i * m + t]; if (r <= 0.004) continue; const c = cercano(V, tramos[t].pa, tramos[t].pb, W), dx = V.x - c.x, dy = V.y - c.y, dz = V.z - c.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= r * r) continue; const d = Math.sqrt(d2) || 1e-6, e = (r - d) / d; V.x += dx * e; V.y += dy * e; V.z += dz * e; /* apoyado sobre la piel, se frena */ for (let q = 0; q < 3; q++) antes[j + q] += (x[j + q] - antes[j + q]) * 0.12; } x[j] = V.x; x[j + 1] = V.y; x[j + 2] = V.z; }
     }
   }

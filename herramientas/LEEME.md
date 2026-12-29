@@ -48,7 +48,7 @@ CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, 
 - `npx tsx herramientas/repetir-registro.ts registro.txt`: repite la partida de un registro pegado y dice si termina igual.
 
 Las demás usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
-- `node herramientas/probar-toques.cjs`: usa el juego con toques, como en un teléfono, y avisa si algo no responde. Con `PARTE=1` a `8` delante hace solo una parte; se pueden correr de a dos o tres a la vez.
+- `node herramientas/probar-toques.cjs`: usa el juego con toques, como en un teléfono, y avisa si algo no responde. Con `PARTE=1` a `9` delante hace solo una parte; se pueden correr de a dos o tres a la vez.
 - `node herramientas/caminata.cjs http://localhost:4173/ "semilla=7&graficos=bajo"`: camina sola varios kilómetros y muestra si crece la memoria, si alguna zona llegó tarde y cuánto trabajo da cada cuadro.
 - `node herramientas/medir-recorrido.cjs [dirección] [gráficos]`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.
 - `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.

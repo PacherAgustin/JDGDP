@@ -10,6 +10,7 @@ import { Juego, type Orden } from '../src/sim/juego';
 import { claveDe, Mundo } from '../src/sim/mundo';
 import { motivo, totalPiezas } from '../src/sim/obras';
 import { TICKS } from '../src/sim/reloj';
+import { Ademanes } from '../src/vista/descanso';
 import { Obras } from '../src/vista/obras';
 import { Personaje } from '../src/vista/personaje';
 import type { Recursos } from '../src/vista/recursos';
@@ -20,7 +21,7 @@ const mundo = new Mundo(7), LADO = ['D', 'I'] as const, A = new THREE.Vector3(),
 /** El suelo como se dibuja: una grilla de 80 centímetros con todo parejo entre punto y punto. */
 const grilla = new Map<string, number>(), G = 0.8, punto = (i: number, k: number) => { const c = `${i},${k}`; let v = grilla.get(c); if (v === undefined) grilla.set(c, (v = mundo.altura(i * G, k * G))); return v; };
 const altura = (e: number, s: number) => { const x = e / G, y = s / G, i = Math.floor(x), k = Math.floor(y), u = x - i, v = y - k; return (punto(i, k) * (1 - u) + punto(i + 1, k) * u) * (1 - v) + (punto(i, k + 1) * (1 - u) + punto(i + 1, k + 1) * u) * v; };
-const TIPOS = ['camina', 'trota', 'esprinta', 'progresivo', 'costado', 'atras', 'gira la vista', 'zigzag', 'media vuelta', 'arranca y frena', 'salta quieto', 'salta caminando', 'salta trotando', 'salta esprintando', 'salta de costado', 'salta seguido', 'trepa y baja', 'trepa y camina', 'salta desde arriba', 'techo', 'hace techo', 'agua', 'junta', 'golpea', 'cargado', 'cansado'] as const;
+const TIPOS = ['camina', 'trota', 'esprinta', 'progresivo', 'costado', 'atras', 'gira la vista', 'zigzag', 'media vuelta', 'arranca y frena', 'salta quieto', 'salta caminando', 'salta trotando', 'salta esprintando', 'salta de costado', 'salta seguido', 'trepa y baja', 'trepa y camina', 'salta desde arriba', 'techo', 'hace techo', 'agua', 'junta', 'golpea', 'cargado', 'cansado', 'se sienta en el suelo', 'se sienta en algo', 'junto al fuego', 'sale del agua', 'sol de frente'] as const;
 type Tipo = (typeof TIPOS)[number];
 interface Falla { que: string; cuanto: number; t: number }
 /** Hasta dónde se acepta cada cosa. En metros, radianes o metros por segundo de un cuadro al otro. */
@@ -59,6 +60,18 @@ function armar(n: number) {
   else if (tipo === 'junta') { en(0.2, { tipo: 'mano' }); en(3, { tipo: 'mano' }); en(4.5, mover(R, 1, f)); }
   else if (tipo === 'golpea') { j.mochila[0] = { que: 'hacha', n: 1 }; j.mano = 0; en(0.3, { tipo: 'usar', rumbo: ((Math.round(R) % 128) + 128) % 128 } as Orden); en(2.5, mover(R + 30, 1, f)); en(4.5, { tipo: 'usar', rumbo: null } as Orden); }
   else if (tipo === 'cargado') { j.mochila = Array.from({ length: VIDA.mochila }, () => ({ que: 'piedra', n: 10 })); en(0.2, mover(R, paso, f)); en(2, { tipo: 'saltar' }); en(4, mover(R + 50, paso, f)); }
+  else if (tipo === 'se sienta en el suelo' || tipo === 'se sienta en algo') {
+    let a: Record<string, unknown> | null = null; if (tipo === 'se sienta en algo') { const que = (['caidos', 'tocones', 'piedras'] as const)[az.entero(3)], q: { a: Record<string, unknown>; r: number }[] = []; for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) { const z = mundo.zona(zx, zy); for (const c of que === 'caidos' ? z.caidos : que === 'piedras' ? z.piedras : z.arboles) q.push({ a: { de: que, zona: claveDe(zx, zy), id: c.id, este: c.este, sur: c.sur }, r: c.radio }); }
+      for (let i = 0; i < 400 && !a; i++) { const c = q[az.entero(q.length)], g = az.sig() * 6.283, d = c.r + 0.6 + az.sig() * 1.5, e = (c.a.este as number) + Math.sin(g) * d, s = (c.a.sur as number) + Math.cos(g) * d; if (!j.libre(e, s) || mundo.altura(e, s) < 0.1) continue; pon(e, s); if (j.posibles(c.a as never).some((x) => x.que === 'sentarse' && !x.falta)) a = c.a; } }
+    const t = 0.3 + az.sig(); if (az.sig() < 0.3) j.mochila[0] = { que: ['piedra', 'ramas', 'hacha'][az.entero(3)], n: 1 }; en(t, { tipo: 'hacer', que: 'sentarse', a: a ?? { de: 'suelo', este: p.este + Math.sin(p.mira) * 0.4, sur: p.sur + Math.cos(p.mira) * 0.4 } } as unknown as Orden);
+    if (az.sig() < 0.3) en(t + 0.4 + az.sig() * 1.6, mover(R, 1, f)); /* se arrepiente */ else en(t + 6, az.sig() < 0.5 ? mover(R, paso, f) : az.sig() < 0.5 ? { tipo: 'saltar' } : { tipo: 'mano' }); dura = t + 8.5;
+  } else if (tipo === 'junto al fuego') {
+    for (let i = 0; i < 300; i++) { const [e, s] = lugar(az, j), g = az.sig() * 6.283, d = 1.2 + az.sig() * 0.5; if (!j.libre(e + Math.sin(g) * d, s + Math.cos(g) * d) || Math.abs(mundo.altura(e, s) - mundo.altura(e + Math.sin(g) * d, s + Math.cos(g) * d)) > 0.2) continue; j.obras.push({ id: 3, clave: 'fogata', este: e, sur: s, orientacion: 'sur', hechas: totalPiezas(construccion('fogata')), lena: 1e6 } as never); pon(e + Math.sin(g) * d, s + Math.cos(g) * d); p.mira = p.antesMira = g + Math.PI + (az.sig() - 0.5) * 1.8; break; }
+    if (az.sig() < 0.3) j.mochila[0] = { que: 'ramas', n: 1 }; if (az.sig() < 0.5) en(0.4, { tipo: 'hacer', que: 'sentarse', a: { de: 'suelo', este: p.este, sur: p.sur } } as unknown as Orden); const corta = az.sig() < 0.5; en(corta ? 2 + az.sig() * 3 : 13, mover(R, paso, f)); dura = corta ? 8 : 15;
+  } else if (tipo === 'sale del agua') {
+    let g = 0; for (let i = 0; i < 90000; i++) { const e = (az.sig() - 0.5) * 180, s = (az.sig() - 0.5) * 180; g = az.sig() * 6.283; if (mundo.altura(e, s) > -0.8 || mundo.altura(e, s) < -1.6 || mundo.altura(e + Math.sin(g) * 3.4, s + Math.cos(g) * 3.4) < 0.15) continue; let bien = true; for (let d = 0.5; d < 6; d += 0.5) if (!j.libre(e + Math.sin(g) * d, s + Math.cos(g) * d) && mundo.altura(e + Math.sin(g) * d, s + Math.cos(g) * d) > -0.5) bien = false; if (bien) { pon(e, s); break; } }
+    j.cuerpo.mojado = 1; p.mira = p.antesMira = g; en(0.1, mover(((Math.PI - g) / (2 * Math.PI)) * 128, paso, 8)); const para = paso === 1 ? 6 : 4.5; en(para, mover(null)); dura = para + 6; if (az.sig() < 0.4) en(para + 0.8 + az.sig() * 3.5, mover(R, paso, f));
+  } else if (tipo === 'sol de frente') { j.tick = 2500; p.mira = p.antesMira = 1.4 + (az.sig() - 0.5) * 1.1; if (az.sig() < 0.3) j.mochila[0] = { que: 'ramas', n: 1 }; const corta = az.sig() < 0.5; en(corta ? 2.4 + az.sig() * 2.5 : 7, mover(R, paso, f)); dura = 8.5; }
   else if (tipo === 'cansado') { j.cuerpo.aliento = 12; j.cuerpo.energia = 25; en(0.2, mover(R, 3, 8)); en(3, { tipo: 'saltar' }); en(4.5, mover(null)); }
   return { tipo, j, l: l.sort((a, b) => a[0] - b[0]), dura, fps: [60, 60, 45, 30][az.entero(4)], paso, f };
 }
@@ -70,12 +83,13 @@ const simple = (v: unknown) => v === null || typeof v !== 'object' || Array.isAr
 const renglones: [number, string][] = [];
 function revisar(n: number) {
   for (const [k, v] of Object.entries(DE_CERO)) W[k] = v === undefined ? undefined : JSON.parse(v as string); for (const f of Object.values(W.figuras) as any[]) { f.pasos.soltar(); f.enlace.cortar(); f.pelo.actualizar = () => {}; }
+  W.ademanes = new Ademanes(); const adorno = new Azar(n + 5); Math.random = () => adorno.sig(); const cuales = new Set<string>();
   const { tipo, j, l, dura, fps, paso, f: fuerza } = armar(n), p = j.persona, F = W.figuras[p.sexo], K = F.K, N = K.nudos as Record<string, { p: THREE.Vector3; q: THREE.Quaternion }>, dt = 1 / fps, peor = new Map<string, Falla>();
   const suelto = /salta|esprinta|trota|media|zigzag|progresivo|arranca|agua|cargado|cansado/.test(tipo) ? 2 : 1.3, tope = (que: string) => TOPE[que] * (que.startsWith('tirón') ? suelto : 1);
   const nota = (que: string, cuanto: number, t: number) => { if (cuanto > tope(que) && cuanto > (peor.get(que)?.cuanto ?? 0)) peor.set(que, { que, cuanto, t, a: j.accion?.que ?? '-', arriba: !!p.sobre } as Falla); if (!(cuanto === cuanto)) peor.set('número roto', { que: 'número roto', cuanto: 1, t }); }, en = (v: THREE.Vector3) => F.en.afuera(v.clone()) as THREE.Vector3;
   const o = j.obras.length ? new Obras(altura, r) : null; let resto = 0, antes: Record<string, THREE.Vector3> | null = null, vel: Record<string, THREE.Vector3> | null = null, mira = p.mira; const pisa = [0, 1].map(() => ({ ya: false, bola: new THREE.Vector3(), talon: new THREE.Vector3(), corrio: 0, cuelga: 0 })), m = K.m.pierna, cola = [...l];
   for (let i = 0; i < dura * fps; i++) {
-    const t = i * dt; while (cola.length && cola[0][0] <= t) j.ordenar(cola.shift()![1]); resto += dt * TICKS; while (resto >= 1) { j.avanzar(); resto--; } if (o) { o.rehacer(j); w.pieza = o.poniendo(j, w.lugar, p.mira, resto); } else w.pieza = null; w.dibujar(j, resto, dt, 5 + t); if (t < 0.45) { mira = p.antesMira + (p.mira - p.antesMira) * resto; continue; }
+    const t = i * dt; while (cola.length && cola[0][0] <= t) j.ordenar(cola.shift()![1]); resto += dt * TICKS; while (resto >= 1) { j.avanzar(); resto--; } if (o) { o.rehacer(j); w.pieza = o.poniendo(j, w.lugar, p.mira, resto); } else w.pieza = null; w.dibujar(j, resto, dt, 5 + t); if (W.ademanes.cual) cuales.add(W.ademanes.cual); if (t < 0.45) { mira = p.antesMira + (p.mira - p.antesMira) * resto; continue; }
     const a = j.accion, trepa = !!a?.hasta && (a.que === 'trepar' || a.que === 'bajar'), enAgua = altura(p.este, p.sur) + p.alto < -0.15, P = F.postura, X: Record<string, THREE.Vector3> = {}; for (const h of ['pelvis', 'cabeza', 'manoD', 'manoI', 'pieD', 'pieI', 'canillaD', 'canillaI']) X[h] = en(N[h].p);
     const suelo = (v: THREE.Vector3) => W.piso.altura(v.x, v.z) as number; let cerca = 9;
     LADO.forEach((L, k) => {
@@ -89,16 +103,16 @@ function revisar(n: number) {
     });
     if (!p.vuela && !p.nada && !trepa && !enAgua) { const corre = Math.hypot(p.ve, p.vs) > 2.1; if (!corre) nota('flota', cerca, t); }
     if (!p.nada) { nota('tobillos encimados', 0.09 - N.pieD.p.distanceTo(N.pieI.p), t); nota('rodillas encimadas', 0.10 - N.canillaD.p.distanceTo(N.canillaI.p), t); }
-    if (!p.nada && !trepa) nota('cadera lejos', Math.hypot(X.pelvis.x - (p.antesEste + (p.este - p.antesEste) * resto), X.pelvis.z - (p.antesSur + (p.sur - p.antesSur) * resto)), t);
+    if (!p.nada && !trepa && !W.echado) nota('cadera lejos', Math.hypot(X.pelvis.x - (p.antesEste + (p.este - p.antesEste) * resto), X.pelvis.z - (p.antesSur + (p.sur - p.antesSur) * resto)), t);
     if (antes) { const v: Record<string, THREE.Vector3> = {}; for (const h in X) { v[h] = X[h].clone().sub(antes[h]).divideScalar(dt); if (vel) { const d = v[h].distanceTo(vel[h]) * Math.min(1, (1 / 60) / dt * 1.3); nota(h === 'pelvis' ? 'tirón de cadera' : h === 'cabeza' ? 'tirón de cabeza' : h.startsWith('mano') ? 'tirón de mano' : h.startsWith('pie') ? 'tirón de pie' : 'tirón de rodilla', d, t); } } vel = v; } antes = X; const g = p.antesMira + (p.mira - p.antesMira) * resto; nota('gira de golpe', Math.abs(Math.atan2(Math.sin(g - mira), Math.cos(g - mira))) * (dt < 0.02 ? 1 : 0.5), t); mira = g;
     if (uno !== null) renglones.push([t, [ t.toFixed(3), a?.que ?? '-', p.vuela ? 'VUELA' : p.prepara ? 'prepara' : p.nada ? 'nada' : p.sobre ? 'arriba' : '', 'v', Math.hypot(p.ve, p.vs).toFixed(2), 'en', p.este.toFixed(2), p.sur.toFixed(2), 'alto', p.alto.toFixed(2), 'pies', F.pasos.pies.map((q: { apoyado: boolean }) => (q.apoyado ? 'X' : '.')).join(''), 'cerca', cerca.toFixed(3), 'corrio', pisa.map((q) => q.corrio.toFixed(3)).join(' '), 'B', W.brinco.corre.toFixed(2), W.brinco.impulso.toFixed(2), W.brinco.delante, p.sube.toFixed(2), F.postura.pies.map((q: any) => q.p.toArray().map((z: number) => z.toFixed(2)).join('/')).join(' '), 'suelo', suelo(X.pelvis).toFixed(2), Object.entries(X).filter(([h]) => (process.env.PARTES ?? 'pelvis,cabeza,pieD,pieI').includes(h)).map(([h, v]) => `${h}:${v.toArray().map((q) => q.toFixed(2)).join('/')}${vel ? '(' + vel[h].length().toFixed(1) + ')' : ''}`).join(' ')].join(' ')]);
   }
-  return { n, tipo, fps, paso, fuerza, sexo: p.sexo, peor };
+  return { n, tipo, fps, paso, fuerza, sexo: p.sexo, peor, hizo: [...cuales, p.sentado || /sentarse|pararse/.test(j.accion?.que ?? '') ? 'sentado al final' : ''].join(' ') };
 }
 
 if (uno !== null) { const x = revisar(uno), cerca = [...x.peor.values()].filter((f) => !process.env.QUE || f.que.includes(process.env.QUE)); for (const [t, s] of renglones) if (cerca.some((f) => Math.abs(f.t - t) < 0.042)) console.log(s); console.log(x.tipo, x.sexo, x.fps, [...x.peor.values()]); }
 else {
-  const porQue = new Map<string, { n: number; veces: number; peor: number; ej: string[] }>(); let bien = 0, hechas = 0;
-  for (let n = parte; n < cuantas; n += partes) { const x = revisar(n); hechas++; if (!x.peor.size) bien++; for (const f of x.peor.values()) { const k = `${x.tipo} | ${f.que}`, o = porQue.get(k) ?? { n, veces: 0, peor: 0, ej: [] }; o.veces++; o.ej.push(`${n}@${f.t.toFixed(2)}`); if (f.cuanto > o.peor) { o.peor = f.cuanto; o.n = n; } porQue.set(k, o); } }
-  console.log(JSON.stringify({ hechas, bien, fallas: [...porQue].map(([k, o]) => [k, o.veces, +o.peor.toFixed(3), o.n, o.ej.slice(0, 3).join(' ')]) }));
+  const porQue = new Map<string, { n: number; veces: number; peor: number; ej: string[] }>(); let bien = 0, hechas = 0; const gestos: Record<string, number> = {};
+  for (let n = parte; n < cuantas; n += partes) { const x = revisar(n); hechas++; for (const g of x.hizo.split(' ').filter(Boolean)) gestos[g] = (gestos[g] ?? 0) + 1; if (!x.peor.size) bien++; for (const f of x.peor.values()) { const k = `${x.tipo} | ${f.que}`, o = porQue.get(k) ?? { n, veces: 0, peor: 0, ej: [] }; o.veces++; o.ej.push(`${n}@${f.t.toFixed(2)}`); if (f.cuanto > o.peor) { o.peor = f.cuanto; o.n = n; } porQue.set(k, o); } }
+  console.log(JSON.stringify({ hechas, bien, gestos, fallas: [...porQue].map(([k, o]) => [k, o.veces, +o.peor.toFixed(3), o.n, o.ej.slice(0, 3).join(' ')]) }));
 }

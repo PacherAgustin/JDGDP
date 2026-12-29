@@ -24,9 +24,7 @@ Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están 
 | Hervir agua para limpiarla, y llevarla encima | S3 | Bajo | Hace falta un recipiente. Hoy la única agua limpia es la de los ojos de agua |
 | Una planta o un té que saque el veneno más rápido | S3 | Bajo | Ya pedido: es parte de la flora, en `PEDIDOS.md` |
 | Sonido: pasos, ramas y hojas, chapoteo según la profundidad, viento, fuego | Después de la PUERTA A, todo junto (elegido por la persona dueña) | Medio | Hoy el juego es mudo. Safari pide un toque antes de dejar sonar algo |
-| Sentarse a descansar: en el suelo, un tronco, una piedra o junto al fuego | S2 | Bajo | Recupera el aire y el cansancio mejor que parado. Le da un uso a la fogata y a los ratos de espera |
 | Senderos que sirven: por el pasto gastado se camina algo más rápido y se cansa menos | S2 | Bajo | Hoy son solo un dibujo. Le daría una razón a repetir el camino |
-| Gestos según lo que pasa: acercar las manos al fuego, sacudirse al salir del agua, taparse los ojos con mucho sol | S2 | Medio | Solo se ve, no cambia nada del juego. Más movimientos para revisar |
 | Lavarse a mano en el agua | S2 (pedido para la S3) | Bajo | Hoy se limpia solo al meterse. Sirve de verdad cuando la suciedad cambie algo |
 | Treparse a los árboles para mirar lejos y encontrar agua | S5, con el mapa | Alto | Muy útil para explorar, pero es un movimiento difícil de hacer creíble |
 | Zambullirse y bucear | S5 | Medio | Hoy no hay nada para buscar bajo el agua |

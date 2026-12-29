@@ -185,7 +185,7 @@ export class Pasos {
     if (w >= 1) t.copy(this.fin.tobillo);
     // Bajando de un salto, el pie cuelga de la pierna: toca el piso recién cuando el cuerpo llegó.
     let demora = false; p.cuelga = false; if (w > 0.3) { const cuelga = this.cadera.y - (this.salta ? 0.02 : 0.06) - this.llega(t, this.cadera.x, this.cadera.z, p, mira); if (cuelga > 0) { t.y += cuelga; demora = true; } }
-    const d = de.distanceTo(t), tope = 16 * dt; if (d > tope) { V.subVectors(t, de); t.copy(de).addScaledVector(V, tope / d); demora = true; } if (w >= 1 && demora) {
+    const d = de.distanceTo(t), tope = Math.min(16, 4.5 + 3.5 * v) * dt; if (d > tope) { V.subVectors(t, de); t.copy(de).addScaledVector(V, tope / d); demora = true; } if (w >= 1 && demora) {
       p.vuelo = 0.97; p.cuelga = true;
       // Si el cuerpo ya lo dejó atrás sin que llegara a apoyar, no se queda esperando: sigue de largo y da el paso siguiente.
       const at = this.debajo(p, e, s, mira); if (v > 0.35 && (at.x - t.x) * this.dir.x + (at.y - t.z) * this.dir.y > 0.14) { copiar(p.sale, h); p.sale.punto.set(t.x, t.y - this.m.tobillo, t.z); p.sale.tobillo.copy(t); p.sale.cabeceo = p.cabeceo; p.vuelo = 0.05; p.arranca = 1; p.cuelga = false; }
