@@ -404,6 +404,8 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 **S6:** daño y esguinces al caer, heridas en manos y piernas, y lluvia, barro y nieve que hacen resbalar. Hasta entonces, caerse no lastima.
 **Con todos los demás sonidos:** roce de roca y gravilla.
 
+**Decidido el 29/12/2026:** el reparto de arriba, con saltar y treparse en la parte 2 de la S2. Se salta con un botón redondo cerca del de esprintar; "Treparse" sale en el menú al tocar la piedra o la construcción.
+
 ### El medidor de la temperatura (pedido el 29/12/2026)
 
 > Divide el coso de temperatura para que muestre el calor y el frío, mitad frío hacia la izquierda y mitad calor hacia la derecha, con el icono del dominante.
