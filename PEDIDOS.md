@@ -418,6 +418,7 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 - [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
 - [ ] **Pesca** con caña.
+- [ ] **Antorcha,** para las noches cerradas (de la luna, textual en la S6).
 - [ ] **Árboles:** caen al suelo de forma creíble, y ahí se corta la madera, que sirve para leña o para construir.
 - [ ] **Secciones en el HUD** (construcción, herramientas y demás), cuando haya varias mesas de trabajo y la hoja "Hacer" quede corta. Pedido el 29/12/2026, textual en la S2. Con el estilo de siempre.
 - [ ] **Reglas más extensas para trabajar los materiales** (preguntó el 29/12/2026 en qué etapa van; al empezar la S3, confirmar cuáles):
@@ -599,6 +600,7 @@ Por tandas:
 - [ ] Materiales que solo están lejos.
 - [ ] La tanda grande de especies de plantas y hongos, según el bioma (pedido textual en la S3).
 - [ ] Mapa que se va descubriendo.
+- [ ] Mareas en las costas, y plantas y hongos que reaccionan a la luna (textual en la S6).
 - [ ] Arbustos nuevos que nacen de las bayas que caen, al lado de los que ya hay, con un límite.
 
 ## Etapa S6: clima y heridas
@@ -676,11 +678,44 @@ El sol y sus colores ya están. Falta el clima.
 
 **Hay que decidir (al empezar la S6):** cuánta sangre se ve, y si una fractura cura en el tiempo que le toca (más de una hora de juego) o más rápido.
 
+### La luna y la dureza de la noche (pedido el 29/12/2026, mientras se revisaban los movimientos)
+
+> Sistema realista de fases lunares, iluminación nocturna dinámica y dureza de la noche integrado con el pipeline PBR, el ciclo día/noche, el clima y el sistema de sombras ya existente del juego:
+>
+> - **Ciclo orbital y fases lunares continuas:** simular un ciclo lunar progresivo (luna nueva, creciente, cuarto creciente, gibosa creciente, luna llena, gibosa menguante, cuarto menguante y menguante), con interpolación suave de iluminación, inclinación orbital, libración sutil y variación estacional del arco nocturno.
+> - **Luz lunar físicamente coherente con cada fase:** modular la intensidad, el ángulo de incidencia y la temperatura de color de la luz lunar según el porcentaje de iluminación visible (desde ausencia casi total en luna nueva hasta luz fría plateada/azulada en luna llena), respetando la respuesta especular, rugosidad, humedad y subsurface scattering del entorno y personajes.
+> - **Integración realista con las sombras del juego:** reutilizar la arquitectura de sombras existente (cascadas, mapas de sombra y filtros) adaptando la longitud, dureza de penumbra y contraste según la fase lunar y la altura de la luna, evitando sombras artificialmente planas, *shadow acne* o *peter-panning* y manteniendo el coste de GPU bajo.
+> - **Escala de dureza y oscuridad nocturna:** hacer que las noches sean progresivamente más exigentes según la fase: noches cerradas y opresivas en luna nueva (donde solo destacan brasas, antorchas, linternas o reflejos puntuales), noches de penumbra controlada en cuartos y noches de mayor alcance visual con siluetas nítidas en luna llena.
+> - **Atmósfera, halos y oclusión climática:** acoplar la luz lunar a nubes bajas, niebla, lluvia, nieve y humedad ambiental (atenuación realista, halos/coronas tenues en cielos húmedos y ventanas de penumbra absoluta bajo tormentas cerradas), incluyendo eventos raros como eclipses lunares con tinte cobrizo temporal.
+> - **Adaptación ocular y lectura diegética:** simular la transición de adaptación de la pupila/visión del jugador al pasar de zonas iluminadas (hogueras, interiores) a la oscuridad exterior, conservando señales sutiles de contorno en objetos cercanos sin romper el realismo ni recurrir a filtros de visión nocturna arcade.
+> - **Correlación con supervivencia, fauna y entorno:** vincular la fase lunar y la oscuridad a la navegación sin referencias, el riesgo de tropiezos/caídas en terrenos irregulares, la actividad y agresividad de fauna nocturna, la respuesta fotosensible de flora/hongos y las variaciones de marea en costas y ríos.
+> - **Optimización y estabilidad de rendimiento:** controlar la oscuridad mediante curvas de exposición/iluminación global y *ambient occlusion* en lugar de añadir luces dinámicas costosas, sincronizando actualizaciones de sombras con los LODs y el presupuesto de FPS del juego.
+
+**Lo que ya existe:** de noche hay una sola luz con sombra, la de la luna, pero queda quieta y siempre con la misma fuerza (`src/vista/ambiente.ts`, `src/datos/luz.json`). El fuego ya alumbra y la sombra ya se rehace de a poco cuando el sol se mueve: la luna usa el mismo camino, sin luces nuevas.
+
+**Cómo entenderlo:**
+- La fase sale de la fecha y la hora, sin guardar nada: misma partida y misma hora, misma luna. La cuenta va en la simulación, porque después la usan los tropiezos, los animales y las mareas; el dibujo solo la lee. Los números, en un archivo de datos.
+- La cámara mira desde arriba: el cielo casi no se ve. La luna, los halos y el eclipse se notan en la luz, las sombras, el color y el reflejo en el agua.
+- Con luna nueva se tiene que distinguir apenas lo que está al alcance de la mano. En un iPhone al sol o con poco brillo, "casi negro" es negro: probarlo en el teléfono.
+- Una noche dura entre 8 y 14 minutos. A oscuras tiene que quedar algo útil para hacer (dormir, fabricar o cocinar junto al fuego), o se cae en la falla de más de 5 minutos sin nada que hacer.
+
+**S3:** antorcha, que hoy no existe. Conviene tenerla antes de las noches cerradas. **Linternas eléctricas, no:** el juego no tiene electricidad (ver `IDEAS.md`).
+**S5:** mareas en las costas, y plantas y hongos que reaccionan a la luz de la luna. En un río real la marea se nota solo cerca del mar.
+**S6:**
+- [ ] Fases, arco de la luna según la estación, y luz, color y sombras según la fase y la altura.
+- [ ] Noches más o menos oscuras según la fase, y la vista que se acostumbra de a poco al salir de la luz del fuego.
+- [ ] Nubes, niebla, lluvia y tormenta que tapan la luna; halos con humedad; eclipse, raro.
+- [ ] Tropezar en lo irregular a oscuras, junto con las caídas que lastiman.
+**S7:** animales más activos según la luna y la oscuridad.
+
+**Hay que decidir (al empezar la S6):** cuánto dura el ciclo de la luna, porque el año del juego tiene 28 días y una luna real daría la vuelta entera en poco más de 2; y si la luz de la luna con sus fases se adelanta a una etapa anterior, porque no necesita el clima.
+
 ## Etapa S7: animales
 
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
 - [ ] Veneno de plantas para las armas (flora, textual en la S3).
+- [ ] Animales más activos de noche según la luna (textual en la S6).
 - [ ] Mordeduras que lastiman y pueden infectarse, en la parte del cuerpo donde fue (textual en la S6; pedido del metabolismo, en la S1b).
 
 **Hay que decidir:** cómo es la pelea o la forma de evitarla.

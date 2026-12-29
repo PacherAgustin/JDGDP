@@ -15,7 +15,7 @@ const H = datos.huellas, MAXIMO = H.maximo, TIPO = { tierra: 0, barro: 1, nieve:
 
 /**
  * Las pisadas que quedan marcadas. Cada una se pone en el momento y el lugar exactos en que el pie se apoya, con la inclinación del suelo, y se hunde según lo que hay debajo y el peso.
- * Son un tope fijo de marcas que se dibujan todas juntas; cuando se acaban, la más vieja deja su lugar. Cada marca es un relieve de mentira: el sol le hace un borde claro y otro oscuro.
+ * Son un tope fijo de marcas que se dibujan todas juntas; cuando se acaban, la más vieja deja su lugar. Cada marca es un relieve de mentira: queda más oscura del lado que le da la espalda al sol. Son simples a propósito: nada de dedos ni brillos.
  * No son de nadie en particular: sirven para cualquiera que camine. Son adorno: no pasan por la simulación.
  */
 export class Huellas {
@@ -25,39 +25,31 @@ export class Huellas {
     // Una hoja del tamaño del pie con lugar para el borde y para el arrastre, que queda atrás.
     const g = new THREE.PlaneGeometry(3, 3.6).rotateX(-Math.PI / 2).translate(0, 0, -0.35); g.setAttribute('como', this.como); g.setAttribute('mas', this.mas);
     // "como": cuándo se marcó, cuánto dura, qué tan honda y sobre qué. "mas": lo mojado, el arrastre, cuánto corría y el relieve del borde.
-    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, depthWrite: false, uniforms: { uAhora: this.reloj, uReal: U.uReal, uSol: U.uSol, uDirSol: U.uDirSol, uCielo: U.uCielo, uNieve: U.uNieve, uOjo: U.uOjo },
+    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, depthWrite: false, uniforms: { uAhora: this.reloj, uReal: U.uReal, uSol: U.uSol, uDirSol: U.uDirSol, uNieve: U.uNieve, uOjo: U.uOjo },
       vertexShader: /* glsl */ `attribute vec4 como, mas; uniform float uAhora, uNieve; uniform vec3 uOjo; varying vec2 vP, vLugar; varying vec4 vComo, vMas; varying vec3 vX, vZ, vN;
         void main(){
           vP = position.xz; float edad = uAhora - como.x; vMas = mas; vComo = vec4(como.z*(como.w > 1.5 && como.w < 2.5 ? smoothstep(0.25, 0.6, uNieve) : 1.0), clamp(edad/como.y, 0.0, 1.0), edad, como.w);
           vec4 w = modelMatrix*instanceMatrix*vec4(position, 1.0); vLugar = w.xz; vX = normalize(instanceMatrix[0].xyz); vZ = normalize(instanceMatrix[2].xyz); vN = normalize(instanceMatrix[1].xyz); gl_Position = projectionMatrix*viewMatrix*vec4(w.xyz + uOjo*0.12, 1.0); // un poco hacia el ojo: no cambia dónde se ve, y el suelo no la tapa
         }`,
-      fragmentShader: /* glsl */ `uniform float uReal; uniform vec3 uSol, uDirSol, uCielo; varying vec2 vP, vLugar; varying vec4 vComo, vMas; varying vec3 vX, vZ, vN;
+      fragmentShader: /* glsl */ `uniform float uReal; uniform vec3 uSol, uDirSol; varying vec2 vP, vLugar; varying vec4 vComo, vMas; varying vec3 vX, vZ, vN;
         float ovalo(vec2 p, vec2 c, vec2 r){ return length((p - c)/r); }
-        /** La forma de un pie descalzo: z hacia los dedos; x, hacia el dedo gordo. Vale 1 en el borde y menos adentro. */
+        float unir(float a, float b){ float h = clamp(0.5 + 0.5*(b - a)/0.35, 0.0, 1.0); return mix(b, a, h) - 0.35*h*(1.0 - h); }
+        /** La forma simple de un pie: talón, planta y el arco que los une, sin dedos marcados. z hacia adelante; x, hacia el dedo gordo. Vale 1 en el borde y menos adentro. */
         float forma(vec2 p){
-          float talon = ovalo(p, vec2(0.0, -0.70), vec2(0.52, 0.31)) + 0.45*vMas.z, planta = ovalo(p, vec2(0.10, 0.32), vec2(0.86, 0.32)), arco = ovalo(p, vec2(-0.30, -0.18), vec2(0.36, 0.58)) + 0.25*vMas.z, d = min(min(talon, planta), arco);
-          d = min(d, ovalo(p, vec2(0.56, 0.80), vec2(0.27, 0.17))); for (int i = 0; i < 4; i++) { float k = float(i); d = min(d, ovalo(p, vec2(0.18 - 0.26*k, 0.85 - 0.045*k*k), vec2(0.14, 0.10))); }
+          float d = unir(ovalo(p, vec2(0.0, -0.66), vec2(0.50, 0.36)) + 0.4*vMas.z, unir(ovalo(p, vec2(0.10, 0.42), vec2(0.78, 0.50)), ovalo(p, vec2(-0.22, -0.15), vec2(0.36, 0.60)) + 0.1));
           if (vMas.y > 0.05) d = min(d, ovalo(p, vec2(0.05, -0.55 - 0.55*vMas.y), vec2(0.58, 0.35 + 0.75*vMas.y)) + 0.30); // el rastro del resbalón
           return d;
         }
         float azar(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); vec4 a = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)), dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)), dot(i + 1.0, vec2(127.1, 311.7))))*437.585); return mix(mix(a.x, a.y, f.x), mix(a.z, a.w, f.x), f.y); }
-        /** Altura del suelo ahí: el pie lo hunde y lo corre hacia el borde. Con el tiempo se desmorona. */
-        float alto(vec2 p, float rompe){ float d = forma(p) + rompe, b = 0.10 + 0.34*vComo.y, q = (d - 1.22 - b*0.4)/(0.16 + 0.12*vComo.y); return -(1.0 - smoothstep(1.0 - b, 1.0 + b, d)) + vMas.w*0.42*exp(-q*q); }
+        /** Altura del suelo ahí, con el borde blando. Con el tiempo se desmorona y se empareja. */
+        float alto(vec2 p, float rompe){ float b = 0.30 + 0.25*vComo.y; return -(1.0 - smoothstep(1.0 - b, 1.0 + b, forma(p) + rompe)); }
         void main(){
-          if (vComo.x < 0.01 || vComo.y >= 1.0) discard; float tipo = vComo.w, rompe = (azar(vLugar*46.0) - 0.5)*(tipo < 0.5 ? 0.55 : 0.12 + 0.75*vComo.y);
+          if (vComo.x < 0.01 || vComo.y >= 1.0) discard; float tipo = vComo.w, rompe = (azar(vLugar*46.0) - 0.5)*(tipo < 0.5 ? 0.55 : 0.15 + 0.6*vComo.y);
           float pone = smoothstep(-0.9, 0.5, vComo.z*14.0 - vP.y - 0.6), queda = vComo.x*(1.0 - smoothstep(0.35, 1.0, vComo.y))*pone; // primero marca el talón y enseguida la punta
-          float h = alto(vP, rompe), adentro = clamp(-h, 0.0, 1.0), oscuro = 0.0, moja = vMas.x*(1.0 - smoothstep(60.0, 260.0, vComo.z)); vec3 tinta = vec3(0.012, 0.007, 0.003), suma = vec3(0.0);
-          if (tipo > 2.5) { oscuro = step(0.3, adentro)*mix(0.8 + 0.4*azar(vLugar*90.0), 1.0, moja)*queda; tinta = mix(vec3(0.055, 0.030, 0.015), vec3(0.01, 0.012, 0.014), moja); }
-          else {
-            if (tipo > 1.5) tinta = vec3(0.085, 0.13, 0.23); oscuro = adentro*queda*(0.72 + 0.28*moja);
-            if (uReal > 0.5) {
-              const float e = 0.05; vec2 g = vec2(alto(vP + vec2(e, 0.0), rompe) - h, alto(vP + vec2(0.0, e), rompe) - h)/e; vec3 n = normalize(vN - (vX*g.x*2.2 + vZ*g.y)*queda*0.9);
-              float luz = dot(n, uDirSol) - dot(vN, uDirSol); oscuro = clamp(oscuro + max(0.0, -luz)*queda*0.9, 0.0, 0.9); vec3 suelo = tipo > 1.5 ? vec3(0.75, 0.80, 0.86) : tipo > 0.5 ? vec3(0.20, 0.125, 0.07) : vec3(0.32, 0.23, 0.14); suma = suelo*uSol*max(0.0, luz)*queda*(tipo > 0.5 ? 0.7 : 0.4)*(1.0 - 0.75*adentro);
-              // En el barro empapado queda agua en el fondo, que refleja el cielo.
-              float charco = tipo > 0.5 && tipo < 1.5 ? smoothstep(0.55, 0.9, moja)*smoothstep(0.75, 0.98, adentro) : 0.0; suma = mix(suma, uCielo*(0.05 + 0.13*dot(uSol, vec3(0.33))), charco*0.7);
-            }
-          }
-          if (uReal < 0.5) oscuro = step(0.5, adentro)*queda*0.9; if (oscuro < 0.01 && dot(suma, vec3(1.0)) < 0.005) discard; gl_FragColor = vec4(tinta*oscuro*(tipo > 1.5 ? dot(uSol, vec3(0.33)) + 0.25 : 1.0) + suma, oscuro);
+          float h = alto(vP, rompe), adentro = clamp(-h, 0.0, 1.0), oscuro = adentro*queda, moja = vMas.x*(1.0 - smoothstep(60.0, 260.0, vComo.z)); vec3 tinta = tipo > 2.5 ? mix(vec3(0.055, 0.030, 0.015), vec3(0.01, 0.012, 0.014), moja) : tipo > 1.5 ? vec3(0.085, 0.13, 0.23) : vec3(0.012, 0.007, 0.003);
+          // El lado que le da la espalda al sol queda apenas más oscuro. No aclara nada: así de lejos no brilla.
+          if (uReal > 0.5 && tipo < 2.5) { const float e = 0.08; vec2 g = vec2(alto(vP + vec2(e, 0.0), rompe) - h, alto(vP + vec2(0.0, e), rompe) - h)/e; vec3 n = normalize(vN - (vX*g.x*2.0 + vZ*g.y)*queda*vMas.w*0.5); oscuro = min(0.9, oscuro*(1.0 + 0.6*clamp(dot(vN - n, uDirSol), -0.6, 1.0))); }
+          if (uReal < 0.5) oscuro = step(0.5, adentro)*queda; if (oscuro < 0.01) discard; gl_FragColor = vec4(tinta*oscuro*(tipo > 1.5 ? dot(uSol, vec3(0.33)) + 0.25 : 1.0), oscuro);
         }` });
     // Se dibujan después del suelo y antes que el personaje: así nunca le pisan los pies.
     this.malla = new THREE.InstancedMesh(g, m, MAXIMO); this.malla.frustumCulled = false; this.malla.count = 1; this.malla.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); this.malla.renderOrder = 0.6;

@@ -41,20 +41,45 @@ export function mezclar(p: Postura, a: Postura, k: number): Postura { if (k <= 0
 /** Lo mismo con una sola mano. */
 export function mezclarMano(m: Mano, a: Mano, k: number): Mano { m.p.lerp(a.p, k); m.codo.lerp(a.codo, k); m.cierra += (a.cierra - m.cierra) * k; m.q.slerp(a.q, k); return m; }
 export const manoNueva = (): Mano => ({ p: v3(), q: new THREE.Quaternion(), codo: v3(0, 0, -1), cierra: 0.25 });
+/** Dónde y para dónde está el cuerpo: lo que hace falta para pasar una pose de un cuadro al siguiente aunque se haya movido. */
+interface Donde { o: V3; giro: Q4; inv: Q4; adentro(v: V3): V3 }
+interface Visto { l: number[]; o: V3; q: Q4; dt: number }
+const PUNTOS = [0, PRIMERO, PRIMERO + 11, ...PIES], VE = v3(), GI = new THREE.Quaternion(), GI2 = new THREE.Quaternion();
+/** Lo más rápido que sigue de largo una parte del cuerpo al cambiar de movimiento, en metros por segundo. */ const INERCIA = 5;
 /**
  * Pasa de un movimiento a otro sin saltos: en el momento del cambio se guarda cuánto difería lo que se veía de lo nuevo, y esa diferencia se va apagando.
+ * También guarda la velocidad que traía cada parte: nada se frena ni arranca de golpe. Todo se compara en el mundo, no en el cuerpo, que en ese instante puede cambiar de lugar.
  * Así el movimiento nuevo corre a su velocidad de siempre desde el primer cuadro, y nunca hace falta esperar.
  */
 export class Enlace {
-  private visto: number[] | null = null; private resto: number[] | null = null; private t = 0; private dura = 0.3; private clave = '';
-  /** "clave" cambia cuando cambia lo que está haciendo. */
-  pasar(p: Postura, clave: string, dt: number, dura = 0.32): Postura {
-    const l = p.lista(); if (this.visto) acercar(l, this.visto);
-    if (this.visto && clave !== this.clave) { this.resto = l.map((x, i) => this.visto![i] - x); this.t = 0; this.dura = dura; } this.clave = clave;
-    if (this.resto) { this.t += dt; const u = Math.min(1, this.t / this.dura), k = (1 - u) ** 3 * (1 + 3 * u); const r = this.resto; for (let i = 0; i < l.length; i++) l[i] += r[i] * k; for (const b of PIES) { /* un pie que se corre, se levanta */ const d = Math.hypot(r[b], r[b + 2]); if (d > 0.03) l[b + 1] += Math.min(0.09, d * 0.5) * Math.sin(Math.PI * Math.min(1, u * 1.15)); } if (u >= 1) this.resto = null; }
-    this.visto = l; return p.deLista(l);
+  private uno: Visto | null = null; private dos: Visto | null = null; private resto: number[] | null = null; private vel: number[] | null = null; private falta = false; /** Los pies van al aire: si no, los que están apoyados no siguen de largo. */ private suelta = false; private clava = false; private t = 0; private dura = 0.3; private clave = '';
+  /** Una pose de un cuadro anterior, vista desde donde está el cuerpo ahora. */
+  private traer(v: Visto, en?: Donde): number[] { const l = [...v.l]; if (!en) return l; for (const i of PUNTOS) { en.adentro(VE.fromArray(l, i).applyQuaternion(v.q).add(v.o)); VE.toArray(l, i); } GI2.copy(en.inv).multiply(v.q); for (const i of GIROS) GI.fromArray(l, i).premultiply(GI2).toArray(l, i); return l; }
+  /** Dónde estaría todo ahora si nada hubiera cambiado. */
+  private sigue(dt: number, en?: Donde): number[] { const a = this.traer(this.uno!, en); if (!this.dos || !(this.uno!.dt > 0)) return a; const b = this.traer(this.dos, en), k = Math.min(1.5, dt / this.uno!.dt); acercar(b, a); return a.map((x, i) => x + (x - b[i]) * k); }
+  private crudo: number[] | null = null;
+  /** Si entre dos cuadros seguidos la cadera, el tronco o una mano se corrió más de lo que puede moverse un cuerpo. */
+  private brusca(l: number[], a: number[], dt: number, trepa: boolean) { const d = (i: number) => Math.hypot(l[i] - a[i], l[i + 1] - a[i + 1], l[i + 2] - a[i + 2]); return d(0) > 0.03 + 3 * dt || d(3) + d(6) > 0.12 + 7 * dt || Math.max(d(PRIMERO), d(PRIMERO + 11)) > (trepa ? 0.04 + 4 * dt : 0.08 + 14 * dt); }
+  /** "clave" cambia cuando cambia lo que está haciendo. "clava": al tocar el suelo, los pies no siguen de largo. */
+  pasar(p: Postura, clave: string, dt: number, dura = 0.32, en?: Donde, clava = false): Postura {
+    const l = p.lista(); if (this.uno) acercar(l, this.uno.l);
+    // Lo que les falta a los pies es una distancia en el suelo: si el cuerpo gira, no gira con él.
+    if (this.resto && en && this.uno && !this.suelta) { GI2.copy(en.inv).multiply(this.uno.q); for (const b of PIES) VE.fromArray(this.resto, b).applyQuaternion(GI2).toArray(this.resto, b); }
+    // Si haciendo lo mismo la pose pega un salto, porque encontró otra manera de llegar, también se pasa de a poco.
+    const salto = clave !== '' && !!this.crudo && this.brusca(l, this.crudo, dt, clave.startsWith('trepa')); this.crudo = [...l];
+    if (this.uno && (clave !== this.clave || salto)) { const v = this.sigue(dt, en); acercar(v, l); this.resto = l.map((x, i) => v[i] - x); this.vel = null; this.falta = !clava; this.clava = clava; this.suelta = clave === 'vuela'; this.t = 0; this.dura = dura; if (clava) { this.vel = this.resto.map(() => 0); } }
+    else if (this.falta && this.resto && dt > 0) { this.falta = false; const v = this.sigue(dt, en), r = this.resto; acercar(v, l); this.vel = l.map((x, i) => Math.max(-INERCIA, Math.min(INERCIA, (v[i] - x - r[i]) / dt))); if (!this.suelta) for (const b of PIES) for (let i = 0; i < 3; i++) this.vel[b + i] = 0; this.t = 0; }
+    this.clave = clave;
+    if (this.resto) { if (this.vel) this.t += dt; const u = Math.min(1, this.t / this.dura), k = (1 - u) ** 3, r = this.resto, v = this.vel; for (let i = 0; i < l.length; i++) l[i] += (r[i] * (1 + 3 * u) + (v ? v[i] * this.t : 0)) * k; if (this.clava) for (const b of PIES) { /* tocó el suelo: ahí se queda */ const w = 1 - Math.min(1, this.t / 0.08); for (let i = b; i < b + 3; i++) l[i] += r[i] * (w * w - (1 + 3 * u) * k); } else if (this.suelta) { /* despega: los dos a la vez */ } else {
+        // Los pies que se corren lo hacen de a uno, levantándose: primero el que ya venía en el aire o el que quedó más lejos.
+        const lejos = PIES.map((b) => Math.hypot(r[b], r[b + 2]) + 4 * Math.max(0, r[b + 1])), primero = lejos[0] >= lejos[1] ? 0 : 1, dos = Math.min(...lejos) > 0.03;
+        PIES.forEach((b, n) => { const q = dos ? Math.min(1, Math.max(0, (u - (n === primero ? 0 : 0.45)) / 0.55)) : u, m = Math.min(1, Math.max(0, (q - 0.05) / 0.9)), w = (1 - m) ** 2 * (1 + 2 * m); /* primero se levanta, después avanza, y baja derecho */ for (let i = b; i < b + 3; i++) l[i] += r[i] * ((i === b + 1 && r[i] < 0 ? Math.max(0, 1 - this.t / 0.12) ** 2 : w) - (1 + 3 * u) * k); /* si quedó más abajo que el suelo, sube ya, sin esperar su turno */ const d = Math.hypot(r[b], r[b + 2]); if (d > 0.03) l[b + 1] += Math.min(0.12, 0.035 + d * 0.5) * Math.sin(Math.PI * q) ** 0.5; });
+      } if (u >= 1) this.resto = null; }
+    p.deLista(l); this.dos = this.uno; this.uno = { l: p.lista(), o: en ? en.o.clone() : v3(), q: en ? en.giro.clone() : new THREE.Quaternion(), dt }; return p;
   }
-  cortar() { this.visto = this.resto = null; }
+  /** La pose se corrigió después de mezclarla: el cuadro que viene sigue desde ahí. */
+  corregida(p: Postura) { if (this.uno) this.uno.l = p.lista(); }
+  cortar() { this.uno = this.dos = this.resto = this.vel = this.crudo = null; this.falta = false; }
 }
 
 /** El orden en que están los huesos en las mallas. */

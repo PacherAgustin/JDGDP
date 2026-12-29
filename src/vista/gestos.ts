@@ -16,7 +16,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = THREE.MathUt
 export interface Pieza { /** Dónde está ahora y dónde va a quedar. */ m: THREE.Matrix4; fin: THREE.Matrix4; /** Su tamaño, sin girar ni estirar. */ caja: THREE.Box3; clase: 'palo' | 'piedra' | 'hoja' }
 export interface Gesto {
   que: Accion['que']; cosa?: string; k: number; /** Cuánto dura, en segundos. */ dura: number; /** Lo que tiene adelante, y qué tan alto y ancho es. */ punto: V3; alto: number; ancho: number;
-  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number;
+  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
 }
 /** Algo en una mano. "q" y "p": cómo está puesto respecto de esa mano; sin eso, con el largo hacia el pulgar. */
 export interface EnMano { que: string; mano: Lado; q?: Q4; p?: V3; k?: number }
@@ -34,7 +34,7 @@ const A = v3(), F = v3(), T = v3(), Q = new THREE.Quaternion(), Q2 = new THREE.Q
 
 /** Planta un pie corrido de donde está parado. */
 function plantar(p: Postura, s: Pasos, en: Lugar, i: Lado, x: number, z: number, talon = 0, abre = 0) {
-  const m = p.pies[i], f = s.pies[i]; if (!f.apoyado) return; s.plantar(f, x, z, en.mira, abre, talon, m.p, m.q); en.adentro(m.p); m.q.premultiply(en.inv); m.punta = Math.max(0, talon); m.rodilla.set(LADOS[i] * 0.22 + Math.sin(abre), 0, 1);
+  const m = p.pies[i], f = s.pies[i], k = 1; /* el paso de una pose a la otra lo hace `Enlace` */ s.plantar(f, x, z, en.mira, abre, talon, F, Q2); en.adentro(F); Q2.premultiply(en.inv); const lejos = Math.hypot(F.x - m.p.x, F.z - m.p.z); m.p.lerp(F, k); m.p.y += Math.min(0.09, lejos * 0.4) * Math.sin(Math.PI * k); /* para correrse, se levanta */ m.q.slerp(Q2, k); m.punta = L(m.punta, Math.max(0, talon), k); m.rodilla.lerp(T.set(LADOS[i] * 0.22 + Math.sin(abre), 0, 1), k);
 }
 /** La mano floja sobre la rodilla del mismo lado. Muy agachado, el hombro queda tan cerca que la mano cuelga por delante. */
 function enRodilla(p: Postura, K: Esqueleto, i: Lado, m: Mano) {
@@ -43,7 +43,7 @@ function enRodilla(p: Postura, K: Esqueleto, i: Lado, m: Mano) {
 /** La mano junto a la cintura, donde se guarda lo que se junta. */
 function enCintura(K: Esqueleto, i: Lado, m: Mano) { const l = LADOS[i], c = K.en('pelvis', K.punto('pelvis', i).add(v3(l * 0.17, 0.07, 0.15))); K.agarrar(m, i, c, v3(-l * 0.75, -0.35, 0.45), v3(0, 0.6, 1), 0.7); m.codo.set(l * 0.8, -0.1, -1); return m; }
 /** Una mano que agarra un mango: los dedos siguen al brazo, para que la muñeca no se quiebre. */
-function empunar(K: Esqueleto, m: Mano, i: Lado, punto: V3, eje: V3, cierra = 0.95) { const f = punto.clone().sub(K.hombro(i, A)).normalize(), z = eje.clone().normalize(); z.addScaledVector(f, -z.dot(f) * 0.5).normalize(); return K.agarrar(m, i, punto, f, z, cierra); }
+function empunar(K: Esqueleto, m: Mano, i: Lado, punto: V3, eje: V3, cierra = 0.95) { const f = punto.clone().sub(K.hombro(i, A)).normalize(), z = eje.clone().normalize(); f.y -= 0.8 * suave(Math.abs(z.dot(f)), 0.6, 0.95); f.normalize(); /* si la pieza apunta para donde va el brazo, la mano la toma desde arriba: si no, la muñeca se daría vuelta de golpe */ z.addScaledVector(f, -z.dot(f) * 0.5).normalize(); return K.agarrar(m, i, punto, f, z, cierra); }
 const acercarMano = (m: Mano, a: Mano, b: Mano, k: number) => { m.p.copy(a.p); m.q.copy(a.q); m.codo.copy(a.codo); m.cierra = a.cierra; return mezclarMano(m, b, k); };
 
 /** Pone al cuerpo a hacer eso. Devuelve lo que se le ve en las manos. */
@@ -98,6 +98,8 @@ function talar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[
   const eje = v3(0, 1, 0).applyQuaternion(m.q), arriba = m.g.clone().addScaledVector(eje, MANGO + m.corre), abajo = m.g.clone().addScaledVector(eje, ABAJO);
   const poner = (x: number) => { doblar(p, K, x, 0.5, 0.62, 0.7, 0.2); p.cadera.x += m.x * e; p.cadera.z += m.z * e; p.cadera.y -= 0.045 * e; p.giro.x += m.cae * 0.45; p.espalda.x += m.cae * 0.55; p.giro.y += m.gira * 0.42 + m.lidera; p.espalda.y = m.gira * 0.58 - m.lidera; p.giro.z -= 0.035 * (m.x / 0.05); K.tronco(p); };
   const bajo = hay ? 1 - suave(g.punto.y, 0.45, 0.7) : 0; if (bajo > 0) { const w = suave(k, 0.1, GOLPE) * (1 - 0.75 * suave(k, 0.66, 1)), a = m; m = pega; const S = buscar(poner, () => alcanza(K, DER, C, 1.55)); m = a; poner(S * bajo * L(0.25, 1, w)); } else poner(0);
+  // Si el mango quedó más lejos que los brazos, viene hacia el cuerpo: las dos manos no lo sueltan nunca.
+  for (let v = 0; v < 2; v++) for (const [i, q] of [[DER, arriba], [IZQ, abajo]] as [Lado, V3][]) { const h = K.hombro(i, A), d = h.distanceTo(q), sobra = d - (K.brazo + K.antebrazo + K.hueco * 0.6); if (sobra > 0) { F.copy(h).sub(q).multiplyScalar(sobra / d); arriba.add(F); abajo.add(F); } }
   empunar(K, p.manos[DER], DER, arriba, eje).codo.set(-0.75, -0.55, -0.45); empunar(K, p.manos[IZQ], IZQ, abajo, eje).codo.set(0.8, -0.7, -0.15); K.mirarA(p, hay ? C : v3(0, 0.6, 1.4), 0.9);
   return [{ que: 'hacha', mano: DER, q: p.manos[DER].q.clone().invert().multiply(m.q), p: v3(0, -m.corre, 0), k: 1 }];
 }
@@ -159,19 +161,19 @@ function construir(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnM
       const t = k * g.dura, sopla = suave(k, 0.68, 0.78), c = v3(0, L(0.36, 0.17, (t * 0.9) % 1), Math.min(0.82, g.punto.z)); inclinar(p, K, L(0.72, 1, sopla)); LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i], f = Math.sin(t * 24) * 0.055 * l; K.agarrar(MANO, i, v3(l * 0.012, c.y + 0.1, c.z + f), v3(0, -0.15, 1), v3(0, 1, 0.1), 0.06); MANO.codo.set(l, -0.3, -0.3); K.agarrar(REPOSO, i, v3(l * 0.15, 0.12, c.z - 0.06), v3(-l * 0.4, -0.2, 0.9), v3(0, 1, 0), 0.3); REPOSO.codo.set(l, 0.2, -0.3); acercarMano(m, MANO, REPOSO, sopla); });
       K.mirarA(p, v3(0, 0.08, c.z), 0.95); return sopla < 0.5 ? [{ que: 'ramas', mano: DER, q: Q2.copy(p.manos[DER].q).invert().clone(), p: v3(0, -0.06, 0), k: 0.42 }] : [];
     }
-    const w = k * g.dura * 1.5, c = v3(0, 0.04, Math.min(0.62, g.punto.z)), S = buscar((t) => inclinar(p, K, t), () => alcanza(K, DER, c)); inclinar(p, K, S * (0.92 + 0.08 * Math.sin(w * 6.283)));
+    const w = g.reloj * 1.5, c = v3(0, 0.04, Math.min(0.62, g.punto.z)), S = buscar((t) => inclinar(p, K, t), () => alcanza(K, DER, c)); inclinar(p, K, S * (0.92 + 0.08 * Math.sin(w * 6.283)));
     LADOS.forEach((l, n) => { const i = n as Lado, f = (w + i * 0.5) * 6.283; K.agarrar(p.manos[i], i, v3(l * (0.1 + 0.05 * Math.sin(f)), 0.045 + 0.07 * Math.max(0, Math.sin(f)), c.z + 0.04 + 0.13 * Math.cos(f)), v3(-l * 0.1, -0.8, 0.45), v3(-l, 0, 0.3), 0.5); p.manos[i].codo.set(l, 0.3, -0.5); }); K.mirarA(p, c, 0.95); return r;
   }
-  agarres(x, x.fin, DER, final, dedo, cerca); const bajo = final.y < 0.62, puesta = que === 'apoyar' ? 0.64 : 0.56, suelta = suave(k, que === 'apoyar' ? 0.74 : puesta, que === 'apoyar' ? 0.92 : puesta + 0.08); if (bajo) arrodillar(p, K, s, en); else if (g.quieto) { plantar(p, s, en, IZQ, 0.04, 0.12, 0, 0.1); plantar(p, s, en, DER, -0.04, -0.12, 0.12, -0.2); }
+  agarres(x, x.fin, DER, final, dedo, cerca); const bajo = final.y < 0.62 && !g.arriba, puesta = que === 'apoyar' ? 0.64 : 0.56, suelta = suave(k, que === 'apoyar' ? 0.74 : puesta, que === 'apoyar' ? 0.92 : puesta + 0.08); const cerca2 = g.arriba ? 0.4 : 1; /* sobre la pendiente del techo no separa los pies: el de atrás no llegaría */ if (bajo) arrodillar(p, K, s, en); else if (g.quieto) { plantar(p, s, en, IZQ, 0.04, 0.12 * cerca2, 0, 0.1); plantar(p, s, en, DER, -0.04, -0.12 * cerca2, 0.12 * cerca2, -0.2); }
   const P: [V3, V3] = [v3(), v3()], U: [V3, V3] = [v3(), v3()], clase = agarres(x, x.m, DER, P[0], U[0], cerca); agarres(x, x.m, IZQ, P[1], U[1], cerca); const medio = P[0].clone().add(P[1]).multiplyScalar(0.5), arriba = suave(medio.y, 0.8, 1.25), pone = (t: number) => (bajo ? inclinar(p, K, t) : doblar(p, K, t, 0.42 * (1 - arriba), L(0.62, 0.42, arriba), L(0.62, 0.26, arriba)));
   // A lo que está alto se estira sin agacharse. Si ni así llega, lo empuja desde lo más cerca que puede.
-  const llega = () => alcanza(K, DER, P[0], 0.9) && alcanza(K, IZQ, P[1], 0.9), lejos = () => K.hombro(DER, A).distanceTo(P[0]) + K.hombro(IZQ, A).distanceTo(P[1]); buscar(pone, llega); if (!llega()) { let mejor = 0, d = 1e9; for (let t = 0; t <= 10; t++) { pone(t / 10); const x = lejos(); if (x < d - 0.004) { d = x; mejor = t / 10; } } pone(mejor); }
+  const llega = () => alcanza(K, DER, P[0], 0.9) && alcanza(K, IZQ, P[1], 0.9), lejos = () => K.hombro(DER, A).distanceTo(P[0]) + K.hombro(IZQ, A).distanceTo(P[1]); let dobla = buscar(pone, llega); if (!llega()) { let d = 1e9; for (let t = 0; t <= 10; t++) { pone(t / 10); const x = lejos(); if (x < d - 0.004) { d = x; dobla = t / 10; } } } pone(g.sigue ? g.sigue(dobla) : dobla);
   if (!bajo) { const falta = suave(medio.y, 1.5, 1.95) * 0.055; if (falta > 0 && g.quieto && !g.arriba) { p.cadera.y += falta; for (const i of [DER, IZQ]) plantar(p, s, en, i, LADOS[i] * 0.04, i ? 0.12 : -0.12, 0.42 * (falta / 0.055), LADOS[i] * 0.15); K.tronco(p); } }
   LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i]; if (clase === 'costado') K.agarrar(m, i, P[i], v3(-l * 0.15, -0.4, 0.9), U[i], 0.3); else empunar(K, m, i, P[i], U[i], x.clase === 'hoja' ? 0.72 : 0.88); m.codo.set(l, bajo ? -0.15 : -0.6, -0.45); });
   if (que === 'martillar' || que === 'atar') {
     // Una mano la sostiene; la otra le pega con una piedra o le da vueltas a la atadura.
-    const t = suave(k, puesta, puesta + 0.08) * (1 - suave(k, 0.94, 1)), c = P[0].clone().lerp(P[1], 0.35); if (c.distanceTo(K.hombro(DER, A)) > K.alcance + K.hueco) c.sub(A).setLength(K.alcance * 0.95).add(A);
-    if (t > 0) { const w = (k - puesta) / (0.96 - puesta); if (que === 'martillar') { const golpe = Math.max(0, Math.sin(w * Math.PI * 4 - 0.4)); empunar(K, MANO, DER, c.clone().add(v3(-0.05, 0.1 + 0.17 * golpe, -0.07 - 0.07 * golpe)), v3(0.7, 0.35, 0.4), 0.8); if (t > 0.5) r.push({ que: 'piedra', mano: DER, k: 0.5 }); } else { const f = w * 12.566; empunar(K, MANO, DER, c.clone().add(v3(0.02 * Math.sin(f), 0.085 * Math.cos(f), -0.05 - 0.05 * Math.sin(f))), v3(0.4, 0.8, 0.3), 0.75); } MANO.codo.set(-1, -0.15, -0.4); mezclarMano(p.manos[DER], MANO, t); }
+    const veces = Math.max(1, Math.round(g.dura * 0.4 * 2.2)), t = suave(k, puesta - 0.06, puesta + 0.12), c = P[0].clone().lerp(P[1], 0.35); if (c.distanceTo(K.hombro(DER, A)) > K.alcance * 0.95) c.sub(A).setLength(K.alcance * 0.95).add(A);
+    if (t > 0) { const w = (k - puesta) / (0.96 - puesta); if (que === 'martillar') { const golpe = Math.max(0, Math.sin((w * veces - 0.06) * Math.PI * 2)); empunar(K, MANO, DER, c.clone().add(v3(-0.05, 0.1 + 0.17 * golpe, -0.07 - 0.07 * golpe)), v3(0.7, 0.35, 0.4), 0.8); if (t > 0.5) r.push({ que: 'piedra', mano: DER, k: 0.5 }); } else { const f = w * 6.283 * veces; empunar(K, MANO, DER, c.clone().add(v3(0.02 * Math.sin(f), 0.085 * Math.cos(f), -0.05 - 0.05 * Math.sin(f))), v3(0.4, 0.8, 0.3), 0.75); } MANO.codo.set(-1, -0.15, -0.4); mezclarMano(p.manos[DER], MANO, t); }
   } else if (suelta > 0) LADOS.forEach((_, n) => { const i = n as Lado; if (bajo) enRodilla(p, K, i, MANO); else enCintura(K, i, MANO); mezclarMano(p.manos[i], MANO, suelta * 0.8); p.manos[i].cierra = 0.3; });
   K.mirarA(p, medio, 0.9); return r;
 }

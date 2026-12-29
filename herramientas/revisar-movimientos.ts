@@ -1,0 +1,102 @@
+/**
+ * Revisa los movimientos del personaje sin dibujarlos: arma cientos de situaciones al azar (velocidades, ángulos, giros, saltos, piedras, techo, agua, trabajos) y en cada cuadro mide
+ * lo que se vería mal: pies que patinan o se hunden, piernas y brazos que no llegan, rodillas para atrás, partes que se atraviesan y tirones.
+ * Uso: npx tsx herramientas/revisar-movimientos.ts [cuántas] [parte] [de cuántas partes] [solo este tipo]. Con DETALLE=número muestra esa sola, cuadro por cuadro.
+ */
+import * as THREE from 'three';
+import { Azar } from '../src/sim/azar';
+import { construccion, VIDA } from '../src/sim/cosas';
+import { Juego, type Orden } from '../src/sim/juego';
+import { claveDe, Mundo } from '../src/sim/mundo';
+import { motivo, totalPiezas } from '../src/sim/obras';
+import { TICKS } from '../src/sim/reloj';
+import { Obras } from '../src/vista/obras';
+import { Personaje } from '../src/vista/personaje';
+import type { Recursos } from '../src/vista/recursos';
+
+const [cuantas = 200, parte = 0, partes = 1] = process.argv.slice(2, 5).map(Number), solo = process.argv[5], uno = process.env.DETALLE ? Number(process.env.DETALLE) : null;
+const textura = new THREE.Texture(), nada = new Proxy({}, { get: () => textura }), formas = new Proxy({}, { get: () => new THREE.BoxGeometry(0.1, 0.1, 0.1) }), r = { tex: nada, geo: formas } as unknown as Recursos;
+const mundo = new Mundo(7), LADO = ['D', 'I'] as const, A = new THREE.Vector3(), B = new THREE.Vector3();
+/** El suelo como se dibuja: una grilla de 80 centímetros con todo parejo entre punto y punto. */
+const grilla = new Map<string, number>(), G = 0.8, punto = (i: number, k: number) => { const c = `${i},${k}`; let v = grilla.get(c); if (v === undefined) grilla.set(c, (v = mundo.altura(i * G, k * G))); return v; };
+const altura = (e: number, s: number) => { const x = e / G, y = s / G, i = Math.floor(x), k = Math.floor(y), u = x - i, v = y - k; return (punto(i, k) * (1 - u) + punto(i + 1, k) * u) * (1 - v) + (punto(i, k + 1) * (1 - u) + punto(i + 1, k + 1) * u) * v; };
+const TIPOS = ['camina', 'trota', 'esprinta', 'progresivo', 'costado', 'atras', 'gira la vista', 'zigzag', 'media vuelta', 'arranca y frena', 'salta quieto', 'salta caminando', 'salta trotando', 'salta esprintando', 'salta de costado', 'salta seguido', 'trepa y baja', 'trepa y camina', 'salta desde arriba', 'techo', 'hace techo', 'agua', 'junta', 'golpea', 'cargado', 'cansado'] as const;
+type Tipo = (typeof TIPOS)[number];
+interface Falla { que: string; cuanto: number; t: number }
+/** Hasta dónde se acepta cada cosa. En metros, radianes o metros por segundo de un cuadro al otro. */
+const TOPE: Record<string, number> = { 'patina': 0.06, 'se hunde': 0.06, 'flota': 0.1, 'pierna corta': 0.06, 'brazo corto': 0.1, 'rodilla para atrás': 0.25, 'tobillos encimados': 0.045, 'rodillas encimadas': 0.05, 'mano en el cuerpo': 0.03, 'mano en la pierna': 0.03, 'tirón de cadera': 1.6, 'tirón de cabeza': 2.5, 'tirón de mano': 4.2, 'tirón de pie': 6, 'tirón de rodilla': 6.5, 'gira de golpe': 0.35, 'cadera lejos': 0.35, 'pie en el aire': 0.7, 'número roto': 0 };
+/** Con ESTRICTO=1, los límites del principio: marcan también lo que casi no se ve. */
+if (process.env.ESTRICTO) Object.assign(TOPE, { 'patina': 0.03, 'pierna corta': 0.03, 'flota': 0.07, 'brazo corto': 0.05, 'tirón de cadera': 1.1, 'tirón de cabeza': 1.7, 'tirón de rodilla': 4.5 });
+
+function lugar(az: Azar, j: Juego, agua = false): [number, number] { for (let i = 0; i < 4000; i++) { const e = (az.sig() - 0.5) * 160, s = (az.sig() - 0.5) * 160, h = mundo.altura(e, s); if (agua ? h < -0.3 && h > -0.9 : h > 0.15 && j.libre(e, s)) return [e, s]; } throw new Error('sin lugar'); }
+const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 1, fuerza = 8): Orden => ({ tipo: 'mover', rumbo: rumbo === null ? null : ((Math.round(rumbo) % 128) + 128) % 128, paso, fuerza });
+/** Arma una situación: la partida lista y qué se ordena en cada momento. */
+function armar(n: number) {
+  const az = new Azar(n * 7919 + 13), tipo: Tipo = solo ? (solo as Tipo) : TIPOS[n % TIPOS.length], j = new Juego(7, az.sig() < 0.5 ? 'mujer' : 'hombre', mundo, tipo === 'cansado' ? 'normal' : 'paseo'), p = j.persona, l: [number, Orden][] = [], R = az.sig() * 128, en = (t: number, o: Orden) => l.push([t, o]); let dura = 6;
+  const pon = (e: number, s: number) => { p.este = p.antesEste = e; p.sur = p.antesSur = s; }; pon(...lugar(az, j, tipo === 'agua')); p.mira = p.antesMira = az.sig() * 6.283; const paso = (az.sig() < 0.4 ? 1 : az.sig() < 0.6 ? 2 : 3) as 1 | 2 | 3, f = az.entero(9);
+  if (tipo === 'camina') { en(0.2, mover(R, 1, f)); en(3, mover(R + az.entero(40) - 20, 1, az.entero(9))); en(5, mover(null)); }
+  else if (tipo === 'trota' || tipo === 'esprinta') { const q = tipo === 'trota' ? 2 : 3; en(0.2, mover(R, q, f)); en(2.5, mover(R + az.entero(50) - 25, q, az.entero(9))); en(4.6, mover(null)); }
+  else if (tipo === 'progresivo') for (let i = 0; i < 12; i++) en(0.2 + i * 0.4, mover(R, i < 5 ? 1 : i < 8 ? 2 : 3, (i * 3) % 9));
+  else if (tipo === 'costado' || tipo === 'atras') { en(0, { tipo: 'mirar', rumbo: ((Math.round(R + (tipo === 'atras' ? 64 : az.sig() < 0.5 ? 32 : -32) + az.entero(16) - 8) % 128) + 128) % 128 } as Orden); en(0.3, mover(R, paso, f)); en(3, mover(R + az.entero(64) - 32, paso, az.entero(9))); en(5, mover(null)); }
+  else if (tipo === 'gira la vista') { en(0.2, mover(R, paso, f)); for (let i = 0; i < 8; i++) en(0.6 + i * 0.6, { tipo: 'mirar', rumbo: az.entero(128) } as Orden); }
+  else if (tipo === 'zigzag') for (let i = 0; i < 14; i++) en(0.2 + i * 0.38, mover(R + (i % 2 ? 22 : -22) + az.entero(10), paso, f));
+  else if (tipo === 'media vuelta') for (let i = 0; i < 5; i++) en(0.2 + i * 1.1, mover(R + i * 64, paso, f));
+  else if (tipo === 'arranca y frena') for (let i = 0; i < 10; i++) en(0.2 + i * 0.5 + az.sig() * 0.2, i % 2 ? mover(null) : mover(R + az.entero(30), paso, az.entero(9)));
+  else if (tipo.startsWith('salta') && tipo !== 'salta desde arriba') {
+    const q = tipo === 'salta quieto' ? null : R, v = tipo === 'salta esprintando' ? 3 : tipo === 'salta trotando' ? 2 : tipo === 'salta caminando' ? 1 : paso; if (tipo === 'salta de costado') en(0, { tipo: 'mirar', rumbo: ((Math.round(R + 20 + az.entero(80)) % 128) + 128) % 128 } as Orden); if (q !== null) en(0.1, mover(q, v, f));
+    const t = 1 + az.sig(); en(t, { tipo: 'saltar' }); if (tipo === 'salta seguido') for (let i = 1; i < 5; i++) en(t + i * (0.55 + az.sig() * 0.5), { tipo: 'saltar' }); else if (az.sig() < 0.5) en(t + 0.2 + az.sig() * 0.3, mover(az.sig() < 0.5 ? null : R + az.entero(80) - 40, v, f)); en(t + 2.2, { tipo: 'saltar' }); dura = t + 3.6;
+  } else if (tipo === 'trepa y baja' || tipo === 'trepa y camina' || tipo === 'salta desde arriba') {
+    const rocas: { e: number; s: number; r: number; a: Record<string, unknown> }[] = []; for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) for (const c of mundo.zona(zx, zy).piedras) { const a = { de: 'piedras' as const, zona: claveDe(zx, zy), id: c.id, este: c.este, sur: c.sur }; if (c.escala > 0.9 && mundo.altura(c.este, c.sur) > 0 && j.posibles(a).some((x) => x.que === 'trepar')) rocas.push({ e: c.este, s: c.sur, r: c.radio, a }); }
+    for (let i = 0; i < 60; i++) { const q = rocas[az.entero(rocas.length)], g = az.sig() * 6.283, d = q.r + 0.7 + az.sig() * 1.2, e = q.e + Math.sin(g) * d, s = q.s + Math.cos(g) * d; if (!j.libre(e, s)) continue; pon(e, s); p.mira = p.antesMira = Math.atan2(q.e - e, q.s - s) + (az.sig() - 0.5) * 2; en(0.1, { tipo: 'hacer', que: 'trepar', a: q.a } as unknown as Orden); if (tipo === 'trepa y baja') en(4.6, { tipo: 'hacer', que: 'bajar', a: q.a } as unknown as Orden); break; }
+    if (tipo === 'trepa y camina') en(4.6, mover(R, 1, f)); if (tipo === 'salta desde arriba') { en(4.5, mover(R, 1, f)); en(4.7 + az.sig() * 0.4, { tipo: 'saltar' }); } dura = 9.5;
+  } else if (tipo === 'techo' || tipo === 'hace techo') {
+    const o = { id: 3, clave: 'refugio', este: p.este, sur: p.sur, orientacion: (['sur', 'norte', 'este', 'oeste'] as const)[az.entero(4)], hechas: 0 } as never as Juego['obras'][number]; let bien = false; for (let i = 0; i < 300 && !bien; i++) { const [e, s] = lugar(az, j); bien = !motivo(mundo, [], 'refugio', o.orientacion, e, s, { este: e, sur: s + 9 }); /* la misma regla del juego */ for (let a = 0; a < 12; a++) if (!j.libre(e + Math.sin(a) * 2.6, s + Math.cos(a) * 2.6)) bien = false; o.este = e; o.sur = s; }
+    o.hechas = tipo === 'techo' ? totalPiezas(construccion('refugio')) : 14 + az.entero(13); j.obras.push(o); const g = az.sig() * 6.283; pon(o.este + Math.sin(g) * 2.5, o.sur + Math.cos(g) * 2.5); j.mochila = Array.from({ length: VIDA.mochila }, (_, i) => ({ que: i % 2 ? 'fibras' : 'ramas', n: 10 }));
+    en(0.1, { tipo: 'hacer', que: tipo === 'techo' ? 'trepar' : 'construir', a: { de: 'obras', id: 3, este: o.este, sur: o.sur } } as unknown as Orden); dura = tipo === 'techo' ? 14 : 18; if (tipo === 'techo') { en(8.5, mover(R, 1, f)); if (az.sig() < 0.5) en(9.2, { tipo: 'saltar' }); }
+  } else if (tipo === 'agua') { en(0.2, mover(R, paso, f)); en(2, { tipo: 'saltar' }); en(3, mover(R + 40, paso, f)); en(4.5, mover(null)); dura = 7; }
+  else if (tipo === 'junta') { en(0.2, { tipo: 'mano' }); en(3, { tipo: 'mano' }); en(4.5, mover(R, 1, f)); }
+  else if (tipo === 'golpea') { j.mochila[0] = { que: 'hacha', n: 1 }; j.mano = 0; en(0.3, { tipo: 'usar', rumbo: ((Math.round(R) % 128) + 128) % 128 } as Orden); en(2.5, mover(R + 30, 1, f)); en(4.5, { tipo: 'usar', rumbo: null } as Orden); }
+  else if (tipo === 'cargado') { j.mochila = Array.from({ length: VIDA.mochila }, () => ({ que: 'piedra', n: 10 })); en(0.2, mover(R, paso, f)); en(2, { tipo: 'saltar' }); en(4, mover(R + 50, paso, f)); }
+  else if (tipo === 'cansado') { j.cuerpo.aliento = 12; j.cuerpo.energia = 25; en(0.2, mover(R, 3, 8)); en(3, { tipo: 'saltar' }); en(4.5, mover(null)); }
+  return { tipo, j, l: l.sort((a, b) => a[0] - b[0]), dura, fps: [60, 60, 45, 30][az.entero(4)], paso, f };
+}
+const hasta = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => { let m = 9; for (let i = 0; i <= 6; i++) for (let k = 0; k <= 6; k++) m = Math.min(m, A.lerpVectors(a, b, i / 6).distanceTo(B.lerpVectors(c, d, k / 6))); return m; };
+
+/** Armar los cuerpos tarda: se arman una vez, y para cada situación todo lo que recuerdan vuelve a como estaba. */
+const w = new Personaje({ altura, maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, m, h) => mundo.troncos(e, s, m, h), duros: (e, s, d, h) => { mundo.duros(e, s, d, h); mundo.blandos(e, s, d, (x, y, r2, fr) => { if (!fr) h(x, y, r2, r2 * 0.8); }); } }, r), W = w as any;
+const simple = (v: unknown) => v === null || typeof v !== 'object' || Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype, DEJAR = ['figuras', 'enAgua', 'piso', 'suelo', 'pisadas', 'cayendo'], DE_CERO = Object.fromEntries(Object.entries(W).filter(([k, v]) => typeof v !== 'function' && simple(v) && !DEJAR.includes(k)).map(([k, v]) => [k, JSON.stringify(v)]));
+const renglones: [number, string][] = [];
+function revisar(n: number) {
+  for (const [k, v] of Object.entries(DE_CERO)) W[k] = v === undefined ? undefined : JSON.parse(v as string); for (const f of Object.values(W.figuras) as any[]) { f.pasos.soltar(); f.enlace.cortar(); f.pelo.actualizar = () => {}; }
+  const { tipo, j, l, dura, fps, paso, f: fuerza } = armar(n), p = j.persona, F = W.figuras[p.sexo], K = F.K, N = K.nudos as Record<string, { p: THREE.Vector3; q: THREE.Quaternion }>, dt = 1 / fps, peor = new Map<string, Falla>();
+  const suelto = /salta|esprinta|trota|media|zigzag|progresivo|arranca|agua|cargado|cansado/.test(tipo) ? 2 : 1.3, tope = (que: string) => TOPE[que] * (que.startsWith('tirón') ? suelto : 1);
+  const nota = (que: string, cuanto: number, t: number) => { if (cuanto > tope(que) && cuanto > (peor.get(que)?.cuanto ?? 0)) peor.set(que, { que, cuanto, t, a: j.accion?.que ?? '-', arriba: !!p.sobre } as Falla); if (!(cuanto === cuanto)) peor.set('número roto', { que: 'número roto', cuanto: 1, t }); }, en = (v: THREE.Vector3) => F.en.afuera(v.clone()) as THREE.Vector3;
+  const o = j.obras.length ? new Obras(altura, r) : null; let resto = 0, antes: Record<string, THREE.Vector3> | null = null, vel: Record<string, THREE.Vector3> | null = null, mira = p.mira; const pisa = [0, 1].map(() => ({ ya: false, bola: new THREE.Vector3(), talon: new THREE.Vector3(), corrio: 0, cuelga: 0 })), m = K.m.pierna, cola = [...l];
+  for (let i = 0; i < dura * fps; i++) {
+    const t = i * dt; while (cola.length && cola[0][0] <= t) j.ordenar(cola.shift()![1]); resto += dt * TICKS; while (resto >= 1) { j.avanzar(); resto--; } if (o) { o.rehacer(j); w.pieza = o.poniendo(j, w.lugar, p.mira, resto); } else w.pieza = null; w.dibujar(j, resto, dt, 5 + t); if (t < 0.45) { mira = p.antesMira + (p.mira - p.antesMira) * resto; continue; }
+    const a = j.accion, trepa = !!a?.hasta && (a.que === 'trepar' || a.que === 'bajar'), enAgua = altura(p.este, p.sur) + p.alto < -0.15, P = F.postura, X: Record<string, THREE.Vector3> = {}; for (const h of ['pelvis', 'cabeza', 'manoD', 'manoI', 'pieD', 'pieI', 'canillaD', 'canillaI']) X[h] = en(N[h].p);
+    const suelo = (v: THREE.Vector3) => W.piso.altura(v.x, v.z) as number; let cerca = 9;
+    LADO.forEach((L, k) => {
+      const q = N[`pie${L}`], z = (d: number) => en(A.set(0, -m.tobillo, d).applyQuaternion(q.q).add(q.p)), bola = z(m.bola), talon = z(m.talon), pie = F.pasos.pies[k], c = pisa[k], sobre = (v: THREE.Vector3) => v.y - Math.max(suelo(v), pie.apoyado && !p.sobre && Math.hypot(v.x - pie.huella.punto.x, v.z - pie.huella.punto.z) < 0.25 ? pie.huella.punto.y : -9), alto = Math.min(sobre(bola), sobre(talon));
+      if (!p.nada) cerca = Math.min(cerca, alto); if (!trepa && !p.nada && !enAgua) nota('se hunde', -alto, t);
+      const pisando = pie.apoyado && !p.vuela && !trepa && !p.nada && W.nado < 0.05; /* saliendo de nadar, todavía estira las piernas */ if (pisando && c.ya) { c.corrio += Math.min(Math.hypot(bola.x - c.bola.x, bola.z - c.bola.z), Math.hypot(talon.x - c.talon.x, talon.z - c.talon.z)); nota('patina', c.corrio, t); if (alto > 0.02) c.corrio = 0; } else c.corrio = 0; c.ya = pisando; c.cuelga = !pie.apoyado && !p.vuela && !trepa && !p.nada && !enAgua && Math.hypot(p.ve, p.vs) < 0.1 ? c.cuelga + dt : 0; nota('pie en el aire', c.cuelga, t); c.bola.copy(bola); c.talon.copy(talon);
+      if (!trepa) nota('pierna corta', q.p.distanceTo(P.pies[k].p), t); /* trepando, la pierna que no carga cuelga */ if (!(F.enlace as unknown as { resto: unknown }).resto) nota('brazo corto', N[`mano${L}`].p.distanceTo(P.manos[k].p), t); /* pasando de una cosa a otra no agarra nada: solo cuenta cuando ya llegó */
+      // La rodilla se dobla para adelante de donde apuntan el pie y la cadera.
+      const mus = N[`muslo${L}`].p, can = N[`canilla${L}`].p, medio = A.lerpVectors(mus, q.p, 0.5).clone(), dobla = can.clone().sub(medio), frente = B.set(0, 0, 1).applyQuaternion(N.pelvis.q).clone(); if (!p.nada && dobla.length() > 0.05) nota('rodilla para atrás', -dobla.normalize().dot(frente), t);
+      const mano = N[`mano${L}`], hueco = A.set(0, -0.07, 0).applyQuaternion(mano.q).add(mano.p).clone(); if (!p.nada) { const tor = hasta(hueco, hueco, N.pelvis.p, N.pecho.p); nota('mano en el cuerpo', 0.115 - tor, t); for (const O of LADO) nota('mano en la pierna', 0.075 - hasta(hueco, hueco, N[`muslo${O}`].p, N[`canilla${O}`].p), t); }
+    });
+    if (!p.vuela && !p.nada && !trepa && !enAgua) { const corre = Math.hypot(p.ve, p.vs) > 2.1; if (!corre) nota('flota', cerca, t); }
+    if (!p.nada) { nota('tobillos encimados', 0.09 - N.pieD.p.distanceTo(N.pieI.p), t); nota('rodillas encimadas', 0.10 - N.canillaD.p.distanceTo(N.canillaI.p), t); }
+    if (!p.nada && !trepa) nota('cadera lejos', Math.hypot(X.pelvis.x - (p.antesEste + (p.este - p.antesEste) * resto), X.pelvis.z - (p.antesSur + (p.sur - p.antesSur) * resto)), t);
+    if (antes) { const v: Record<string, THREE.Vector3> = {}; for (const h in X) { v[h] = X[h].clone().sub(antes[h]).divideScalar(dt); if (vel) { const d = v[h].distanceTo(vel[h]) * Math.min(1, (1 / 60) / dt * 1.3); nota(h === 'pelvis' ? 'tirón de cadera' : h === 'cabeza' ? 'tirón de cabeza' : h.startsWith('mano') ? 'tirón de mano' : h.startsWith('pie') ? 'tirón de pie' : 'tirón de rodilla', d, t); } } vel = v; } antes = X; const g = p.antesMira + (p.mira - p.antesMira) * resto; nota('gira de golpe', Math.abs(Math.atan2(Math.sin(g - mira), Math.cos(g - mira))) * (dt < 0.02 ? 1 : 0.5), t); mira = g;
+    if (uno !== null) renglones.push([t, [ t.toFixed(3), a?.que ?? '-', p.vuela ? 'VUELA' : p.prepara ? 'prepara' : p.nada ? 'nada' : p.sobre ? 'arriba' : '', 'v', Math.hypot(p.ve, p.vs).toFixed(2), 'en', p.este.toFixed(2), p.sur.toFixed(2), 'alto', p.alto.toFixed(2), 'pies', F.pasos.pies.map((q: { apoyado: boolean }) => (q.apoyado ? 'X' : '.')).join(''), 'cerca', cerca.toFixed(3), 'corrio', pisa.map((q) => q.corrio.toFixed(3)).join(' '), 'B', W.brinco.corre.toFixed(2), W.brinco.impulso.toFixed(2), W.brinco.delante, p.sube.toFixed(2), F.postura.pies.map((q: any) => q.p.toArray().map((z: number) => z.toFixed(2)).join('/')).join(' '), 'suelo', suelo(X.pelvis).toFixed(2), Object.entries(X).filter(([h]) => (process.env.PARTES ?? 'pelvis,cabeza,pieD,pieI').includes(h)).map(([h, v]) => `${h}:${v.toArray().map((q) => q.toFixed(2)).join('/')}${vel ? '(' + vel[h].length().toFixed(1) + ')' : ''}`).join(' ')].join(' ')]);
+  }
+  return { n, tipo, fps, paso, fuerza, sexo: p.sexo, peor };
+}
+
+if (uno !== null) { const x = revisar(uno), cerca = [...x.peor.values()].filter((f) => !process.env.QUE || f.que.includes(process.env.QUE)); for (const [t, s] of renglones) if (cerca.some((f) => Math.abs(f.t - t) < 0.042)) console.log(s); console.log(x.tipo, x.sexo, x.fps, [...x.peor.values()]); }
+else {
+  const porQue = new Map<string, { n: number; veces: number; peor: number; ej: string[] }>(); let bien = 0, hechas = 0;
+  for (let n = parte; n < cuantas; n += partes) { const x = revisar(n); hechas++; if (!x.peor.size) bien++; for (const f of x.peor.values()) { const k = `${x.tipo} | ${f.que}`, o = porQue.get(k) ?? { n, veces: 0, peor: 0, ej: [] }; o.veces++; o.ej.push(`${n}@${f.t.toFixed(2)}`); if (f.cuanto > o.peor) { o.peor = f.cuanto; o.n = n; } porQue.set(k, o); } }
+  console.log(JSON.stringify({ hechas, bien, fallas: [...porQue].map(([k, o]) => [k, o.veces, +o.peor.toFixed(3), o.n, o.ej.slice(0, 3).join(' ')]) }));
+}
