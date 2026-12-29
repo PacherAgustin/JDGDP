@@ -3,6 +3,7 @@ import type { Accion, Juego, Persona, Sexo } from '../sim/juego';
 import { material, receta } from '../sim/cosas';
 import { seNota, type SeNota } from '../sim/cuerpo';
 import type { Cosa } from '../sim/mundo';
+import type { Arriba } from '../sim/relieve';
 import type { Piel } from '../sim/piel';
 import mundo from '../datos/mundo.json';
 import { TICKS } from '../sim/reloj';
@@ -11,12 +12,14 @@ import { Enlace, Esqueleto, MEDIDAS, Postura } from './cuerpo';
 import type { EnAgua } from './estela';
 import { type EnMano, ESCALA_HACHA, type Gesto, GOLPE, type Pieza, trabajar } from './gestos';
 import { formaDe, HACHA } from './piezas';
-import { Pasos, type Terreno } from './pasos';
+import { Pasos, type Pie, type Terreno } from './pasos';
 import { muneco } from './muneco';
 import { type Aire, conPeinado, materialPelo, type Pelo, PeloCorto, PeloLargo } from './pelo';
 import { ESTADO, materialPiel, materialTela, SOL } from './piel';
-import { acostar, andar, type Animo, Lugar, nadar, type Nado } from './posturas';
+import { acostar, andar, type Animo, Lugar, nadar, type Nado, suave } from './posturas';
+import type { Pisada } from './huellas';
 import type { Recursos } from './recursos';
+import { agachar, trepar, volar } from './saltos';
 import { materialPiezas } from './telas';
 
 /** Color de quien queda detrás de un árbol: clara de costumbre y oscura sobre la nieve. */
@@ -65,12 +68,16 @@ export class Personaje {
   /** El hachazo que acaba de pegar en este cuadro, si pegó en algo. */ hachazo: { este: number; alto: number; sur: number; /** Hacia dónde saltan las astillas. */ ve: number; vs: number; cosa: string; zona: string; id: number } | null = null; private antesK = 0;
   private manos: EnMano[] = []; private plantado = false; private buscada = { clave: '', cosa: undefined as Cosa | undefined };
   private tapado: THREE.MeshBasicMaterial; private aire: Aire = { e: 0, s: 0, mojado: 0, agua: false, reloj: 0 };
+  /** Arriba de qué está, si no es el suelo, y el piso que pisan los pies: el suelo o eso. */ private arriba: Arriba | null = null; private arribaDe = ''; private piso: Terreno;
+  /** Lo del salto: cuánto se agacha antes, con qué fuerza salió, si ya estaba en el aire, y cómo cayó: qué tan fuerte y hace cuánto. */ private brinco = { agacha: 0, impulso: 1, corre: 0, volaba: false, delante: 0 as 0 | 1, golpe: 0, hace: 9, trepaba: false };
+  /** Los pies que se apoyaron en el suelo en este cuadro. */ readonly pisadas: Pisada[] = [];
+  /** Acaba de caer: dónde y con qué velocidad, para el polvo o la salpicadura. */ cayo: { este: number; alto: number; sur: number; fuerza: number; arriba: boolean } | null = null;
   constructor(private suelo: Terreno, r: Recursos) {
-    this.altura = suelo.altura; this.matMano = materialPiezas(r); for (const m of ['hacha', 'ramas', 'piedra', 'fibras', 'bayas']) this.llevar(m);
+    this.altura = suelo.altura; const S = suelo; this.piso = { altura: (e, s) => { const a = this.arriba; return a ? a.apoyo(e, s) ?? a.apoyo(...a.firme(e, s)) ?? S.altura(e, s) : S.altura(e, s); }, firme: (e, s) => this.arriba?.firme(e, s) ?? null, duros: (e, s, d, f) => { if (!this.arriba) S.duros?.(e, s, d, f); }, troncos: (e, s, m, f) => { if (!this.arriba) S.troncos?.(e, s, m, f); } }; this.matMano = materialPiezas(r); for (const m of ['hacha', 'ramas', 'piedra', 'fibras', 'bayas']) this.llevar(m);
     // Detrás de un árbol se ve un tramado con su forma, para no perderlo de vista. Solo si lo que tapa está a más de un metro.
     this.tapado = new THREE.MeshBasicMaterial({ name: 'tapado', color: CLARA.clone(), depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 });
     this.tapado.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() { if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;'); };
-    const oscuro = new THREE.MeshBasicMaterial({ name: 'oscuro', color: 0 }); this.figuras = { mujer: new Figura('mujer', suelo, r, this.tapado, oscuro), hombre: new Figura('hombre', suelo, r, this.tapado, oscuro) };
+    const oscuro = new THREE.MeshBasicMaterial({ name: 'oscuro', color: 0 }); this.figuras = { mujer: new Figura('mujer', this.piso, r, this.tapado, oscuro), hombre: new Figura('hombre', this.piso, r, this.tapado, oscuro) };
     for (const f of Object.values(this.figuras)) { this.grupo.add(f.grupo); this.siluetas.add(f.silueta); this.bultos.add(f.bulto); }
   }
   /** Los pies de quien se juega. */ get pasos(): Pasos { return this.figuras[this.quien].pasos; } private quien: Sexo = 'mujer';
@@ -85,22 +92,33 @@ export class Personaje {
   /** Dibuja a quien se juega. "parte" es cuánto pasó del tick en curso. */
   dibujar(j: Juego, parte: number, dt: number, reloj: number) {
     const p: Persona = j.persona, f = this.figuras[(this.quien = p.sexo)], { K, en, postura: P } = f, a = j.accion; for (const x of Object.values(this.figuras)) x.visible = x === f;
-    const e = p.antesEste + (p.este - p.antesEste) * parte, s = p.antesSur + (p.sur - p.antesSur) * parte, y = this.altura(e, s), mira = p.antesMira + (p.mira - p.antesMira) * parte, ve = (p.este - p.antesEste) * TICKS, vs = (p.sur - p.antesSur) * TICKS, hondo = Math.max(0, -y);
-    this.agua = va(this.agua, Math.min(1, hondo / 0.8), dt, 6); this.traba = va(this.traba, Math.max(this.agua, 0.8 * (this.suelo.maleza?.(e, s) ?? 0)), dt, 8); this.hondo = va(this.hondo, hondo, dt, 6);
+    const e = p.antesEste + (p.este - p.antesEste) * parte, s = p.antesSur + (p.sur - p.antesSur) * parte, a0 = p.antesAlto + (p.alto - p.antesAlto) * parte, mira = p.antesMira + (p.mira - p.antesMira) * parte, ve = (p.este - p.antesEste) * TICKS, vs = (p.sur - p.antesSur) * TICKS, trepando = !!a?.hasta && (a.que === 'trepar' || a.que === 'bajar' && a.falta < a.total), y = this.altura(e, s) + a0, hondo = Math.max(0, -y);
+    const encima = p.sobre ? j.pisoDe(p.sobre) : null; const cual = encima ? `${encima.zona}/${encima.id}` : ''; if (cual !== this.arribaDe) { this.arribaDe = cual; if (!trepando) f.pasos.soltar(); } this.arriba = encima;
+    this.agua = va(this.agua, Math.min(1, hondo / 0.8), dt, 6); this.traba = va(this.traba, Math.max(this.agua, a0 > 0.3 ? 0 : 0.8 * (this.suelo.maleza?.(e, s) ?? 0)), dt, 8); this.hondo = va(this.hondo, hondo, dt, 6);
     const quiere = seNota(j.cuerpo, j.tick, j.carga), hay = j.modo === 'paseo' ? 0 : 1, N = this.nota; for (const k of Object.keys(quiere) as (keyof SeNota)[]) N[k] = va(N[k], quiere[k] * hay, dt, 2.5);
     this.pulmon += dt * (1.7 + 6.3 * N.agitado); this.rodillas = va(this.rodillas, hay && j.cuerpo.jadea && !a && Math.hypot(ve, vs) < 0.3 && !p.nada ? 1 : 0, dt, 3); this.enAgua.suda = j.duerme ? 0 : N.suda;
-    f.pasos.actualizar(dt, e, s, ve, vs, mira, this.traba); this.nadar(p, dt, y, ve, vs);
+    this.saltar(p, f.pasos, dt, e, s, ve, vs, mira, trepando); this.nadar(p, dt, y, ve, vs);
     let vira = p.mira - p.antesMira; vira -= Math.round(vira / (2 * Math.PI)) * 2 * Math.PI; this.ladea = va(this.ladea, j.apunta !== null ? 0 : THREE.MathUtils.clamp(-vira * TICKS * f.pasos.rapidez * 0.006, -0.22, 0.22), dt, 9);
-    this.plantado = f.pasos.rapidez < (this.plantado ? 0.5 : 0.25); const cama = a?.que === 'acostarse' || a?.que === 'levantarse', k = a ? Math.min(1, 1 - (a.falta - parte) / a.total) : 0; this.tumba = j.fin ? va(this.tumba, 1, dt, 3) : a?.que === 'acostarse' ? k : a?.que === 'levantarse' ? Math.min(1, 1 - k) : j.duerme ? 1 : va(this.tumba, 0, dt, 8); if (this.tumba < 0.003) this.tumba = 0;
-    const trabaja = !!a && !cama && !a.va && this.nado < 0.3; this.ocupado = va(this.ocupado, trabaja ? 1 : 0, dt, a ? 14 : 9); this.lleva = this.tieneEnMano(j, trabaja ? a : null);
-    en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira);
+    this.plantado = f.pasos.rapidez < (this.plantado ? 0.5 : 0.25); const cama = a?.que === 'acostarse' || a?.que === 'levantarse', B = this.brinco, k = a ? Math.min(1, 1 - (a.falta - parte) / a.total) : 0; this.tumba = j.fin ? va(this.tumba, 1, dt, 3) : a?.que === 'acostarse' ? k : a?.que === 'levantarse' ? Math.min(1, 1 - k) : j.duerme ? 1 : va(this.tumba, 0, dt, 8); if (this.tumba < 0.003) this.tumba = 0;
+    const trabaja = !!a && !cama && !a.va && a.que !== 'trepar' && a.que !== 'bajar' && this.nado < 0.3; this.ocupado = va(this.ocupado, trabaja ? 1 : 0, dt, a ? 14 : 9); this.lleva = this.tieneEnMano(j, trabaja ? a : null);
+    if (p.vuela || trepando) en.poner(e, y, s, mira); else en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira);
     const animo: Animo = { reloj, pulmon: this.pulmon, agitado: N.agitado, tiembla: N.tiembla, encorva: N.encorva, mareo: N.mareo, rodillas: this.rodillas, ladea: this.ladea, traba: this.traba, hondo: this.hondo, lleva: !!this.lleva, ocupado: Math.max(this.ocupado, this.nado) };
-    andar(P, K, f.pasos, en, animo); if (this.nado > 0) nadar(P, K, -y, this.nada, reloj, this.nado); if (this.tumba) acostar(P, K, this.tumba, reloj);
-    this.manos = []; let clave = cama ? a!.que : ''; const g = trabaja ? this.gesto(j, a!, k, en, reloj) : null; if (g) { this.manos = trabajar(P, K, f.pasos, en, g); clave = `${a!.que}:${a!.zona ?? ''}:${a!.id ?? ''}:${this.plantado}:${g.pieza ? g.pieza.fin.elements[13] < 0.62 : a!.cosa}`; } this.avisarGolpe(j, a, k, g, en);
-    f.enlace.pasar(P, clave, dt, clave.startsWith('construir') || clave.startsWith('fabricar') || clave.startsWith('beber') ? 0.42 : 0.32); this.respirar(dt, j, ve, vs, reloj); f.armar(dt, this.aire);
+    andar(P, K, f.pasos, en, animo); if (p.vuela) volar(P, K, { va: (B.impulso - p.sube + (1 - parte) * 0) / (2 * B.impulso), corre: B.corre, delante: B.delante }); else if (!trepando) { agachar(P, K, B.agacha, B.corre * 0.8, 1); const g = B.golpe * suave(B.hace, 0, 0.09) * (1 - suave(B.hace, 0.1, 0.5)); agachar(P, K, g, B.corre * 0.8, -1); } if (this.nado > 0) nadar(P, K, -y, this.nada, reloj, this.nado); if (this.tumba) acostar(P, K, this.tumba, reloj);
+    if (trepando) { const w = Math.min(1, 1 - (a!.falta - parte + 1) / a!.total), sube = a!.que === 'trepar', x = j.pisoDe({ de: a!.zona === undefined ? 'obras' : 'piedras', id: a!.id!, ...(a!.zona === undefined ? {} : { zona: a!.zona }) }); if (x) trepar(P, K, en, { w: sube ? w : 1 - w, sube, abajo: sube ? a!.desde! : a!.hasta!, arriba: sube ? a!.hasta! : a!.desde!, piso: x, cuesta: a!.zona === undefined, suelo: this.altura }); }
+    this.manos = []; let clave = cama ? a!.que : p.vuela ? 'vuela' : trepando ? `trepa${a!.que}` : ''; const g = trabaja ? this.gesto(j, a!, k, en, reloj) : null; if (g) { this.manos = trabajar(P, K, f.pasos, en, g); clave = `${a!.que}:${a!.zona ?? ''}:${a!.id ?? ''}:${this.plantado}:${g.pieza ? g.pieza.fin.elements[13] < 0.62 : a!.cosa}`; } this.avisarGolpe(j, a, k, g, en);
+    f.enlace.pasar(P, clave, dt, clave.startsWith('construir') || clave.startsWith('fabricar') || clave.startsWith('beber') ? 0.42 : p.vuela ? 0.09 : B.hace < 0.05 ? 0.2 : 0.32); this.respirar(dt, j, ve, vs, reloj); f.armar(dt, this.aire);
     this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
     for (const m of this.enLaMano.values()) m.visible = false; if (this.lleva) this.ponerEnMano({ que: this.lleva, mano: 0 }, f); for (const m of this.manos) this.ponerEnMano(m, f);
   }
+  /** Lleva los pies, y la cuenta de cuándo se agacha, despega y cae. */
+  private saltar(p: Persona, pasos: Pasos, dt: number, e: number, s: number, ve: number, vs: number, mira: number, trepando: boolean) {
+    const B = this.brinco; this.cayo = null; B.agacha = p.prepara ? Math.min(1, B.agacha + dt * (Math.hypot(ve, vs) > 1 ? 9 : 5.5)) : va(B.agacha, 0, dt, 30); if (p.prepara) B.corre = THREE.MathUtils.smoothstep(Math.hypot(ve, vs), 1, 3.4);
+    if (p.vuela) { if (!B.volaba) { B.volaba = true; B.impulso = Math.max(1.2, p.sube); B.corre = THREE.MathUtils.smoothstep(Math.hypot(ve, vs), 1.6, 3.6); B.delante = pasos.tijera > 0 ? 0 : 1; } B.golpe = Math.max(0, -p.sube); return; }
+    if (B.volaba) { B.volaba = false; if (!p.nada) { B.hace = 0; pasos.caer(e, s, ve, vs, mira, B.delante); const f = B.golpe; B.golpe = Math.min(1, 0.25 + f / 5); this.cayo = { este: e, alto: this.piso.altura(e, s), sur: s, fuerza: f, arriba: !!p.sobre }; } else pasos.soltar(); }
+    B.hace += dt; if (trepando) { B.trepaba = true; return; } if (B.trepaba) { B.trepaba = false; pasos.soltar(); }
+    pasos.actualizar(dt, e, s, ve, vs, mira, this.traba);
+  }
+  /** A qué altura cae su sombra: en el suelo o en lo que tenga abajo. */ sombraEn(e: number, s: number): number { const h = this.altura(e, s), y = this.arriba?.apoyo(e, s); return y != null && y > h ? y + 0.02 : h; }
   /** El pedazo de pantalla donde está, de 0 a 1, con lugar para los brazos y el pelo. */
   caja(c: THREE.OrthographicCamera): THREE.Vector4 { V.copy(this.lugar).setY(this.lugar.y + 0.9).project(c); const h = 3.2 / (c.top - c.bottom), w = 3.2 / (c.right - c.left); return this.enPantalla.set(V.x / 2 + 0.5 - w / 2, V.y / 2 + 0.5 - h / 2, V.x / 2 + 0.5 + w / 2, V.y / 2 + 0.5 + h / 2); } private enPantalla = new THREE.Vector4();
   private tieneEnMano(j: Juego, a: Accion | null): string | null { const q = j.enMano; return q && !this.tumba && this.nado < 0.3 && (!a || (['juntar', 'agarrar'].includes(a.que) && !!material(q).herramienta)) ? q : null; }
@@ -111,7 +129,7 @@ export class Personaje {
   }
   /** Lo que hay que saber del trabajo para ponerle las manos: dónde queda lo que toca, y qué tamaño tiene. */
   private gesto(j: Juego, a: Accion, k: number, en: Lugar, reloj: number): Gesto {
-    const p = en.adentro(new THREE.Vector3(a.este, this.altura(a.este, a.sur), a.sur)), g: Gesto = { que: a.que, cosa: a.cosa, k, dura: a.total / TICKS, punto: p, alto: 0, ancho: 0, ocupa: !!this.lleva, quieto: this.plantado, lleva: a.lleva ? [a.lleva] : [], pieza: null, reloj };
+    const p = en.adentro(new THREE.Vector3(a.este, this.altura(a.este, a.sur), a.sur)), g: Gesto = { que: a.que, cosa: a.cosa, k, dura: a.total / TICKS, punto: p, alto: 0, ancho: 0, ocupa: !!this.lleva, quieto: this.plantado, arriba: !!this.arriba, lleva: a.lleva ? [a.lleva] : [], pieza: null, reloj };
     if (this.pieza) { const x = this.pieza, i = new THREE.Matrix4().compose(en.o, en.giro, UNO).invert(); g.pieza = { ...x, m: i.clone().multiply(x.m), fin: i.multiply(x.fin) }; }
     const acercar = (d: number) => { const l = Math.hypot(p.x, p.z) || 1, q = Math.max(0.3, l - d) / l; p.x *= q; p.z *= q; };
     if ((a.que === 'juntar' || a.que === 'golpe') && a.id !== undefined) {
@@ -131,9 +149,14 @@ export class Personaje {
   private respirar(_dt: number, j: Juego, _ve: number, _vs: number, reloj: number) {
     const { x, z } = this.lugar, r = 0.55 + 0.45 * Math.sin(reloj * 0.42 - x * 0.09 - z * 0.06), v = 0.5 + 1.9 * r * r; Object.assign(this.aire, { e: v * 0.83, s: v * 0.55, mojado: this.mojado.alto > 1.45 ? Math.min(1, this.mojado.queda * 1.4) : 0, agua: this.hondo > 0.2, reloj }); void j;
   }
+  /** Cómo quedó marcado un pie: justo donde se apoyó, que es donde se queda quieto hasta que se levanta. */
+  private pisada(q: Pie, fuerza: number): Pisada {
+    const h = q.huella, v = Math.hypot(this.enAgua.ve, this.enAgua.vs), pierna = this.pasos.m; return { x: h.punto.x, y: h.punto.y, z: h.punto.z, normal: h.normal, rumbo: h.rumbo, lado: q.lado, largo: (pierna.bola - pierna.talon) * 1.62, fuerza, corre: this.pasos.corre, arrastra: Math.min(1, Math.max(0, this.frena - 3) / 5 + Math.max(0, v - 4.5) * 0.18), duro: !!this.arriba || h.punto.y > this.altura(h.punto.x, h.punto.z) + 0.05 };
+  }
+  /** Cuánto está frenando o torciendo, en metros por segundo cada segundo. */ private frena = 0; private veAntes = [0, 0];
   /** Pasa de caminar a nadar y al revés, lleva la cuenta de las brazadas y anota dónde se golpea el agua. */
   private nadar(p: Persona, dt: number, y: number, ve: number, vs: number) {
-    const v = Math.hypot(ve, vs), A = this.enAgua, m = p.mira, n = this.nada, mide = this.figura.K.alto; A.golpes.length = 0;
+    this.pisadas.length = 0; this.frena = va(this.frena, dt > 0 ? Math.hypot(ve - this.veAntes[0], vs - this.veAntes[1]) / dt : 0, dt, 12); this.veAntes = [ve, vs]; const v = Math.hypot(ve, vs), A = this.enAgua, m = p.mira, n = this.nada, mide = this.figura.K.alto; A.golpes.length = 0;
     this.nado = va(this.nado, p.nada ? 1 : 0, dt, 4.5); if (this.nado < 0.002) this.nado = 0;
     // De frente, despacio o normal nada pecho y rápido, crol. Mirando para otro lado queda más derecho: de costado tira con un brazo y tijeretea; para atrás se recuesta, patalea y rema con las manos.
     const frente = ve * Math.sin(m) + vs * Math.cos(m); n.estira = va(n.estira, p.nada ? THREE.MathUtils.smoothstep(frente, 0.2, 0.7) : 0, dt, 3.5); if (n.estira < 0.002) n.estira = 0; n.crol = va(n.crol, frente > (n.crol > 0.5 ? 1.35 : 1.5) ? 1 : 0, dt, 2.5); if (n.crol < 0.002) n.crol = 0; if (n.crol > 0.998) n.crol = 1;
@@ -144,7 +167,8 @@ export class Personaje {
       else { if (paso(0.2)) for (const l of [-1, 1]) golpe(l * 0.4, 0.6, 0.16); if (paso(0.6)) for (const l of [-1, 1]) golpe(l * 0.3, -1.1, 0.2 + v * 0.1); }
     } else if (this.nado > 0.6 && paso(0.5)) golpe(0, 0, 0.2);
     // Cada pie golpea al entrar al agua y otra vez, más flojo, al salir.
-    this.pasos.pies.forEach((q, i) => { const cambio = q.apoyado !== this.antesPies[i]; this.antesPies[i] = q.apoyado; if (cambio && this.nado < 0.4 && q.huella.punto.y < -0.03 && v > 0.3) A.golpes.push({ x: q.tobillo.x, z: q.tobillo.z, fuerza: Math.min(1, (q.apoyado ? 0.16 : 0.08) + v * 0.09) }); });
+    this.pasos.pies.forEach((q, i) => { const cambio = q.apoyado !== this.antesPies[i]; this.antesPies[i] = q.apoyado; if (cambio && q.apoyado && this.nado < 0.1 && !p.vuela && !this.brinco.trepaba) this.pisadas.push(this.pisada(q, 1)); if (cambio && this.nado < 0.4 && q.huella.punto.y < -0.03 && v > 0.3) A.golpes.push({ x: q.tobillo.x, z: q.tobillo.z, fuerza: Math.min(1, (q.apoyado ? 0.16 : 0.08) + v * 0.09) }); });
+    const c = this.cayo; if (c) { for (const q of this.pasos.pies) if (c.alto >= 0) { if (q.apoyado) this.pisadas.push(this.pisada(q, 1.35)); } else A.golpes.push({ x: q.huella.punto.x, z: q.huella.punto.z, fuerza: Math.min(1, 0.3 + c.fuerza * 0.2) }); }
     A.hondo = Math.max(0, -y); A.nado = this.nado; A.ve = ve; A.vs = vs;
   }
   /** Queda mojado hasta donde llegó el agua y gotea un rato. Cuánto le queda lo dice la partida: se seca de a poco, y al lado del fuego enseguida. */

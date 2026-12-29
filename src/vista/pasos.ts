@@ -17,7 +17,7 @@ export interface Pie {
   /** De dónde salió, cuánto del vuelo hizo (de 0 a 1) y hace cuánto que apoyó. */ sale: Huella & { tobillo: THREE.Vector3; cabeceo: number }; vuelo: number; /** De 0 a 1: si es el primer paso, que sale con decisión hacia adelante. */ arranca: number; /** Ya está abajo, esperando que el cuerpo termine de bajar de un tronco. */ cuelga: boolean; hace: number;
   /** Lo que se dibuja: el tobillo en el mundo y cómo está girado el pie. */ tobillo: THREE.Vector3; giro: THREE.Quaternion;
 }
-export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, /** Si se puede pisar arriba, cuánto levanta. */ alto?: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number; /** Los troncos caídos: ver `Mundo.troncos`. */ troncos?: (e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) => void }
+export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, /** Si se puede pisar arriba, cuánto levanta. */ alto?: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number; /** Los troncos caídos: ver `Mundo.troncos`. */ troncos?: (e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) => void; /** Arriba de algo, el lugar firme más cercano a ese punto. */ firme?: (e: number, s: number) => [number, number] | null }
 
 const huella = (): Huella => ({ punto: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), rumbo: 0, lado: null });
 const copiar = (a: Huella, b: Huella) => { a.punto.copy(b.punto); a.normal.copy(b.normal); a.rumbo = b.rumbo; a.lado = b.lado; };
@@ -53,6 +53,14 @@ export class Pasos {
   }
   /** Dónde quedaría un pie plantado para trabajar: corrido hacia la izquierda y hacia adelante de donde está parado, abierto y con el talón levantado. Mover el talón no mueve la punta. */
   plantar(p: Pie, x: number, z: number, mira: number, abre: number, talon: number, tobillo: THREE.Vector3, giro: THREE.Quaternion) { const h = p.huella.punto, c = Math.cos(mira), s = Math.sin(mira); this.pisar(this.prueba, h.x + c * x + s * z, h.z - s * x + c * z, p.huella.rumbo + abre); apoyar(this.m, this.prueba, talon, tobillo, giro); }
+  /** Se lo pierde de vista: estaba en el aire, trepando o cambió de piso. La próxima vez aparece parado donde esté. */
+  soltar() { this.listo = false; }
+  /** Vuelve a tocar el suelo. Si venía rápido, cae sobre un pie y sigue de largo, sin frenar para acomodarse. */
+  caer(e: number, s: number, ve: number, vs: number, mira: number, delante: 0 | 1) {
+    this.parar(e, s, mira); const v = Math.hypot(ve, vs); if (v < 0.8) return; this.vel.set(ve, vs); this.rapidez = this.lenta = v; this.dir.copy(this.vel).divideScalar(v); this.anda = Math.min(1, v / 1.3); this.corre = suave(v, 2.1, 4.9); const giro = Math.atan2(this.dir.x, this.dir.y) - mira; this.frente = Math.cos(giro); this.costado = Math.sin(giro);
+    const a = this.pies[delante], b = this.pies[1 - delante], c = 0.3 * this.tranco; this.pisar(a.huella, a.huella.punto.x + this.dir.x * c, a.huella.punto.z + this.dir.y * c, a.huella.rumbo); apoyar(this.m, a.huella, 0, a.tobillo, a.giro); a.hace = 0;
+    this.pisar(b.huella, b.huella.punto.x - this.dir.x * c, b.huella.punto.z - this.dir.y * c, b.huella.rumbo); apoyar(this.m, b.huella, 0.6, b.tobillo, b.giro); b.apoyado = false; b.vuelo = 0.3; b.arranca = 0; copiar(b.sale, b.huella); b.sale.tobillo.copy(b.tobillo); b.sale.cabeceo = b.cabeceo = 0.6; b.busca.set(e, s); copiar(b.meta, b.huella);
+  }
   /** Aparece quieto, con los dos pies debajo. */
   private parar(e: number, s: number, mira: number) {
     this.antes.set(e, s); this.mira = mira; this.vel.set(0, 0); this.rapidez = this.peso = this.tijera = 0; this.dir.set(Math.sin(mira), Math.cos(mira)); this.frente = 1; this.costado = 0;
@@ -61,6 +69,7 @@ export class Pasos {
   }
   /** Busca dónde poner el pie: afuera de troncos y piedras, a la altura del suelo y acostado sobre la pendiente. "lado": de qué costado de un tronco caído ya decidió apoyar. */
   private pisar(h: Huella, e: number, s: number, rumbo: number, lado: number | null = null): Huella {
+    const f = this.suelo.firme?.(e, s); if (f) [e, s] = f;
     // A una piedra baja se le pisa arriba si cae sobre ella; si apenas la toca, al lado. Correr los dos pies afuera lo dejaría con las piernas abiertas de par en par.
     let arriba = -1e9; this.suelo.duros?.(e, s, 0.09, (x, y, r, alto) => { const dx = e - x, dy = s - y, d = Math.hypot(dx, dy) || 1; if (alto && d < r * 0.8) arriba = Math.max(arriba, this.suelo.altura(e, s) + loma(alto, d, r)); else if (d < r + 0.09) { e = x + (dx / d) * (r + 0.09); s = y + (dy / d) * (r + 0.09); } });
     // Un tronco caído se pisa bien arriba o se deja atrás: nunca se apoya en el costado, que resbala.

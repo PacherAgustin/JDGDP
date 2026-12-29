@@ -16,6 +16,8 @@ import { Guardado } from './guardado';
 import { Hud } from './hud';
 import { Medidor, type Parte } from './medidor';
 import { Estela } from './estela';
+import datosJuego from '../datos/juego.json';
+import { Huellas, Polvo, SenderosVista } from './huellas';
 import { Vaho } from './vaho';
 import { Toque } from './toque';
 import { Virutas } from './virutas';
@@ -67,16 +69,17 @@ async function empezar() {
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
   const obras = new Obras(altura, r), fantasma = new Fantasma(altura);
-  const vaho = new Vaho(), virutas = new Virutas(), sombra = new SombraPropia(altura);
+  const vaho = new Vaho(), virutas = new Virutas(), sombra = new SombraPropia((e, s) => personaje.sombraEn(e, s)), huellas = new Huellas(), senderos = new SenderosVista(), polvo = new Polvo();
   const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => { mundo.duros(e, s, radio, hacer); mundo.blandos(e, s, radio, (x, y, r2, frena) => { if (!frena) hacer(x, y, r2, r2 * 0.8); }); }, maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, margen, hacer) => mundo.troncos(e, s, margen, hacer) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
-  escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, obras.grupo, personaje.grupo, personaje.siluetas, estela.gotas, vaho.malla, virutas.malla, sombra.parche);
+  personaje.grupo.traverse((o) => { if (!o.renderOrder) o.renderOrder = 0.7; });
+  escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, obras.grupo, personaje.grupo, personaje.siluetas, estela.gotas, vaho.malla, virutas.malla, sombra.parche, huellas.malla, polvo.malla);
   let preparando = false, elegida = false;
   const apagado = new Set<string>(); // solo al medir por partes
   /** La muestra de lo que se va a construir: no hace sombra ni se refleja. */
   const cuerpos = new THREE.Group(); cuerpos.add(fantasma.grupo); escena.add(cuerpos);
   /** Qué se dibuja en cada pasada: la pantalla, las sombras o el reflejo. */
   const mostrar = (que: 'todo' | 'sombra' | 'reflejo') => {
-    const todo = que === 'todo'; brotes.grupo.visible = terreno.grupo.visible = estela.gotas.visible = virutas.malla.visible = sombra.parche.visible = personaje.grupo.visible = personaje.siluetas.visible = todo;
+    const todo = que === 'todo'; brotes.grupo.visible = terreno.grupo.visible = estela.gotas.visible = virutas.malla.visible = huellas.malla.visible = polvo.malla.visible = sombra.parche.visible = personaje.grupo.visible = personaje.siluetas.visible = todo;
     pasto.grupo.visible = todo && !apagado.has('pasto'); plantas.visibles.visible = todo && !apagado.has('hojas') && (elegida || preparando); /* al elegir, ningún árbol tapa los cuerpos */ agua.grupo.visible = todo && !apagado.has('río');
     plantas.sombras.visible = que === 'sombra'; plantas.reflejos.visible = que === 'reflejo'; piedras.grupo.visible = que !== 'reflejo' || !!U.uRio.value; // el río detallado también refleja las piedras
     obras.grupo.visible = que !== 'reflejo'; cuerpos.visible = todo; if (que !== 'sombra') { piedras.reponer(); obras.reponer(); }
@@ -194,7 +197,12 @@ async function empezar() {
     controles.actualizar(ms);
     if (elegida) { personaje.pieza = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); personaje.dibujar(j, resto, dt, reloj); hud.actualizar(ms); const h = personaje.hachazo, x = h && j.mundo.zona(...(h.zona.split(',').map(Number) as [number, number]))[h.cosa as 'arboles'].find((q) => q.id === h.id); if (h && x) { virutas.saltar(h.este, h.alto, h.sur, h.ve, h.vs, h.cosa === 'arbustos', altura(h.este, h.sur)); plantas.temblar(h.zona, x.este, x.sur, -h.ve, -h.vs); } } else personaje.mostrar(parejas(), cam.giro, reloj, dt);
     if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.fin ? 0 : personaje.nota.nubla, reloj); }
-    virutas.actualizar(dt); const tiembla = plantas.sacudir(dt), cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
+    if (elegida) {
+      const c = personaje.cayo, nieve = U.uNieve.value, carga = j.carga, peso = datosJuego.huellas.peso[j.persona.sexo] * (1 + datosJuego.huellas.carga * carga); for (const q of personaje.pisadas) { const s = j.mundo.suelo(q.x, q.z); huellas.marcar(q, s, nieve, peso); if (!q.duro && s.orilla > 0) senderos.aplastar(q, carga); }
+      if (c && (c.alto > 0.02 || c.arriba)) { const l = amb.sol; polvo.levantar(c.este, c.alto, c.sur, personaje.enAgua.ve, personaje.enAgua.vs, Math.min(1, c.fuerza / 4) * (c.arriba || j.mundo.barro(c.este, c.sur) > 0.3 ? 0.3 : 1), nieve > 0.45, Math.min(1, 0.12 + (l.intensity * (l.color.r + l.color.g + l.color.b)) / 9)); }
+      senderos.actualizar(dt, j.senderos, j.tick, personaje.lugar.x, personaje.lugar.z);
+    }
+    huellas.actualizar(dt); polvo.actualizar(dt, cam.cam.quaternion); virutas.actualizar(dt); const tiembla = plantas.sacudir(dt), cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
     if (elegida && Math.hypot(personaje.lugar.x - cam.centro.x, personaje.lugar.z - cam.centro.z) > 60 && cam.activa) saltarA(j.persona.este, j.persona.sur);
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir();
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt); if (toque.abierto) { if (hud.hayPanel || hud.planta || j.duerme || j.fin) toque.cerrar(); else toque.actualizar(ms); }
@@ -250,7 +258,7 @@ async function empezar() {
   else { document.body.classList.add('eligiendo'); pedir('elegir').hidden = false; cam.distancia = 8.5; for (const b of document.querySelectorAll<HTMLElement>('[data-sexo]')) b.onclick = () => arrancar(b.dataset.sexo as Sexo); }
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); if (vuelve.aviso) controles.avisar(vuelve.aviso, 8000); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { hud, toque, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
+  Object.assign(window, { prueba: { hud, toque, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });

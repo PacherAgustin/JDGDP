@@ -38,6 +38,10 @@ export function puestoDeTrabajo(o: Obra, e: number, s: number): { este: number; 
   else { const [u, v] = enLaObra(o, e, s), l = Math.max(Math.abs(u) / mx, Math.abs(v) / mz); [x, z] = l > 1e-3 ? [u / l, v / l] : [0, mz]; px = x * 0.3; pz = z * 0.3; } // da igual de qué lado: desde donde esté
   const [a, b] = enElMundo(o, x, z), [c, d] = enElMundo(o, px, pz); return { este: a, sur: b, paraEste: c, paraSur: d };
 }
+/** Desde dónde se sube alguien a algo con techo: el costado que tiene más cerca, y qué punto de la cumbre le queda enfrente. */
+export function puestoDeTrepar(o: Obra, e: number, s: number): { este: number; sur: number; paraEste: number; paraSur: number } {
+  const t = construccion(o.clave), [u, v] = enLaObra(o, e, s), x = (u < 0 ? -1 : 1) * (t.ancho / 2 + t.junto), z = Math.max(-0.3 * t.alto, Math.min(0.3 * t.alto, v)), [a, b] = enElMundo(o, x, z), [c, d] = enElMundo(o, 0, z); return { este: a, sur: b, paraEste: c, paraSur: d };
+}
 /** Si el camino recto entre dos puntos pasa por encima de un rectángulo centrado en 0. */
 function cruzaRect(ax: number, az: number, bx: number, bz: number, mx: number, mz: number): boolean {
   let t0 = 0, t1 = 1; for (const [p, d, m] of [[ax, bx - ax, mx], [az, bz - az, mz]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(p) >= m) return false; continue; } const a = (-m - p) / d, b = (m - p) / d; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); } return t1 - t0 > 1e-6;

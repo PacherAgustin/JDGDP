@@ -12,7 +12,7 @@ import { Superviviente } from './superviviente';
 const nuevo = (s = 7, modo: Modo = 'normal') => new Juego(s, 'mujer', undefined, modo), avanza = (j: Juego, n: number) => { for (let i = 0; i < n; i++) j.avanzar(); };
 const pon = (j: Juego, ...l: [string, number][]) => { j.mochila = Array.from({ length: VIDA.mochila }, (_, i) => (l[i] ? { que: l[i][0], n: l[i][1] } : null)); };
 const pide = (j: Juego, o: Orden) => { j.ordenar(o); j.avanzar(); }, libre = (j: Juego) => { for (let i = 0; i < 3000 && j.accion; i++) j.avanzar(); };
-const lleva = (j: Juego, este: number, sur: number) => { const p = j.persona; p.este = p.antesEste = este; p.sur = p.antesSur = sur; p.ve = p.vs = 0; };
+const lleva = (j: Juego, este: number, sur: number) => { const p = j.persona; p.este = p.antesEste = este; p.sur = p.antesSur = sur; p.ve = p.vs = p.alto = p.sube = 0; p.vuela = false; p.sobre = null; };
 /** Pone y termina una construcción donde entre. */
 const hace = (j: Juego, clave: string, orientacion: Orientacion = 'sur') => {
   for (let k = 0; k < 400; k++) { j.persona.mira = k * 0.39; if (!j.probarLugar(clave, orientacion).motivo) break; if (k % 16 === 15) lleva(j, j.persona.este + 1.5, j.persona.sur); }

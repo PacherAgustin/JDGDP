@@ -7,6 +7,6 @@ const { chromium } = require('playwright'), { readFileSync, writeFileSync } = re
 (async () => {
   const [, , lista, salida, base = 'http://127.0.0.1:4310'] = process.argv, l = JSON.parse(readFileSync(lista, 'utf8')), n = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await n.newPage();
   p.on('pageerror', (e) => console.log('ERROR', e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/ReadPixels|GPU stall/.test(m.text())) console.log(m.type(), m.text().slice(0, 1500)); });
-  await p.goto(`${base}/herramientas/banco.html`); await p.waitForSelector('.lista', { timeout: 60000, state: 'attached' }); await p.evaluate((l) => banco.hoja(l.cuadros, l.columnas ?? 4, l.ancho ?? 300, l.alto ?? 420, l.hora, l.comun), l);
+  await p.goto(`${base}/herramientas/banco.html`); await p.waitForSelector('.lista', { timeout: 15000, state: 'attached' }); await p.evaluate((l) => banco.hoja(l.cuadros, l.columnas ?? 4, l.ancho ?? 300, l.alto ?? 420, l.hora, l.comun), l);
   writeFileSync(salida, Buffer.from((await p.evaluate(() => document.getElementById('hoja').toDataURL('image/png'))).split(',')[1], 'base64')); await n.close();
 })().catch((e) => { console.error(e.message.slice(0, 900)); process.exit(1); });

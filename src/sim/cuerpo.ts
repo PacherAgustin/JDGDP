@@ -23,7 +23,7 @@ export const NECESIDADES: Necesidad[] = ['comida', 'agua', 'calor', 'energia'], 
 /** Lo que le pasa alrededor en este momento. */
 export interface Entorno {
   tick: number; dormido: boolean; /** Cuánto se esfuerza con lo que hace. */ esfuerzo: number; /** Calor del fuego que le llega, de 0 a 1. */ fuego: number; /** Qué parte del frío de afuera pasa: 1 a la intemperie. */ pasa: number;
-  /** Cuánto descansa por hora; 0 si no está descansando. */ descansa: number; /** De 0 a 1: cuánto lo moja el agua donde está. */ moja: number; /** De 0 a 1: cuánto más de lo cómodo lleva encima. */ carga: number;
+  /** Cuánto descansa por hora; 0 si no está descansando. */ descansa: number; /** De 0 a 1: cuánto lo moja el agua donde está. */ moja: number; /** De 0 a 1: cuánto más de lo cómodo lleva encima. */ carga: number; /** Va caminando o corriendo por tierra, sin trabajar: ahí el aire rinde más. */ anda?: boolean;
 }
 export const cuerpoNuevo = (): Cuerpo => ({ salud: 100, comida: 80, agua: 75, calor: 100, energia: 100, mojado: 0, veneno: 0, incuba: [], acalorado: 0, aliento: 100, jadea: false, esfuerzo: 1, sombra: 0, piel: pielNueva() });
 export const cuerpoAlMorir = (): Cuerpo => ({ ...cuerpoNuevo(), ...VIDA.alMorir });
@@ -82,7 +82,7 @@ export function vivir(c: Cuerpo, en: Entorno, dano: (causa: Causa, cuanto: numbe
 
   // --- El aire ---
   const A = V.aliento, tope = alientoMaximo(c, en.carga);
-  if (en.esfuerzo > A.desde) c.aliento = Math.max(0, c.aliento - (en.esfuerzo - A.desde) * A.gasta * DT); else c.aliento += A.vuelve * entre(0.15, (A.desde - en.esfuerzo) / (A.desde - 1), 1) * (0.4 + 0.6 * (tope / 100)) * DT;
+  if (en.esfuerzo > (en.anda ? A.andandoDesde : A.desde)) c.aliento = Math.max(0, c.aliento - (en.anda ? (en.esfuerzo - A.andandoDesde) * A.andandoGasta : (en.esfuerzo - A.desde) * A.gasta) * DT); else if (en.esfuerzo <= A.desde) c.aliento += A.vuelve * entre(0.15, (A.desde - en.esfuerzo) / (A.desde - 1), 1) * (0.4 + 0.6 * (tope / 100)) * DT;
   c.aliento = Math.min(tope, c.aliento); if (c.aliento <= 0) c.jadea = true; else if (c.aliento >= tope * A.recupera) c.jadea = false;
 
   // --- El agua sucia: tarda, hace efecto de a poco y se va sola; más rápido durmiendo y con agua limpia ---

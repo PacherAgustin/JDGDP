@@ -53,7 +53,7 @@ export function opcionesDe(j: Juego, tocadas: Tocada[]): Renglon[] {
   }
   return r.slice(0, datos.opciones);
 }
-const NOMBRES: Record<Posible['que'], string> = { juntar: 'Recoger', agarrar: 'Agarrar lo del suelo', beber: 'Tomar agua', comer: 'Comer', construir: 'Seguir construyendo', lena: 'Echar leña', dormir: 'Dormir', abrir: 'Abrir', talar: 'Talar', desarmar: 'Desarmar' };
+const NOMBRES: Record<Posible['que'], string> = { juntar: 'Recoger', agarrar: 'Agarrar lo del suelo', beber: 'Tomar agua', comer: 'Comer', construir: 'Seguir construyendo', lena: 'Echar leña', dormir: 'Dormir', abrir: 'Abrir', talar: 'Talar', desarmar: 'Desarmar', trepar: 'Treparse', bajar: 'Bajar' };
 export const nombreDe = (o: Posible): string => (o.que === 'juntar' ? `Recoger ${FUENTES[o.cosa as 'ramas'].nombre}` : o.que === 'talar' && o.cosa === 'arbustos' ? 'Cortar el arbusto' : NOMBRES[o.que]);
 
 /** El menú que sale al tocar algo del mundo. Queda pegado a eso mientras la vista se mueve; se cierra al elegir o al tocar otro lado. */

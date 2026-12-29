@@ -28,6 +28,7 @@ export const U = {
   /** Lo que se borra para ver al personaje: ver `despeje.ts`. */ uPara: { value: new THREE.Vector3() }, uCorte: { value: new THREE.Vector4(0, 0, 1, 0) }, uClaroBosque: { value: new THREE.Vector2() },
   /** Lo que se aparta al pasar: ver `roce.ts`. */ uCuerpo: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uRastro: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uEmpuje: { value: new THREE.Vector2() },
   /** Las ondas del cuerpo en el agua: ver `estela.ts`. */ uEstela: { value: null as THREE.Texture | null }, uEstelaCaja: { value: new THREE.Vector4() },
+  /** Por dónde se pasó: ver `huellas.ts`. */ uSendero: { value: null as THREE.Texture | null }, uSenderoCaja: { value: new THREE.Vector4() },
   /** La ropa mojada: altura de los pies, hasta dónde se mojó contando desde ahí, y cuánto le queda. */ uMojado: { value: new THREE.Vector3() },
   uAgua: { value: new THREE.Color() }, uAguaBaja: { value: new THREE.Color() },
   uCielo: { value: new THREE.Color() }, uBruma: { value: new THREE.Color() }, uSol: { value: new THREE.Color() },

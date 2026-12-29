@@ -9,7 +9,7 @@ import { ico } from './iconos';
 
 const $ = (id: string) => document.getElementById(id)!;
 /** Radio del joystick en puntos de la pantalla; hasta dónde no cuenta todavía, y hasta dónde va a la velocidad más baja: de ahí al borde, cuanto más lejos, más rápido. */
-const RADIO = 52, MUERTO = 8, CERCA = 14; /** Con el joystick fijo, hasta qué distancia de su centro cuenta el dedo: bastante más que el dibujo, para no errarle. */ const ALCANCE = 105; /** Radio del dibujo del joystick. */ const BASE = 59;
+const RADIO = 52, MUERTO = 8, CERCA = 14; /** Bastante más afuera que el borde del dibujo empieza el trote: hasta ahí, por más que se pase, camina rápido. Para volver a caminar hay que acercarse un poco más. Si de ese lado se termina la pantalla, empieza antes, pero nunca a menos de "TROTE_MINIMO". */ const TROTE = 84, TROTE_MINIMO = 66, VUELVE = 12; /** Hasta dónde trota cada vez más rápido. */ const TROTE_FIN = 118; /** Con el joystick fijo, hasta qué distancia de su centro cuenta el dedo: bastante más que el dibujo, para no errarle. */ const ALCANCE = 105; /** Radio del dibujo del joystick. */ const BASE = 59;
 const JOYSTICK = 'survival-joystick', LUGAR = 'survival-joystick-lugar', leer = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const CARDINALES = ['norte', 'noreste', 'este', 'sudeste', 'sur', 'sudoeste', 'oeste', 'noroeste'];
 interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: number; /** Dónde se apoyó, y si ya no puede ser un toque: se movió o llegó otro dedo. */ xa: number; ya: number; movio: boolean }
@@ -22,7 +22,7 @@ interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: nu
 export class Controles {
   /** Mientras se elige el personaje no se mueve nada. */ activo = false; /** Estación que se muestra a la fuerza, para probar. */ mirando: () => number | null = () => null; alCambiarGraficos: () => void = () => {};
   /** Avisa que se tocó el mundo: se cierran los paneles. */ alTocar: () => void = () => {}; /** Un toque corto en el mundo, y dónde. */ alElegir: (x: number, y: number) => void = () => {};
-  private reloj = 0; private anda: Dedo | null = null; private sueltos = new Map<number, Dedo>(); private mira: Dedo | null = null; private teclas = new Set<string>(); private paso: Mover['paso'] = 1; private puesto: Record<string, string> = {}; private espera = 0; private flecha = false; private fijo = false; private cartel = 0;
+  private reloj = 0; private anda: Dedo | null = null; private sueltos = new Map<number, Dedo>(); private mira: Dedo | null = null; private teclas = new Set<string>(); private esprinta = false; private trotando = false; private puesto: Record<string, string> = {}; private espera = 0; private flecha = false; private fijo = false; private cartel = 0;
   constructor(private juego: () => Juego, private cam: Camara, private grafs: Graficos, lienzo: HTMLElement) {
     const dedo = (e: PointerEvent): Dedo => ({ id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, xa: e.clientX, ya: e.clientY, movio: false }), mueve = (d: Dedo, e: PointerEvent) => { d.x = e.clientX; d.y = e.clientY; if (Math.hypot(d.x - d.xa, d.y - d.ya) > datos.quieto) d.movio = true; };
     lienzo.addEventListener('pointerdown', (e) => {
@@ -48,9 +48,10 @@ export class Controles {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.soltarTodo(); }); addEventListener('blur', () => this.soltarTodo());
     // Para probar desde una computadora.
     lienzo.addEventListener('wheel', (e) => { e.preventDefault(); this.cam.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
-    addEventListener('keydown', (e) => { if (e.key === 'Shift') { if (!e.repeat) this.cambiarPaso(); } else this.teclas.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.teclas.delete(e.key.toLowerCase()));
+    addEventListener('keydown', (e) => { if (e.key === 'Shift') { if (!e.repeat) this.esprintar(!this.esprinta); } else if (e.key === ' ') { if (!e.repeat && this.activo) this.saltar(); } else this.teclas.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.teclas.delete(e.key.toLowerCase()));
 
-    this.ponerPaso(1); $('correr').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.cambiarPaso(); });
+    this.esprintar(false); $('correr').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.esprintar(!this.esprinta); });
+    $('saltar').innerHTML = ico('saltar', 36); $('saltar').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.saltar(); });
     $('abrir').innerHTML = ico('engranaje', 22); $('cerrar-opciones').innerHTML = ico('mal', 18);
     $('abrir').onclick = () => this.panel(!!$('opciones').hidden); $('cerrar-opciones').onclick = () => this.panel(false);
     $('arco').onclick = () => { this.cartel = $('fecha').hidden ? 3500 : 0; this.espera = 0; };
@@ -91,17 +92,19 @@ export class Controles {
   /** Si ese dedo toma el joystick. Fijo, la dirección se cuenta desde su centro. */
   private agarra(d: Dedo): boolean { if (!this.fijo) return true; const r = $('andar').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (Math.hypot(d.x - x, d.y - y) > ALCANCE) return false; d.x0 = x; d.y0 = y; return true; }
   panel(si: boolean) { $('opciones').hidden = !si; if (si) this.espera = 0; }
-  /** El botón pasa de caminar a trotar, de trotar a esprintar y de esprintar a caminar. Muestra lo que va a hacer si se lo toca, no lo que está haciendo. */
-  private cambiarPaso() { this.ponerPaso(((this.paso % 3) + 1) as Mover['paso']); }
-  private ponerPaso(p: Mover['paso']) { this.paso = p; const b = $('correr'), [icono, nombre] = ([['trotar', 'Trotar'], ['esprintar', 'Esprintar'], ['caminar', 'Caminar']] as const)[p - 1]; b.innerHTML = ico(icono, 34); b.setAttribute('aria-label', nombre); b.classList.toggle('si', p === 2); b.classList.toggle('mas', p === 3); }
+  /** El botón pasa de caminar a esprintar y al revés. Muestra lo que va a hacer si se lo toca, no lo que está haciendo. El trote no tiene botón: está más allá del borde del joystick. */
+  private esprintar(si: boolean) { this.esprinta = si; const b = $('correr'); b.innerHTML = ico(si ? 'caminar' : 'esprintar', 34); b.setAttribute('aria-label', si ? 'Caminar' : 'Esprintar'); b.classList.toggle('mas', si); }
+  private saltar() { this.juego().ordenar({ tipo: 'saltar' }); const b = $('saltar'); b.classList.add('si'); setTimeout(() => b.classList.remove('si'), 160); }
   soltarTodo() { this.anda = this.mira = null; this.sueltos.clear(); this.teclas.clear(); }
   private poner(id: string, html: string) { if (this.puesto[id] !== html) $(id).innerHTML = this.puesto[id] = html; }
 
-  /** Hacia dónde se pide ir, de -1 a 1 en la pantalla. */
-  private pedido(): { x: number; y: number } | null {
-    const a = this.anda; if (a) { const x = a.x - a.x0, y = a.y - a.y0, l = Math.hypot(x, y); return l < MUERTO ? null : { x: x / Math.max(l, RADIO), y: y / Math.max(l, RADIO) }; }
-    const t = this.teclas, x = Number(t.has('d') || t.has('arrowright')) - Number(t.has('a') || t.has('arrowleft')), y = Number(t.has('s') || t.has('arrowdown')) - Number(t.has('w') || t.has('arrowup')), l = Math.hypot(x, y); return l ? { x: x / l, y: y / l } : null;
+  /** Hacia dónde se pide ir en la pantalla, y a cuántos puntos del centro está el dedo. */
+  private pedido(): { x: number; y: number; lejos: number } | null {
+    const a = this.anda; if (a) { const x = a.x - a.x0, y = a.y - a.y0, l = Math.hypot(x, y); return l < MUERTO ? null : { x: x / l, y: y / l, lejos: l }; }
+    const t = this.teclas, x = Number(t.has('d') || t.has('arrowright')) - Number(t.has('a') || t.has('arrowleft')), y = Number(t.has('s') || t.has('arrowdown')) - Number(t.has('w') || t.has('arrowup')), l = Math.hypot(x, y); return l ? { x: x / l, y: y / l, lejos: t.has('t') ? TROTE_FIN : RADIO } : null;
   }
+  /** A cuántos puntos del centro empieza el trote hacia ese lado: donde siempre, salvo que antes se termine la pantalla. */
+  private trote(p: { x: number; y: number }): number { const a = this.anda; if (!a) return TROTE; const hasta = Math.min(p.x < 0 ? -a.x0 / p.x : 1e9, p.y < 0 ? -a.y0 / p.y : p.y > 0 ? (innerHeight - a.y0) / p.y : 1e9); return Math.min(TROTE, Math.max(TROTE_MINIMO, hasta - 14)); }
   /** Pasa una dirección de la pantalla a un rumbo del mundo. Con el dedo apenas inquieto, deja el que estaba. */
   private rumbo(x: number, y: number, antes: number | null): number {
     const m = this.cam.alMundo(x, y), exacto = (Math.atan2(m.este, -m.sur) / (2 * Math.PI)) * RUMBOS;
@@ -111,11 +114,12 @@ export class Controles {
   /** En cada cuadro, antes de avanzar la simulación: pasa los joysticks a órdenes. Solo anota una cuando algo cambió. */
   mandar() {
     const j = this.juego(), p = this.activo ? this.pedido() : null, antes = j.pide; let o: Mover;
-    if (!p) o = { ...antes, rumbo: null };
+    if (!p) { o = { ...antes, rumbo: null }; this.trotando = false; }
     else {
+      const borde = this.trote(p); this.trotando = !this.esprinta && p.lejos > borde - (this.trotando ? VUELVE : 0); const paso = this.esprinta ? 3 : this.trotando ? 2 : 1, [de, a] = this.trotando ? [borde, borde + TROTE_FIN - TROTE] : [CERCA, RADIO - 2];
       // Con el dedo apenas inquieto, la fuerza queda como estaba.
-      const exacta = FUERZAS * Math.min(1, Math.max(0, (Math.hypot(p.x, p.y) * RADIO - CERCA) / (RADIO - 2 - CERCA))), igual = antes.rumbo !== null && Math.abs(exacta - antes.fuerza) < 0.75 && exacta > 0 && exacta < FUERZAS;
-      o = { tipo: 'mover', rumbo: this.rumbo(p.x, p.y, antes.rumbo), paso: this.paso, fuerza: igual ? antes.fuerza : Math.round(exacta) };
+      const exacta = FUERZAS * Math.min(1, Math.max(0, (p.lejos - de) / (a - de))), igual = antes.rumbo !== null && antes.paso === paso && Math.abs(exacta - antes.fuerza) < 0.75 && exacta > 0 && exacta < FUERZAS;
+      o = { tipo: 'mover', rumbo: this.rumbo(p.x, p.y, antes.rumbo), paso, fuerza: igual ? antes.fuerza : Math.round(exacta) };
     }
     if (o.rumbo !== antes.rumbo || (o.rumbo !== null && (o.paso !== antes.paso || o.fuerza !== antes.fuerza))) j.ordenar(o);
     const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), tira = l < MUERTO ? null : this.rumbo(x, y, j.usa ?? j.apunta), con = datos.joystickUsa ? j.herramienta : null;
@@ -127,8 +131,8 @@ export class Controles {
   }
   private con: string | null | undefined = undefined; /** Cuándo hubo dos dedos por última vez: el que queda al levantar el otro no arrastra. */ private juntos = -1;
   private dibujar() {
-    const a = this.anda, base = $('andar'), bola = (de: HTMLElement, d: Dedo | null) => { const x = d ? d.x - d.x0 : 0, y = d ? d.y - d.y0 : 0, k = Math.min(1, RADIO / (Math.hypot(x, y) || 1)); (de.querySelector('i') as HTMLElement).style.transform = `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`; };
-    base.hidden = !a && !(this.fijo && this.activo); base.classList.toggle('si', !!a); if (a && !this.fijo) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; } bola(base, a); bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira);
+    const a = this.anda, base = $('andar'), bola = (de: HTMLElement, d: Dedo | null, hasta = RADIO) => { const x = d ? d.x - d.x0 : 0, y = d ? d.y - d.y0 : 0, k = Math.min(1, hasta / (Math.hypot(x, y) || 1)); (de.querySelector('i') as HTMLElement).style.transform = `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`; };
+    base.hidden = !a && !(this.fijo && this.activo); base.classList.toggle('si', !!a); if (a && !this.fijo) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; } base.classList.toggle('trota', this.trotando); base.classList.toggle('esprinta', this.esprinta); bola(base, a, this.trotando ? TROTE : RADIO); bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira);
   }
   /** Lo que se muestra: cambia de a poco, así que alcanza con mirarlo algunas veces por segundo. */
   actualizar(ms: number) {

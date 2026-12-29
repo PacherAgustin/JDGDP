@@ -3,6 +3,7 @@ import { Azar } from '../sim/azar';
 import { type Cantidades, type Construccion, construccion, costoDe, MATERIALES } from '../sim/cosas';
 import type { Bulto, Juego } from '../sim/juego';
 import { etapaDe, lugarEnElPiso, type Obra, type Orientacion, terminada, zonasDe } from '../sim/obras';
+import { formaDelRefugio, repartida, varianteDe } from '../sim/relieve';
 import { recortar } from './despeje';
 import { claseDe, type Pieza } from './gestos';
 import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HACHA, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PALO, PALO_ARCO, PALO_S, SOGA, TABLA } from './piezas';
@@ -16,8 +17,7 @@ const ARRIBA = new THREE.Vector3(0, 1, 0);
 type Suelo = (este: number, sur: number) => number;
 /** Una forma puesta en su lugar definitivo. */
 interface Parte { g: THREE.BufferGeometry; m: THREE.Matrix4 }
-/** Diez por tipo. Dos construcciones hechas una después de la otra nunca salen iguales. */
-export const varianteDe = (id: number) => (Math.abs(id) * 7) % 10;
+export { varianteDe };
 type Escala = number | [number, number, number];
 
 /**
@@ -49,14 +49,14 @@ class Armador {
     return r;
   }
   /** Cuál de los diez ejemplares de su tipo es. Solo cambia cómo se ve: el lugar que ocupa, la entrada y lo que cuesta son iguales. */
-  variante = 0;
+  variante = 0; id = 0;
   /** El azar de esta variante: siempre sale lo mismo para el mismo edificio. */
   azar(semilla: number) { return new Azar(semilla * 101 + this.variante * 7919 + 13); }
   /** Una medida repartida entre las diez variantes, para que ninguna repita: "orden" (1, 3, 7 o 9) cambia a cuál le toca cada una. */
-  entre(orden: number, desde: number, hasta: number, corre = 0) { return desde + ((hasta - desde) * ((this.variante * orden + corre) % 10)) / 9; }
+  entre(orden: number, desde: number, hasta: number, corre = 0) { return repartida(this.variante, orden, desde, hasta, corre); }
   /** Un palo derecho, arqueado o en S. */
   vara(v: Azar) { return [PALO, PALO_ARCO, PALO_S][v.entero(3)]; }
-  private ubicar(e: { id: number; este: number; sur: number; orientacion: Orientacion }) { this.variante = varianteDe(e.id); this.e = { este: e.este, sur: e.sur, giro: GIRO[e.orientacion], piso: this.suelo(e.este, e.sur) }; }
+  private ubicar(e: { id: number; este: number; sur: number; orientacion: Orientacion }) { this.variante = varianteDe(e.id); this.id = e.id; this.e = { este: e.este, sur: e.sur, giro: GIRO[e.orientacion], piso: this.suelo(e.este, e.sur) }; }
   /** Un palo entre dos puntos. */
   palo(a: [number, number, number], b: [number, number, number], grueso = 1, forma = PALO) {
     const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), r = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.clone().normalize()), 'YXZ');
@@ -130,7 +130,7 @@ type Poner = () => void;
 
 /** Dos aguas de ramas y hojas apoyadas en una vara larga, abierto adelante. */
 const refugio: Dibujo = (a, t) => {
-  const v = a.azar(11), x = (t.ancho / 2 - 0.05) * a.entre(7, 0.86, 1), z = t.alto / 2 - 0.1, atras = a.entre(3, 1.6, 2.1), adelante = atras * a.entre(9, 0.96, 1.16, 4), alto = (s: number) => atras + (adelante - atras) * ((s / z + 1) / 2), cruce = v.entre(0.1, 0.24), sale = v.entre(0.12, 0.42), lado = a.variante % 2 ? 1 : -1, inclina = (adelante - atras) / (2 * z);
+  const v = a.azar(11), { x, z, atras, adelante } = formaDelRefugio(a.id, t.ancho, t.alto), alto = (s: number) => atras + (adelante - atras) * ((s / z + 1) / 2), cruce = v.entre(0.1, 0.24), sale = v.entre(0.12, 0.42), lado = a.variante % 2 ? 1 : -1, inclina = (adelante - atras) / (2 * z);
   // Atrás y adelante, dos palos cruzados; encima, la vara.
   const cruz = (s: number): Poner[] => [-1, 1].map((l) => { const g = v.entre(1.05, 1.4), pasa = v.entre(0.1, 0.34), p = a.vara(v); return () => a.palo([l * x, -0.1, s], [-l * cruce * (1 + pasa), alto(s) + 0.1 + pasa, s], g, p); });
   const vara: Poner = () => a.palo([0, alto(-z) + 0.02, -z - 0.15], [0, alto(z) + 0.02, z + sale], 1.3), cama: Poner = () => a.poner(TABLA, 0, 0.05, -0.1, [0, 0, 0], [t.ancho * 0.7, 1, 8], true);
@@ -241,7 +241,7 @@ export class Obras {
     return pieza;
   }
   /** Si hay un techo entre el personaje y la cámara. */
-  tapan(j: Juego, p: THREE.Vector3, ojo: THREE.Vector3): boolean { return j.obras.some((o) => { const t = construccion(o.clave); if (!t.techo || o.hechas < 6) return false; for (const h of [0.3, 1, 1.7]) { const e = p.x + (ojo.x / ojo.y) * h - o.este, s = p.z + (ojo.z / ojo.y) * h - o.sur; if (Math.abs(e) < t.ancho / 2 + 0.2 && Math.abs(s) < t.ancho / 2 + 0.2) return true; } return false; }); }
+  tapan(j: Juego, p: THREE.Vector3, ojo: THREE.Vector3): boolean { return j.obras.some((o) => { const t = construccion(o.clave); if (!t.techo || o.hechas < 6 || p.y > this.suelo(o.este, o.sur) + t.alto * 0.45) return false; for (const h of [0.3, 1, 1.7]) { const e = p.x + (ojo.x / ojo.y) * h - o.este, s = p.z + (ojo.z / ojo.y) * h - o.sur; if (Math.abs(e) < t.ancho / 2 + 0.2 && Math.abs(s) < t.ancho / 2 + 0.2) return true; } return false; }); }
   /** Los fuegos se arman una sola vez y después solo se ubican: armarlos cada vez trababa el juego. */
   encender(l: THREE.Vector3[]) {
     this.encendidos = l; while (this.fuegos.length < l.length) { const f = new Fuego(); this.fuegos.push(f); this.grupo.add(f.grupo); }

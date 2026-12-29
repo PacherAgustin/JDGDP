@@ -16,7 +16,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = THREE.MathUt
 export interface Pieza { /** Dónde está ahora y dónde va a quedar. */ m: THREE.Matrix4; fin: THREE.Matrix4; /** Su tamaño, sin girar ni estirar. */ caja: THREE.Box3; clase: 'palo' | 'piedra' | 'hoja' }
 export interface Gesto {
   que: Accion['que']; cosa?: string; k: number; /** Cuánto dura, en segundos. */ dura: number; /** Lo que tiene adelante, y qué tan alto y ancho es. */ punto: V3; alto: number; ancho: number;
-  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number;
+  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number;
 }
 /** Algo en una mano. "q" y "p": cómo está puesto respecto de esa mano; sin eso, con el largo hacia el pulgar. */
 export interface EnMano { que: string; mano: Lado; q?: Q4; p?: V3; k?: number }
@@ -166,7 +166,7 @@ function construir(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnM
   const P: [V3, V3] = [v3(), v3()], U: [V3, V3] = [v3(), v3()], clase = agarres(x, x.m, DER, P[0], U[0], cerca); agarres(x, x.m, IZQ, P[1], U[1], cerca); const medio = P[0].clone().add(P[1]).multiplyScalar(0.5), arriba = suave(medio.y, 0.8, 1.25), pone = (t: number) => (bajo ? inclinar(p, K, t) : doblar(p, K, t, 0.42 * (1 - arriba), L(0.62, 0.42, arriba), L(0.62, 0.26, arriba)));
   // A lo que está alto se estira sin agacharse. Si ni así llega, lo empuja desde lo más cerca que puede.
   const llega = () => alcanza(K, DER, P[0], 0.9) && alcanza(K, IZQ, P[1], 0.9), lejos = () => K.hombro(DER, A).distanceTo(P[0]) + K.hombro(IZQ, A).distanceTo(P[1]); buscar(pone, llega); if (!llega()) { let mejor = 0, d = 1e9; for (let t = 0; t <= 10; t++) { pone(t / 10); const x = lejos(); if (x < d - 0.004) { d = x; mejor = t / 10; } } pone(mejor); }
-  if (!bajo) { const falta = suave(medio.y, 1.5, 1.95) * 0.055; if (falta > 0 && g.quieto) { p.cadera.y += falta; for (const i of [DER, IZQ]) plantar(p, s, en, i, LADOS[i] * 0.04, i ? 0.12 : -0.12, 0.42 * (falta / 0.055), LADOS[i] * 0.15); K.tronco(p); } }
+  if (!bajo) { const falta = suave(medio.y, 1.5, 1.95) * 0.055; if (falta > 0 && g.quieto && !g.arriba) { p.cadera.y += falta; for (const i of [DER, IZQ]) plantar(p, s, en, i, LADOS[i] * 0.04, i ? 0.12 : -0.12, 0.42 * (falta / 0.055), LADOS[i] * 0.15); K.tronco(p); } }
   LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i]; if (clase === 'costado') K.agarrar(m, i, P[i], v3(-l * 0.15, -0.4, 0.9), U[i], 0.3); else empunar(K, m, i, P[i], U[i], x.clase === 'hoja' ? 0.72 : 0.88); m.codo.set(l, bajo ? -0.15 : -0.6, -0.45); });
   if (que === 'martillar' || que === 'atar') {
     // Una mano la sostiene; la otra le pega con una piedra o le da vueltas a la atadura.

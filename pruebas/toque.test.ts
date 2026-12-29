@@ -20,7 +20,7 @@ describe('tocar algo y elegir qué hacer', () => {
     const m = new Mundo(7), az = new Azar(5); let bien = 0, sin = 0, mal = 0, metros = 0, peor = 0; const fallas: string[] = [];
     for (let i = 0; i < 260; i++) {
       const e = (az.sig() - 0.5) * 300, s = (az.sig() - 0.5) * 300, j = new Juego(7, 'mujer', m); if (!j.libre(e, s) || m.altura(e, s) < 0.1) continue; poner(j, e, s); lleno(j, ['hacha', 1]);
-      const l = cosas(m, e, s, 7.5).filter((x) => j.posibles(x.a).length); if (!l.length) continue; const { a } = l[az.entero(l.length)], o = j.posibles(a).pop()!; expect(o.cerca).toBe(true);
+      const l = cosas(m, e, s, 7.5).filter((x) => j.posibles(x.a).length); if (!l.length) continue; const { a } = l[az.entero(l.length)], o = j.posibles(a).filter((x) => x.que !== 'trepar').pop(); if (!o) continue; expect(o.cerca).toBe(true);
       const t0 = performance.now(); j.ordenar({ tipo: 'hacer', que: o.que, a }); peor = Math.max(peor, performance.now() - t0); let logro = false; const antes = () => (o.que === 'talar' ? (j.cambios[a.zona!]?.[a.id!]?.[2] ?? 0) > 0 || (j.cambios[a.zona!]?.[a.id!]?.[1] ?? 0) < 0 : j.mochila.some((x) => x && x.que !== 'hacha')); for (let t = 0; t < TICKS * 22 && !logro; t++) { j.avanzar(); logro = antes(); if (!j.accion) break; }
       if (logro) { bien++; metros += j.persona.andado; } else if (j.nota?.que === 'sin camino') { sin++; fallas.push(`sin camino ${a.de} ${Math.hypot(a.este - e, a.sur - s).toFixed(1)} m (${e.toFixed(1)}, ${s.toFixed(1)}) id ${a.zona}/${a.id}`); } else { mal++; fallas.push(`mal ${o.que} ${a.de} (${e.toFixed(1)}, ${s.toFixed(1)}) ${JSON.stringify(j.accion)}`); }
     }
