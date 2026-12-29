@@ -1,5 +1,5 @@
 import { cuantos, type Juntable, material } from '../src/sim/cosas';
-import { Juego, type Opcion, RUMBOS } from '../src/sim/juego';
+import { FUERZAS, Juego, type Opcion, RUMBOS } from '../src/sim/juego';
 import { claveDe, zonaDe } from '../src/sim/mundo';
 import { terminada } from '../src/sim/obras';
 import { TICKS } from '../src/sim/reloj';
@@ -10,7 +10,7 @@ export class Superviviente {
   private desvio = 0; private lado = 1; private antes = { e: 0, s: 0 }; private trabado = 0; private malas = new Set<string>(); private apuro = 0; private explora = 0; private fallas = 0;
   /** Segundos seguidos sin nada útil para hacer, y el peor. */ ocioso = 0; peorOcio = 0; /** Cuándo consiguió cada cosa, en minutos despierto. */ logros: Record<string, number> = {}; private despierto = 0;
   constructor(readonly j: Juego, private cuidado = true) {}
-  private mover(rumbo: number | null, paso: 1 | 2 | 3 = 2) { const p = this.j.pide; if (p.rumbo !== rumbo || (rumbo !== null && p.paso !== paso)) this.j.ordenar({ tipo: 'mover', rumbo, paso }); }
+  private mover(rumbo: number | null, paso: 1 | 2 | 3 = 1) { const p = this.j.pide; if (p.rumbo !== rumbo || (rumbo !== null && p.paso !== paso)) this.j.ordenar({ tipo: 'mover', rumbo, paso, fuerza: FUERZAS }); }
   private tiene(q: string) { return cuantos(this.j.mochila, q); }
   private obra(clave: string) { return this.j.obras.find((o) => o.clave === clave); }
   /** Lo más cercano de una lista, mirando varias zonas alrededor. */
@@ -57,7 +57,7 @@ export class Superviviente {
     this.ocioso = 0; const g = m ? Math.atan2(m.este - p.este, -(m.sur - p.sur)) : this.explora * 0.1, d = m ? Math.hypot(m.este - p.este, m.sur - p.sur) : 9, r = ((Math.round((g / (2 * Math.PI)) * RUMBOS + this.desvio) % RUMBOS) + RUMBOS) % RUMBOS;
     for (let i = 0; i < TICKS; i++) {
       const o = i % 5 === 0 && m ? j.opcion() : null; if (o && m!.hace(o) && (!o.falta)) { this.mover(null); j.ordenar({ tipo: 'mano' }); if (!j.accion) { this.malas.add(m!.clave); for (let k = 0; k < TICKS; k++) j.avanzar(); } this.apuro = 0; this.desvio = 0; break; }
-      this.mover(d < 1.1 && !this.desvio && i > 8 ? null : r, 2); j.avanzar();
+      this.mover(d < 1.1 && !this.desvio && i > 8 ? null : r); j.avanzar();
     }
     const fue = Math.hypot(p.este - this.antes.e, p.sur - this.antes.s); this.antes = { e: p.este, s: p.sur };
     if (fue < 0.8 && !j.accion) { this.trabado++; this.desvio = this.lado * (18 + (this.trabado % 5) * 9); if (this.trabado % 6 === 0) this.lado = -this.lado; } else { this.desvio *= 0.5; if (Math.abs(this.desvio) < 4) this.desvio = 0; }

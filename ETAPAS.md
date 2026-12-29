@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: falta que lo pruebe en el iPhone.** Al empezar la próxima sesión, preguntarle qué le pareció y si caminar se siente lento. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint y elegir dónde queda el joystick fijo. **Hecho el 29/12/2026 y guardado en la rama: falta que apruebe publicarlo y que lo pruebe.** Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -160,7 +160,15 @@ Comprobado: 111 pruebas; 8 de 8 viven diez días; toques simulados; y recorridos
 
 **Aprendido:** los recorridos no vieron un error grave que una foto del juego sí mostró: el personaje desaparecía al empezar quieto, porque el primer cuadro llega sin que pase tiempo. Ahora se prueban cuadros desparejos y de tiempo cero. Mirar siempre también el juego de verdad.
 
-No se pudo comprobar: si caminar a esta velocidad se siente lento. Preguntárselo apenas lo pruebe.
+#### Tercera vuelta: velocidad según el joystick y esprint (29/12/2026)
+- La orden de moverse lleva `paso` (1 camina, 2 trota, 3 esprinta) y `fuerza` (0 a 8, cuánto se alejó el joystick). Las velocidades, en `juego.json`.
+- **2 metros por segundo es lo más rápido que se puede caminar** sin que parezca un trote: siempre hay un pie en el suelo. Por encima, trota.
+- **El aire:** el esprint a fondo dura unos 27 segundos (130 metros); el trote rápido, cerca de 1 minuto; el trote suave, 3 minutos y medio. La caminata rápida no lo gasta.
+- **El lugar del joystick fijo** se guarda en el teléfono, contado desde la izquierda y desde abajo. Entra siempre entero, en la mitad izquierda y sin tapar los medidores ni la mochila.
+
+Comprobado: 116 pruebas; 8 de 8 viven diez días; toques simulados del botón, la distancia y la mira; y 3.400 recorridos al azar más, en dos mundos, sin errores graves.
+
+No se pudo comprobar: si es cómodo mantener el dedo a mitad de camino en el iPhone, y si el esprint dura lo que se espera.
 
 Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniendo en una esquina de la obra, sobre todo en el lugar para guardar.
 

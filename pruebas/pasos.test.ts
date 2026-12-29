@@ -33,12 +33,12 @@ function andar(j: Juego, guion: [segundo: number, orden: Orden][], segundos: num
   }
   return { ...n, metros: j.persona.andado - n.metros, pasos_: pasos };
 }
-const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 2): Orden => ({ tipo: 'mover', rumbo, paso }), ver = (n: Nota) => JSON.stringify(n, (k, v) => (k === 'pasos_' ? undefined : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v));
+const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 1, fuerza = 0): Orden => ({ tipo: 'mover', rumbo, paso, fuerza }), ver = (n: Nota) => JSON.stringify(n, (k, v) => (k === 'pasos_' ? undefined : typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v));
 const bien = (n: Nota) => { /* medio centímetro, y solo al pivotar sobre la punta en un giro en seco */ expect(n.corre, ver(n)).toBeLessThan(0.005); expect(n.estira, ver(n)).toBeLessThan(1.002); expect(n.hunde, ver(n)).toBeLessThan(0.05); expect(n.salto, ver(n)).toBeLessThan(0.42); expect(n.cadera, ver(n)).toBeLessThan(0.075); expect(n.dobla, ver(n)).toBeLessThan(0.75); };
 
 describe('los pasos', () => {
-  it.each([['despacio', 1, 1.1, 2, 0], ['caminando', 2, 1.6, 2.3, 0], ['corriendo', 3, 2.8, 3.8, 0.6]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, menos, mas, aire) => {
-    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso)]], 9); expect(n.metros).toBeGreaterThan([0, 5.5, 10, 30][paso]); if (process.env.VER) console.log(_, ver(n)); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
+  it.each([['caminando', 1, 0, 9, 1.6, 2.3, 0], ['caminando lo más rápido que puede', 1, 8, 13, 2, 2.8, 0], ['trotando', 2, 0, 18, 2.3, 3.2, 0.35], ['trotando rápido', 2, 8, 25, 2.6, 3.6, 0.5], ['esprintando', 3, 8, 29, 2.9, 4.2, 0.62]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, fuerza, metros, menos, mas, aire) => {
+    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso, fuerza)]], 9); if (process.env.VER) console.log(_, ver(n), (n.pasos / 8.7).toFixed(2), (n.aire / n.cuadros).toFixed(2)); expect(n.metros).toBeGreaterThan(metros); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
   });
   it('con cuadros desparejos, y hasta sin que pase tiempo, el cuerpo sigue entero', () => {
     for (const s of [7, 402528]) { const j = new Juego(s, 'hombre'), m = MEDIDAS.hombre.pierna, W = new Pasos({ altura: (e, q) => j.mundo.altura(e, q), duros: (e, q, r, f) => j.mundo.duros(e, q, r, f), troncos: (e, q, r, f) => j.mundo.troncos(e, q, r, f) }, m), az = new Azar(s), p = j.persona; j.ordenar(mover(libre(j), 2));
@@ -55,11 +55,11 @@ describe('los pasos', () => {
   });
   it('pasa por arriba de los troncos caídos y se puede quedar parado encima', () => {
     const m = new Juego(7, 'hombre').mundo; let cruces = 0, encima = 0; const peor = { cadera: 0, salto: 0, corre: 0, estira: 0, pisa: 0 };
-    for (let zy = -5; zy < 5; zy++) for (let zx = -5; zx < 5; zx++) for (const c of m.zona(zx, zy).caidos) for (const [paso, para] of [[1, false], [2, false], [3, false], [2, true]] as const) {
+    for (let zy = -5; zy < 5; zy++) for (let zx = -5; zx < 5; zx++) for (const c of m.zona(zx, zy).caidos) for (const [paso, para] of [[1, false], [2, false], [3, false], [1, true]] as const) {
       // Sale de un costado, en ángulo, y termina del otro lado o arriba.
       const ae = Math.cos(c.giro), as = -Math.sin(c.giro), torcido = ((c.id % 5) - 2) * 0.22, de = -as * Math.cos(torcido) + ae * Math.sin(torcido), ds = ae * Math.cos(torcido) + as * Math.sin(torcido), e0 = c.este - de * 2.5, s0 = c.sur - ds * 2.5;
       const j0 = new Juego(7, 'hombre', m), f = j0.foto(); Object.assign(f.persona, { este: e0, sur: s0, antesEste: e0, antesSur: s0 }); const j = Juego.deFoto(f, m); let llano = true; for (let x = 0; x <= 5; x += 0.1) if (!j.libre(e0 + de * x, s0 + ds * x) || m.altura(e0 + de * x, s0 + ds * x) < 0.1) llano = false; if (!llano) continue;
-      const rumbo = ((Math.round((Math.atan2(de, -ds) / (2 * Math.PI)) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, n = andar(j, [[0.2, mover(rumbo, paso)], ...(para ? [[1.95, mover(null)] as [number, Orden]] : [])], para ? 4 : [0, 9, 5.6, 2][paso], undefined, true), p = j.persona, fue = (p.este - e0) * de + (p.sur - s0) * ds, costado = Math.abs((p.este - e0) * ds - (p.sur - s0) * de);
+      const rumbo = ((Math.round((Math.atan2(de, -ds) / (2 * Math.PI)) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, n = andar(j, [[0.2, mover(rumbo, paso)], ...(para ? [[1.95, mover(null)] as [number, Orden]] : [])], para ? 4 : [0, 5.6, 2.8, 2][paso], undefined, true), p = j.persona, fue = (p.este - e0) * de + (p.sur - s0) * ds, costado = Math.abs((p.este - e0) * ds - (p.sur - s0) * de);
       cruces++; if (!para) { expect(fue).toBeGreaterThan(3.2); if (fue < 5) expect(costado).toBeLessThan(0.25); } for (const k of ['cadera', 'salto', 'corre', 'estira'] as const) peor[k] = Math.max(peor[k], n[k]);
       if (para) { expect(n.pasos_.pies.every((q) => q.apoyado && q.hace > 0.4)).toBe(true); if (m.sobreTronco(p.este, p.sur)) encima++; }
       // Ningún pie apoyado queda hundido en la madera.
@@ -88,7 +88,7 @@ describe('los pasos', () => {
       p.este = p.antesEste = c[0] + (u.sig() - 0.5) * 3; p.sur = p.antesSur = c[1] + (u.sig() - 0.5) * 3; if (!j.libre(p.este, p.sur) || m.altura(p.este, p.sur) < 0) continue;
       const W = new Pasos({ altura: (e, s) => m.altura(e, s), duros: (e, s, d, f) => { m.duros(e, s, d, f); m.blandos(e, s, d, (a, b, r, fr) => { if (!fr) f(a, b, r, r * 0.8); }); }, troncos: (e, s, d, f) => m.troncos(e, s, d, f) }, M); let resto = 0, prox = 0.2, flota = 0, antes: { y: number; pies: THREE.Vector3[] } | null = null;
       for (let i = 0; i < 6 * FPS; i++) {
-        if (i * DT >= prox) { prox += 0.08 + u.sig() * [0.2, 0.7, 1.5][caso % 3]; j.ordenar(mover(u.sig() < 0.25 ? null : Math.floor(u.sig() * RUMBOS), ([1, 2, 3] as const)[Math.floor(u.sig() * 3)])); }
+        if (i * DT >= prox) { prox += 0.08 + u.sig() * [0.2, 0.7, 1.5][caso % 3]; j.ordenar(mover(u.sig() < 0.25 ? null : Math.floor(u.sig() * RUMBOS), ([1, 2, 3] as const)[Math.floor(u.sig() * 3)], Math.floor(u.sig() * 9))); }
         resto += DT * TICKS; while (resto >= 1) { j.avanzar(); resto--; } if (p.nada || m.altura(p.este, p.sur) < -0.25) break; const k = (a: number, b: number) => a + (b - a) * resto, e = k(p.antesEste, p.este), s = k(p.antesSur, p.sur), mira = k(p.antesMira, p.mira), suelo = m.altura(e, s);
         W.actualizar(DT, e, s, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS, mira); cuadros++;
         for (const q of W.pies) { const l = Math.hypot(q.tobillo.x - W.cadera.x - Math.cos(mira) * q.lado * M.ancho, q.tobillo.y - W.cadera.y, q.tobillo.z - W.cadera.z + Math.sin(mira) * q.lado * M.ancho) / L; peor.estira = Math.max(peor.estira, l); peor.dobla = Math.min(peor.dobla, l); }

@@ -332,6 +332,16 @@ Lo que agregó enseguida, el 28/12/2026:
 - [x] Velocidades de frente, de costado, para atrás y corriendo, en tierra y nadando; cuestas, maleza, barro, agua y peso de la mochila; cansancio, frío, calor y veneno; y el gasto de cada una. Hecho el 29/12/2026, falta que lo pruebe en el iPhone.
 - **Queda para otras etapas,** porque depende de cosas que no existen: peso y rigidez de la ropa, armadura y ropa mojada, en la S3; lesiones, dolor y lluvia, en la S6; corriente del río, en la S5.
 
+### Caminar, trotar y esprintar (pedido el 29/12/2026, después de probar las velocidades)
+
+> Los movimientos del personaje ya están bien.
+>
+> La caminata es muy lenta, pero déjalo así, quiero que según más alejes el joystick del punto inicial, se camine más rápido y velocidad de caminar actual si está cerca del punto inicial. Entonces hay velocidad variable; la máxima de velocidad que se puede alcanzar alejando el joystick es una caminata rápida. Si correr está activado corre a una velocidad media cerca del punto inicial, si está lejos es un trote más rápido, y quiero uno nuevo que sea esprintar, en el mismo botón donde se corre. Al estar caminando, el dibujo del botón tiene que ser un trote; al estar trotando el dibujo tiene que ser un sprint; al estar esprintando el dibujo tiene que ser caminar.
+
+> El joystick fijo pon una opción (al lado mismo, un cuadrado con el icono de una mirilla de scope) de elegir donde es la posición inicial, luego se fija y se queda ahí.
+
+- [x] Las dos cosas, hechas el 29/12/2026. Falta que las pruebe en el iPhone.
+
 ### El medidor de la temperatura (pedido el 29/12/2026)
 
 > Divide el coso de temperatura para que muestre el calor y el frío, mitad frío hacia la izquierda y mitad calor hacia la derecha, con el icono del dominante.

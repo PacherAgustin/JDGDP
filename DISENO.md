@@ -25,13 +25,13 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 3. El personaje
 
-- [C] Se maneja con joystick y botones. El joystick de moverse aparece donde se apoya el dedo o, si se elige en Opciones, queda fijo y siempre a la vista, tenue.
+- [C] Se maneja con joystick y botones. El joystick de moverse aparece donde se apoya el dedo o, si se elige en Opciones, queda fijo y siempre a la vista, tenue, en el lugar que se elija con la mira.
 - [C] Se elige hombre o mujer al empezar.
-- [C] Se mueve a la velocidad de una persona, en metros por segundo: camina a 1,4; de costado a 1; para atrás a 0,9; despacio a 0,8. Corre a 5,6 descansado y baja hasta 4 a medida que se queda sin aire. Nada entre 1 y 1,8; de costado, al 60 %; para atrás, a la mitad.
+- [C] Se mueve a la velocidad de una persona, en metros por segundo: camina de 1,4 a 2; trota de 2,8 a 4,2; esprinta de 5 a 6. Cuanto más se aleja el joystick, más rápido. Caminando, de costado va al 72 % y para atrás al 62 %. Nada entre 1 y 1,8; de costado, al 60 %; para atrás, a la mitad.
 - [C] Lo frenan la cuesta, la maleza, el barro, el agua, el peso, el cansancio, el frío, el calor y el veneno. Una bajada suave ayuda un poco.
 - [C] Caminar gasta poco; de costado y para atrás, algo más; correr y nadar, mucho más.
 - [H] Arranca, frena y gira en menos de medio segundo, sin patinar.
-- [C] Puede correr. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
+- [C] Un solo botón pasa de caminar a trotar, a esprintar y otra vez a caminar, y muestra lo que viene si se lo toca. [H] Sin aire, camina hasta recuperarlo. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
 - [C] Necesidades: hambre, sed, frío y cansancio. [C] Se gastan según el esfuerzo, el peso, el frío y el calor, y por hora de juego. [H] Frenan al personaje de a poco y, en cero, le sacan salud. También se puede sufrir un golpe de calor.
 - [C] Lo que le pasa se nota en su cuerpo: respiración, vapor, sudor, temblor, postura, paso y vista nublada.
 - [C] El agua del río, de los charcos y de los lagos envenena. [C] Tarda unas horas en hacer efecto y no pega siempre igual. [H] Se va solo, y antes durmiendo y con agua limpia. Con mucho veneno se pierde salud. El agua de los ojos de agua, que brota de la tierra, es limpia.

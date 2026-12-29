@@ -27,10 +27,10 @@ const OTRA = manoNueva();
 
 /** De pie, caminando, corriendo o cruzando el agua. */
 export function andar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, a: Animo) {
-  const { anda, corre, tijera: t, peso, frente, costado } = s, trota = suave(s.rapidez, 1.7, 3.2), quieto = 1 - anda, aire = Math.sin(a.pulmon), vado = suave(a.hondo, 0.3, 0.95), libre = 1 - a.ocupado;
+  const { anda, corre, tijera: t, peso, frente, costado } = s, trota = suave(s.rapidez, 2.1, 3), pica = suave(s.rapidez, 4.5, 5.8), quieto = 1 - anda, aire = Math.sin(a.pulmon), vado = suave(a.hondo, 0.3, 0.95), libre = 1 - a.ocupado;
   // Parado nunca está del todo quieto: pasa el peso de una pierna a la otra.
   const va = (Math.sin(a.reloj * 0.41) + 0.5 * Math.sin(a.reloj * 0.67 + 1)) * 0.6 * quieto, tirita = a.tiembla * (0.6 + 0.4 * Math.sin(a.reloj * 1.3)) * Math.sin(a.reloj * 41) * libre, frio = a.tiembla * (1 - 0.6 * corre) * 0.9 * libre, r = a.rodillas * libre;
-  const inclina = (L(L(0.04, 0.1, trota), 0.21, corre) * frente + (0.14 * a.traba + 0.1 * vado)) * anda + 0.3 * a.encorva + 0.14 * frio + a.agitado * aire * 0.03, gira = t * L(0.1, 0.17, corre) * frente * (1 + 0.6 * vado), mareo = Math.sin(a.reloj * 1.15) * 0.07 * a.mareo;
+  const inclina = ((L(L(0.04, 0.1, trota), 0.19, corre) + 0.09 * pica) * frente + (0.14 * a.traba + 0.1 * vado)) * anda + 0.3 * a.encorva + 0.14 * frio + a.agitado * aire * 0.03, gira = t * L(0.1, 0.17, corre) * frente * (1 + 0.6 * vado), mareo = Math.sin(a.reloj * 1.15) * 0.07 * a.mareo;
   p.cadera.set(0.017 * va, s.cadera.y - en.o.y - 0.02 * a.encorva - 0.03 * frio - 0.075 * r - 0.012 * vado * anda, -0.13 * r); p.rola = 0;
   p.giro.set(inclina * 0.4 + 0.4 * r, gira, 0.045 * peso * anda * (1 - 0.4 * corre) + va * 0.028 + a.ladea * 0.55 - costado * inclina * 0.3);
   p.espalda.set(inclina * 0.6 + 0.42 * r, -gira * L(1.85, 2.1, corre) + tirita * 0.03, -p.giro.z * 0.9 + a.ladea * 0.9 + mareo + tirita * 0.01);
@@ -44,7 +44,7 @@ export function andar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, a: Animo) {
   const cerca = 0.35 + 0.65 * Math.abs(frente);
   LADOS.forEach((lado, n) => {
     // Despacio, los brazos cuelgan; al trotar, los codos se doblan en ángulo recto y los puños pasan cerca de la cadera.
-    const i = n as 0 | 1, w = lado * t * cerca, planta = a.traba * (1 - vado), br = trota * (1 - 0.7 * vado), m = K.colgar(p, i, 0.03 * lado * va - 0.03 * quieto + w * L(L(0.42, 0.55, br), 0.72, corre) - 0.2 * br + 0.45 * planta + (0.3 + 0.22 * w) * vado + tirita * lado * 0.03, L(0.085, 0.1, anda) + 0.1 * planta + 0.42 * vado, L(0.13 + 0.015 * aire, L(0.28 + 0.24 * Math.max(0, w), 1.5 + 0.28 * w, br), anda) + 0.55 * planta + 0.55 * vado, L(0.5, 0.1, br) - 0.9 * vado, br * (0.3 + 0.24 * w) - 0.25 * vado);
+    const i = n as 0 | 1, w = lado * t * cerca, planta = a.traba * (1 - vado), br = trota * (1 - 0.7 * vado), m = K.colgar(p, i, 0.03 * lado * va - 0.03 * quieto + w * (L(L(0.42 + 0.14 * suave(s.rapidez, 1.4, 2), 0.55, br), 0.72, corre) + 0.16 * pica * br) - 0.2 * br + 0.45 * planta + (0.3 + 0.22 * w) * vado + tirita * lado * 0.03, L(0.085, 0.1, anda) + 0.1 * planta + 0.42 * vado, L(0.13 + 0.015 * aire, L(0.28 + 0.24 * Math.max(0, w), 1.5 + 0.28 * w, br), anda) + 0.55 * planta + 0.55 * vado, L(0.5, 0.1, br) - 0.9 * vado, br * (0.3 + 0.24 * w) - 0.25 * vado);
     m.cierra = L(0.34, 0.78, br) * (1 - 0.6 * vado);
     if (a.lleva && !i) { const k = 1 - 0.35 * corre; K.colgar({ ...p, manos: [OTRA, OTRA] } as unknown as Postura, 0, 0.16 + 0.12 * w, 0.16, 1.02 + 0.1 * w, 0.05, 0.1); mezclarMano(m, OTRA, k); m.cierra = 0.95; }
     // Con frío se abraza: cada mano agarra el otro brazo.

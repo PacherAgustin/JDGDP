@@ -5,10 +5,10 @@ const LUGAR = 'survival-registro', TOPE = 60;
 export interface Cuadro { ms: number; cpu: number; /** De eso, lo que llevó mandar a dibujar. */ dibujo: number; sombras: boolean; reflejo: boolean; /** Milisegundos que llevó preparar zonas. */ zona: number; ticks: number; movio: boolean; zoom: number; triangulos: number }
 
 /** Una orden en pocas letras, y de vuelta. Las que no son de moverse van enteras. */
-export const escribirOrden = (o: Orden): string => o.tipo === 'mirar' ? `m${o.rumbo ?? 'x'}` : o.tipo === 'usar' ? `u${o.rumbo ?? 'x'}` : o.tipo === 'mano' ? 'h' : o.tipo === 'mover' ? `${o.rumbo ?? 'x'}.${o.paso}` : JSON.stringify(o);
+export const escribirOrden = (o: Orden): string => o.tipo === 'mirar' ? `m${o.rumbo ?? 'x'}` : o.tipo === 'usar' ? `u${o.rumbo ?? 'x'}` : o.tipo === 'mano' ? 'h' : o.tipo === 'mover' ? `${o.rumbo ?? 'x'}.${o.paso}.${o.fuerza}` : JSON.stringify(o);
 export function leerOrden(t: string): Orden {
   if (t[0] === '{') return JSON.parse(t) as Orden; if (t === 'h') return { tipo: 'mano' };
-  const [r, p] = t.replace(/^[mu]/, '').split('.'), rumbo = r === 'x' ? null : Number(r); return t[0] === 'm' ? { tipo: 'mirar', rumbo } : t[0] === 'u' ? { tipo: 'usar', rumbo } : { tipo: 'mover', rumbo, paso: Number(p) as Mover['paso'] };
+  const [r, p, f] = t.replace(/^[mu]/, '').split('.'), rumbo = r === 'x' ? null : Number(r); return t[0] === 'm' ? { tipo: 'mirar', rumbo } : t[0] === 'u' ? { tipo: 'usar', rumbo } : { tipo: 'mover', rumbo, paso: Number(p) as Mover['paso'], fuerza: Number(f ?? 0) };
 }
 /** Cómo está la partida, en texto. También lo usa herramientas/repetir-registro.ts para comparar. */
 export const partida = (f: Foto): string => { const p = f.persona; return `partida: semilla ${f.semilla}, generador ${f.generador}, tick ${f.tick}, ${p.sexo} en (${p.este.toFixed(3)}, ${p.sur.toFixed(3)}), caminó ${p.andado.toFixed(1)} m, empezó en (${f.inicio.este}, ${f.inicio.sur}), ${f.modo}, ${Object.entries(f.cuerpo).map(([k, v]) => `${k} ${typeof v === 'number' ? v.toFixed(['mojado', 'esfuerzo', 'sombra'].includes(k) ? 2 : 0) : Array.isArray(v) ? v.reduce((s, x) => s + x[1], 0).toFixed(0) : v ? 'sí' : 'no'}`).join(' ')}, lleva ${f.mochila.map((x) => (x ? `${x.n} ${x.que}` : '-')).join(', ')}, ${f.obras.length} obras`; };
@@ -82,7 +82,7 @@ export class Registro {
       `zonas: ${this.zonasTexto()}`,
       `tirones por causa: ${Object.entries(this.causas).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${n}`).join(' · ') || 'ninguno'}`,
       ...(peores.length ? ['peores tirones:', ...peores.map((t) => `  ${t.texto}`)] : []),
-      ...(j ? [partida(j.foto()), 'para repetir (foto, y tick>rumbo.paso, o tick>m y hacia dónde mira):', ...j.tramos.flatMap((t) => [JSON.stringify(t.foto), t.ordenes.map((o) => `${o.tick}>${escribirOrden(o.orden)}`).join(' ')])] : []),
+      ...(j ? [partida(j.foto()), 'para repetir (foto, y tick>rumbo.paso.fuerza, o tick>m y hacia dónde mira):', ...j.tramos.flatMap((t) => [JSON.stringify(t.foto), t.ordenes.map((o) => `${o.tick}>${escribirOrden(o.orden)}`).join(' ')])] : []),
       'eventos:', ...this.eventos.map((e) => `  ${e}`),
       ...(this.anterior ? ['LA VEZ ANTERIOR SE CERRÓ DE GOLPE. Su registro:', this.anterior.slice(0, 2500)] : []),
     ].join('\n');

@@ -1,12 +1,12 @@
 import { Azar } from '../src/sim/azar';
-import { Juego, RUMBOS } from '../src/sim/juego';
+import { FUERZAS, Juego, RUMBOS } from '../src/sim/juego';
 import { TICKS } from '../src/sim/reloj';
 
 /** Alguien que quiere ir siempre para el mismo lado, y cuando no puede busca por dónde. Usa las mismas órdenes que el joystick. */
 export class Caminante {
   private az: Azar; private lado = 1; private desvio = 0; private antes = { e: 0, s: 0 }; trabado = 0; peorTrabado = 0;
   constructor(readonly j: Juego, private rumbo: number, private paso: 2 | 3 = 3, semilla = 1) { this.az = new Azar(semilla); this.antes = { e: j.persona.este, s: j.persona.sur }; }
-  private pedir(r: number) { const rumbo = ((Math.round(r) % RUMBOS) + RUMBOS) % RUMBOS; if (this.j.pide.rumbo !== rumbo) this.j.ordenar({ tipo: 'mover', rumbo, paso: this.paso }); }
+  private pedir(r: number) { const rumbo = ((Math.round(r) % RUMBOS) + RUMBOS) % RUMBOS; if (this.j.pide.rumbo !== rumbo) this.j.ordenar({ tipo: 'mover', rumbo, paso: this.paso, fuerza: FUERZAS }); }
   segundo() {
     this.pedir(this.rumbo + this.desvio); for (let i = 0; i < TICKS; i++) this.j.avanzar();
     const p = this.j.persona, fue = Math.hypot(p.este - this.antes.e, p.sur - this.antes.s); this.antes = { e: p.este, s: p.sur };

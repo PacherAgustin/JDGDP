@@ -18,6 +18,7 @@
     <div id="cuerpo"></div>
     <button id="abrir" class="caja" aria-label="Opciones"></button>
     <div id="andar" class="joystick" hidden><i></i></div>
+    <div id="ubicando" hidden><p class="caja">Tocá donde quieras el joystick. Podés arrastrarlo; al soltar, queda ahí</p></div>
     <div id="mirar" class="joystick" aria-label="Usar lo que se tiene en la mano o asomar la vista"><i></i></div>
     <button id="correr" aria-label="Correr"></button>
     <button id="mano" aria-label="Usar la mano" hidden></button>
@@ -34,7 +35,7 @@
       <h3>Opciones</h3><button class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
       <small>Gráficos. Alto y Ultra calientan más el teléfono y gastan más batería</small><div id="graficos" class="grilla cinco"></div>
       <small>Joystick para moverse</small>
-      <div class="grilla"><button data-joystick="libre">Donde apoyo el dedo</button><button data-joystick="fijo">Fijo y a la vista</button></div>
+      <div class="grilla con-mira"><button data-joystick="libre">Donde apoyo el dedo</button><button data-joystick="fijo">Fijo y a la vista</button><button id="ubicar" aria-label="Elegir dónde queda el joystick fijo"></button></div>
       <small>Color de los paneles</small>
       <div class="grilla"><button data-estilo-boton="oscuro">Oscuro</button><button data-estilo-boton="pergamino">Pergamino</button></div>
       <small>Partida: se guarda sola en este teléfono</small>

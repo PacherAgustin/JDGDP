@@ -136,7 +136,7 @@ export class Personaje {
     const v = Math.hypot(ve, vs), A = this.enAgua, m = p.mira, n = this.nada, mide = this.figura.K.alto; A.golpes.length = 0;
     this.nado = va(this.nado, p.nada ? 1 : 0, dt, 4.5); if (this.nado < 0.002) this.nado = 0;
     // De frente, despacio o normal nada pecho y rápido, crol. Mirando para otro lado queda más derecho: de costado tira con un brazo y tijeretea; para atrás se recuesta, patalea y rema con las manos.
-    const frente = ve * Math.sin(m) + vs * Math.cos(m); n.estira = va(n.estira, p.nada ? THREE.MathUtils.smoothstep(frente, 0.2, 0.7) : 0, dt, 3.5); if (n.estira < 0.002) n.estira = 0; n.crol = va(n.crol, THREE.MathUtils.smoothstep(frente, 1.5, 1.68), dt, 2.5); if (n.crol < 0.002) n.crol = 0; if (n.crol > 0.998) n.crol = 1;
+    const frente = ve * Math.sin(m) + vs * Math.cos(m); n.estira = va(n.estira, p.nada ? THREE.MathUtils.smoothstep(frente, 0.2, 0.7) : 0, dt, 3.5); if (n.estira < 0.002) n.estira = 0; n.crol = va(n.crol, frente > (n.crol > 0.5 ? 1.35 : 1.5) ? 1 : 0, dt, 2.5); if (n.crol < 0.002) n.crol = 0; if (n.crol > 0.998) n.crol = 1;
     const costado = ve * Math.cos(m) - vs * Math.sin(m), k = p.nada ? 1 : 0; n.lado = va(n.lado, k * THREE.MathUtils.clamp(costado / 0.6, -1, 1), dt, 4); n.atras = va(n.atras, k * THREE.MathUtils.smoothstep(-frente, 0.1, 0.45), dt, 4);
     const antes = n.brazada; n.brazada = (n.brazada + dt * (0.4 + 0.17 * v)) % 1; const paso = (w: number) => (antes < w && n.brazada >= w) || (n.brazada < antes && (antes < w || n.brazada >= w)), golpe = (x: number, z: number, fuerza: number) => A.golpes.push({ x: p.este + Math.sin(m) * z + Math.cos(m) * x, z: p.sur + Math.cos(m) * z - Math.sin(m) * x, fuerza });
     if (this.nado > 0.6 && n.estira > 0.5) {

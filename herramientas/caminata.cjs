@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     prueba.controles.actualizar = (ms) => {
       t0 = performance.now(); act(ms); if (j.tick - tick < 30 && tick) return; tick = j.tick; const p = j.persona, fue = Math.hypot(p.este - antes[0], p.sur - antes[1]); antes = [p.este, p.sur];
       if (fue < 1.2) { if (++trabado % 12 === 0) lado = -lado; desvio = lado * (20 + azar() * 32); } else { if (fue > 2) trabado = 0; if (azar() < 0.25) desvio *= 0.6; if (Math.abs(desvio) < 6) desvio = 0; }
-      const r = ((Math.round(rumbo + desvio) % 128) + 128) % 128; if (j.pide.rumbo !== r) j.ordenar({ tipo: 'mover', rumbo: r, paso: 3 });
+      const r = ((Math.round(rumbo + desvio) % 128) + 128) % 128; if (j.pide.rumbo !== r) j.ordenar({ tipo: 'mover', rumbo: r, paso: 3, fuerza: 8 });
     };
     // Sin tarjeta gráfica, dibujar es lo que más tarda: se dibuja uno de cada 100 cuadros. Se mide lo que tarda prepararlos todos.
     let c = 0; const render = prueba.gl.render.bind(prueba.gl); prueba.gl.render = (...a) => { if (c % 100 === 0) render(...a); };
