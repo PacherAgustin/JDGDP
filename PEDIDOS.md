@@ -178,7 +178,7 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 
 - [x] **Gestos de construir detallados:** cavar, cargar piedras, martillar, atar y apoyar. Hecho el 28/12/2026.
 - [ ] Subirse a poner el techo: hoy se estira en puntas de pie. Va en la parte 2.
-- [ ] **Huellas:** pisadas según el suelo (barro, tierra, pasto aplastado, nieve), senderos que se forman donde más se pasa y que se borran con el tiempo. Con un límite de memoria.
+- [ ] **Huellas** (que la hondura salga de `carga`: el pedido del peso, en la S3, las quiere más hondas con más peso): pisadas según el suelo (barro, tierra, pasto aplastado, nieve), senderos que se forman donde más se pasa y que se borran con el tiempo. Con un límite de memoria.
 
 **Cómo entenderlo:** en la S2 se hace con la ropa que ya lleva puesta (la falda es lo primero: hoy es rígida y solo se abre con la zancada); la ropa fabricada de la S3 usa lo mismo. La tela, el pelo y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, no con una simulación física completa. Con un solo personaje hay más margen que antes para el detalle.
 
@@ -431,6 +431,47 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 - [ ] La lluvia ablanda y lava, los charcos y el pasto empapado ensucian, y el desgaste con las estaciones.
 - [ ] La sangre, con las heridas (y al faenar, en la S7).
 
+### El peso del cuerpo y lo que se carga (pedido el 29/12/2026, después de publicar el HUD nuevo)
+
+> Sistema dinámico de peso corporal del personaje (sin microgestión calórica numérica) y capacidad de carga acarreable, totalmente correlacionado con los atributos físicos, la locomoción, el metabolismo y el apartado visual del personaje jugable (hombre y mujer):
+>
+> - **Peso corporal abstracto y evolución orgánica (sin contar calorías):**
+>   - Determinar el peso del personaje en un espectro continuo (bajo peso / delgado, peso óptimo / equilibrado, alto peso / robusto) que evoluciona lentamente a lo largo de los días según hábitos reales: frecuencia y tipo de alimentación (pasar hambre prolongada o comer poco baja el peso; alimentarse en exceso y con poco movimiento lo sube), nivel de actividad física (cargar troncos, talar, correr y nadar moldean la constitución) y descanso.
+>   - Evitar tablas numéricas complejas o contadores de calorías; reflejar el cambio de forma orgánica y progresiva, sincronizado con la duración del ciclo día/noche y duración del año en forma realista.
+>
+> - **Ventajas y desventajas (buffs y nerfs) del peso corporal:**
+>   - *Bajo peso / constitución ligera:* mayor eficiencia para desplazar su propio cuerpo y **mayor capacidad de peso acarreable útil** (margen de carga libre), mayor agilidad y resistencia para correr/nadar, menor consumo de energía en desplazamientos largos y recuperación de estamina más rápida. Como contrapartida: menor salud máxima/aguante ante impactos físicos, menor reserva energética frente a la inanición prolongada y **menor resistencia al frío** (pérdida térmica más rápida en clima helado o agua fría).
+>   - *Peso óptimo / equilibrado:* valores base balanceados en vida, estamina, termorregulación y carga acarreable, sin penalizaciones marcadas.
+>   - *Alto peso / constitución robusta:* **mayor salud máxima y aguante ante daño físico**, mayor **aislamiento y resistencia al frío**, y mayor reserva ante periodos sin comida. Como contrapartida: **menor margen de peso acarreable** (ya que las piernas soportan más masa propia), menor resistencia y mayor gasto de estamina al correr/trepar/nadar, velocidad punta ligeramente reducida y mayor propensión al sobrecalentamiento/sudoración y sed en climas cálidos.
+>
+> - **Sistema de peso acarreable e impacto físico en el inventario:**
+>   - Calcular la carga total sumando el peso real de herramientas equipadas, ropa/calzado (aumentado si está mojada o llena de barro espeso), mochila y materiales transportados en manos o espalda (troncos, piedras, botín).
+>   - Establecer umbrales claros y progresivos de carga (ligero, moderado, pesado, sobrecarga): a medida que el peso acarreable se acerca al límite, reducir gradualmente la velocidad en todas las direcciones (caminar, strafe, marcha atrás, correr y vadeo), incrementar el gasto de energía y fatiga acumulada, y limitar el salto o la natación (mayor hundimiento y riesgo en agua profunda).
+>
+> - **Correlación visual, biomecánica y de equipamiento:**
+>   - *Morfología sutil del modelo base:* ajustar ligeramente los blendshapes/proporciones del cuerpo base semidesnudo (masculino y femenino) según la franja de peso, manteniendo el realismo anatómico, las facciones limpias y el ajuste sin *clipping* de la ropa modular y mochilas.
+>   - *Animación y locomoción (zero foot-sliding):* adaptar la postura, el balanceo de cadera, la inclinación del torso hacia adelante y la fuerza de pisada tanto al peso corporal propio como a la carga acarreable actual (huellas más profundas en barro/nieve, mayor arrastre en arbustos y agua, respiración más agitada y paso más pesado bajo sobrecarga).
+
+**Lo que ya existe:** cada material pesa; desde 16 kilos se camina más lento, se gasta más energía y aire, se nada peor y el personaje se encorva. Los números están en `supervivencia.json` ("peso") y entran por `carga` en `src/sim/juego.ts`.
+
+**Cómo entenderlo:**
+- El peso del cuerpo es un solo valor continuo, que se guarda en la partida (lleva migración). No sale ningún número ni medidor nuevo: se ve en el cuerpo y se siente al jugar.
+- El año del juego dura 28 días, así que un día vale por unos 13 de verdad. El cuerpo cambia en ese ritmo: algo se nota en unos días y un cambio grande lleva cerca de una estación.
+- Los tres cuerpos se hacen antes que la ropa: cada prenda tiene que quedar bien en todos, y al revés habría que rehacerla.
+- "Realismo anatómico" quiere decir que el cambio sea creíble: los cuerpos siguen siendo caricaturescos ("no quiero nada realista en los gráficos").
+- El juego no tiene salto. Trepar llega con subirse a poner el techo (S2, parte 2).
+
+**S3:**
+- [ ] Tope de carga y sobrecarga. Hoy, pasados los 34 kilos, llevar más no empeora nada, y en la mochila entran hasta 77 kilos de piedras.
+- [ ] El peso del cuerpo, que cambia con la comida, el movimiento y el descanso, con sus ventajas y desventajas. Necesita comida variada: hoy solo hay bayas y nadie podría engordar.
+- [ ] Los cuerpos delgado y robusto, de mujer y de hombre, antes de empezar la ropa.
+- [ ] Suman peso la herramienta, la ropa, el calzado, la ropa mojada, el barro y los troncos al hombro.
+- [ ] Postura, balanceo y pisada según el cuerpo y la carga, sin que resbalen los pies.
+
+**S6 y S7** (ya anotado allá)**:** el aguante ante golpes y heridas, y las huellas en la nieve.
+
+**Hay que decidir:** si el delgado puede cargar más, como dice el pedido, aunque quede así por pasar hambre. En la vida real el que pasa hambre pierde fuerza, y en el juego convendría no comer. Recomendada: el delgado y activo es ágil y carga bien; el que adelgazó por hambre queda débil.
+
 ### Lo que falta del sol en la piel
 
 El pedido textual está en la S2, donde se hizo la parte de la piel descubierta. Acá quedan:
@@ -513,7 +554,8 @@ El sol y sus colores ya están. Falta el clima.
 
 **Cómo entenderlo:** ya existe que las hojas cambien de color y caigan de a poco, que los pinos sigan verdes y que haya nieve, todo con números globales y sin duplicar nada. Falta: brote de primavera ramita por ramita y más flexible, color y fecha propios de cada especie, hojas que vuelan y se juntan en el suelo, y que lluvia y viento las mojen, las muevan y las borren. Va con el clima porque depende de la lluvia y del viento. El manto de hojas se calcula de la fecha, del clima y de los árboles de cada zona: no se guarda.
 
-- [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
+- [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva, y más hondas en la nieve según el peso (textual en la S3).
+- [ ] El peso del cuerpo cambia cuánto se aguantan los golpes y las heridas (textual en la S3).
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S3.
 - [ ] Heridas y cómo curarlas. El dolor y las lesiones frenan el paso, y la lluvia también (textual en la S2, velocidades).
 - [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
