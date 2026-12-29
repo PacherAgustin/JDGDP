@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Ya está rehecho, en la rama `claude/brave-sagan-1ddkdu` y sin publicar: falta que apruebe las fotos y después la publicación.** En `main` siguen los cuerpos realistas. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -23,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 programada, sin probar en el iPhone. Falta la parte 2 |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1: personajes rehechos, esperan su aprobación. Falta la parte 2 |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -136,7 +136,8 @@ Comprobado: 80 pruebas; 8 de 8 jugadores automáticos viven diez días, y 3 de 3
 ## Detalle de la etapa S2
 
 ### Parte 1: cuerpos, movimientos y medidas (28/12/2026)
-- **Los dos cuerpos** están calcados de modelos libres de MakeHuman: 1,78 y 1,70 metros. Ella, pelo largo y suelto; él, corto. Llevan solo un calzón corto, y ella además una banda. La ropa llega en la S3.
+- **Los dos cuerpos** se rehicieron el 29/12/2026, porque los realistas no gustaron. Son caricaturescos y hechos por código, de una sola pieza (`escultura.ts`): cara simple, dedos en manos y pies, ombligo y pelo mechón por mechón. Ella, pelo largo y suelto; él, corto y con barba. Empiezan siempre en ropa interior y descalzos; la ropa se fabrica en la S3.
+- **Cuestan** unos 79 mil triángulos ella y 59 mil él, y menos de un segundo en armarse acá. Al agregarles detalle, mirar las dos cosas.
 - **Píxeles:** el personaje tiene su propia paleta de pocos colores, contorno y ojos de un punto. En alto y ultra no hay píxeles, pero usa los mismos colores.
 - **Medidas reales:** árboles de 12 a 17 metros con troncos del grosor real, arbustos entre la rodilla y la cintura, pasto más bajo, y un río donde no se hace pie. Por zona hay menos de la mitad de árboles que antes, porque cada uno ocupa más lugar.
 - **La vista empieza más cerca** (24 en vez de 30), porque el personaje quedaba chico al lado de todo. Lo decidió quien programó.
@@ -168,7 +169,7 @@ Ropa que se mueve con el viento y el paso, huellas según el suelo y senderos (s
 | Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
-| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `pelo.ts`, `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json`, que escribe la herramienta |
+| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |
 | La piel, sin gráficos | `src/sim/piel.ts` y `src/datos/piel.json`: sol por cada parte del cuerpo, barro y polvo |
 | Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
 | Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación |
@@ -183,6 +184,7 @@ Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas gua
 - **Lo que se dibuja por primera vez traba el juego** si no se preparó antes. Con zonas nuevas a cada rato, es el punto a cuidar.
 - Acá no hay tarjeta gráfica: medir en esta máquina sirve para comparar versiones, no para saber cuánto rinde el iPhone.
 - Safari puede borrar lo guardado si pasan 7 días sin abrir la página. Agregarla a la pantalla de inicio lo evita, pero esa versión guarda aparte: conviene hacerlo antes de una partida larga.
-- Los cuerpos hechos con fórmulas no convencieron; calcados de modelos profesionales libres, sí. Para algo así, buscar primero un modelo libre.
+- Los cuerpos realistas calcados de modelos profesionales no gustaron, y los de tubos y bolas tampoco: "se ve demasiado bien que están hechos con geometrías metidas a la fuerza". Lo que sirve es la forma caricaturesca del juego, de una sola pieza y con detalle.
+- Para lo que se ve, mandar fotos desde varios lados y haciendo cosas antes de publicar. Lo pidió, y ahorra vueltas.
 - Las pruebas de solo números no ven todo: una vez alguien quedó yendo y viniendo toda una noche y lo mostró un video. Mirar también cómo se mueve.
 - Los carteles que aparecen solos molestan. Lo que hay que saber se muestra con íconos y en paneles.

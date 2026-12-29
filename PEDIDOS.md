@@ -290,6 +290,23 @@ Lo que agregó enseguida, el 28/12/2026:
 
 **Decidido el 28/12/2026:** el sendero marcado por el paso es solo un dibujo; no se camina más rápido por ahí.
 
+## Etapa S3: fabricar
+
+- [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
+- [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
+- [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
+- [ ] **Pesca** con caña.
+- [ ] **Árboles:** caen al suelo de forma creíble, y ahí se corta la madera, que sirve para leña o para construir.
+- [ ] **Reglas más extensas para trabajar los materiales** (preguntó el 29/12/2026 en qué etapa van; al empezar la S3, confirmar cuáles):
+
+> En qué etapa se hacen las reglas del juego más extensas? Por ejemplo, sacar corteza de los troncos de los árboles y luego troncos grandes
+
+- [ ] La ropa del personaje anterior: vestido rojo con cinto amarillo y bolsillo; túnica beige con cinto, pantalón azul grisáceo y botas. Su forma está en el historial, en `muneco.ts` del commit `9ca21d1`.
+- [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
+- [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
+
+**Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
+
 ### La suciedad por capas (pedido el 29/12/2026, mientras se rehacían los personajes)
 
 > Sistema dinámico y realista de suciedad acumulativa condicionado por capas de vestimenta (barro, polvo, tierra, sangre, ceniza y resina) para personajes jugables, integrado con el shader PBR, la física del terreno y el ciclo climático del juego:
@@ -319,7 +336,9 @@ Lo que agregó enseguida, el 28/12/2026:
 
 **Cómo entenderlo:** la suciedad se comporta de forma realista, pero se dibuja con los colores y el estilo del juego ("no quiero nada realista en los gráficos"). Ya existe algo simple: barro que sube por las piernas en la orilla del río, polvo al andar y trabajar, y el agua que lo lava. Son tres números para todo el cuerpo; pasa a llevarse por zonas, como ya se lleva el sol.
 
-**S2, sobre la piel** (junto con las huellas, que necesitan saber lo mismo: qué suelo se pisa y si está mojado):
+Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Hasta entonces queda la suciedad simple.
+
+**S3, sobre la piel** (usar lo que dejen hecho las huellas de la S2: qué suelo se pisa y si está mojado):
 - [ ] Suciedad por zonas y por contacto: pies, piernas, rodillas al arrodillarse, manos, antebrazos, pecho, hombros y espalda.
 - [ ] Salpicaduras según la velocidad.
 - [ ] Barro húmedo, que se seca con el sol, el viento o el fuego, se aclara y se agrieta; tierra y polvo; ceniza y hollín al tocar el fuego; resina al talar.
@@ -333,30 +352,11 @@ Lo que agregó enseguida, el 28/12/2026:
 - [ ] La lluvia ablanda y lava, los charcos y el pasto empapado ensucian, y el desgaste con las estaciones.
 - [ ] La sangre, con las heridas (y al faenar, en la S7).
 
-## Etapa S3: fabricar
-
-- [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
-- [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
-- [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
-- [ ] **Pesca** con caña.
-- [ ] **Árboles:** caen al suelo de forma creíble, y ahí se corta la madera, que sirve para leña o para construir.
-- [ ] **Reglas más extensas para trabajar los materiales** (preguntó el 29/12/2026 en qué etapa van; al empezar la S3, confirmar cuáles):
-
-> En qué etapa se hacen las reglas del juego más extensas? Por ejemplo, sacar corteza de los troncos de los árboles y luego troncos grandes
-
-- [ ] La ropa del personaje anterior: vestido rojo con cinto amarillo y bolsillo; túnica beige con cinto, pantalón azul grisáceo y botas. Su forma está en el historial, en `muneco.ts` del commit `9ca21d1`.
-- [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
-- [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
-
-**Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
-
 ### Lo que falta del sol en la piel
 
 El pedido textual está en la S2, donde se hizo la parte de la piel descubierta. Acá quedan:
 - [ ] Las marcas nítidas de la ropa, los tirantes y la mochila al sacárselos.
 - [ ] Los remedios que alivian la quemadura.
-
-De la suciedad por capas (textual y casillas en la S2): la parte de la ropa.
 
 ### La flora (pedido el 28/12/2026)
 
@@ -434,7 +434,7 @@ El sol y sus colores ya están. Falta el clima.
 **Cómo entenderlo:** ya existe que las hojas cambien de color y caigan de a poco, que los pinos sigan verdes y que haya nieve, todo con números globales y sin duplicar nada. Falta: brote de primavera ramita por ramita y más flexible, color y fecha propios de cada especie, hojas que vuelan y se juntan en el suelo, y que lluvia y viento las mojen, las muevan y las borren. Va con el clima porque depende de la lluvia y del viento. El manto de hojas se calcula de la fecha, del clima y de los árboles de cada zona: no se guarda.
 
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
-- [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S2.
+- [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S3.
 - [ ] Heridas y cómo curarlas.
 - [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
 - [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
