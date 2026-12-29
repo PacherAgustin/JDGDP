@@ -22,6 +22,8 @@ import { type Aire, conPeinado, materialPelo, type Pelo, PeloCorto, PeloLargo } 
 import { ESTADO, materialPiel, materialTela, SOL } from './piel';
 import { acostar, andar, enCuclillas, type Animo, Lugar, nadar, type Nado, suave } from './posturas';
 import type { Pisada } from './huellas';
+import type { Escurre } from './escurre';
+import type { Gotita } from './descanso';
 import type { Recursos } from './recursos';
 import { agachar, trepar, volar } from './saltos';
 import { materialPiezas } from './telas';
@@ -59,6 +61,7 @@ const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Mat
 /** Cómo queda un mango en la mano: a lo largo del pulgar. */
 const CRUZADO = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
 
+/** Cuántas gotas caen por cada planta de pie de agua, y de dónde. */ const GOTAS_POR_PIE = 7, GOTEAN = ['manoI', 'manoD', 'manoI', 'manoD', 'pelvis', 'canillaI', 'canillaD'];
 /** El personaje. Al empezar se muestran los dos cuerpos para elegir, por eso hay dos figuras. */
 export class Personaje {
   readonly grupo = new THREE.Group(); readonly siluetas = new THREE.Group(); /** Dónde se lo dibujó. */ readonly lugar = new THREE.Vector3(); private figuras: Record<Sexo, Figura>; private altura: (e: number, s: number) => number;
@@ -67,7 +70,7 @@ export class Personaje {
   /** Lo que se suaviza entre cuadros: cuánto está en el agua, cuánto se tumba hacia adentro de la curva y cuánto está acostado. */
   private agua = 0; private ladea = 0; private traba = 0; private hondo = 0; private nado = 0; private nada: Nado = { brazada: 0, estira: 0, crol: 0, lado: 0, atras: 0 }; private tumba = 0; private antesPies = [true, true]; private ocupado = 0;
   /** Hasta dónde se mojó, contando desde los pies, y cuánto le queda; y hace cuánto que salió. */ private mojado = { alto: 0, queda: 0, afuera: 99 };
-  /** Lo que el cuerpo le hace al agua en este cuadro: ver `estela.ts`. */ readonly enAgua: EnAgua = { lugar: this.lugar, hondo: 0, nado: 0, ve: 0, vs: 0, golpes: [], moja: 0, suda: 0 };
+  /** Lo que el cuerpo le hace al agua en este cuadro: ver `estela.ts`. */ readonly enAgua: EnAgua = { lugar: this.lugar, hondo: 0, nado: 0, ve: 0, vs: 0, golpes: [], suda: 0 };
   /** Lo que se le nota de cómo está, suavizado, y por dónde va la respiración. */ nota: SeNota = { agitado: 0, tiembla: 0, encorva: 0, mareo: 0, nubla: 0, suda: 0, vaho: 0 }; pulmon = 0; private rodillas = 0; readonly boca = new THREE.Vector3();
   /** La pieza de la obra que está poniendo: la da `obras.poniendo`. */ pieza: Pieza | null = null;
   /** El hachazo que acaba de pegar en este cuadro, si pegó en algo. */ hachazo: { este: number; alto: number; sur: number; /** Hacia dónde saltan las astillas. */ ve: number; vs: number; cosa: string; zona: string; id: number } | null = null; private antesK = 0;
@@ -193,6 +196,15 @@ export class Personaje {
   private pisada(q: Pie, fuerza: number): Pisada {
     const h = q.huella, v = Math.hypot(this.enAgua.ve, this.enAgua.vs), pierna = this.pasos.m; return { x: h.punto.x, y: h.punto.y, z: h.punto.z, normal: h.normal, rumbo: h.rumbo, lado: q.lado, largo: (pierna.bola - pierna.talon) * 1.62, fuerza, corre: this.pasos.corre, arrastra: Math.min(1, Math.max(0, this.frena - 3) / 5 + Math.max(0, v - 4.5) * 0.18), duro: !!this.arriba || h.punto.y > this.altura(h.punto.x, h.punto.z) + 0.05 };
   }
+  /** Cuánto mide, en metros. */ get estatura(): number { return this.figura.K.alto * 2.05; } /** Cuánto corre, de 0 a 1. */ get corre(): number { return this.pasos.corre; }
+  /** Los pies quietos en el piso, si está parado: ahí se le junta el agua que baja. */
+  plantados(): Pisada[] { return this.quieta && Math.hypot(this.enAgua.ve, this.enAgua.vs) < 0.05 ? this.pasos.pies.filter((q) => q.apoyado).map((q) => this.pisada(q, 1)) : []; } private quieta = false;
+  /** El agua que gotea del cuerpo mojado: de las puntas del pelo, las manos, la ropa y las rodillas. */
+  chorrear(dt: number, x: Escurre): Gotita[] {
+    this.chorro += dt * Math.min(16, x.gotea * GOTAS_POR_PIE); const l: Gotita[] = [], { ve, vs } = this.enAgua, pelo = x.empapado / Math.max(0.01, x.empapado + x.piel), { K, en } = this.figura, az = (a: number) => (Math.random() - 0.5) * a;
+    while (this.chorro > 1) { this.chorro--; const p = new THREE.Vector3(), w = new THREE.Vector3(); if (Math.random() < pelo) this.figura.pelo.punta(p, w); else { const n = K.nudos[GOTEAN[Math.floor(Math.random() * GOTEAN.length)]]; en.afuera(p.copy(n.p).add(V.set(az(0.1), -0.05, az(0.1)))); if (p.y - this.lugar.y > x.piel * 0.2 + 0.5) continue; } l.push({ x: p.x, y: p.y, z: p.z, vx: ve * 0.8 + az(0.1), vy: -0.1, vz: vs * 0.8 + az(0.1), r: 0.006 + Math.random() * 0.005 }); }
+    return l;
+  } private chorro = 0;
   /** Cuánto está frenando o torciendo, en metros por segundo cada segundo. */ private frena = 0; private veAntes = [0, 0];
   /** Pasa de caminar a nadar y al revés, lleva la cuenta de las brazadas y anota dónde se golpea el agua. */
   private nadar(p: Persona, dt: number, y: number, ve: number, vs: number) {
@@ -208,6 +220,7 @@ export class Personaje {
     } else if (this.nado > 0.6 && paso(0.5)) golpe(0, 0, 0.2);
     // Cada pie golpea al entrar al agua y otra vez, más flojo, al salir.
     this.pasos.pies.forEach((q, i) => { const cambio = q.apoyado !== this.antesPies[i]; this.antesPies[i] = q.apoyado; if (cambio && q.apoyado && this.nado < 0.1 && !p.vuela && !this.brinco.trepaba) this.pisadas.push(this.pisada(q, 1)); if (cambio && this.nado < 0.4 && q.huella.punto.y < -0.03 && v > 0.3) A.golpes.push({ x: q.tobillo.x, z: q.tobillo.z, fuerza: Math.min(1, (q.apoyado ? 0.16 : 0.08) + v * 0.09) }); });
+    this.quieta = this.nado < 0.1 && !p.vuela && !p.sentado && !this.brinco.trepaba && this.echado < 0.01 && this.tumba < 0.01;
     if (p.chorrea && v > juego.persona.trotar[1] + 0.15 && !p.nada && !p.vuela && this.pisadas.length) this.salpica = this.pasos.pies[0].apoyado && !this.pasos.pies[1].apoyado ? 1 : -1;
     const c = this.cayo; if (c) { for (const q of this.pasos.pies) if (c.alto >= 0) { if (q.apoyado) this.pisadas.push(this.pisada(q, 1.35)); } else A.golpes.push({ x: q.huella.punto.x, z: q.huella.punto.z, fuerza: Math.min(1, 0.3 + c.fuerza * 0.2) }); }
     A.hondo = Math.max(0, -y); A.nado = this.nado; A.ve = ve; A.vs = vs;
@@ -216,7 +229,7 @@ export class Personaje {
   private mojar(dt: number, hondo: number, queda: number, piel: Piel) {
     const m = this.mojado, llega = this.nado > 0.5 ? 2.4 : hondo > 0.03 ? hondo + 0.06 : 0; m.afuera = hondo > 0.03 ? 0 : m.afuera + dt;
     if (llega >= m.alto || queda <= 0) { m.alto = llega; m.queda = llega ? Math.max(0.5, queda) : 0; } else m.queda = Math.min(1, queda * 1.3);
-    this.enAgua.moja = m.queda > 0 ? Math.min(1, 0.3 + m.alto * 0.7) * Math.exp(-m.afuera / 5) : 0; U.uMojado.value.set(this.lugar.y, m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uMoja.value.set(m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uSucio.value.x = this.enAgua.suda;
+    U.uMojado.value.set(this.lugar.y, m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uMoja.value.set(m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uSucio.value.x = this.enAgua.suda;
     // El barro y el polvo cambian de a saltos en la simulación, y acá de a poco.
     const s = piel, u = ESTADO.uSucio.value, b = ESTADO.uBarro.value; u.y = va(u.y, s.polvo, dt, 1.5); b.set(va(b.x, s.barro[0], dt, 2), va(b.y, s.hasta[0], dt, 2), va(b.z, s.barro[1], dt, 2), va(b.w, s.hasta[1], dt, 2)); SOL.value.forEach((v, i) => v.set(s.rojo[i], s.bronce[i], s.pela[i]));
   }

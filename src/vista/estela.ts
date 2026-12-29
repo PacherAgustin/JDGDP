@@ -17,7 +17,7 @@ export const ESTELA = /* glsl */ `
   }`;
 interface Gota { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; piso: number }
 /** Lo que hace falta saber del cuerpo para mover el agua. */
-export interface EnAgua { lugar: THREE.Vector3; /** Metros de agua donde está parado. */ hondo: number; nado: number; ve: number; vs: number; /** Pies y manos: dónde están y si acaban de tocar el agua. */ golpes: { x: number; z: number; fuerza: number }[]; /** Cuánto chorrea, de 0 a 1. */ moja: number; /** Cuánto transpira, de 0 a 1. */ suda: number }
+export interface EnAgua { lugar: THREE.Vector3; /** Metros de agua donde está parado. */ hondo: number; nado: number; ve: number; vs: number; /** Pies y manos: dónde están y si acaban de tocar el agua. */ golpes: { x: number; z: number; fuerza: number }[]; /** Cuánto transpira, de 0 a 1. */ suda: number }
 
 export class Estela {
   readonly gotas: THREE.InstancedMesh; private vivas: Gota[] = [];
@@ -57,8 +57,6 @@ export class Estela {
       if (v > 0.25) { const k = Math.min(1, c.hondo * 1.4 + 0.12) * Math.min(1, v / 2.6) * (1 + c.nado * 0.3) * dt * 60, r = 0.16 + 0.16 * Math.min(1, c.hondo), ex = c.ve / v, ez = c.vs / v, a = 0.2 + 0.45 * c.nado; this.onda(l.x + ex * a, l.z + ez * a, r, 0.012 * k); this.onda(l.x - ex * a * 0.6, l.z - ez * a * 0.6, r, -0.012 * k); }
     } else this.calma += dt;
     for (const g of c.golpes) { if (!lejos) { this.calma = 0; this.onda(g.x, g.z, 0.16, -0.45 * g.fuerza); if (g.fuerza > 0.25) this.salpicar(g.x, 0.02, g.z, Math.round(g.fuerza * 6), 0.7 + g.fuerza * 1.2, -9, c.ve, c.vs); } }
-    // Recién salido del agua, chorrea.
-    if (!dentro && c.moja > 0.35 && !lejos && Math.random() < dt * 26 * (c.moja - 0.3)) { const g = Math.random() * 6.283, alto = 0.25 + Math.random() * 0.8; this.vivas.length < 72 && this.vivas.push({ x: l.x + Math.cos(g) * 0.2, y: l.y + alto, z: l.z + Math.sin(g) * 0.2, vx: c.ve * 0.5, vy: 0, vz: c.vs * 0.5, r: 0.013, piso: l.y }); }
     // Transpirando, le caen gotas de la frente.
     if (!dentro && c.suda > 0.15 && !lejos && Math.random() < dt * 5 * c.suda && this.vivas.length < 72) { const g = Math.random() * 6.283; this.vivas.push({ x: l.x + Math.cos(g) * 0.13, y: l.y + 1.35 + Math.random() * 0.2, z: l.z + Math.sin(g) * 0.13, vx: c.ve * 0.6 + Math.cos(g) * 0.2, vy: 0.1, vz: c.vs * 0.6 + Math.sin(g) * 0.2, r: 0.011, piso: l.y }); }
     this.estaba = c.hondo; this.caer(dt);

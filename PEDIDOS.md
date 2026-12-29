@@ -521,6 +521,12 @@ Después de publicarlo, el 29/12/2026:
 - [x] Movimientos al azar parado, sentado en el piso, sentado en algo y acostado. Entre uno y otro pasan de 30 a 70 segundos. Se cortan apenas se ordena algo. La lista está en `src/vista/ratos.ts`.
 - El pico va en la S3, y las escaleras en la S4: están anotados ahí.
 
+### Pisadas mojadas y agacharse (pedido el 29/12/2026)
+
+> Pisadas mojadas al salir del agua, se secan solas, dependiendo de cuanto cuerpo entro al agua, y dependiendo si tiene puesto algun calzado entre otras variables. Tiene que ser con el mismo realismo que siempre estoy buscando
+
+> También quiero que añadas un botón de agacharse, con sus animaciones correspondientes de cuando está AFK agachado, si salta, salta y se queda parado, se puede correr y esprintar agachado, con sus respectivos usos de aire y resistencia y velocidades correspondientes y diferentes a las de parado
+
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
 
 ### Revisión de los movimientos (pedido el 29/12/2026)

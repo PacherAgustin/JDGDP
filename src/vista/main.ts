@@ -5,6 +5,7 @@ import { FUENTES, VIDA } from '../sim/cosas';
 import { Juego, type Modo, type Sexo } from '../sim/juego';
 import { type Mundo, zonaDe } from '../sim/mundo';
 import { mezclaDe, TICKS, TICKS_HORA } from '../sim/reloj';
+import { solDe, temperaturaDe } from '../sim/frio';
 import { Agua } from './agua';
 import { Ambiente, ESTACIONES, U } from './ambiente';
 import { Camara } from './camara';
@@ -18,6 +19,7 @@ import { Medidor, type Parte } from './medidor';
 import { Estela } from './estela';
 import datosJuego from '../datos/juego.json';
 import { Huellas, Polvo, SenderosVista } from './huellas';
+import { Escurre, secado } from './escurre';
 import { Vaho } from './vaho';
 import { Radial } from './radial';
 import { Apuro } from './apuro';
@@ -72,7 +74,7 @@ async function empezar() {
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
   const obras = new Obras(altura, r), fantasma = new Fantasma(altura);
-  const vaho = new Vaho(), virutas = new Virutas(), sombra = new SombraPropia((e, s) => personaje.sombraEn(e, s)), huellas = new Huellas(), senderos = new SenderosVista(), polvo = new Polvo(), gotas = new Gotas((e, s) => personaje.sombraEn(e, s));
+  const vaho = new Vaho(), virutas = new Virutas(), sombra = new SombraPropia((e, s) => personaje.sombraEn(e, s)), escurre = new Escurre(), huellas = new Huellas(escurre), senderos = new SenderosVista(), polvo = new Polvo(), gotas = new Gotas((e, s) => personaje.sombraEn(e, s));
   const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => mundo.duros(e, s, radio, hacer), maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, margen, hacer) => mundo.troncos(e, s, margen, hacer) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
   personaje.grupo.traverse((o) => { if (!o.renderOrder) o.renderOrder = 0.7; });
   escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, obras.grupo, personaje.grupo, personaje.siluetas, estela.gotas, vaho.malla, virutas.malla, sombra.parche, huellas.malla, polvo.malla, gotas.grupo);
@@ -188,6 +190,8 @@ async function empezar() {
   const elegir = (zonasNuevas: boolean) => { plantas.elegir(cam.cam, cam.distancia); brotes.elegir(cam.cam, cam.distancia, cuantasBayas(), daLaEpoca()); piedras.elegir(cam.centro, alcance() + cam.distancia * 0.3, zonasNuevas); obras.elegir(cam.cam, cam.distancia, grafs.trabajo.detalle[0] * 0.8); pasto.elegir(cam.cam, cam.distancia); };
   const reflejo = () => { mostrar('reflejo'); Despeje.entero(() => agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja))); mostrar('todo'); };
   /** Cuánta luz hay, para que de noche no brille lo que no tiene luz propia. */ const claridad = () => { const l = amb.sol; return Math.min(1, 0.12 + (l.intensity * (l.color.r + l.color.g + l.color.b)) / 9); };
+  /** Los segundos que pasaron en el juego: durmiendo o acelerando, más. */ const segundosDe = (dt: number, ticks: number) => (j?.dormido ? ticks / TICKS : dt * apuro.veces); let chorreaba = false;
+  /** Lo rápido que se seca una mancha a pleno sol, y donde está el personaje. */ const secando = (): [number, number] => { const p = j.persona, g = temperaturaDe(j.tick), sol = solDe(j.tick); return [secado(g, sol), secado(g, sol * (1 - j.cuerpo.sombra), j.alFuego(p.este, p.sur))]; };
   const dibujar = (ahora: number) => {
     requestAnimationFrame(dibujar);
     const ms = ahora - previo, dt = Math.min(0.1, ms / 1000); previo = ahora; cuadro++;
@@ -202,12 +206,15 @@ async function empezar() {
     if (elegida) { personaje.pieza = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); personaje.dibujar(j, resto, dt * apuro.veces, reloj); hud.actualizar(ms); const h = personaje.hachazo, x = h && j.mundo.zona(...(h.zona.split(',').map(Number) as [number, number]))[h.cosa as 'arboles'].find((q) => q.id === h.id); if (h && x) { virutas.saltar(h.este, h.alto, h.sur, h.ve, h.vs, h.cosa === 'arbustos', altura(h.este, h.sur)); plantas.temblar(h.zona, x.este, x.sur, -h.ve, -h.vs); } } else personaje.mostrar(parejas(), cam.giro, reloj, dt);
     if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.fin ? 0 : personaje.nota.nubla, reloj); }
     if (elegida) {
-      const c = personaje.cayo, nieve = U.uNieve.value, carga = j.carga, peso = datosJuego.huellas.peso[j.persona.sexo] * (1 + datosJuego.huellas.carga * carga); for (const q of personaje.pisadas) { const s = j.mundo.suelo(q.x, q.z); huellas.marcar(q, s, nieve, peso); if (!q.duro && s.orilla > 0) senderos.aplastar(q, carga); }
+      const c = personaje.cayo, nieve = U.uNieve.value, carga = j.carga, peso = datosJuego.huellas.peso[j.persona.sexo] * (1 + datosJuego.huellas.carga * carga); const E = personaje.enAgua, pasa = segundosDe(dt, ticks), en = (q: { x: number; z: number }) => Object.assign(j.mundo.suelo(q.x, q.z), { sendero: senderos.gastado(q.x, q.z) });
+      if (E.hondo > 0.03 || E.nado > 0.5) escurre.meter(E.hondo, personaje.estatura, E.nado > 0.5, j.persona.sexo); else { if (chorreaba && !j.persona.chorrea && personaje.ademanes.escurrido > 0) escurre.sacudir(); escurre.pasar(pasa, secando()[1], personaje.corre); } chorreaba = !!j.persona.chorrea;
+      for (const q of personaje.pisadas) { const s = en(q); huellas.marcar(q, s, nieve, peso); if (!q.duro && s.orilla > 0) senderos.aplastar(q, carga); }
       if (c && (c.alto > 0.02 || c.arriba)) polvo.levantar(c.este, c.alto, c.sur, personaje.enAgua.ve, personaje.enAgua.vs, Math.min(1, c.fuerza / 4) * (c.arriba || j.mundo.barro(c.este, c.sur) > 0.3 ? 0.3 : 1), nieve > 0.45, claridad());
-      if (cam.distancia < 60) gotas.soltar(personaje.ademanes.gotas);
+      if (cam.distancia < 60) { gotas.soltar(personaje.ademanes.gotas); gotas.soltar(personaje.chorrear(dt, escurre)); }
+      for (const q of personaje.plantados()) huellas.quieto(q, en(q), nieve, peso, pasa);
       senderos.actualizar(dt, j.senderos, j.tick, personaje.lugar.x, personaje.lugar.z);
     }
-    huellas.actualizar(dt); polvo.actualizar(dt, cam.cam.quaternion); gotas.actualizar(dt, claridad()); virutas.actualizar(dt); const tiembla = plantas.sacudir(dt), cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
+    { const [abierto, aca] = elegida ? secando() : [1, 1], pasa = segundosDe(dt, ticks); huellas.actualizar(pasa, abierto, aca); gotas.actualizar(dt, claridad(), (aca * pasa) / Math.max(dt, 1e-3)); } polvo.actualizar(dt, cam.cam.quaternion); virutas.actualizar(dt); const tiembla = plantas.sacudir(dt), cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
     if (elegida && Math.hypot(personaje.lugar.x - cam.centro.x, personaje.lugar.z - cam.centro.z) > 60 && cam.activa) saltarA(j.persona.este, j.persona.sur);
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir();
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt); if (hud.hayPanel || hud.planta || j.fin) radial.cerrar(); radial.actualizar(ms); if (toque.abierto) { if (hud.hayPanel || hud.planta || (j.duerme && !j.echado) || j.fin) toque.cerrar(); else toque.actualizar(ms); }
@@ -263,7 +270,7 @@ async function empezar() {
   else { document.body.classList.add('eligiendo'); pedir('elegir').hidden = false; cam.distancia = 8.5; for (const b of document.querySelectorAll<HTMLElement>('[data-sexo]')) b.onclick = () => arrancar(b.dataset.sexo as Sexo); }
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); if (vuelve.aviso) controles.avisar(vuelve.aviso, 8000); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { hud, toque, radial, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
+  Object.assign(window, { prueba: { hud, toque, radial, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, escurre, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });
