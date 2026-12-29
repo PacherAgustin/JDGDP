@@ -6,6 +6,8 @@ import { claveDe } from '../src/sim/mundo';
 import { totalPiezas } from '../src/sim/obras';
 import { abrir, guardar } from '../src/sim/partida';
 import { TICKS, TICKS_HORA } from '../src/sim/reloj';
+import { hastaElBorde } from '../src/sim/bordes';
+import { derecho } from '../src/sim/ruta';
 import { leerBloque, pisar, type Senderos } from '../src/sim/senderos';
 import datos from '../src/datos/juego.json';
 
@@ -14,10 +16,10 @@ const nuevo = (modo: 'paseo' | 'normal' = 'paseo') => new Juego(7, 'mujer', unde
 /** Cuánto sube y cuánto dura en el aire. */
 const salto = (j: Juego) => { saltar(j); let alto = 0, aire = 0; for (let i = 0; i < TICKS * 3; i++) { j.avanzar(); alto = Math.max(alto, j.persona.alto); if (j.persona.vuela) aire++; } return { alto, aire: aire / TICKS }; };
 /** Una piedra a la que se puede subir, con el personaje al lado. */
-function alLado(j: Juego) {
+function alLado(j: Juego, lejos = 0) {
   for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) for (const c of mundo.zona(zx, zy).piedras) {
-    const a = { de: 'piedras' as const, zona: claveDe(zx, zy), id: c.id, este: c.este, sur: c.sur }; if (c.escala < 1 || mundo.altura(c.este, c.sur) < 0.2 || !j.posibles(a).some((x) => x.que === 'trepar')) continue;
-    for (let g = 0; g < 8; g++) { const e = c.este + Math.sin(g) * (c.radio + 0.9), s = c.sur + Math.cos(g) * (c.radio + 0.9); if (j.libre(e, s)) { Object.assign(j.persona, { este: e, sur: s, antesEste: e, antesSur: s }); return a; } }
+    const a = { de: 'piedras' as const, zona: claveDe(zx, zy), id: c.id, este: c.este, sur: c.sur }; if (c.escala < 1 || mundo.altura(c.este, c.sur) < 0.2 || j.lodeArriba(a)!.cima - mundo.altura(c.este, c.sur) < 0.85) continue;
+    for (let g = 0; g < 8; g++) { const d = hastaElBorde(c, c.este + Math.sin(g), c.sur + Math.cos(g)) + 0.4 + lejos, e = c.este + Math.sin(g) * d, s = c.sur + Math.cos(g) * d; if (j.libre(e, s) && derecho((x, y) => j.libre(x, y) || Math.hypot(x - c.este, y - c.sur) < c.escala * 0.54 + 0.35, [e, s], [c.este, c.sur])) { Object.assign(j.persona, { este: e, sur: s, antesEste: e, antesSur: s, mira: g + Math.PI, antesMira: g + Math.PI }); return { ...a, rumbo: ((Math.round((-g / (2 * Math.PI)) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS }; } }
   }
   throw new Error('sin piedras');
 }
@@ -33,13 +35,31 @@ describe('saltar', () => {
 
 describe('treparse', () => {
   it('se sube a una piedra grande y baja, caminando arriba sin caerse de golpe', () => {
-    const j = nuevo(), a = alLado(j); j.ordenar(hacer('trepar', a)); ir(j, null, 1, TICKS * 7); expect(j.persona.sobre?.id).toBe(a.id); expect(j.persona.alto).toBeGreaterThan(0.25);
+    const j = nuevo(), a = alLado(j); saltar(j); ir(j, null, 1, TICKS * 7); expect(j.persona.sobre?.id).toBe(a.id); expect(j.persona.alto).toBeGreaterThan(0.25);
     j.ordenar(hacer('bajar', a)); ir(j, null, 1, TICKS * 6); expect(j.persona.sobre).toBe(null); expect(j.persona.alto).toBe(0); expect(j.libre(j.persona.este, j.persona.sur)).toBe(true);
   });
   it('mientras trepa, el cuerpo nunca pega un salto de un lugar a otro', () => {
-    const j = nuevo(), a = alLado(j); j.ordenar(hacer('trepar', a)); for (let i = 0; i < TICKS * 7; i++) { j.avanzar(); const p = j.persona; expect(Math.hypot(p.este - p.antesEste, p.sur - p.antesSur)).toBeLessThan(0.12); }
+    const j = nuevo(); alLado(j); saltar(j); for (let i = 0; i < TICKS * 7; i++) { j.avanzar(); const p = j.persona; expect(Math.hypot(p.este - p.antesEste, p.sur - p.antesSur)).toBeLessThan(0.12); }
   });
-  it('se guarda y se abre estando arriba', () => { const j = nuevo(), a = alLado(j); j.ordenar(hacer('trepar', a)); ir(j, null, 1, TICKS * 7); const k = abrir(guardar(j), mundo); for (let i = 0; i < 60; i++) { j.avanzar(); k.avanzar(); } expect(guardar(k)).toBe(guardar(j)); expect(k.persona.sobre?.id).toBe(a.id); });
+  it('se guarda y se abre estando arriba', () => { const j = nuevo(), a = alLado(j); saltar(j); ir(j, null, 1, TICKS * 7); const k = abrir(guardar(j), mundo); for (let i = 0; i < 60; i++) { j.avanzar(); k.avanzar(); } expect(guardar(k)).toBe(guardar(j)); expect(k.persona.sobre?.id).toBe(a.id); });
+});
+
+describe('subirse a una piedra saltando', () => {
+  /** Va hacia la piedra a ese paso y salta apenas la alcanza. Devuelve cuánto tardó en estar arriba y cuánto aire y energía gastó. */
+  const subir = (paso: 1 | 3) => { const j = nuevo('normal'), a = alLado(j, 4); j.cuerpo.aliento = 100; let t0 = 0, aire = 0; ir(j, a.rumbo, paso, 0); for (let i = 0; i < TICKS * 12 && !j.persona.sobre?.id; i++) { if (!j.accion) { aire = j.cuerpo.aliento; saltar(j); if (j.accion) t0 = i; else j.persona.prepara = 0; } j.avanzar(); } const de = j.accion!.total; for (let i = 0; i < TICKS * 6 && j.accion; i++) j.avanzar(); return { j, a, t0, de: de / TICKS, aire: aire - j.cuerpo.aliento }; };
+  it('esprintando la alcanza de más lejos, sube más rápido y gasta más aire', () => {
+    const lento = subir(1), rapido = subir(3); for (const x of [lento, rapido]) { expect(x.j.persona.sobre?.id).toBe(x.a.id); expect(x.j.cuenta.saltos ?? 0).toBe(0); } expect(rapido.de).toBeLessThan(lento.de * 0.7); expect(rapido.aire).toBeGreaterThan(lento.aire + 3);
+  });
+  it('tocándola no ofrece treparse, y sin nada adelante el salto es un salto', () => { const j = nuevo(), a = alLado(j); expect(j.posibles(a).some((x) => x.que === 'trepar')).toBe(false); j.persona.mira += Math.PI; saltar(j); expect(j.accion).toBeNull(); expect(j.persona.prepara).toBeGreaterThan(0); });
+  it('las medianas se pasan de un salto, sin treparse, caminando y corriendo', () => {
+    let bien = 0, n = 0; for (let zy = -3; zy < 3; zy++) for (let zx = -3; zx < 3; zx++) for (const c of mundo.zona(zx, zy).piedras) {
+      if (c.escala > 1.6) continue; const j = new Juego(7, 'mujer', mundo, 'paseo'), z = claveDe(zx, zy), g = c.giro, x = Math.sin(g), y = Math.cos(g), p = j.persona, alto = j.lodeArriba({ de: 'piedras', zona: z, id: c.id })!.cima - mundo.altura(c.este, c.sur); if (alto < 0.25 || alto > 0.5 || mundo.zona(zx, zy).piedras.some((q) => q !== c && q.escala > 0.8 && Math.hypot(q.este - c.este, q.sur - c.sur) < 3.5)) continue;
+      const en = (d: number): [number, number] => [c.este + x * d, c.sur + y * d]; if (![2, 1.6, 1.2, -1.2, -1.6, -2, -2.4].every((d) => j.libre(...en(d)) && mundo.altura(...en(d)) > 0.1)) continue; const [e, s] = en(2); Object.assign(p, { este: e, sur: s, antesEste: e, antesSur: s, mira: g + Math.PI, antesMira: g + Math.PI }); n++; let trepo = false;
+      ir(j, ((Math.round((-g / 6.2832) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, n % 2 ? 3 : 1, 0); for (let i = 0; i < 100; i++) { if (!p.vuela && !p.prepara && Math.hypot(p.este - c.este, p.sur - c.sur) < hastaElBorde(c, p.este, p.sur) + (n % 2 ? 1 : 0.4)) saltar(j); j.avanzar(); if ((p.este - c.este) * x + (p.sur - c.sur) * y < 0) { ir(j, null, 1, 0); } trepo ||= (j.accion as { que: string } | null)?.que === 'trepar'; }
+      expect(trepo, `${z} ${c.id} ${alto}`).toBe(false); if ((p.este - c.este) * x + (p.sur - c.sur) * y < -0.1) bien++;
+    } if (process.env.VER) console.log('medianas', bien, n); expect(n).toBeGreaterThan(6); expect(bien / n).toBeGreaterThan(0.9);
+  });
+  it('nadie queda con el cuerpo metido en una piedra', () => { const j = nuevo(); for (const z of [[0, 0], [1, 0], [0, 1], [-1, -1]]) for (const c of mundo.zona(z[0], z[1]).piedras) for (let g = 0; g < 6; g++) { const e = c.este + Math.sin(g) * 2.2, s = c.sur + Math.cos(g) * 2.2; if (!j.libre(e, s) || mundo.altura(e, s) < 0.1) continue; Object.assign(j.persona, { este: e, sur: s, antesEste: e, antesSur: s, ve: 0, vs: 0 }); ir(j, ((Math.round((-g / 6.2832) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, 2, 25); const d = Math.hypot(j.persona.este - c.este, j.persona.sur - c.sur); expect(d).toBeGreaterThan(hastaElBorde(c, j.persona.este, j.persona.sur) + (c.escala < 0.8 ? 0.17 : 0.25)); } });
 });
 
 describe('construir', () => {
@@ -63,5 +83,5 @@ describe('senderos', () => {
 
 describe('partidas viejas y repetición', () => {
   it('abre las de antes de saltar y de los senderos', () => { const v = JSON.parse(guardar(nuevo())); delete v.senderos; for (const k of ['alto', 'antesAlto', 'sube', 'vuela', 'prepara', 'sobre']) delete v.persona[k]; const j = abrir(JSON.stringify({ ...v, version: 8 })); expect(j.senderos).toEqual([]); expect(salto(j).alto).toBeGreaterThan(0.2); expect(Number.isFinite(j.persona.este + j.persona.alto)).toBe(true); });
-  it('saltando y trepando, las mismas órdenes dan lo mismo', () => { const jugar = () => { const j = new Juego(7, 'hombre'), a = alLado(j); j.ordenar(hacer('trepar', a)); ir(j, null, 1, TICKS * 6); for (let i = 0; i < 40; i++) { ir(j, (i * 37) % RUMBOS, (1 + (i % 3)) as 1 | 2 | 3, 20); saltar(j); } return guardar(j); }; expect(jugar()).toBe(jugar()); });
+  it('saltando y trepando, las mismas órdenes dan lo mismo', () => { const jugar = () => { const j = new Juego(7, 'hombre'); alLado(j); saltar(j); ir(j, null, 1, TICKS * 6); for (let i = 0; i < 40; i++) { ir(j, (i * 37) % RUMBOS, (1 + (i % 3)) as 1 | 2 | 3, 20); saltar(j); } return guardar(j); }; expect(jugar()).toBe(jugar()); });
 });

@@ -478,6 +478,23 @@ Después de publicarlo, el 29/12/2026:
 - [x] Botón con el círculo de gestos: sentarse, acostarse, pararse y dormir estando acostado. **Hecho el 29/12/2026.**
 - [ ] Más gestos en el círculo: cuáles y cuándo, los dice la persona dueña. La lista está en `src/datos/gestos.json`.
 
+### Arreglos después de probar (pedido el 29/12/2026, con una foto)
+
+> 1- cuando frota las manos, las manos no llegan a tocarse
+> 2- al entrar al refugio, no hace la animación de entrar de cuclillas y acostarse bien.
+> 3- no me deja escalar las rocas con el botón de saltar, no se tiene que escalar tocando la piedra, si voy esprintando hacia una piedra, al estar cerca aprieto el botón de saltar, y lo escala a una velocidad mayor, porque si estoy esprintando es porque estoy apurado (gasta más energía si corre y salta para escalar)
+> 4- talar, picar piedra (más adelante) tiene que ser con un botón nuevo bien posicionado arriba del joystick de mirar, ese botón también es un joystick de mirar pero escondido en un botón, no tiene que aparecer como los otros joysticks, cuando se aprieta, se revela que se puede usar como joystick; si tengo un hacha en la mano y un árbol de frente, lo tala manualmente el jugador, si no tiene un árbol de frente hace el movimiento de talar de izquierda a derecha o viceversa pero falla la tala porque no tiene el "que talar"; si tengo un pico en la mano y piedras grandes en frente, pico la piedra poniendo el pico arriba de su cabeza y estampándolo por la piedra con fuerza con ritmo realista, si no tiene una piedra enfrente y tiene el pico en la mano, hace un movimiento de izquierda a derecha o viceversa porque no tiene el "que picar".
+> 5- se tiene que poder secar su pelo caminando y trotando, corriendo no; corriendo las partículas de agua salen disparadas por el lado que ondula su pelo en la respectiva pisada.
+> 6- las piedras que salen del inventario del personaje para construir la fogata son enormes, más grandes que su cabeza, eso tiene que pesar muchísimo y no es realista llevar 6 piedras de ese tamaño en el bolsillo.
+> 7- cuando está construyendo, arriba a la derecha en el medio del contador de la estación y opciones, tiene que aparecer el icono de acelerar el tiempo, para que las construcciones no se hagan pesadas y aburridas.
+> 8- (foto adjuntada) hay piedras que la pierna las traspasa, no quiero que hagas que la pierna suba a la piedra, porque se va a quedar súper raro.
+
+> El botón de gestos hacelo más transparente para que no moleste a la vista, quiero que sea manteniendo el botón de gestos y seleccionando arrastrando.
+> Cuando se acuesta, parece que se tira para atrás y se revienta el culo, y despues se cae de espaldas, el movimiento tiene que ser más suave y bien desarrollado, primero se tiene que sentar, luego pone los brazos de apoyo hacia atrás y se acuesta. También agrega movimientos aleatorios de cuando está solamente acostado, por ejemplo poner los dos brazos detrás de la cabeza como almohada, también un solo brazo, el izquierdo y derecho; lo mismo cuando está sentado, movimientos aleatorios que tengan sentido, por ejemplo poner los dos brazos de apoyo hacia atrás (durante ese movimiento no puede poner las manos hacia el fuego); también movimientos para cuando está quieto sin hacer nada parado, rascarse, etc; y así con todos los movimientos y/o gestos
+
+> Solamente se pueden "trepar" las piedras grandes, piedras medianas solamente con saltar ya se le tiene que poder pasar por encima.
+> (Foto adjuntada) el movimiento de escalar: en curva demasiado su cuerpo para escalar esa roca.
+
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
 
 ### Revisión de los movimientos (pedido el 29/12/2026)

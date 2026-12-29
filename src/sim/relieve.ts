@@ -14,7 +14,7 @@ export interface Arriba {
   /** La altura de lo más alto. */ cima: number;
   /** A qué altura se apoya un pie en ese punto, o nada si ahí no hay dónde. */ apoyo: (e: number, s: number) => number | null;
   /** El lugar firme más cercano a ese punto. */ firme: (e: number, s: number) => [number, number];
-  /** Los círculos con los que no deja pasar: este, sur y radio, de a tres. */ choca: number[];
+  /** Los círculos con los que no deja pasar: este, sur y radio, de a tres. */ choca: number[]; /** Si es una piedra, cuál: no deja pasar con su forma. */ piedra?: Piedra;
 }
 const T = datos.trepar, N = formas.puntos, PASO = (2 * formas.lado) / (N - 1), CIMAS = formas.modelos.map((l) => Math.max(...l) / 100);
 /** La altura de un modelo de tamaño 1 en un punto suyo. Nada, si está muy al borde o en un costado: ahí se resbala. */
@@ -30,7 +30,7 @@ export function deLaPiedra(mundo: Mundo, zona: string, c: Piedra): Arriba {
   const d = 0.5 * c.escala, h = (a: number, b: number) => mundo.altura(c.este + a, c.sur + b), base = h(0, 0) - formas.hundida * c.escala, pe = (h(d, 0) - h(-d, 0)) / (2 * d), ps = (h(0, d) - h(0, -d)) / (2 * d), co = seno(c.giro + Math.PI / 2), si = seno(c.giro), k = c.escala, alto = CIMAS[c.modelo] * k;
   const apoyo = (e: number, s: number) => { const x = e - c.este + pe * alto, z = s - c.sur + ps * alto, y = deModelo(c.modelo, (x * co - z * si) / k, (x * si + z * co) / k); return y === null ? null : base + y * k + pe * (e - c.este) + ps * (s - c.sur); };
   const [mx, mz] = MEDIOS[c.modelo], me = c.este - pe * alto + (mx * co + mz * si) * k, ms = c.sur - ps * alto + (mz * co - mx * si) * k;
-  return { de: 'piedras', zona, id: c.id, este: me, sur: ms, cima: base + alto, apoyo, firme: haciaElMedio(apoyo, me, ms), choca: [c.este, c.sur, c.radio] };
+  return { de: 'piedras', zona, id: c.id, este: me, sur: ms, cima: base + alto, apoyo, firme: haciaElMedio(apoyo, me, ms), choca: [], piedra: c };
 }
 const haciaElMedio = (apoyo: Arriba['apoyo'], me: number, ms: number) => (e: number, s: number): [number, number] => { for (let i = 0; i <= 12; i++) { const k = i / 12, x = e + (me - e) * k, y = s + (ms - s) * k; if (apoyo(x, y) !== null) return [x, y]; } return [me, ms]; };
 

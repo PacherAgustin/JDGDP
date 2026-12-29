@@ -1,3 +1,4 @@
+import { type Puesta, toqueDe } from './bordes';
 import datos from '../datos/mundo.json';
 import { azarEn, ruido, ruidoCapas, seno } from './azar';
 
@@ -18,8 +19,8 @@ export interface Piedra extends Cosa { modelo: number; /** Cuántas piedras se l
 export interface Rama extends Cosa { modelo: number }
 export interface Zona {
   zx: number; zy: number; arboles: Planta[]; arbustos: Planta[]; piedras: Piedra[]; caidos: Cosa[]; tocones: Cosa[]; juncos: Cosa[]; ramas: Rama[];
-  /** Todo lo que no se puede atravesar, como círculos: este, sur y radio, de a tres. */ duros: Float64Array;
-  /** Lo que se atraviesa: este, sur, radio y cuánto frena (0 las piedras chicas, que solo se esquivan con el pie). De a cuatro. */ blandos: Float64Array;
+  /** Todo lo que no se puede atravesar, como círculos: este, sur y radio, de a tres. Las piedras van aparte, con su forma: ver `bordes.ts`. */ duros: Float64Array; /** Las piedras que quedan. */ cantos: Piedra[];
+  /** Lo que se atraviesa: este, sur, radio y cuánto frena. De a cuatro. */ blandos: Float64Array;
 }
 export interface Suelo { altura: number; /** Distancia a la orilla: negativa adentro del agua. */ orilla: number; bosque: number; /** Cuánto barro hay, de 0 a 1. */ barro: number }
 
@@ -162,7 +163,7 @@ export class Mundo {
     // Para no comparar todos con todos, cada uno se anota en su celda.
     const ancho = ZONA + 2 * MARGEN, celdas: Candidato[][] = Array.from({ length: ancho * ancho }, () => []), celda = (c: Candidato) => (Math.floor(c.sur) - y0 + MARGEN) * ancho + Math.floor(c.este) - x0 + MARGEN;
     for (const c of l) celdas[celda(c)].push(c);
-    const z: Zona = { zx, zy, arboles: [], arbustos: [], piedras: [], caidos: [], tocones: [], juncos: [], ramas: [], duros: new Float64Array(0), blandos: new Float64Array(0) }, duros: number[] = [], blandos: number[] = [];
+    const z: Zona = { zx, zy, arboles: [], arbustos: [], piedras: [], caidos: [], tocones: [], juncos: [], ramas: [], duros: new Float64Array(0), blandos: new Float64Array(0), cantos: [] }, duros: number[] = [], blandos: number[] = [];
     let n = 0;
     for (const c of l) {
       const cx = Math.floor(c.este) - x0, cy = Math.floor(c.sur) - y0; if (cx < 0 || cy < 0 || cx >= ZONA || cy >= ZONA) continue;
@@ -177,7 +178,7 @@ export class Mundo {
       else z[c.tipo].push(cosa);
       if (c.tipo === 'caidos') continue; // se pasa por arriba: ver "troncos"
       if (c.tipo === 'arbustos') blandos.push(c.este, c.sur, datos.arbusto.copa * c.escala, 1);
-      else if (c.tipo === 'piedras' && c.escala < datos.piedraPasable) blandos.push(c.este, c.sur, c.escala * 0.4, 0);
+      else if (c.tipo === 'piedras') z.cantos.push(z.piedras[z.piedras.length - 1]);
       else if (c.radio) duros.push(c.este, c.sur, c.radio);
     }
     z.duros = Float64Array.from(duros); z.blandos = Float64Array.from(blandos); const f = this.faltan.get(clave); if (f) this.despejar(z, f); this.zonas.set(clave, z); return z;
@@ -189,7 +190,7 @@ export class Mundo {
   quitar(clave: string, id: number) { let f = this.faltan.get(clave); if (!f) this.faltan.set(clave, (f = new Set())); f.add(id); const z = this.zonas.get(clave); if (z) this.despejar(z, f); }
   private despejar(z: Zona, f: Set<number>) {
     const x0 = z.zx * ZONA, y0 = z.zy * ZONA, sin = (l: Float64Array, de: number) => { const r: number[] = []; for (let i = 0; i < l.length; i += de) if (!f.has((Math.floor(l[i + 1]) - y0) * ZONA + Math.floor(l[i]) - x0)) for (let k = 0; k < de; k++) r.push(l[i + k]); return Float64Array.from(r); };
-    z.duros = sin(z.duros, 3); z.blandos = sin(z.blandos, 4);
+    z.duros = sin(z.duros, 3); z.blandos = sin(z.blandos, 4); z.cantos = z.cantos.filter((c) => !f.has(c.id));
   }
   /** Vuelve a como sale de la semilla y pone lo construido: círculos de este, sur y radio. */
   empezarDeNuevo() { if (this.faltan.size) this.zonas.clear(); this.faltan.clear(); this.puestos.clear(); }
@@ -293,13 +294,13 @@ export class Mundo {
   }
   sobreTronco(e: number, s: number): boolean { let si = false; this.troncos(e, s, 0.2, () => { si = true; }); return si; }
   /** Si hay algo duro a menos de cierta distancia de su borde. */
-  cercaDeAlgo(e: number, s: number, radio: number): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }); return hay; }
+  cercaDeAlgo(e: number, s: number, radio: number, angosto = 0): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }, 0, angosto); return hay; }
   /** Recorre lo duro que está a menos de "radio" de un punto, en las zonas que hagan falta. */
-  duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) {
+  duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, /** La piedra a la que toca: el círculo es solo el lado más cercano. */ de?: Puesta) => void, /** Desde qué tamaño cuentan las piedras. */ piedras = 0, /** Cuánto más cerca de las piedras bajas se puede pasar: solo hay que cuidar las piernas. */ angosto = 0) {
     const m = radio + 2.2; // lo más grande que hay, de su centro a su borde
     for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) {
       const ver = (l: ArrayLike<number>) => { for (let i = 0; i < l.length; i += 3) { const x = l[i] - e, y = l[i + 1] - s, r = l[i + 2] + radio; if (x * x + y * y < r * r) hacer(l[i], l[i + 1], l[i + 2]); } };
-      ver(this.zona(zx, zy).duros); if (this.puestos.size) { const p = this.puestos.get(claveDe(zx, zy)); if (p) ver(p); }
+      const z = this.zona(zx, zy); ver(z.duros); for (const c of z.cantos) if (c.escala >= piedras) toqueDe(c, e, s, radio, hacer, c.escala < datos.piedraPasable ? angosto : 0); if (this.puestos.size) { const p = this.puestos.get(claveDe(zx, zy)); if (p) ver(p); }
     }
   }
 }

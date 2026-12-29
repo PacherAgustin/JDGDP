@@ -1,3 +1,4 @@
+import datosMundo from '../datos/mundo.json';
 import { seno } from './azar';
 import { COLOCAR, construccion, type Cantidades, type Construccion, type Etapa } from './cosas';
 import type { Mundo } from './mundo';
@@ -74,7 +75,7 @@ export function motivo(mundo: Mundo, obras: Obra[], clave: string, orientacion: 
   if (arriba - abajo > COLOCAR.desnivel) return 'Muy empinado';
   for (const o of obras) { const q = medidas(construccion(o.clave), o.orientacion); if (Math.abs(o.este - este) < (q.ancho + m.ancho) / 2 + 0.3 && Math.abs(o.sur - sur) < (q.alto + m.alto) / 2 + 0.3) return 'Ya hay algo ahí'; }
   let choca = ''; const toca = (e: number, s: number, r: number) => Math.max(0, Math.abs(e - este) - mx) ** 2 + Math.max(0, Math.abs(s - sur) - my) ** 2 < r * r, lejos = Math.sqrt(mx * mx + my * my) + COLOCAR.aire;
-  mundo.duros(este, sur, lejos, (e, s, r) => { if (toca(e, s, r + COLOCAR.aire * 0.5)) choca = 'Hay un árbol o una piedra'; }); mundo.blandos(este, sur, lejos, (e, s, r, frena) => { if (frena && toca(e, s, r * 0.6)) choca = 'Hay un arbusto'; });
+  mundo.duros(este, sur, lejos, (e, s, r, de) => { if (toca(e, s, r + COLOCAR.aire * (de ? 1.3 : 0.5))) choca = 'Hay un árbol o una piedra'; }, datosMundo.piedraPasable); mundo.blandos(este, sur, lejos, (e, s, r, frena) => { if (frena && toca(e, s, r * 0.6)) choca = 'Hay un arbusto'; });
   mundo.troncos(este, sur, lejos, (cruza, ne, ns) => { if (toca(este - cruza * ne, sur - cruza * ns, 0.3)) choca = 'Hay un tronco caído'; });
   if (choca) return choca;
   return toca(quien.este, quien.sur, 0.3) ? 'Estás parado ahí' : null;

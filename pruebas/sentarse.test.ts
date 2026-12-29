@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hastaElBorde } from '../src/sim/bordes';
 import { VIDA } from '../src/sim/cosas';
 import { FUERZAS, type Gesto, Juego, type Orden, type Tocado } from '../src/sim/juego';
 import { claveDe, Mundo } from '../src/sim/mundo';
@@ -25,7 +26,7 @@ describe('sentarse', () => {
   for (const de of ['caidos', 'tocones', 'piedras'] as const) it(`en ${de}: llega, queda de espaldas al asiento y no pisa nada`, () => {
     const j = nuevo(); let n = 0; for (const a of asientos(j, de, de === 'caidos' ? 0.7 : 0)) {
       const p = j.persona; j.ordenar(hacer('sentarse', a)); for (let i = 0; i < 9 * TICKS && !p.sentado; i++) { j.avanzar(); expect(Math.hypot(p.este - p.antesEste, p.sur - p.antesSur)).toBeLessThan(0.12); }
-      const y = p.sentado; expect(y, JSON.stringify(a)).toBeTruthy(); expect(y!.id).toBe(a.id); expect(j.libre(p.este, p.sur)).toBe(true); expect(Math.abs(Math.atan2(Math.sin(p.mira - y!.mira), Math.cos(p.mira - y!.mira)))).toBeLessThan(0.25); expect(y!.alto - mundo.altura(p.este, p.sur)).toBeGreaterThan(0.15);
+      const y = p.sentado; expect(y, JSON.stringify(a)).toBeTruthy(); expect(y!.id).toBe(a.id); if (de !== 'piedras') expect(j.libre(p.este, p.sur)).toBe(true); else { const c = mundo.zona(...(a.zona!.split(',').map(Number) as [number, number])).piedras.find((x) => x.id === a.id)!; expect(Math.hypot(p.este - c.este, p.sur - c.sur)).toBeGreaterThan(hastaElBorde(c, p.este, p.sur) + 0.08); } expect(Math.abs(Math.atan2(Math.sin(p.mira - y!.mira), Math.cos(p.mira - y!.mira)))).toBeLessThan(0.25); expect(y!.alto - mundo.altura(p.este, p.sur)).toBeGreaterThan(0.15);
       j.ordenar(hacer('pararse', a)); pasa(j, 2); expect(p.sentado).toBeUndefined(); if (++n >= 12) break;
     } expect(n).toBeGreaterThan(5);
   });

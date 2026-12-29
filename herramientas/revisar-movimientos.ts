@@ -82,7 +82,7 @@ function armar(n: number) {
 const hasta = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => { let m = 9; for (let i = 0; i <= 6; i++) for (let k = 0; k <= 6; k++) m = Math.min(m, A.lerpVectors(a, b, i / 6).distanceTo(B.lerpVectors(c, d, k / 6))); return m; };
 
 /** Armar los cuerpos tarda: se arman una vez, y para cada situación todo lo que recuerdan vuelve a como estaba. */
-const w = new Personaje({ altura, maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, m, h) => mundo.troncos(e, s, m, h), duros: (e, s, d, h) => { mundo.duros(e, s, d, h); mundo.blandos(e, s, d, (x, y, r2, fr) => { if (!fr) h(x, y, r2, r2 * 0.8); }); } }, r), W = w as any;
+const w = new Personaje({ altura, maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, m, h) => mundo.troncos(e, s, m, h), duros: (e, s, d, h) => mundo.duros(e, s, d, h) }, r), W = w as any;
 const simple = (v: unknown) => v === null || typeof v !== 'object' || Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype, DEJAR = ['figuras', 'enAgua', 'piso', 'suelo', 'pisadas', 'cayendo'], DE_CERO = Object.fromEntries(Object.entries(W).filter(([k, v]) => typeof v !== 'function' && simple(v) && !DEJAR.includes(k)).map(([k, v]) => [k, JSON.stringify(v)]));
 const renglones: [number, string][] = [];
 function revisar(n: number) {

@@ -11,7 +11,9 @@ const FPS = 50, DT = 1 / FPS;
 const suela = (p: Pie, tobillo: number, z: number) => new THREE.Vector3(0, -tobillo, z).applyQuaternion(p.giro).add(p.tobillo);
 const plano = (a: THREE.Vector3, b: THREE.Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
 /** El rumbo con más camino libre desde el comienzo. */
-const libre = (j: Juego) => { let mejor = 0, largo = 0; for (let r = 0; r < RUMBOS; r += 4) { const g = (r / RUMBOS) * 2 * Math.PI; let d = 0; while (d < 60 && j.libre(j.persona.este + Math.sin(g) * d, j.persona.sur - Math.cos(g) * d)) d += 0.4; if (d > largo) { largo = d; mejor = r; } } return mejor; };
+const libre = (j: Juego) => { let mejor = 0, largo = 0; for (let r = 0; r < RUMBOS; r += 4) { const g = (r / RUMBOS) * 2 * Math.PI; let d = 0; while (d < 60 && j.libre(j.persona.este + Math.sin(g) * d, j.persona.sur - Math.cos(g) * d)) d += 0.1; if (d > largo) { largo = d; mejor = r; } } return mejor; };
+/** Lo lleva a un lugar con tantos metros libres por delante, y devuelve hacia dónde. */
+const despejado = (j: Juego, largo: number) => { const p = j.persona, { este, sur } = p; for (let i = 0; i < 4000; i++) { const g = i * 2.4, d = 3 * Math.sqrt(i), e = este + Math.sin(g) * d, s = sur + Math.cos(g) * d; if (!j.libre(e, s) || j.mundo.altura(e, s) < 0.3) continue; for (let r = 0; r < RUMBOS; r += 8) { const a = (r / RUMBOS) * 2 * Math.PI; let k = 0; while (k < largo && j.libre(e + Math.sin(a) * k, s - Math.cos(a) * k) && j.mundo.altura(e + Math.sin(a) * k, s - Math.cos(a) * k) > 0.1) k += 0.1; if (k >= largo) { p.este = p.antesEste = e; p.sur = p.antesSur = s; return r; } } } throw new Error('todo tapado'); };
 interface Nota { corre: number; dobla: number; estira: number; hunde: number; salto: number; cadera: number; pasos: number; aire: number; cuadros: number; metros: number }
 /** Camina con esas órdenes, dibujando a 50 cuadros por segundo sobre una simulación de 30, y anota lo peor de cada cosa. */
 function andar(j: Juego, guion: [segundo: number, orden: Orden][], segundos: number, altura = (e: number, s: number) => j.mundo.altura(e, s), troncos = false): Nota & { pasos_: Pasos } {
@@ -38,7 +40,7 @@ const bien = (n: Nota) => { /* medio centímetro, y solo al pivotar sobre la pun
 
 describe('los pasos', () => {
   it.each([['caminando', 1, 0, 9, 1.6, 2.3, 0], ['caminando lo más rápido que puede', 1, 8, 13, 2, 2.8, 0], ['trotando', 2, 0, 18, 2.3, 3.2, 0.35], ['trotando rápido', 2, 8, 25, 2.6, 3.6, 0.5], ['esprintando', 3, 8, 29, 2.9, 4.2, 0.62]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, fuerza, metros, menos, mas, aire) => {
-    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso, fuerza)]], 9); if (process.env.VER) console.log(_, ver(n), (n.pasos / 8.7).toFixed(2), (n.aire / n.cuadros).toFixed(2)); expect(n.metros).toBeGreaterThan(metros); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
+    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(despejado(j, metros * 1.25 + 4), paso, fuerza)]], 9); if (process.env.VER) console.log(_, ver(n), (n.pasos / 8.7).toFixed(2), (n.aire / n.cuadros).toFixed(2)); expect(n.metros).toBeGreaterThan(metros); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
   });
   it('con cuadros desparejos, y hasta sin que pase tiempo, el cuerpo sigue entero', () => {
     for (const s of [7, 402528]) { const j = new Juego(s, 'hombre'), m = MEDIDAS.hombre.pierna, W = new Pasos({ altura: (e, q) => j.mundo.altura(e, q), duros: (e, q, r, f) => j.mundo.duros(e, q, r, f), troncos: (e, q, r, f) => j.mundo.troncos(e, q, r, f) }, m), az = new Azar(s), p = j.persona; j.ordenar(mover(libre(j), 2));
@@ -81,12 +83,12 @@ describe('los pasos', () => {
     }
   });
   it('muchos recorridos al azar entre troncos y piedras, sin posturas imposibles', () => {
-    const m = new Juego(7, 'hombre').mundo, lugares: [number, number][] = []; for (let zy = -3; zy < 3; zy++) for (let zx = -3; zx < 3; zx++) { const z = m.zona(zx, zy); for (const c of z.caidos) lugares.push([c.este, c.sur]); for (let i = 0; i < z.blandos.length; i += 40) lugares.push([z.blandos[i], z.blandos[i + 1]]); }
+    const m = new Juego(7, 'hombre').mundo, lugares: [number, number][] = []; for (let zy = -3; zy < 3; zy++) for (let zx = -3; zx < 3; zx++) { const z = m.zona(zx, zy); for (const c of z.caidos) lugares.push([c.este, c.sur]); for (let i = 0; i < z.cantos.length; i += 6) lugares.push([z.cantos[i].este, z.cantos[i].sur]); }
     let cuadros = 0; const peor = { estira: 0, dobla: 1, salto: 0, cadera: 0, flota: 0 };
     for (let caso = 0; caso < 90; caso++) {
       const u = new Azar(caso * 7919 + 13), sexo = caso % 2 ? 'mujer' : 'hombre', j = new Juego(7, sexo, m), p = j.persona, M = MEDIDAS[sexo].pierna, L = M.muslo + M.canilla, c = lugares[Math.floor(u.sig() * lugares.length)];
       p.este = p.antesEste = c[0] + (u.sig() - 0.5) * 3; p.sur = p.antesSur = c[1] + (u.sig() - 0.5) * 3; if (!j.libre(p.este, p.sur) || m.altura(p.este, p.sur) < 0) continue;
-      const W = new Pasos({ altura: (e, s) => m.altura(e, s), duros: (e, s, d, f) => { m.duros(e, s, d, f); m.blandos(e, s, d, (a, b, r, fr) => { if (!fr) f(a, b, r, r * 0.8); }); }, troncos: (e, s, d, f) => m.troncos(e, s, d, f) }, M); let resto = 0, prox = 0.2, flota = 0, antes: { y: number; pies: THREE.Vector3[] } | null = null;
+      const W = new Pasos({ altura: (e, s) => m.altura(e, s), duros: (e, s, d, f) => m.duros(e, s, d, f), troncos: (e, s, d, f) => m.troncos(e, s, d, f) }, M); let resto = 0, prox = 0.2, flota = 0, antes: { y: number; pies: THREE.Vector3[] } | null = null;
       for (let i = 0; i < 6 * FPS; i++) {
         if (i * DT >= prox) { prox += 0.08 + u.sig() * [0.2, 0.7, 1.5][caso % 3]; j.ordenar(mover(u.sig() < 0.25 ? null : Math.floor(u.sig() * RUMBOS), ([1, 2, 3] as const)[Math.floor(u.sig() * 3)], Math.floor(u.sig() * 9))); }
         resto += DT * TICKS; while (resto >= 1) { j.avanzar(); resto--; } if (p.nada || m.altura(p.este, p.sur) < -0.25) break; const k = (a: number, b: number) => a + (b - a) * resto, e = k(p.antesEste, p.este), s = k(p.antesSur, p.sur), mira = k(p.antesMira, p.mira), suelo = m.altura(e, s);

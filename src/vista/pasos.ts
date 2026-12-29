@@ -17,7 +17,7 @@ export interface Pie {
   /** De dónde salió, cuánto del vuelo hizo (de 0 a 1) y hace cuánto que apoyó. */ sale: Huella & { tobillo: THREE.Vector3; cabeceo: number }; vuelo: number; /** Cuánto se levanta para no llevarse nada por delante. Nunca de golpe, aunque cambie a mitad de camino dónde va a pisar. */ salva: number; /** De 0 a 1: si es el primer paso, que sale con decisión hacia adelante. */ arranca: number; /** Ya está abajo, esperando que el cuerpo termine de bajar de un tronco. */ cuelga: boolean; hace: number; /** De 0 a 1: cuánto está plantado. Cambia de a poco, para que el cuerpo no salte cuando un pie se levanta a mitad de un trabajo. */ firme: number;
   /** Lo que se dibuja: el tobillo en el mundo y cómo está girado el pie. */ tobillo: THREE.Vector3; giro: THREE.Quaternion;
 }
-export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, /** Si se puede pisar arriba, cuánto levanta. */ alto?: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number; /** Los troncos caídos: ver `Mundo.troncos`. */ troncos?: (e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) => void; /** Arriba de algo, el lugar firme más cercano a ese punto. */ firme?: (e: number, s: number) => [number, number] | null }
+export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number; /** Los troncos caídos: ver `Mundo.troncos`. */ troncos?: (e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) => void; /** Arriba de algo, el lugar firme más cercano a ese punto. */ firme?: (e: number, s: number) => [number, number] | null }
 
 const huella = (): Huella => ({ punto: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), rumbo: 0, lado: null });
 const copiar = (a: Huella, b: Huella) => { a.punto.copy(b.punto); a.normal.copy(b.normal); a.rumbo = b.rumbo; a.lado = b.lado; };
@@ -73,15 +73,14 @@ export class Pasos {
   /** Busca dónde poner el pie: afuera de troncos y piedras, a la altura del suelo y acostado sobre la pendiente. "lado": de qué costado de un tronco caído ya decidió apoyar. */
   private pisar(h: Huella, e: number, s: number, rumbo: number, lado: number | null = null): Huella {
     const f = this.suelo.firme?.(e, s); if (f) [e, s] = f;
-    // A una piedra baja se le pisa arriba si cae sobre ella; si apenas la toca, al lado. Correr los dos pies afuera lo dejaría con las piernas abiertas de par en par.
-    let arriba = -1e9; this.suelo.duros?.(e, s, 0.09, (x, y, r, alto) => { const dx = e - x, dy = s - y, d = Math.hypot(dx, dy) || 1; if (alto && d < r * 0.8) arriba = Math.max(arriba, this.suelo.altura(e, s) + loma(alto, d, r)); else if (d < r + 0.09) { e = x + (dx / d) * (r + 0.09); s = y + (dy / d) * (r + 0.09); } });
+    let arriba = -1e9; this.suelo.duros?.(e, s, 0.09, (x, y, r) => { const dx = e - x, dy = s - y, d = Math.hypot(dx, dy) || 1; if (d < r + 0.09) { e = x + (dx / d) * (r + 0.09); s = y + (dy / d) * (r + 0.09); } });
     // Un tronco caído se pisa bien arriba o se deja atrás: nunca se apoya en el costado, que resbala.
     h.lado = null; this.suelo.troncos?.(e, s, lado === null ? 0.17 : 0.4, (cruza, ne, ns, ancho, alto, queda) => { const l = lado ?? (!this.punta && queda > 0.25 && Math.abs(cruza) < ancho + 0.04 ? 0 : Math.sign(cruza) || 1), lomo = entre(cruza, -0.42 * ancho, 0.42 * ancho), corre = l ? Math.max(0, ancho + 0.17 - cruza * l) * l : lomo - cruza; e += ne * corre; s += ns * corre; h.lado = l; if (!l) arriba = alto - ancho + Math.sqrt(ancho * ancho - lomo * lomo); });
     const a = this.suelo.altura, d = 0.13; h.normal.set(a(e - d, s) - a(e + d, s), 2 * d, a(e, s - d) - a(e, s + d)).normalize(); const plano = Math.hypot(h.normal.x, h.normal.z), sobra = plano > 0.57 ? Math.min(0.12, (plano / h.normal.y - 0.695) * 0.1) : 0; /* más empinado de lo que dobla el tobillo: apoya solo la punta o el talón */ if (plano > 0.57) h.normal.set((h.normal.x / plano) * 0.57, 0.82, (h.normal.z / plano) * 0.57).normalize();
     h.punto.set(e, Math.max(arriba, a(e, s)) + sobra, s); h.rumbo = rumbo; return h;
   }
   /** Cuánto tiene que subir un pie en el aire para no patear un tronco, si va de un lado al otro. Al que se acomoda de un mismo lado no le hace falta. */
-  private salva(e: number, s: number, de: THREE.Vector3, a: THREE.Vector3): number { let k = 0; this.suelo.troncos?.(e, s, 0.36, (cruza, ne, ns, ancho, arriba, queda) => { const c1 = cruza + (de.x - e) * ne + (de.z - s) * ns, c2 = cruza + (a.x - e) * ne + (a.z - s) * ns; if (c1 * c2 > 0 && Math.min(Math.abs(c1), Math.abs(c2)) > ancho) return; k = Math.max(k, (arriba + 0.03 - this.suelo.altura(e, s)) * (1 - suave(Math.abs(cruza), ancho + 0.14, ancho + 0.36)) * suave(queda, 0, 0.12)); }); this.suelo.duros?.(e, s, 0.12, (x, y, r, alto) => { if (alto) k = Math.max(k, 0.03 + loma(alto, Math.hypot(e - x, s - y), r + 0.06)); }); return k; }
+  private salva(e: number, s: number, de: THREE.Vector3, a: THREE.Vector3): number { let k = 0; this.suelo.troncos?.(e, s, 0.36, (cruza, ne, ns, ancho, arriba, queda) => { const c1 = cruza + (de.x - e) * ne + (de.z - s) * ns, c2 = cruza + (a.x - e) * ne + (a.z - s) * ns; if (c1 * c2 > 0 && Math.min(Math.abs(c1), Math.abs(c2)) > ancho) return; k = Math.max(k, (arriba + 0.03 - this.suelo.altura(e, s)) * (1 - suave(Math.abs(cruza), ancho + 0.14, ancho + 0.36)) * suave(queda, 0, 0.12)); }); return k; }
   /** Cuánto sube el cuerpo al pasar por arriba de un tronco: de a poco, desde antes de llegar. */
   private lomo(e: number, s: number): number { let k = 0; const margen = 0.62 + 0.1 * this.rapidez; this.suelo.troncos?.(e, s, margen, (cruza, _ne, _ns, ancho, arriba, queda) => { k = Math.max(k, (arriba - this.suelo.altura(e, s)) * 0.9 * (1 - suave(Math.abs(cruza), 0.04, ancho + margen)) * suave(queda, 0, 0.3)); }); return k; }
   private prueba = huella();
@@ -178,7 +177,7 @@ export class Pasos {
     const w = p.vuelo, golpe = this.golpe(corre), va2 = mezcla(w * w * (3 - 2 * w), 1 - (1 - w) ** 2.2, p.arranca), aire = Math.sin(Math.PI * Math.pow(w, 0.8)); apoyar(this.m, m, golpe, this.fin.tobillo, this.fin.giro);
     p.cabeceo = mezcla(p.sale.cabeceo, golpe, suave(w, 0.12, 0.88)) + (0.18 * this.anda + 0.55 * corre) * Math.max(0, this.frente) * Math.sin(Math.PI * Math.min(1, w * 1.35)) ** 2;
     const alto = mezcla(0.045, mezcla(0.1, 0.36, suave(v, 2.1, 5.2)) * (1 - 0.45 * Math.abs(this.costado)), this.anda) + 0.19 * agua, t = p.tobillo; t.lerpVectors(p.sale.tobillo, this.fin.tobillo, va2); t.y += alto * Math.pow(aire, 1.25);
-    // Nunca raspa una loma ni una piedra a mitad de camino.
+    // Nunca raspa una loma a mitad de camino.
     const salva = this.salva(t.x, t.z, p.sale.punto, m.punto); p.salva = w < 0.02 ? 0 : p.salva + Math.max(-4.5 * dt, Math.min(4.5 * dt, salva - p.salva)); const gira = p.cabeceo, minimo = this.suelo.altura(t.x, t.z) + p.salva * suave(w, 0, 0.2) * (1 - suave(w, 0.8, 1)) + (this.m.tobillo * Math.cos(gira) + (gira > 0 ? this.m.bola : -this.m.talon) * Math.abs(Math.sin(gira))) + 0.03 * Math.sin(Math.PI * w); if (w < 1) t.y = Math.max(t.y, mezcla(p.sale.tobillo.y, minimo, suave(w, 0, 0.12)));
     const h = p.huella; h.punto.lerpVectors(p.sale.punto, m.punto, va2); h.normal.lerpVectors(p.sale.normal, m.normal, va2).normalize(); h.rumbo = p.sale.rumbo + vuelta(m.rumbo - p.sale.rumbo) * va2; acostado(h, p.giro).multiply(Q2.setFromAxisAngle(X, gira));
     // Si a último momento cambió dónde apoyar, el pie no aparece ahí de golpe: tarda un instante más en llegar.
@@ -219,8 +218,6 @@ export class Pasos {
     const avanza = (p: Pie) => ((p.tobillo.x - x) * this.dir.x + (p.tobillo.z - z) * this.dir.y) / (this.contacto * 0.5); this.tijera = va(this.tijera, entre((avanza(a) - avanza(b)) / 2, -1, 1) * this.anda, 22);
   }
 }
-/** El lomo de una piedra a esa distancia de su centro. */
-const loma = (alto: number, d: number, r: number) => alto * Math.sqrt(Math.max(0, 1 - (d / r) ** 2));
 /** Cuánto acelera al caer, en metros por segundo cada segundo. */
 const PESO = 9.8;
 /** Cuánto puede acelerar la cadera para arriba: la levantan las piernas, no un resorte. */ const EMPUJE = 45;
