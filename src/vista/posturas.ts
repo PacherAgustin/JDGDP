@@ -136,9 +136,11 @@ function pecho(p: Postura, K: Esqueleto, agua: number, w: number) {
 
 const SENTADO = new Postura(), ACOSTADO = new Postura();
 /** Se sienta, se acuesta boca arriba y al revés. "k" va de 0, parado, a 1, acostado. Los pies quedan hacia donde mira. */
-export function acostar(p: Postura, K: Esqueleto, k: number, reloj: number) {
+/** "cuesta": lo que sube el suelo por metro hacia los pies. "desde": si viene de estar sentado en el piso, se echa para atrás desde esa postura. */
+export function acostar(p: Postura, K: Esqueleto, k: number, reloj: number, cuesta = 0, desde = false) {
   const tob = K.m.pierna.tobillo, aire = Math.sin(reloj * 1.25);
   { const s = SENTADO; s.cadera.set(0, 0.125, -0.2); s.giro.set(-0.32, 0, 0); s.espalda.set(0.3, 0, 0); s.cabeza.set(0.12, 0, 0); s.infla = 0; s.rola = 0; K.tronco(s); LADOS.forEach((l, n) => { const i = n as 0 | 1, m = s.manos[i]; m.p.set(l * 0.3, 0.07, -0.47); m.codo.set(l * 0.6, 0.2, -1); m.cierra = 0.05; mano(m, i, v3(l * 0.25, -0.15, -1), v3(l, 0, 0)); const f = s.pies[i]; f.p.set(l * 0.13, tob, 0.3); f.rodilla.set(l * 0.25, 1, 0.3); f.punta = 0; f.q.setFromEuler(E.set(0, l * 0.12, 0, 'YXZ')); }); }
   { const s = ACOSTADO; s.cadera.set(0, 0.1, -0.06); s.giro.set(-1.52, 0, 0); s.espalda.set(-0.02, 0, 0.03); s.cabeza.set(0.16, 0.42, 0); s.infla = 0.014 * aire; s.rola = 0; K.tronco(s); LADOS.forEach((l, n) => { const i = n as 0 | 1, m = s.manos[i]; if (i) { K.colgar(s, i, 0.05, 0.3, 0.35, 0.9); m.p.y = 0.05; m.codo.set(l, -0.2, 0); } else { const c = K.en('abdomen', v3(0.03, K.m.puntos.abdomen[1] + 0.07, K.m.puntos.abdomen[2] + 0.165)); K.agarrar(m, i, c, v3(1, 0.05, 0.25), v3(0, 0.1, -1), 0.2); m.codo.set(l, 0.15, 0.3); } m.cierra = 0.25; const f = s.pies[i]; f.p.set(l * (i ? 0.1 : 0.15), 0.055, K.alto * 0.905 - 0.06); f.rodilla.set(l * 0.35, 1, 0); f.punta = 0; f.q.setFromEuler(E.set(-1.2, l * 0.35, 0, 'YXZ')); }); }
-  if (k < 0.5) mezclar(p, SENTADO, suave(k, 0, 0.5)); else { mezclar(p, SENTADO, 1); mezclar(p, ACOSTADO, suave(k, 0.45, 1)); }
+  if (cuesta) { const s = ACOSTADO; s.giro.x -= Math.atan(cuesta); s.cadera.y += s.cadera.z * cuesta; for (const m of [...s.manos, ...s.pies]) m.p.y += m.p.z * cuesta; }
+  if (desde) mezclar(p, ACOSTADO, suave(k)); else if (k < 0.5) mezclar(p, SENTADO, suave(k, 0, 0.5)); else { mezclar(p, SENTADO, 1); mezclar(p, ACOSTADO, suave(k, 0.45, 1)); }
 }

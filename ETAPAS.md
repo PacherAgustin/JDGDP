@@ -23,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos: falta que la pruebe en el iPhone |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, hechos: falta su aprobación para publicarlos |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Peso, musculatura y carga. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -221,6 +221,17 @@ Comprobado: 152 pruebas; 7 de 8 viven diez días (el otro muere el día 10, enve
 
 No se pudo comprobar: cómo se ve y si va fluido en el iPhone, y si los gestos aparecen con la frecuencia que le gusta.
 
+### Agregado a la parte 2: círculo de gestos y sol en la piel (29/12/2026)
+- **Círculo de gestos** (`radial.ts`, `src/datos/gestos.json`): un botón arriba del joystick derecho. Se elige tocando, o llevando el dedo desde el botón hasta el gesto. Muestra lo que se puede según esté parado, sentado o acostado; lo que no se puede sale apagado y al tocarlo dice por qué. Tocar el suelo o al personaje ya no ofrece sentarse.
+- **Acostarse** no es dormir (`duerme.despierto` en `juego.ts`): el tiempo sigue normal y descansa a 5 por hora de juego. Elige para qué lado entra entero y más parejo (`lecho`), y el cuerpo sigue la pendiente. De sentado pasa a acostado, y al revés, sin pararse. "Dormir en el suelo" sigue también en el panel Hacer.
+- **Para sumar un gesto:** un renglón en `gestos.json`, un dibujo en `iconos.ts` y qué hace en `gesticular`.
+- **La quemadura del sol** solo avanza con sol directo y con calor por el sol (`calorDesde` en `piel.json`). Antes aparecía horas después, y por eso parecía que quemaba el fuego. Se sacó el aviso.
+- La partida sigue en la versión 9: las guardadas se abren igual.
+
+Comprobado: 163 pruebas; 7 de 8 viven diez días, igual que antes; toques simulados, con una parte nueva para el círculo; 210 situaciones al azar de acostarse, 200 sin nada raro; en 3, el pie se mete un momento en una piedrita del suelo.
+
+No se pudo comprobar: en el iPhone, si el botón queda cómodo y si el círculo tapa algo.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.
@@ -238,7 +249,7 @@ No se pudo comprobar: cómo se ve y si va fluido en el iPhone, y si los gestos a
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
 | El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `descanso.ts` (sentarse y los gestos que salen solos), `gotas.ts` (el agua que se sacude), `saltos.ts` (saltar, treparse y bajar), `huellas.ts` (lo que marca cada pie), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |
 | La piel, sin gráficos | `src/sim/piel.ts` y `src/datos/piel.json`: sol por cada parte del cuerpo, barro y polvo |
-| Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
+| Manejo | `controles.ts` (joysticks y paneles), `radial.ts` (el círculo de gestos), `camara.ts`, `main.ts` |
 | Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación |
 
 Si cambia una cuenta del mundo, los lugares cambian de sitio en las partidas guardadas: subir `GENERADOR` en `mundo.ts`. Lo cuida una prueba que compara dos zonas conocidas.

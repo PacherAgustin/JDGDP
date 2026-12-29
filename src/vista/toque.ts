@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import datos from '../datos/controles.json';
 import datosMundo from '../datos/mundo.json';
-import { FUENTES, material, VIDA } from '../sim/cosas';
+import { FUENTES, material } from '../sim/cosas';
 import type { Juego, Posible, Tocado } from '../sim/juego';
 import { claveDe, zonaDe } from '../sim/mundo';
 import { hastaObra } from '../sim/obras';
@@ -38,15 +38,13 @@ export function bajoElDedo(j: Juego, cam: Camara, altura: (e: number, s: number)
   for (const b of j.bultos) palo({ de: 'bultos', id: b.id, este: b.este, sur: b.sur }, 0, 0.15, 0.3);
   for (const o of j.obras) { let d = 1e9, alto = 0; const h0 = base(o.este, o.sur); for (let h = 0; h <= 1.4; h += 0.2) { const q = aAltura(h0 + h), n = hastaObra(o, q.este, q.sur) * px; if (n < d) { d = n; alto = h; } } if (d <= S) l.push({ a: { de: 'obras', id: o.id, este: o.este, sur: o.sur }, lejos: d, alto }); }
   if (j.mundo.altura(suelo.este, suelo.sur) < -0.03) l.push({ a: { de: 'agua', este: suelo.este, sur: suelo.sur }, lejos: l.length ? datos.justo + 1 : 0, alto: 0 });
-  // Tocarse a uno mismo, o el piso donde no hay nada: ahí se puede sentar.
-  const p = j.persona; palo({ de: 'suelo', este: p.este, sur: p.sur }, 0.1, p.sentado ? 0.8 : 1.4, 0.18); l.sort((p, q) => p.lejos - q.lejos); if (Math.hypot(suelo.este - p.este, suelo.sur - p.sur) < VIDA.tocar.alcance && !l.some((t) => j.posibles(t.a).length)) l.push({ a: { de: 'suelo', ...suelo }, lejos: 0, alto: 0 });
-  return { l, suelo };
+  l.sort((p, q) => p.lejos - q.lejos); return { l, suelo };
 }
 
 /** Todo lo que se puede hacer ahí: con lo que se tocó y con lo que tiene al lado o escondido atrás. Una sola opción de cada clase. */
 export function opcionesDe(j: Juego, tocadas: Tocada[]): Renglon[] {
   const uno = tocadas.find((t) => j.posibles(t.a).length); if (!uno) return []; const r: Renglon[] = [], P = datos.alrededor, todas = [...tocadas], ya = new Set(tocadas.map((t) => `${t.a.de}/${t.a.zona}/${t.a.id}`));
-  if (uno.a.de !== 'agua' && uno.a.de !== 'suelo') {
+  if (uno.a.de !== 'agua') {
     const { este: e, sur: s } = uno.a, al: Tocada[] = [], mira = (de: Tocado['de'], zona: string | undefined, c: { id: number; este: number; sur: number; radio?: number }) => { const d = Math.hypot(c.este - e, c.sur - s) - (c.radio ?? 0); if (d < P + (uno.a.de === 'obras' ? 0.6 : 0) && !ya.has(`${de}/${zona}/${c.id}`)) al.push({ a: { de, zona, id: c.id, este: c.este, sur: c.sur }, lejos: 100 + d, alto: 0 }); };
     for (let zy = zonaDe(s - 2); zy <= zonaDe(s + 2); zy++) for (let zx = zonaDe(e - 2); zx <= zonaDe(e + 2); zx++) { const z = j.mundo.zona(zx, zy); for (const de of ['arboles', 'arbustos', 'piedras', 'ramas', 'juncos'] as const) for (const c of z[de]) mira(de, claveDe(zx, zy), c); }
     for (const b of j.bultos) mira('bultos', undefined, b); for (const o of j.obras) if (hastaObra(o, e, s) < P && !ya.has(`obras/undefined/${o.id}`)) al.push({ a: { de: 'obras', id: o.id, este: o.este, sur: o.sur }, lejos: 100, alto: 0 });
@@ -75,7 +73,7 @@ export class Toque {
   cerrar() { $('menu').hidden = $('marca').hidden = true; this.renglones = []; this.tocadas = []; }
   /** Un toque en el mundo. */
   tocar(x: number, y: number) {
-    const j = this.juego(), { l } = bajoElDedo(j, this.cam, this.altura, x, y, innerWidth, innerHeight, this.tronco), r = opcionesDe(j, l), uno = l.find((t) => j.posibles(t.a).length); if (!r.length || !uno || (this.abierto && uno.a.de === 'suelo')) return this.cerrar(); // con el menú abierto, tocar el piso lo cierra
+    const j = this.juego(), { l } = bajoElDedo(j, this.cam, this.altura, x, y, innerWidth, innerHeight, this.tronco), r = opcionesDe(j, l), uno = l.find((t) => j.posibles(t.a).length); if (!r.length || !uno) return this.cerrar();
     this.tocadas = l; this.ancla.set(uno.a.este, Math.max(0, this.altura(uno.a.este, uno.a.sur)) + uno.alto, uno.a.sur); this.puesto = ''; this.espera = 0; $('menu').hidden = $('marca').hidden = false; this.lado = x > innerWidth * 0.62 ? -1 : 1; this.actualizar(0);
   }
   /** En cada cuadro, después de mover la cámara. */

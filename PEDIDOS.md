@@ -281,7 +281,13 @@ Lo que agregó enseguida, el 28/12/2026:
 
 **Cómo entenderlo:** se hace en la S2 sobre la piel descubierta, con lo que el juego ya tiene: sol, hora, estación, nubes, lluvia, sombra de árboles y techos, y agua. La ropa de hoy (calzón y banda) ya tapa. Las marcas al sacarse prendas y los remedios van en la S3, cuando existan. Las nubes y la lluvia todavía no existen: se suman en la S6, por `nubes` en `src/sim/piel.ts`.
 
-- [x] Bronceado, quemadura, descamado y recuperación sobre la piel descubierta. Hecho el 28/12/2026, falta que lo pruebe en el iPhone.
+- [x] Bronceado, quemadura, descamado y recuperación sobre la piel descubierta. Hecho el 28/12/2026.
+
+Lo que pidió después de jugar, el 29/12/2026:
+
+> Me sale a cada rato que el personaje se está quemando la piel por el sol, no quiero que salga ese aviso, si se está quemando es porque tiene calor por el sol, y no me sale que su temperatura esta alta, el fuego no me tiene que quemar la piel como el sol. Si estoy en la sombra, la quemadura de piel no tiene que avanzar.
+
+- [x] Sin aviso; solo se quema con sol y con calor en el medidor; a la sombra, de noche y junto al fuego no avanza. **Hecho el 29/12/2026.** Lo que parecía el fuego era la quemadura del sol, que aparecía horas más tarde.
 
 **Decidido el 28/12/2026:** el sendero marcado por el paso es solo un dibujo; no se camina más rápido por ahí.
 
@@ -463,6 +469,14 @@ Eligió "Sentarse a descansar" (en el suelo, un tronco, una piedra o junto al fu
 - [x] Manos al fuego: después de 1,5 segundos quieto, dura unos 10 segundos y descansa entre 5 y 10. **Hecho el 29/12/2026.**
 - [x] Sacudirse al salir del agua: el pelo, después de nadar. **Hecho el 29/12/2026.** La sacudida de las manos se sacó el mismo día: "La animación de sacudirse la mano elimínala, queda horrible".
 - [x] Taparse del sol: unos 3 segundos, y pasa cerca de un minuto o más hasta que se repite. **Hecho el 29/12/2026.**
+
+Después de publicarlo, el 29/12/2026:
+
+> No quiero que se pueda tocar el suelo para sentarse, añade un botón que abra un radial de gestos, entre ellos sentarse en el suelo, acostarse en el suelo (cuando esté acostado en el suelo da opción de dormir) y más adelante creamos amas gestos
+
+- [x] Tocar el suelo o al personaje ya no ofrece nada. **Hecho el 29/12/2026.**
+- [x] Botón con el círculo de gestos: sentarse, acostarse, pararse y dormir estando acostado. **Hecho el 29/12/2026.**
+- [ ] Más gestos en el círculo: cuáles y cuándo, los dice la persona dueña. La lista está en `src/datos/gestos.json`.
 
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
 

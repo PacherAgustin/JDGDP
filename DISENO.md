@@ -33,7 +33,9 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [H] Arranca, frena y gira en menos de medio segundo, sin patinar.
 - [C] Los pies dejan huellas simples según el suelo, que se borran de a poco. Pasar muchísimas veces exactamente por el mismo lugar gasta el pasto, en cuadraditos del tamaño del pie, hasta que queda un sendero de tierra. Sin uso, el pasto vuelve.
 - [C] Un solo botón cambia entre caminar y esprintar, y muestra lo que viene si se lo toca. El trote está en el joystick, alejándolo bastante más allá de su borde. Otro botón salta. Treparse a piedras y construcciones sale en el menú de tocarlas. Nunca salta ni trepa solo; construir incluye subirse cuando la pieza va arriba. Hasta la S6, caerse no lastima. [H] Sin aire, camina hasta recuperarlo. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
-- [C] Se sienta a descansar en el suelo, un tronco, un tocón, una piedra o junto al fuego, desde el menú de tocar. Sentado recupera el aire y el cansancio mejor que parado, y más en un asiento que en el piso. Se para con el joystick, saltando o al pedirle otra cosa; sentado puede comer.
+- [C] Se sienta a descansar en un tronco, un tocón, una piedra o junto al fuego, desde el menú de tocar. Tocar el suelo no ofrece nada.
+- [C] Un botón abre un círculo de gestos: sentarse en el suelo, acostarse en el suelo, pararse y, solo cuando ya está acostado, dormir. Después se suman más gestos ahí. [H] Al terminar de acostarse el círculo vuelve solo, con "Dormir" arriba.
+- [H] Sentado recupera el aire y el cansancio mejor que parado; más en un asiento que en el piso, y más todavía acostado, aunque menos que durmiendo. Se para con el joystick, saltando o al pedirle otra cosa; sentado puede comer.
 - [C] Gestos que salen solos, uno por vez y solo si está quieto y sin hacer nada: acerca las manos al fuego (tras 1,5 segundos quieto), se sacude o se escurre el pelo al salir de nadar (las manos no: no le gustó), y se tapa los ojos si el sol fuerte le da de frente. Duran un rato, se van y tardan en repetirse. Se cortan apenas se le ordena algo. Sacudirse seca un poco; los otros dos son solo dibujo.
 - [C] Necesidades: hambre, sed, frío y cansancio. [C] Se gastan según el esfuerzo, el peso, el frío y el calor, y por hora de juego. [H] Frenan al personaje de a poco y, en cero, le sacan salud. También se puede sufrir un golpe de calor.
 - [C] Lo que le pasa se nota en su cuerpo: respiración, vapor, sudor, temblor, postura, paso y vista nublada.
@@ -45,7 +47,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Ella, pelo largo y suelto; él, corto. El pelo se mueve con el paso, el viento y el agua; el de él, menos.
 - [C] La piel se ensucia con barro y polvo, y el agua la limpia. [C] El barro está en la orilla y se pega en lo que pisa: la planta y el borde de cada pie, distinto cada vez.
 - [C] El medidor de la temperatura está partido: el frío crece hacia la izquierda y el calor hacia la derecha, con el dibujo del que gana en el medio.
-- [C] El sol broncea de a poco y, de golpe, quema. No hace falta ropa para quemarse. [H] La quemadura aparece horas después, da calor y sed, se cura con sombra, agua y descanso, y sola no mata.
+- [C] El sol broncea de a poco y también quema. No hace falta ropa para quemarse. [C] Solo se quema mientras le da el sol y el medidor de la temperatura marca calor; a la sombra no avanza, el fuego no quema la piel, y no hay ningún cartel que lo avise. [H] En primavera, sin hacer mucho esfuerzo, no llega a quemarse. La quemadura da calor y sed, se cura con sombra, agua y descanso, y sola no mata.
 
 ## 4. Salud, muerte y modos
 

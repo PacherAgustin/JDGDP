@@ -1,0 +1,9 @@
+{
+  "nota": "Los gestos del círculo, en el orden en que salen. 'desde': cómo tiene que estar para que aparezca (parado, sentado o acostado). Para sumar uno: un renglón acá, un dibujo en iconos.ts y qué hace en 'gesticular' (src/sim/juego.ts).",
+  "gestos": [
+    { "clave": "dormir", "nombre": "Dormir", "icono": "dormir", "desde": ["acostado"] },
+    { "clave": "sentarse", "nombre": "Sentarse", "detalle": "en el suelo", "icono": "enElSuelo", "desde": ["parado", "acostado"] },
+    { "clave": "acostarse", "nombre": "Acostarse", "detalle": "en el suelo", "icono": "acostarse", "desde": ["parado", "sentado"] },
+    { "clave": "pararse", "nombre": "Pararse", "icono": "pararse", "desde": ["sentado", "acostado"] }
+  ]
+}

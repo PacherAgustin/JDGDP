@@ -26,7 +26,7 @@ export class Controles {
   constructor(private juego: () => Juego, private cam: Camara, private grafs: Graficos, lienzo: HTMLElement) {
     const dedo = (e: PointerEvent): Dedo => ({ id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, xa: e.clientX, ya: e.clientY, movio: false }), mueve = (d: Dedo, e: PointerEvent) => { d.x = e.clientX; d.y = e.clientY; if (Math.hypot(d.x - d.xa, d.y - d.ya) > datos.quieto) d.movio = true; };
     lienzo.addEventListener('pointerdown', (e) => {
-      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); const d = dedo(e), a = this.anda; d.movio = ['opciones', 'fabricar', 'guardado'].some((id) => !$(id).hidden); /* cerrar un panel no elige nada */ this.panel(false); this.alTocar(); if (this.sueltos.size) { d.movio = true; for (const x of this.sueltos.values()) x.movio = true; }
+      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); const d = dedo(e), a = this.anda; d.movio = ['opciones', 'fabricar', 'guardado', 'radial'].some((id) => !$(id).hidden); /* cerrar un panel no elige nada */ this.panel(false); this.alTocar(); if (this.sueltos.size) { d.movio = true; for (const x of this.sueltos.values()) x.movio = true; }
       // Un segundo dedo enseguida del primero, sin haber movido todavía, es para acercar o alejar.
       if (a && !this.sueltos.size && e.timeStamp - a.t < 350 && Math.hypot(a.x - a.x0, a.y - a.y0) < MUERTO) { this.anda = null; a.movio = d.movio = true; this.sueltos.set(a.id, a).set(d.id, d); }
       else if (!a && !this.sueltos.size && e.clientX < innerWidth / 2 && this.agarra(d)) this.anda = d; else this.sueltos.set(d.id, d);

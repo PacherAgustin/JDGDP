@@ -18,10 +18,10 @@
   "sol": { "fuerza": 0.8, "poder": 2.4, "cielo": 0.22, "sombra": 0.16, "techo": 0.03, "agua": 0.55, "aguanta": 1, "olvida": 0.09, "protege": 4 },
   "notaBronce": "'gana': cuánto broncea cada dosis; 'pierde', por hora.",
   "bronce": { "gana": 0.11, "pierde": 0.0035, "deja": 0.22 },
-  "notaQuema": "La quemadura no se ve enseguida: 'aparece' es qué parte sale a la vista por hora. 'cura' es lo que baja por hora, y se le suma lo de la sombra, el descanso y el agua. 'pela' es cuánto se descama al curarse de una fuerte.",
-  "quema": { "pega": 0.6, "aparece": 0.24, "cura": 0.02, "aSombra": 0.012, "descansa": 0.014, "mojada": 0.03, "pela": 1.6, "pelaDesde": 0.3, "alisa": 0.03 },
+  "notaQuema": "Solo avanza al sol y con calor por el sol. 'aparece' es qué parte de lo quemado sale a la vista por hora, y 'seOlvida', qué parte de lo que faltaba salir se pierde a la sombra. 'calorDesde': cuánto calor tiene que marcar el medidor, de 0 a 100, para que empiece a quemar. 'cura' es lo que baja por hora, y se le suma lo de la sombra, el descanso y el agua. 'pela' es cuánto se descama al curarse de una fuerte.",
+  "quema": { "pega": 0.6, "aparece": 1.5, "seOlvida": 1.5, "calorDesde": 10, "cura": 0.02, "aSombra": 0.012, "descansa": 0.014, "mojada": 0.03, "pela": 1.6, "pelaDesde": 0.3, "alisa": 0.03 },
   "notaSiente": "Lo que hace en el cuerpo una quemadura en toda la piel: grados de más, agua de más por hora, y cuánta salud saca la que pasa de 'grave', sin bajarla nunca de 'piso'.",
-  "siente": { "grados": 6, "agua": 1.4, "descanso": 0.5, "sinCurar": 0.35, "grave": 0.55, "dano": 3, "piso": 35, "avisa": 0.85 },
+  "siente": { "grados": 6, "agua": 1.4, "descanso": 0.5, "sinCurar": 0.35, "grave": 0.55, "dano": 3, "piso": 35 },
   "notaSucio": "'porMetro' es lo que junta de polvo caminando. 'porBarro', qué parte del barro que falta se le pega por metro; llega de 'planta' a 'altoBarro' metros de alto según qué tan blando esté. 'deja' es lo que se va por metro en lo seco y 'cae', por hora. 'trabajo' es lo que ensucia terminar cada cosa. 'lava' es lo que limpia el agua por segundo.",
   "sucio": { "porMetro": 0.00022, "porBarro": 0.35, "planta": 0.014, "altoBarro": 0.085, "deja": 0.008, "cae": 0.07, "lava": 0.3, "duermeAfuera": 0.12, "trabajo": { "cavar": 0.07, "construir": 0.008, "golpe": 0.004, "juntar": 0.004, "fabricar": 0.02, "desarmar": 0.03, "lena": 0.006, "agarrar": 0.003 } }
 }
