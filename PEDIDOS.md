@@ -252,6 +252,16 @@ Lo que contestó al ver las fotos del personaje anterior (29/12/2026):
 
 **Definido (adjuntó la foto del personaje anterior, vestido):** queda ese modelo, con su cabeza redonda, su ropa y sus colores. Se le agregan articulaciones (hombros, codos, muñecas, dedos, cintura, cadera, rodillas, tobillos) y los movimientos de la parte 1.
 
+Lo que agregó el 29/12/2026, al ver que se rehacía:
+
+> Los personajes empiezan siempre semidesnudos
+
+> Haz los personajes más detallados, porque se ve demasiado bien que están hechos con geometrías metidas a la fuerza, tienen que tener pelo bien hecho con los mismos gráficos del juego siendo fieles
+
+> Primero pásame fotos de los modelos finalizados y yo te digo si están bien o si falta mejorar algo, pásame fotos de muchas formas y haciendo distintas acciones
+
+**Cómo entenderlo:** empiezan con lo mínimo puesto (calzón corto, y ella además una banda) y descalzos; el vestido, la túnica, el pantalón y las botas del personaje anterior se fabrican en la S3. **No se publica hasta que apruebe las fotos.**
+
 **De otras etapas:** ropa, bolsillos, mochila, martillo, sierra, antorcha, remedios y marcas de la ropa, en la S3; reacciones defensivas, en la S7, con los animales. Agacharse, arrastrarse y trepar no existen en el juego y hoy no sirven para nada: falta decidir cuándo.
 
 ### El sol en la piel (pedido el 28/12/2026, mientras se hacían los cuerpos)
@@ -281,6 +291,11 @@ Lo que agregó enseguida, el 28/12/2026:
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
 - [ ] **Pesca** con caña.
 - [ ] **Árboles:** caen al suelo de forma creíble, y ahí se corta la madera, que sirve para leña o para construir.
+- [ ] **Reglas más extensas para trabajar los materiales** (preguntó el 29/12/2026 en qué etapa van; al empezar la S3, confirmar cuáles):
+
+> En qué etapa se hacen las reglas del juego más extensas? Por ejemplo, sacar corteza de los troncos de los árboles y luego troncos grandes
+
+- [ ] La ropa del personaje anterior: vestido rojo con cinto amarillo y bolsillo; túnica beige con cinto, pantalón azul grisáceo y botas. Su forma está en el historial, en `muneco.ts` del commit `9ca21d1`.
 - [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
 - [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
 
