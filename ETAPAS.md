@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación, falta que la pruebe en el iPhone. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.

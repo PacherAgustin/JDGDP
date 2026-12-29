@@ -224,6 +224,16 @@ Hecho el 28/12/2026, falta que lo pruebe en el iPhone:
 - [x] Recolectar, talar, construir y nadar, con las manos y los pies en su lugar.
 - [ ] Llevar lo que se junta al bolsillo o a la mochila que se vean puestos: en la S3. Hoy la mano va a la cintura.
 
+Al probarlo en el iPhone, en gráficos sin píxeles (con una captura):
+
+> Mejor volvamos al modelo anterior del personaje pero mejorado, con articulaciones en sus piernas bien hechas y movimiento de brazos, etc. porque no me gusta como queda un modelo así en este juego, tiene que ser más caricaturezco o con más polígonos.
+> El movimiento de sus piernas es como un trapo que sigue el torso.
+
+> Pásame una foto del modelo anterior y veo como mejorar y te lo digo
+
+- [ ] Volver al personaje anterior, mejorado. Se le mandaron fotos: **esperar lo que diga antes de hacerlo.** El personaje anterior está en el historial, en el commit `f63cce8` (`src/vista/personaje.ts`).
+- [ ] Revisar las piernas: en su captura queda parado con las piernas muy abiertas, una a cada lado de una piedra.
+
 ### El sol en la piel (pedido el 28/12/2026, mientras se hacían los cuerpos)
 
 > Sistema realista de exposición solar acumulativa sobre la piel (quemadura solar aguda y bronceado/oscurecimiento progresivo) integrado con el shader PBR, la ropa modular y el ciclo día/noche del juego:
