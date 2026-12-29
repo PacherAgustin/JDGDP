@@ -455,22 +455,28 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 **Lo que ya existe:** cada material pesa; desde 16 kilos se camina más lento, se gasta más energía y aire, se nada peor y el personaje se encorva. Los números están en `supervivencia.json` ("peso") y entran por `carga` en `src/sim/juego.ts`.
 
 **Cómo entenderlo:**
-- El peso del cuerpo es un solo valor continuo, que se guarda en la partida (lleva migración). No sale ningún número ni medidor nuevo: se ve en el cuerpo y se siente al jugar.
+- El peso y la musculatura son dos valores continuos, que se guardan en la partida (lleva migración). Se ven en su medidor y en el cuerpo, sin números ni calorías.
 - El año del juego dura 28 días, así que un día vale por unos 13 de verdad. El cuerpo cambia en ese ritmo: algo se nota en unos días y un cambio grande lleva cerca de una estación.
-- Los tres cuerpos se hacen antes que la ropa: cada prenda tiene que quedar bien en todos, y al revés habría que rehacerla.
+- Las formas del cuerpo se hacen antes que la ropa: cada prenda tiene que quedar bien en todas, y al revés habría que rehacerla.
 - "Realismo anatómico" quiere decir que el cambio sea creíble: los cuerpos siguen siendo caricaturescos ("no quiero nada realista en los gráficos").
 - El juego no tiene salto. Trepar llega con subirse a poner el techo (S2, parte 2).
 
 **S3:**
-- [ ] Tope de carga y sobrecarga. Hoy, pasados los 34 kilos, llevar más no empeora nada, y en la mochila entran hasta 77 kilos de piedras.
-- [ ] El peso del cuerpo, que cambia con la comida, el movimiento y el descanso, con sus ventajas y desventajas. Necesita comida variada: hoy solo hay bayas y nadie podría engordar.
-- [ ] Los cuerpos delgado y robusto, de mujer y de hombre, antes de empezar la ropa.
+- [ ] Tope de carga y sobrecarga, que lastima. Hoy, pasados los 34 kilos, llevar más no empeora nada, y en la mochila entran hasta 77 kilos de piedras.
+- [ ] El peso del cuerpo y la musculatura, con su medidor partido, que cambian con la comida, el movimiento y el descanso, con sus ventajas y desventajas. Necesita comida variada: hoy solo hay bayas y nadie podría engordar.
+- [ ] Los cuerpos delgado, robusto y musculoso, de mujer y de hombre, antes de empezar la ropa.
 - [ ] Suman peso la herramienta, la ropa, el calzado, la ropa mojada, el barro y los troncos al hombro.
 - [ ] Postura, balanceo y pisada según el cuerpo y la carga, sin que resbalen los pies.
 
 **S6 y S7** (ya anotado allá)**:** el aguante ante golpes y heridas, y las huellas en la nieve.
 
-**Hay que decidir:** si el delgado puede cargar más, como dice el pedido, aunque quede así por pasar hambre. En la vida real el que pasa hambre pierde fuerza, y en el juego convendría no comer. Recomendada: el delgado y activo es ágil y carga bien; el que adelgazó por hambre queda débil.
+**Decidido el 29/12/2026:** va todo en la S3. Sobre si el delgado carga más, contestó:
+
+> Tiene que haber sistema de peso y musculatura, como el del frío/calor, dividido a la mitad, correr, nadar y llevar mucho peso sin excederse para no perder vida aumenta la musculatura mientras que no hacer actividad física baja la musculatura y aumenta el peso.
+
+- Son dos valores, peso y musculatura, en un medidor partido al medio como el de la temperatura. Reemplaza "delgado carga más": cuánto se puede cargar sale sobre todo de los músculos.
+- Correr, nadar y cargar mucho suben la musculatura; quedarse quieto la baja y sube el peso. Excederse con la carga quita vida.
+- Propuesto por quien programa, falta confirmarlo: pasar hambre baja el peso y también los músculos, así no conviene no comer.
 
 ### Lo que falta del sol en la piel
 
