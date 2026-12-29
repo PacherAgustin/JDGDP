@@ -540,6 +540,17 @@ Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar m�
 - [x] Si salta o se trepa, queda parado. Con agua arriba de la rodilla se para solo. Para trabajar se acomoda como siempre y después vuelve a agacharse; comer, come agachado.
 - Esconderse de los animales agachado va en la S7: está anotado ahí.
 
+### Acomodar los botones (pedido el 29/12/2026)
+
+> Haz que todos los botones y joysticks sean configurables, tamaños, opacidad y posición en pantalla y se quede ahí para cada jugador.
+> Cuando termines esto, publícalo
+
+**Hecho el 29/12/2026, falta que lo pruebe en el iPhone:**
+- [x] En Opciones, "Acomodar los botones". El juego espera mientras tanto. Se arrastra cada uno adonde se quiera, y dos barras cambian tamaño (60 a 180 %) y opacidad (10 a 100 %). Sin tocar ninguno, las barras cambian todos juntos.
+- [x] Vale para los dos joysticks, la herramienta, esprintar, saltar, agacharse, gestos, la mochila, la estación, opciones, acelerar y los tres de ubicar una obra. Los medidores del cuerpo no son botones y quedan donde están.
+- [x] Queda guardado en el teléfono de cada quien, y empezar de nuevo no lo borra. Avisa si uno tapa a otro, no deja que nada salga de la pantalla, y se puede volver a como estaba, uno o todos.
+- [x] Los joysticks se pueden cambiar de lado: si el de moverse queda a la derecha, la vista se arrastra desde la izquierda. Reemplaza a la mira que elegía el lugar del joystick; el lugar ya elegido se conserva.
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.

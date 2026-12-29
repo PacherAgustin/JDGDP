@@ -19,7 +19,6 @@
     <div id="cuerpo"></div>
     <button id="abrir" class="caja" aria-label="Opciones"></button>
     <div id="andar" class="joystick" hidden><i></i></div>
-    <div id="ubicando" hidden><p class="caja">Tocá donde quieras el joystick. Podés arrastrarlo; al soltar, queda ahí</p></div>
     <div id="mirar" class="joystick" aria-label="Hacia dónde mira"><i></i></div>
     <div id="usar" role="button" aria-label="Usar la herramienta" hidden><s></s><i></i></div>
     <button id="correr" aria-label="Correr"></button>
@@ -42,11 +41,22 @@
       <h3>Opciones</h3><button class="cerrar" id="cerrar-opciones" aria-label="Cerrar"></button>
       <small>Gráficos. Alto y Ultra calientan más el teléfono y gastan más batería</small><div id="graficos" class="grilla cinco"></div>
       <small>Joystick para moverse</small>
-      <div class="grilla con-mira"><button data-joystick="libre">Donde apoyo el dedo</button><button data-joystick="fijo">Fijo y a la vista</button><button id="ubicar" aria-label="Elegir dónde queda el joystick fijo"></button></div>
+      <div class="grilla"><button data-joystick="libre">Donde apoyo el dedo</button><button data-joystick="fijo">Fijo y a la vista</button></div>
+      <small>Botones y joysticks: tamaño, transparencia y lugar</small>
+      <div class="grilla uno"><button id="acomodar-ya">Acomodar los botones</button></div>
       <small>Partida: se guarda sola en este teléfono</small>
       <div class="grilla uno"><button id="de-nuevo">Empezar de nuevo</button></div>
       <small>Para probar. <span id="donde"></span></small>
       <div class="grilla"><button id="medir">Medir</button><button id="registro">Copiar registro</button><button id="comienzo">Flecha al comienzo</button><button id="estacion"></button><button id="girar">Girar cámara</button></div>
+    </div>
+    <div id="acomodar" hidden>
+      <div id="marcos"></div>
+      <div id="ajuste" class="papel">
+        <h3><span id="cual"></span></h3><small id="ayuda"></small>
+        <div class="barra"><span>Tamaño</span><div class="tira" data-tira="k"><i></i></div><b></b></div>
+        <div class="barra"><span>Opacidad</span><div class="tira" data-tira="o"><i></i></div><b></b></div>
+        <div class="grilla"><button id="uno-antes">Este como antes</button><button id="todos-antes"></button><button id="otra-tanda"></button><button id="listo" class="principal">Listo</button></div>
+      </div>
     </div>
     <div id="elegir" hidden><h1>¿Cómo y con quién vas a jugar?</h1><div id="modos"></div><div class="quien"><button class="principal" data-sexo="mujer">Mujer</button><button class="principal" data-sexo="hombre">Hombre</button></div></div>
   </div>

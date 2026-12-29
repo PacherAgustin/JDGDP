@@ -25,7 +25,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 ## 3. El personaje
 
-- [C] Se maneja con joystick y botones. El joystick de moverse aparece donde se apoya el dedo o, si se elige en Opciones, queda fijo y siempre a la vista, tenue, en el lugar que se elija con la mira.
+- [C] Se maneja con joystick y botones. El joystick de moverse aparece donde se apoya el dedo o, si se elige en Opciones, queda fijo y siempre a la vista, tenue.
 - [C] Se elige hombre o mujer al empezar.
 - [C] Se mueve a la velocidad de una persona, en metros por segundo: camina de 1,4 a 2; trota de 2,8 a 4,2; esprinta de 5 a 6. Cuanto más se aleja el joystick, más rápido. Caminando, de costado va al 72 % y para atrás al 62 %. Nada entre 1 y 1,8; de costado, al 60 %; para atrás, a la mitad.
 - [C] Lo frenan la cuesta, la maleza, el barro, el agua, el peso, el cansancio, el frío, el calor y el veneno. Una bajada suave ayuda un poco.
@@ -136,10 +136,11 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 11. Controles y pantalla
 
 - [C] Joystick izquierdo para moverse: aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí, sin seguir al dedo. Inclinarlo poco es ir despacio.
-- [C] Joystick derecho, siempre en el mismo lugar: solo hace mirar hacia ese lado. Pegar y atacar, en la S7, se decide entonces.
+- [C] Joystick derecho, siempre en el mismo lugar, que se puede cambiar: solo hace mirar hacia ese lado. Pegar y atacar, en la S7, se decide entonces.
 - [C] Botón de la herramienta, arriba del joystick derecho: es un joystick escondido, que se muestra al apretarlo. Con el hacha y un árbol de frente, tala; sin árbol, golpea al aire para un lado y para el otro. Con el pico, en la S3, igual.
 - [C] Mientras construye aparece un botón para acelerar el tiempo.
-- [C] La vista se corre arrastrando un dedo en la mitad derecha, fuera de los botones; al soltarlo, vuelve. El personaje siempre queda a la vista.
+- [C] Todos los botones y joysticks se acomodan a gusto desde Opciones: tamaño, opacidad y lugar. Queda guardado en el teléfono de cada quien. El juego espera mientras se acomodan.
+- [C] La vista se corre arrastrando un dedo en la mitad derecha, fuera de los botones; al soltarlo, vuelve. Si el joystick de moverse se puso a la derecha, desde la izquierda. El personaje siempre queda a la vista.
 - [C] Mientras se usa el joystick derecho, todo el cuerpo mira hacia ese lado, aunque camine para otro: va de costado o para atrás hasta que se lo suelta. [H] De costado y de espaldas va un poco más lento.
 - [C] Tocar algo del mundo abre un menú con todo lo que se le puede hacer, y también lo de al lado o lo que quedó escondido atrás. En los árboles cuenta el tronco, no las hojas. Hasta 8 metros, camina solo hasta ahí rodeando lo que haya; más lejos, el menú sale apagado. Mover el joystick lo deja.
 - [C] Todo el HUD, siempre, con un estilo parecido al de Anno 1800, solo en colores y formas.

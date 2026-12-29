@@ -1,3 +1,4 @@
+import type { Acomodo } from './acomodo';
 import { type Cantidades, construccion, CONSTRUCCIONES, costoDe, cuantos, material, MATERIALES, pesoDe, receta, RECETAS, VIDA } from '../sim/cosas';
 import datosControles from '../datos/controles.json';
 import type { Causa, Juego } from '../sim/juego';
@@ -22,7 +23,7 @@ const uno = (n: number, s: string, p = `${s}s`) => `${n} ${n === 1 ? s : p}`;
 export class Hud {
   /** Lo que se está por construir, si se está eligiendo dónde. */ planta: { clave: string; orientacion: Orientacion } | null = null; /** Avisa que se quiere otra partida. */ otraPartida: () => void = () => {}; avisar: (texto: string) => void = () => {};
   private puesto: Record<string, string> = {}; private espera = 0; private chip = { lugar: -1, hasta: 0 }; private abierto: number | null = null; private aprieta = false; private nota = 0; private murio = -1; private arrastra: { id: number; de: number; x: number; y: number; va: boolean } | null = null; private motivo: string | null = null; private cartel = 0;
-  constructor(private juego: () => Juego, private cam: Camara) {
+  constructor(private juego: () => Juego, private cam: Camara, private acomodo: Acomodo) {
     $('cuerpo').innerHTML = CIRCULOS.map(([k, i, color, nombre]) => `<div class="medidor" data-k="${k}" style="--color:${color}" aria-label="${nombre}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/>${k === 'calor' ? TEMPERATURA : `<path class="fondo" d="M18 5A13 13 0 0 1 18 31A13 13 0 0 1 18 5"/>${k === 'veneno' ? '<path class="viene" d="M18 5A13 13 0 0 1 18 31A13 13 0 0 1 18 5"/>' : ''}<path class="va" d="M18 5A13 13 0 0 1 18 31A13 13 0 0 1 18 5"/>`}${k === 'energia' ? '<path class="aire" d="M18 1.500A16.500 16.500 0 0 1 18 34.500A16.500 16.500 0 0 1 18 1.500"/>' : ''}</svg>${ico(i, 14)}${k === 'calor' ? ico('sol', 14) : ''}</div>`).join('');
     for (const [id, i, t] of [['armar', 'martillo', 26], ['girar-obra', 'girar', 28], ['poner-obra', 'bien', 30], ['cancelar-obra', 'mal', 24]] as const) $(id).innerHTML = ico(i, t); $('sueno').innerHTML = `${ico('dormir', 34)}<span>Tocá para levantarte</span>`;
     const toca = (id: string, hacer: () => void) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); hacer(); });
@@ -32,10 +33,10 @@ export class Hud {
     // La mochila: tocar un lugar lo tiene en la mano; arrastrar cambia de lugar, o deja en el suelo si se suelta afuera.
     const m = $('lugares'); m.innerHTML = Array.from({ length: VIDA.mochila }, (_, i) => `<button data-i="${i}"></button>`).join('');
     m.addEventListener('pointerdown', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (!b || this.arrastra) return; e.preventDefault(); m.setPointerCapture(e.pointerId); this.arrastra = { id: e.pointerId, de: Number(b.dataset.i), x: e.clientX, y: e.clientY, va: false }; });
-    m.addEventListener('pointermove', (e) => { const a = this.arrastra; if (a?.id !== e.pointerId) return; const x = e.clientX - a.x, y = e.clientY - a.y; if (!a.va && Math.hypot(x, y) < 16) return; const b = m.children[a.de] as HTMLElement; if (!this.juego().mochila[a.de]) return; a.va = true; b.classList.add('va'); b.style.transform = `translate(${x}px, ${y}px)`; });
+    m.addEventListener('pointermove', (e) => { const a = this.arrastra; if (a?.id !== e.pointerId) return; const x = e.clientX - a.x, y = e.clientY - a.y; if (!a.va && Math.hypot(x, y) < 16) return; const b = m.children[a.de] as HTMLElement; if (!this.juego().mochila[a.de]) return; a.va = true; b.classList.add('va'); const k = this.acomodo.escala('mochila'); b.style.transform = `translate(${x / k}px, ${y / k}px)`; });
     const soltar = (e: PointerEvent, bien: boolean) => {
       const a = this.arrastra; if (a?.id !== e.pointerId) return; this.arrastra = null; const b = m.children[a.de] as HTMLElement; b.style.transform = ''; b.classList.remove('va'); if (!bien) return; if (!a.va) return this.tocar(a.de);
-      const r = m.getBoundingClientRect(); if (e.clientY < r.top - 24) { this.juego().ordenar({ tipo: 'dejar', lugar: a.de }); this.chip.hasta = 0; } else { let mejor = a.de, d = 1e9; [...m.children].forEach((c, i) => { const q = c.getBoundingClientRect(), l = Math.abs(q.left + q.width / 2 - e.clientX); if (l < d) { d = l; mejor = i; } }); if (mejor !== a.de) this.juego().ordenar({ tipo: 'cambiar', de: a.de, a: mejor }); } this.espera = 0;
+      const r = m.getBoundingClientRect(); if (e.clientY < r.top - 24 || e.clientY > r.bottom + 24) { this.juego().ordenar({ tipo: 'dejar', lugar: a.de }); this.chip.hasta = 0; } else { let mejor = a.de, d = 1e9; [...m.children].forEach((c, i) => { const q = c.getBoundingClientRect(), l = Math.abs(q.left + q.width / 2 - e.clientX); if (l < d) { d = l; mejor = i; } }); if (mejor !== a.de) this.juego().ordenar({ tipo: 'cambiar', de: a.de, a: mejor }); } this.espera = 0;
     };
     m.addEventListener('pointerup', (e) => soltar(e, true)); m.addEventListener('pointercancel', (e) => soltar(e, false));
     $('lugar').addEventListener('pointerdown', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-hace]'); if (!b) return; e.preventDefault(); this.juego().ordenar({ tipo: b.dataset.hace as 'comer' | 'dejar', lugar: this.chip.lugar }); this.chip.hasta = b.dataset.hace === 'comer' ? performance.now() + 5000 : 0; this.espera = 0; });

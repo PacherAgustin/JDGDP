@@ -61,7 +61,6 @@ const I: Record<string, string> = {
   gestos: `<circle cx="15" cy="6.500" r="3.500" fill="currentColor"/>${linea('M15 12.500V20.500l-4 8.500M15 20.500l4 8.500M15 13.500l-6 5.500M15 13.500l7-1.500 1.500-6.500', 3)}${linea('M27.500 3.500l1.500 3.500M20.500 3l-1 2', 2)}`,
   pararse: `<circle cx="12.5" cy="5" r="3.3" fill="currentColor"/>${linea('M12.500 10.500V20l-3 9M12.500 20l3.500 9M12.500 11.500 8 17M12.500 11.500l4.500 5', 3)}${linea('M25.500 21V8M21.500 12l4-4.500 4 4.500', 2.6)}`,
   esprintar: `<circle cx="23.5" cy="6" r="3.3" fill="currentColor"/>${linea('M20.500 11 13.500 17l7 2 .5 6.500M13.500 17l-3.500 5.500-6 3M20.500 11l-6-1-3.500 3.500M20.500 11l3.500 4.500 5-2', 3)}${linea('M1.500 7.500h7M1.500 12.500h5M1.500 17.500h4', 2)}`,
-  mirilla: `<circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2.400"/>${linea('M16 1.500v9.500M16 21v9.500M1.500 16H11M21 16h9.500', 2.4)}<circle cx="16" cy="16" r="1.900" fill="currentColor"/>`,
   bien: linea('M5 17l8 8L27 7', 4), mal: linea('M7 7l18 18M25 7 7 25', 3.4),
   alerta: '<path d="M16 3 30 28H2z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 11v9M16 24v.500" stroke="#17141b" stroke-width="3.200" stroke-linecap="round"/>',
   arbol0: arbol('#3f7a34', '#6aa544', '#a5cf62', puntos('#ffc4d6', [[9, 10], [18, 5], [23, 17], [14, 14], [7, 17], [20, 9]])),
