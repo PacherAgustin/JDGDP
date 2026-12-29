@@ -231,8 +231,8 @@ Al probarlo en el iPhone, en gráficos sin píxeles (con una captura):
 
 > Pásame una foto del modelo anterior y veo como mejorar y te lo digo
 
-- [ ] Volver al personaje anterior, mejorado. Se le mandaron fotos: **esperar lo que diga antes de hacerlo.** El personaje anterior está en el historial, en el commit `f63cce8` (`src/vista/personaje.ts`).
-- [ ] Revisar las piernas: en su captura queda parado con las piernas muy abiertas, una a cada lado de una piedra.
+- [x] Volver al personaje anterior, mejorado: rehecho y publicado el 29/12/2026. Falta que lo pruebe en el iPhone.
+- [x] Revisar las piernas (ahora pisa arriba de la piedra): en su captura queda parado con las piernas muy abiertas, una a cada lado de una piedra.
 
 Lo que contestó al ver las fotos del personaje anterior (29/12/2026):
 

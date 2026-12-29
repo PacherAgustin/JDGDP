@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Ya está rehecho, en la rama `claude/brave-sagan-1ddkdu` y sin publicar: falta que apruebe las fotos y después la publicación.** En `main` siguen los cuerpos realistas. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación, "para ver si están bien": falta que lo pruebe en el iPhone.** Al empezar la próxima sesión, preguntarle qué le pareció. Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -23,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1: personajes rehechos, esperan su aprobación. Falta la parte 2 |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada, con los personajes rehechos: falta que los pruebe en el iPhone. Falta la parte 2 |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -153,6 +153,8 @@ Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniend
 
 ### Parte 2: pendiente
 Ropa que se mueve con el viento y el paso, huellas según el suelo y senderos (solo un dibujo), y subirse a poner el techo. Está en `PEDIDOS.md`.
+
+Preguntarle al empezar: se le propuso pasar la ropa que se mueve a la S3, porque ahora empiezan en ropa interior y no hay tela suelta que mover. No contestó.
 
 ## Puertas
 
