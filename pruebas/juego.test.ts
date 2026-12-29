@@ -55,7 +55,7 @@ describe('el personaje', () => {
     const m = new Mundo(7); let matas = 0, piedras = 0;
     for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) { const z = m.zona(zx, zy); for (const [lista, frena] of [[z.arbustos, true], [z.piedras.filter((p) => !z.piedras.some((q) => q !== p && Math.hypot(q.este - p.este, q.sur - p.sur) < 3) && [-3, -2, -1, 0, 1, 2, 3].every((x) => [-2, -1, 0, 1, 2].every((y) => !otros(m, p.este + x, p.sur + y)))), false]] as const) for (const a of lista) {
       const j = parado(m, a.este - 2, a.sur); if (!frena && !j.libre(a.este - 2, a.sur)) continue; let llano = true; for (let x = -2; x <= 2; x += 0.1) { if ((frena && !j.libre(a.este + x, a.sur)) || m.altura(a.este + x, a.sur) < 0.05) llano = false; if (!frena && (m.maleza(a.este + x, a.sur) || m.sobreTronco(a.este + x, a.sur))) llano = false; } if (!llano) continue;
-      let lento = 9; for (let i = 0; i < TICKS * 9 && j.persona.este < a.este + 1.5; i++) { ir(j, RUMBOS / 4, 1, 1); if (i > 5) lento = Math.min(lento, Math.hypot(j.persona.ve, j.persona.vs)); }
+      let lento = 9; for (let i = 0; i < TICKS * 9 && j.persona.este < a.este + 1.5; i++) { ir(j, RUMBOS / 4, 1, 1); if (i > 5 && !j.accion && !j.persona.alto) lento = Math.min(lento, Math.hypot(j.persona.ve, j.persona.vs)); }
       expect(j.persona.este).toBeGreaterThan(a.este + 1.4); if (frena) { expect(Math.abs(j.persona.sur - a.sur)).toBeLessThan(0.01); matas++; expect(lento).toBeLessThan(1.6); expect(lento).toBeGreaterThan(0.6); } else { piedras++; expect(lento).toBeGreaterThan(0.5); }
     } }
     expect(matas).toBeGreaterThan(20); expect(piedras).toBeGreaterThan(5);

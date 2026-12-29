@@ -16,7 +16,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = THREE.MathUt
 export interface Pieza { /** Dónde está ahora y dónde va a quedar. */ m: THREE.Matrix4; fin: THREE.Matrix4; /** Su tamaño, sin girar ni estirar. */ caja: THREE.Box3; clase: 'palo' | 'piedra' | 'hoja' }
 export interface Gesto {
   que: Accion['que']; cosa?: string; k: number; /** Cuánto dura, en segundos. */ dura: number; /** Lo que tiene adelante, y qué tan alto y ancho es. */ punto: V3; alto: number; ancho: number;
-  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
+  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Cuántas veces ya lo repitió: los golpes al aire van una vez para cada lado. */ tanda?: number; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
 }
 /** Algo en una mano. "q" y "p": cómo está puesto respecto de esa mano; sin eso, con el largo hacia el pulgar. */
 export interface EnMano { que: string; mano: Lado; q?: Q4; p?: V3; k?: number }
@@ -28,8 +28,8 @@ function doblar(p: Postura, K: Esqueleto, s: number, baja = 0.6, giro = 0.42, es
   const e = K.alto / 0.96; p.cadera.set(B.cadera.x, B.cadera.y - baja * s * e, B.cadera.z - atras * Math.sin(Math.min(1, s * 1.15) * Math.PI * 0.5) * e); p.giro.set(B.giro.x + giro * s, B.giro.y, B.giro.z); p.espalda.set(B.espalda.x + espalda * s, B.espalda.y, B.espalda.z); p.cabeza.set(-0.35 * s, 0, 0); K.tronco(p);
 }
 /** Lo mínimo que hay que doblarse para que lleguen las manos. */
-function buscar(pone: (s: number) => void, llega: () => boolean): number { pone(0); if (llega()) return 0; let a = 0, b = 1; for (let i = 0; i < 9; i++) { const c = (a + b) / 2; pone(c); if (llega()) b = c; else a = c; } pone(b); return b; }
-const alcanza = (K: Esqueleto, i: Lado, punto: V3, k = 0.93) => K.hombro(i, A).distanceTo(punto) <= (K.alcance + K.hueco) * k;
+export function buscar(pone: (s: number) => void, llega: () => boolean): number { pone(0); if (llega()) return 0; let a = 0, b = 1; for (let i = 0; i < 9; i++) { const c = (a + b) / 2; pone(c); if (llega()) b = c; else a = c; } pone(b); return b; }
+export const alcanza = (K: Esqueleto, i: Lado, punto: V3, k = 0.93) => K.hombro(i, A).distanceTo(punto) <= (K.alcance + K.hueco) * k;
 const A = v3(), F = v3(), T = v3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), REPOSO = manoNueva(), MANO = manoNueva();
 
 /** Planta un pie corrido de donde está parado. */
@@ -83,7 +83,9 @@ function juntar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano
 interface Momento { g: V3; q: Q4; /** Cadera: costado y adelante. */ x: number; z: number; /** Cuánto gira y se inclina el torso. */ gira: number; lidera: number; cae: number; /** Dónde agarra la mano de arriba. */ corre: number }
 const ejes = (d: V3, b: V3) => deEjes(d.normalize(), b.addScaledVector(d, -b.dot(d)).normalize(), new THREE.Quaternion());
 const momento = (g: number[], d: number[], b: number[], x: number, z: number, gira: number, lidera: number, cae: number, corre: number): Momento => ({ g: v3(...g), q: ejes(v3(...d), v3(...b)), x, z, gira, lidera, cae, corre });
-const LISTO = momento([-0.04, 0.93, 0.3], [-0.42, 0.62, 0.5], [0.45, -0.35, 0.8], -0.01, 0, -0.18, 0, 0.1, 0.04), ATRAS = momento([-0.2, 1.24, 0.2], [-0.62, 0.42, -0.42], [-0.35, 0.2, 0.75], -0.055, -0.05, -0.72, -0.1, 0.0, 0.05), MEDIO = momento([-0.22, 1.06, 0.36], [-0.86, 0.2, 0.36], [0.35, -0.3, 0.85], 0.0, 0.02, -0.28, 0.25, 0.14, -0.02), PEGA = momento([0, 0, 0], [-0.33, -0.12, 0.93], [0.88, -0.32, 0.3], 0.05, 0.075, 0.24, 0.08, 0.27, -0.13), PASA = momento([0.16, 0.86, 0.3], [0.45, -0.2, 0.75], [0.75, -0.15, -0.5], 0.06, 0.07, 0.6, 0.1, 0.26, -0.13);
+const LISTO = momento([-0.04, 0.93, 0.3], [-0.42, 0.62, 0.5], [0.45, -0.35, 0.8], -0.01, 0, -0.18, 0, 0.1, 0.04), ATRAS = momento([-0.2, 1.24, 0.2], [-0.62, 0.42, -0.42], [-0.35, 0.2, 0.75], -0.055, -0.05, -0.72, -0.1, 0.0, 0.05), MEDIO = momento([-0.22, 1.06, 0.36], [-0.86, 0.2, 0.36], [0.35, -0.3, 0.85], 0.0, 0.02, -0.28, 0.25, 0.14, -0.02), PEGA = momento([0, 0, 0], [-0.33, -0.12, 0.93], [0.88, -0.32, 0.3], 0.05, 0.075, 0.24, 0.08, 0.27, -0.13);
+/** El golpe al aire, sin nada que cortar: una pasada a la altura del pecho, de derecha a izquierda o al revés, con el filo por delante. */
+const AIRE = ([1, -1] as const).map((s) => [momento([-0.2, 1, 0.2], [-0.92, 0.2, -0.12], [0.1 * s, 0, s], -0.05, -0.02, -0.72, -0.08 * s, 0.05, 0), momento([-0.02, 0.96, 0.36], [-0.12, 0.06, 1], [s, 0, 0], 0, 0.05, 0, 0.12 * s, 0.14, -0.05), momento([0.2, 1, 0.22], [0.9, 0.16, 0.12], [0.1 * s, 0, -s], 0.05, -0.01, 0.72, 0.06 * s, 0.07, 0)]).map((l, i) => (i ? l.reverse() : l));
 /** Largo del hacha en la mano, de su punta de abajo a la cabeza, del mango al filo, y a qué altura del mango va cada mano. */
 export const ESCALA_HACHA = 1.15; const MANGO = 0.33 * ESCALA_HACHA, CABEZA = 0.25 * ESCALA_HACHA, FILO = 0.235 * ESCALA_HACHA, ABAJO = 0.075;
 const mezclarMomento = (a: Momento, b: Momento, k: number): Momento => ({ g: a.g.clone().lerp(b.g, k), q: a.q.clone().slerp(b.q, k), x: L(a.x, b.x, k), z: L(a.z, b.z, k), gira: L(a.gira, b.gira, k), lidera: L(a.lidera, b.lidera, k), cae: L(a.cae, b.cae, k), corre: L(a.corre, b.corre, k) });
@@ -92,7 +94,8 @@ export const GOLPE = 0.55;
 function talar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
   const { k } = g, e = K.alto / 0.96, hay = g.ancho > 0, blanco = hay ? g.punto : v3(0, 0.8, 0.95), C = blanco.clone().add(v3(-0.82 * g.ancho, 0, -0.57 * g.ancho)), pega: Momento = { ...PEGA, g: C.clone().sub(v3(0, MANGO + CABEZA, FILO - 0.035).applyQuaternion(PEGA.q)) }, G = (m: Momento) => (m === pega ? m : { ...m, g: m.g.clone().multiplyScalar(e) });
   // Levanta el hacha tranquilo, la baja cada vez más rápido y la frena el tronco: queda clavada, tiembla y la saca de un tirón.
-  let m: Momento; if (k < 0.34) m = mezclarMomento(G(LISTO), G(ATRAS), suave(k, 0, 0.34)); else if (k < GOLPE) { const w = ((k - 0.34) / (GOLPE - 0.34)) ** 1.9; m = w < 0.45 ? mezclarMomento(G(ATRAS), G(MEDIO), w / 0.45) : mezclarMomento(G(MEDIO), pega, (w - 0.45) / 0.55); } else if (!hay) m = k < 0.68 ? mezclarMomento(pega, G(PASA), 1 - (1 - (k - GOLPE) / 0.13) ** 2) : mezclarMomento(G(PASA), G(LISTO), suave(k, 0.68, 1)); else m = mezclarMomento(pega, G(LISTO), suave(k, 0.66, 1));
+  let m: Momento; if (!hay) { const [de, medio, a] = AIRE[(g.tanda ?? 0) % 2], w = ((k - 0.32) / 0.32) * 2; m = k < 0.32 ? mezclarMomento(G(LISTO), G(de), suave(k, 0, 0.32)) : w < 1 ? mezclarMomento(G(de), G(medio), w ** 1.6) : w < 2 ? mezclarMomento(G(medio), G(a), 1 - (2 - w) ** 1.6) : mezclarMomento(G(a), G(LISTO), suave(k, 0.68, 1)); }
+  else if (k < 0.34) m = mezclarMomento(G(LISTO), G(ATRAS), suave(k, 0, 0.34)); else if (k < GOLPE) { const w = ((k - 0.34) / (GOLPE - 0.34)) ** 1.9; m = w < 0.45 ? mezclarMomento(G(ATRAS), G(MEDIO), w / 0.45) : mezclarMomento(G(MEDIO), pega, (w - 0.45) / 0.55); } else m = mezclarMomento(pega, G(LISTO), suave(k, 0.66, 1));
   if (hay && k > GOLPE && k < 0.7) m.q.multiply(Q.setFromAxisAngle(F.set(1, 0, 0), 0.05 * Math.sin((k - GOLPE) * g.dura * 95) * Math.exp(-(k - GOLPE) * g.dura * 16)));
   const carga = suave(k, 0.3, GOLPE) * (1 - suave(k, 0.68, 1)), atras = suave(k, 0, 0.34) * (1 - suave(k, 0.38, GOLPE)); if (g.quieto) { plantar(p, s, en, IZQ, 0.05, 0.17 * e, 0.16 * atras, 0.12); plantar(p, s, en, DER, 0, -0.33 * e, 0.10 + 0.34 * carga, -0.35); }
   const eje = v3(0, 1, 0).applyQuaternion(m.q), arriba = m.g.clone().addScaledVector(eje, MANGO + m.corre), abajo = m.g.clone().addScaledVector(eje, ABAJO);
@@ -100,7 +103,7 @@ function talar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[
   const bajo = hay ? 1 - suave(g.punto.y, 0.45, 0.7) : 0; if (bajo > 0) { const w = suave(k, 0.1, GOLPE) * (1 - 0.75 * suave(k, 0.66, 1)), a = m; m = pega; const S = buscar(poner, () => alcanza(K, DER, C, 1.55)); m = a; poner(S * bajo * L(0.25, 1, w)); } else poner(0);
   // Si el mango quedó más lejos que los brazos, viene hacia el cuerpo: las dos manos no lo sueltan nunca.
   for (let v = 0; v < 2; v++) for (const [i, q] of [[DER, arriba], [IZQ, abajo]] as [Lado, V3][]) { const h = K.hombro(i, A), d = h.distanceTo(q), sobra = d - (K.brazo + K.antebrazo + K.hueco * 0.6); if (sobra > 0) { F.copy(h).sub(q).multiplyScalar(sobra / d); arriba.add(F); abajo.add(F); } }
-  empunar(K, p.manos[DER], DER, arriba, eje).codo.set(-0.75, -0.55, -0.45); empunar(K, p.manos[IZQ], IZQ, abajo, eje).codo.set(0.8, -0.7, -0.15); K.mirarA(p, hay ? C : v3(0, 0.6, 1.4), 0.9);
+  empunar(K, p.manos[DER], DER, arriba, eje).codo.set(-0.75, -0.55, -0.45); empunar(K, p.manos[IZQ], IZQ, abajo, eje).codo.set(0.8, -0.7, -0.15); K.mirarA(p, hay ? C : v3(0.35 * m.gira, 0.95, 1.4), 0.9);
   return [{ que: 'hacha', mano: DER, q: p.manos[DER].q.clone().invert().multiply(m.q), p: v3(0, -m.corre, 0), k: 1 }];
 }
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Arriba } from '../sim/relieve';
 import { type Esqueleto, LADOS, manoNueva, mezclarMano, type Postura } from './cuerpo';
+import { alcanza, buscar, enRodilla } from './gestos';
 import { type Lugar, suave } from './posturas';
 
 /**
@@ -65,9 +66,14 @@ export function trepar(p: Postura, K: Esqueleto, en: Lugar, t: Trepada) {
   const camino = (i: Lado): number[][] => i ? (bajo ? [[0.4, 0.66, D, 1], [0.8, 0.98, largo, 1]] : [[0.55, 0.8, D, 1], [0.86, 0.99, largo, 1]]) : bajo ? [[0.16, 0.4, D, 1], [0.72, 0.9, largo, 1]] : [[0.16, 0.36, Math.max(0.05, rb - 0.13), 0.45], [0.4, 0.62, D, 1], [0.78, 0.93, largo, 1]];
   const pies = ([0, 1] as Lado[]).map((i) => { let r = 0, y = t.suelo(a[0] + us * LADOS[i] * 0.11, a[1] - ux * LADOS[i] * 0.11), alza = 0, dedos = 0; for (const [d, q, rr, k] of camino(i)) { const v = suave(w, d, q); if (v <= 0) break; const yy = k < 1 ? a[2] + h * k : altura(rr, LADOS[i] * 0.11) ?? altura(rr, 0) ?? b[2], pasa = Math.max(y, yy) + 0.05; alza = v < 1 ? Math.max(0, pasa - L(y, yy, v)) * Math.sin(Math.PI * v) : 0; dedos = k < 1 ? 0.45 * v : dedos * (1 - v); r = L(r, rr, v); y = L(y, yy, v); } return { r, y, alza, dedos }; });
   // La cadera va entre los pies que cargan, y nunca más arriba de lo que da la pierna.
-  const alta = suave(h, 0.42 * e, 0.7 * e), doblado = suave(w, 0.03, 0.22) * (1 - suave(w, 0.74, 1)) * L(0.45, 1, alta), // a lo bajo se sube de un paso, sin las manos
-     rc = r0 - 0.05 * doblado; let yc = lleva + alto - (0.12 + 0.12 * Math.min(1, h)) * doblado * e; for (const [i, f] of pies.entries()) { const carga = i ? 1 - (bajo ? suave(w, 0.32, 0.5) : suave(w, 0.44, 0.62)) : bajo ? suave(w, 0.24, 0.42) : suave(w, 0.5, 0.64); yc = L(yc, Math.min(yc, f.y + Math.sqrt(Math.max(0.05, alto * alto - (rc - f.r) ** 2))), carga); yc = Math.max(yc, f.y + 0.36 * e); }
-  p.cadera.copy(punto(rc, 0, yc)); p.cadera.y = t.pesa(p.cadera.y); const lejos = L(0.42, 0.62, Math.max(0, Math.min(1, (0.8 - (hb - a[2])) / 0.5))); p.giro.set(lejos * doblado, 0, 0); p.espalda.set((lejos + 0.12) * doblado, 0, 0); p.cabeza.set(-0.55 * doblado, 0, 0); p.rola = 0; K.tronco(p); cuelgan(); pies.forEach((f, i) => pisa(i as Lado, f.r, f.y, f.alza, f.dedos));
-  const apoya = suave(w, 0.04, 0.18) * (1 - suave(w, 0.6, 0.8)) * alta; LADOS.forEach((l, n) => { const i = n as Lado, rm = Math.min(largo + 0.05, rb + 0.1), ym = altura(rm, l * 0.19) ?? altura(rm, l * 0.1) ?? hb; if (apoya < 0.01) return; K.agarrar(M, i, punto(rm, l * 0.21, ym + 0.035), frente.clone().setY(-0.12), izq.clone().multiplyScalar(-l), 0.16); M.codo.copy(izq).multiplyScalar(l).setY(0.1).addScaledVector(frente, -0.8); mezclarMano(p.manos[i], M, apoya * llega(K, i, M)); });
+  const alta = bajo ? 0 : suave(h, 0.5 * e, 0.7 * e), doblado = suave(w, 0.03, 0.22) * (1 - suave(w, 0.74, 1)) * L(0.45, 1, alta), // a lo bajo se sube de un paso, sin las manos
+     rc = r0 - 0.05 * doblado; let yc = lleva + alto - (0.12 + 0.12 * Math.min(1, h)) * doblado * e; for (const [i, f] of pies.entries()) { const carga = i ? 1 - (bajo ? suave(w, 0.32, 0.5) : suave(w, 0.44, 0.62)) : bajo ? suave(w, 0.24, 0.42) : suave(w, 0.5, 0.64); yc = L(yc, Math.min(yc, f.y + Math.sqrt(Math.max(0.05, alto * alto - (rc - f.r) ** 2))), carga); yc = Math.max(yc, f.y + 0.42 * e); }
+  p.cadera.copy(punto(rc, 0, yc)); p.cadera.y = t.pesa(p.cadera.y); p.rola = 0;
+  // La espalda va lo más derecha posible: se inclina lo justo para que las manos lleguen al borde, y al hacer fuerza.
+  const borde = (i: Lado) => { const l = LADOS[i], rm = Math.min(largo + 0.05, rb + 0.1); return punto(rm, l * 0.21, (altura(rm, l * 0.19) ?? altura(rm, l * 0.1) ?? hb) + 0.035); }, manos = [borde(0), borde(1)], apoya = suave(w, 0.04, 0.18) * (1 - suave(w, 0.48, 0.64)) * alta, fuerza = bajo ? suave(w, 0.26, 0.42) * (1 - suave(w, 0.56, 0.78)) : suave(w, 0.42, 0.56) * (1 - suave(w, 0.62, 0.84));
+  const inclina = (x: number) => { const s = 0.1 * doblado + 0.15 * fuerza + 0.25 * x; p.giro.set(s, 0, 0); p.espalda.set(s * 1.05, 0, 0); p.cabeza.set(-0.8 * s, 0, 0); K.tronco(p); }, S = apoya > 0.01 ? buscar(inclina, () => alcanza(K, 0, manos[0], 0.97) && alcanza(K, 1, manos[1], 0.97)) : 0; inclina(S * apoya); cuelgan(); pies.forEach((f, i) => pisa(i as Lado, f.r, f.y, f.alza, f.dedos));
+  // A lo bajo se sube de un paso: un pie arriba, la mano en esa rodilla, y empuja.
+  if (bajo && fuerza > 0.01 && h > 0.24) { enRodilla(p, K, 0, M); M.p.y += 0.015; mezclarMano(p.manos[0], M, fuerza * suave(h, 0.24, 0.36)); K.colgar(p, 1, -0.35 * fuerza + 0.12, 0.2, 0.5).cierra = 0.4; }
+  LADOS.forEach((l, n) => { const i = n as Lado; if (apoya < 0.01) return; K.agarrar(M, i, manos[i], frente.clone().setY(-0.12), izq.clone().multiplyScalar(-l), 0.16); M.codo.copy(izq).multiplyScalar(l).setY(0.1).addScaledVector(frente, -0.8); mezclarMano(p.manos[i], M, apoya * llega(K, i, M)); });
   K.mirarA(p, punto(Math.max(rb + 0.15, r0 + 0.5), 0, L(hb, lleva + alto + 0.45, suave(w, 0.55, 0.95))), 0.8);
 }

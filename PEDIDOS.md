@@ -495,6 +495,12 @@ Después de publicarlo, el 29/12/2026:
 > Solamente se pueden "trepar" las piedras grandes, piedras medianas solamente con saltar ya se le tiene que poder pasar por encima.
 > (Foto adjuntada) el movimiento de escalar: en curva demasiado su cuerpo para escalar esa roca.
 
+> Las piedras medianas, se pueden saltar normalmente y también que el personaje suba una pierna y haga un esfuerzo en subir. Ese movimiento también vamos a usar cuando hagamos escaleras
+
+> También se tiene que poder pasar de estar sentado con el gesto de sentarse, a acostarse directamente sin pararse y volver a acostarse
+
+> Esos movimientos al azar tienen que tener un tiempo entre cada movimiento para que no sean muy consecutivos, tiene que pasar un buen tiempo
+
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
 
 ### Revisión de los movimientos (pedido el 29/12/2026)
