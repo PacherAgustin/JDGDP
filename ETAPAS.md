@@ -27,7 +27,7 @@
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Peso, musculatura y carga. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
-| S6 | Clima: lluvia, tormenta y nieve. Heridas y cómo curarlas. Invierno completo | Pendiente |
+| S6 | Clima: lluvia, tormenta y nieve. Heridas por parte del cuerpo, cómo curarlas y panel de salud. Invierno completo | Pendiente |
 | S7 | Animales reales: caza, cuero y carne, y algunos peligrosos, como lobos | Pendiente |
 | S8 | Cultivos y animales de granja | Pendiente |
 | **PUERTA B** | **La prueban al menos 3 personas que no conocen el juego** | Pendiente |

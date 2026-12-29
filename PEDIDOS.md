@@ -477,6 +477,7 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 - [ ] La sangre, con las heridas (y al faenar, en la S7).
 
 - [ ] Del pedido de saltar y escalar (textual en la S2): fuerza y peso del cuerpo, calzado y guantes que agarran, herramientas para escalar, y manos y rodillas sucias.
+- [ ] Del pedido de las heridas (textual en la S6): la ropa se arma con las partes del cuerpo de ese pedido, para que después proteja y se rasgue donde toca.
 
 ### El peso del cuerpo y lo que se carga (pedido el 29/12/2026, después de publicar el HUD nuevo)
 
@@ -617,18 +618,70 @@ El sol y sus colores ya están. Falta el clima.
 - [ ] El peso del cuerpo cambia cuánto se aguantan los golpes y las heridas (textual en la S3).
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S3.
 - [ ] Caerse lastima, y lo mojado o embarrado resbala al trepar (textual en la S2).
-- [ ] Heridas y cómo curarlas. El dolor y las lesiones frenan el paso, y la lluvia también (textual en la S2, velocidades).
+- [ ] Heridas y cómo curarlas, por parte del cuerpo y con su panel (textual más abajo). El dolor y las lesiones frenan el paso, y la lluvia también (textual en la S2, velocidades).
 - [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
 - [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
 
 **Hay que decidir:** cuánto afecta la lluvia al fuego al aire libre y a la madera guardada en el suelo. Recomendada: que lo haga, con aviso previo.
+
+### Heridas por parte del cuerpo y panel de salud (pedido el 29/12/2026)
+
+> Sistema avanzado y realista de daño anatómico localizado, lesiones visibles y panel interactivo de salud para personajes jugables (hombre y mujer, base semidesnuda modular), integrado con la ropa protectora, la suciedad, el metabolismo y la locomoción biomecánica ya definidas en el juego:
+>
+> - **Seccionamiento anatómico preciso del cuerpo:**
+>   - Dividir el cuerpo en zonas independientes con detección exacta de impacto: cabeza, cuello, pecho, abdomen, espalda, hombros (izquierdo/derecho), brazos superiores, antebrazos, manos, pelvis/ingles, muslos, rodillas, pantorrillas y pies.
+>   - Cada zona registra su propio estado de integridad, dolor, inflamación, hemorragia, nivel de infección, vendaje/férula aplicada y oclusión por ropa (la vestimenta equipada amortigua cortes, rasguños o mordidas según su material y puede desgarrarse en la zona impactada).
+>
+> - **Tipos de lesiones diferenciadas y efectos reales:**
+>   - *Rasguños y laceraciones:* provocados por arbustos espinosos, rocas al escalar, herramientas o ataques superficiales; generan sangrado leve a moderado, ardor y riesgo de infección si entran en contacto con barro, tierra o agua sucia.
+>   - *Heridas profundas y cortes:* pérdida continua de sangre que reduce la vitalidad y marea al personaje; requieren sutura o vendajes limpios y tiempo de cicatrización.
+>   - *Mordidas de animales:* daño penetrante con alto riesgo de infección bacteriana/veneno, inflamación localizada y sangrado severo que exige desinfección y tratamiento específico (plantas medicinales, emplastos o curaciones).
+>   - *Fracturas y rotura de huesos:* consecuencia de caídas desde altura, impactos fuertes o accidentes de escalada; inmovilizan o penalizan severamente la función del miembro (cojera marcada y velocidad reducida en piernas/pies; imposibilidad de talar, escalar o sostener objetos pesados con brazos/manos rotos). Requieren entablillado/férula y reposo prolongado.
+>   - *Contusiones, hematomas y quemaduras:* golpes contundentes o exposición al fuego que elevan el dolor local y reducen la eficiencia muscular temporalmente.
+>
+> - **Representación visual directa en el personaje (diegesis PBR):**
+>   - Proyectar cada herida directamente sobre la malla/textura de la zona exacta del cuerpo (o ropa desgarrada): marcas rojas de rasguños, cortes abiertos, moratones oscuros, manchas de sangre fresca/seca (sensibles al lavado con lluvia o natación), hinchazón sutil en fracturas y visualización real de vendajes limpios, ensangrentados o férulas improvisadas ajustadas sin *clipping*.
+>   - Respetar el sistema de capas: si la herida está bajo la ropa, se refleja como sangre filtrándose o tela rasgada en ese punto exacto; si la zona está descubierta, se muestra directamente sobre la piel (conviviendo con el bronceado, quemaduras solares y barro).
+>
+> - **Menú/Panel de salud interactivo con silueta adaptable:**
+>   - Interfaz limpia y clara que muestra una **silueta anatómica completa del personaje jugable**, adaptada automáticamente al modelo seleccionado (silueta masculina o femenina) con las mismas secciones exactas del cuerpo.
+>   - Código visual de color y estado por zona (sano, leve, moderado, crítico, infectado, vendado, entablillado) para lectura inmediata.
+>   - Al seleccionar cualquier parte del cuerpo, desplegar un panel detallado con: tipo exacto de herida (rasguño, corte, mordida, fractura, etc.), estado actual (sangrando, sucia, infectada, cicatrizando, suciedad del vendaje), intensidad del dolor y acciones contextuales de tratamiento disponibles según el inventario (desinfectar con remedios/hierbas, vendar, coser, retirar cuerpos extraños o entablillar).
+>
+> - **Correlación con movimiento, atributos y supervivencia:**
+>   - El dolor agudo aumenta el gasto de energía, reduce la concentración y altera la postura/animación (llevarse la mano a la herida, cojear al caminar/correr, proteger el torso o temblar al usar un brazo lesionado).
+>   - La pérdida de sangre y las infecciones elevan la sed, la fiebre/temperatura corporal y el agotamiento, afectando directamente el descanso y la recuperación.
+>   - Mantener el seguimiento de lesiones mediante máscaras de shader y estructuras de datos ligeras para no penalizar los FPS ni duplicar mallas en el renderizado.
+
+**Lo que ya existe:** la salud general y la piel del sol, que ya se lleva por 10 partes del cuerpo (`zonas` en `src/datos/piel.json`, `src/sim/piel.ts`) y se dibuja sobre el cuerpo sin duplicarlo. Las heridas usan el mismo camino, con las 22 partes del pedido.
+
+**Cómo entenderlo:**
+- Las heridas se comportan de forma creíble y se dibujan con el estilo caricaturesco del juego: se entiende qué pasó, sin nada morboso.
+- La silueta del panel es la del personaje, en ropa interior, con el estilo de siempre del HUD. Se da vuelta para ver la espalda. En el iPhone, manos, pies y cuello quedan chicos: tocar cerca elige la parte lastimada más próxima.
+- El panel no frena el tiempo: el juego es en tiempo real.
+- La salud general sigue siendo el medidor de siempre. Las heridas la bajan; no hay dos vidas distintas.
+- Los tiempos siguen el ritmo del año (un día vale por unos 13): una fractura llevaría algo más de 3 días, más de una hora de juego. Lastimado tiene que quedar siempre algo útil para hacer (fabricar, cocinar, curarse), o se cae en la falla de más de 5 minutos sin nada que hacer.
+- Ninguna herida mata sin aviso ni sin tiempo para tratarla. Con la muerte permanente importa más.
+- Los remedios son los del juego: no es una guía para curarse de verdad.
+
+**S3:** plantas que curan, vendas y férulas como cosas para fabricar solo si ya sirven para algo; si no, esperan a la S6. La ropa se hace con las mismas partes del cuerpo, para que después proteja y se rasgue donde toca.
+**S6:**
+- [ ] Las 22 partes, cada una con su estado: herida, dolor, sangrado, infección y lo que tenga puesto.
+- [ ] Rasguños, cortes, golpes, quemaduras y fracturas, por espinas, herramientas, fuego, caídas y escalada.
+- [ ] Curar: limpiar, vendar, coser, entablillar y descansar.
+- [ ] El panel con la silueta.
+- [ ] Heridas, vendas y sangre a la vista, sobre la piel o la ropa; el agua lava la sangre.
+- [ ] Cojear, no poder usar un brazo, llevarse la mano a la herida; más sed, fiebre y cansancio.
+**S7:** mordeduras, y veneno de animales reales.
+
+**Hay que decidir (al empezar la S6):** cuánta sangre se ve, y si una fractura cura en el tiempo que le toca (más de una hora de juego) o más rápido.
 
 ## Etapa S7: animales
 
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
 - [ ] Veneno de plantas para las armas (flora, textual en la S3).
-- [ ] Mordeduras que lastiman y pueden infectarse (pedido del metabolismo, textual en la S1b).
+- [ ] Mordeduras que lastiman y pueden infectarse, en la parte del cuerpo donde fue (textual en la S6; pedido del metabolismo, en la S1b).
 
 **Hay que decidir:** cómo es la pelea o la forma de evitarla.
 - [ ] Los animales pasan por piedras chicas y arbustos, vadean, nadan y hacen ondas igual que el personaje (`Mundo.maleza`, `src/vista/roce.ts` y `src/vista/estela.ts`; pedido textual en la S1a).
