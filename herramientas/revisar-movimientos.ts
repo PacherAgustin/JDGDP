@@ -28,11 +28,13 @@ const TOPE: Record<string, number> = { 'patina': 0.06, 'se hunde': 0.06, 'flota'
 /** Con ESTRICTO=1, los límites del principio: marcan también lo que casi no se ve. */
 if (process.env.ESTRICTO) Object.assign(TOPE, { 'patina': 0.03, 'pierna corta': 0.03, 'flota': 0.07, 'brazo corto': 0.05, 'tirón de cadera': 1.1, 'tirón de cabeza': 1.7, 'tirón de rodilla': 4.5 });
 
+/** Con TANDA=número, otras situaciones al azar. */ const TANDA = Number(process.env.TANDA ?? 0) * 104729;
+
 function lugar(az: Azar, j: Juego, agua = false): [number, number] { for (let i = 0; i < 4000; i++) { const e = (az.sig() - 0.5) * 160, s = (az.sig() - 0.5) * 160, h = mundo.altura(e, s); if (agua ? h < -0.3 && h > -0.9 : h > 0.15 && j.libre(e, s)) return [e, s]; } throw new Error('sin lugar'); }
 const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 1, fuerza = 8): Orden => ({ tipo: 'mover', rumbo: rumbo === null ? null : ((Math.round(rumbo) % 128) + 128) % 128, paso, fuerza });
 /** Arma una situación: la partida lista y qué se ordena en cada momento. */
 function armar(n: number) {
-  const az = new Azar(n * 7919 + 13), tipo: Tipo = solo ? (solo as Tipo) : TIPOS[n % TIPOS.length], j = new Juego(7, az.sig() < 0.5 ? 'mujer' : 'hombre', mundo, tipo === 'cansado' ? 'normal' : 'paseo'), p = j.persona, l: [number, Orden][] = [], R = az.sig() * 128, en = (t: number, o: Orden) => l.push([t, o]); let dura = 6;
+  const az = new Azar(n * 7919 + 13 + TANDA), tipo: Tipo = solo ? (solo as Tipo) : TIPOS[n % TIPOS.length], j = new Juego(7, az.sig() < 0.5 ? 'mujer' : 'hombre', mundo, tipo === 'cansado' ? 'normal' : 'paseo'), p = j.persona, l: [number, Orden][] = [], R = az.sig() * 128, en = (t: number, o: Orden) => l.push([t, o]); let dura = 6;
   const pon = (e: number, s: number) => { p.este = p.antesEste = e; p.sur = p.antesSur = s; }; pon(...lugar(az, j, tipo === 'agua')); p.mira = p.antesMira = az.sig() * 6.283; const paso = (az.sig() < 0.4 ? 1 : az.sig() < 0.6 ? 2 : 3) as 1 | 2 | 3, f = az.entero(9);
   if (tipo === 'camina') { en(0.2, mover(R, 1, f)); en(3, mover(R + az.entero(40) - 20, 1, az.entero(9))); en(5, mover(null)); }
   else if (tipo === 'trota' || tipo === 'esprinta') { const q = tipo === 'trota' ? 2 : 3; en(0.2, mover(R, q, f)); en(2.5, mover(R + az.entero(50) - 25, q, az.entero(9))); en(4.6, mover(null)); }

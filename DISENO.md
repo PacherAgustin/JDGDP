@@ -31,7 +31,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Lo frenan la cuesta, la maleza, el barro, el agua, el peso, el cansancio, el frío, el calor y el veneno. Una bajada suave ayuda un poco.
 - [C] Caminar gasta poco; de costado y para atrás, algo más; correr y nadar, mucho más.
 - [H] Arranca, frena y gira en menos de medio segundo, sin patinar.
-- [C] Un solo botón pasa de caminar a trotar, a esprintar y otra vez a caminar, y muestra lo que viene si se lo toca. [H] Sin aire, camina hasta recuperarlo. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
+- [C] Los pies dejan huellas simples según el suelo, que se borran de a poco. Pasar muchísimas veces exactamente por el mismo lugar gasta el pasto, en cuadraditos del tamaño del pie, hasta que queda un sendero de tierra. Sin uso, el pasto vuelve.
+- [C] Un solo botón cambia entre caminar y esprintar, y muestra lo que viene si se lo toca. El trote está en el joystick, alejándolo bastante más allá de su borde. Otro botón salta. Treparse a piedras y construcciones sale en el menú de tocarlas. Nunca salta ni trepa solo; construir incluye subirse cuando la pieza va arriba. Hasta la S6, caerse no lastima. [H] Sin aire, camina hasta recuperarlo. [C] Hay dos límites: el aire del momento, que vuelve al parar, y el cansancio del día, que solo se va descansando.
 - [C] Necesidades: hambre, sed, frío y cansancio. [C] Se gastan según el esfuerzo, el peso, el frío y el calor, y por hora de juego. [H] Frenan al personaje de a poco y, en cero, le sacan salud. También se puede sufrir un golpe de calor.
 - [C] Lo que le pasa se nota en su cuerpo: respiración, vapor, sudor, temblor, postura, paso y vista nublada.
 - [C] El agua del río, de los charcos y de los lagos envenena. [C] Tarda unas horas en hacer efecto y no pega siempre igual. [H] Se va solo, y antes durmiendo y con agua limpia. Con mucho veneno se pierde salud. El agua de los ojos de agua, que brota de la tierra, es limpia.
@@ -134,7 +135,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Tocar algo del mundo abre un menú con todo lo que se le puede hacer, y también lo de al lado o lo que quedó escondido atrás. En los árboles cuenta el tronco, no las hojas. Hasta 8 metros, camina solo hasta ahí rodeando lo que haya; más lejos, el menú sale apagado. Mover el joystick lo deja.
 - [C] Todo el HUD, siempre, con un estilo parecido al de Anno 1800, solo en colores y formas.
 - [C] Abajo, un inventario como el de Minecraft, con la forma y los colores del juego.
-- [H] Correr es un botón que se prende y se apaga. Con dos dedos se acerca o se aleja la vista.
+- [H] Esprintar es un botón que se prende y se apaga; trotar es alejar mucho el joystick. Con dos dedos se acerca o se aleja la vista.
 - [C] Lo que está siempre a la vista, en barras oscuras pegadas a los bordes; lo que se abre, en hojas crema con cabecera violeta. Dibujos propios y un solo estilo.
 - [C] Botones chicos y sin carteles que aparezcan solos: lo importante avisa con íconos.
 - [C] La salud, el hambre, la sed, el frío, el cansancio y el envenenamiento se ven siempre, en anillos completos y muy chicos, cada uno con su dibujo y su color. [H] Laten cuando algo anda mal.

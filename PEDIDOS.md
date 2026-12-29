@@ -172,15 +172,10 @@ Hechos el 28/12/2026. Los probó en el iPhone: medidores y mochila bien, y no se
 
 - [x] **Cuerpo:** (28/12/2026, sin ropa por piezas: va en la S3) proporciones humanas reales, cara muy simple y limpia, piel y pelo que responden a la luz, y un esqueleto con codos, rodillas y pies. La ropa va en piezas sueltas sobre el cuerpo, que siempre tiene algo puesto.
 - [x] **Movimientos:** (28/12/2026) (caminar y correr con rodillas y codos, y los pies apoyados en el terreno, ya están desde la S1a; falta el resto): pasar de un gesto a otro sin saltos (caminar, cargar, talar, construir, descansar).
-- [ ] **Ropa que se mueve** (pedido el 28/12/2026):
-
-> Simulación ligera de telas modulares en 3D optimizada para altos FPS (sin simulación completa de tela de alta resolución): usar aproximación híbrida con vértice-shader (ondas direccionales, inercia por velocidad y ráfagas de viento) combinada con cadenas cortas de huesos/springs limitados en capas, faldones o cintas. Respetar los límites de distancia y cámara (desactivar o congelar simulación lejos, reducir iteraciones en planos medios y usar LODs), evitar colisiones de malla complejas contra todo el cuerpo (usar cápsulas o esferas simples de colisión y anclajes limpios), mantener la coherencia con las texturas PBR y la ropa generada en el juego, y amortiguar rebotes para evitar vibraciones o estiramientos.
-
+- **Ropa que se mueve:** pasó a la S3 el 29/12/2026, con su aprobación, porque ahora empiezan en ropa interior. Textual ahí.
 - [x] **Gestos de construir detallados:** cavar, cargar piedras, martillar, atar y apoyar. Hecho el 28/12/2026.
-- [ ] Subirse a poner el techo: hoy se estira en puntas de pie. Va en la parte 2.
-- [ ] **Huellas** (que la hondura salga de `carga`: el pedido del peso, en la S3, las quiere más hondas con más peso): pisadas según el suelo (barro, tierra, pasto aplastado, nieve), senderos que se forman donde más se pasa y que se borran con el tiempo. Con un límite de memoria.
-
-**Cómo entenderlo:** en la S2 se hace con la ropa que ya lleva puesta (la falda es lo primero: hoy es rígida y solo se abre con la zancada); la ropa fabricada de la S3 usa lo mismo. La tela, el pelo y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, no con una simulación física completa. Con un solo personaje hay más margen que antes para el detalle.
+- [x] Subirse a poner el techo. Hecho el 29/12/2026: sube solo cuando la pieza que sigue va arriba, porque es parte de la orden de construir.
+- [x] **Huellas y senderos.** Hecho el 29/12/2026. Textual más abajo.
 
 ### Los cuerpos base (pedido el 28/12/2026, al empezar la S2)
 
@@ -361,6 +356,58 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 - [x] Todo, hecho el 29/12/2026. Reemplaza lo pedido antes: que el joystick derecho use la herramienta, el botón de la mano y la mochila sin cuadrados. "Cortar corteza" va en la S3 con las demás reglas de materiales: aparece en el mismo menú.
 - [x] El botón de la mano y el joystick que usa la herramienta están de reserva en `src/datos/controles.json`.
 
+### Un solo botón y el aire (pedido el 29/12/2026, después de probar el esprint)
+
+> El aire dura mal, Tener tres velocidades de movimiento no me gusta, quiero que unifiques y pongas solo el botón de sprint y que cambia a caminar también, el movimiento progresivo al alejar el joystick se queda y el trote pasa a estar dentro del joystick, pero alejado bastante para no trotar sin querer
+
+> El esprint dura muy poco, El trote dura muy poco
+
+- [x] Hecho el 29/12/2026. Reemplaza al botón de tres pasos de más arriba. Medido: el esprint a fondo dura entre 40 y 45 segundos, el trote rápido entre 2 y 3 minutos según el terreno, y el suave no se corta.
+
+### Senderos y huellas (pedido el 29/12/2026)
+
+> Los senderos tiene que ser solo si se pasa muchísimas veces por exactamente el mismo camino, y más delante con carros o caballos, lo mismo pero un poco más reducido
+
+> Los senderos tienen que ser pequeños pixeles del tamaño exacto de los pies del personaje que se van convirtiendo a color tierra en el pasto
+
+> Sistema realista y físico de pisadas e improntas en el terreno para personajes jugables (hombre y mujer) y aldeanos, sincronizado con la posición exacta de cada pie (zero foot-sliding), el tipo de superficie, la humedad, el peso corporal/carga acarreable y las condiciones climáticas del juego:
+>
+> - **Detección exacta por contacto de pie y superficie:**
+>   - Disparar el registro de cada huella desde el momento exacto en que el pie (talón, planta y puntera) hace contacto real con el suelo durante la animación (caminar, strafe, marcha atrás, correr, aterrizar de un salto o escalar), alineando la orientación y el ángulo según la inclinación del terreno.
+>   - Leer el material/splatmap físico bajo cada pie para determinar si y cómo se marca la pisada:
+>     - *Roca, piedra, madera y asfalto:* sin deformación ni huella hundida; únicamente marcas sutiles temporales si la suela está mojada o manchada de barro/sangre.
+>     - *Pasto denso y césped:* huella prácticamente invisible o mínima; en lugar de deformar tierra, aplastar/inclinar levemente la hierba en el punto exacto de pisada con recuperación gradual.
+>     - *Tierra compacta / polvo seco:* marca superficial y polvorienta, más visible al correr o frenar bruscamente (arrastre).
+>     - *Barro, lodo y tierra húmeda:* impronta profunda y bien definida con bordes desplazados ligeramente hacia arriba, oscurecimiento húmedo en el interior y acumulación de agua/brillo en el fondo si el terreno está muy saturado.
+>     - *Arena (seca y húmeda):* huella hundida con grano suelto y bordes suaves que colapsan parcialmente en arena seca, o más firme y nítida en la orilla húmeda.
+>     - *Nieve:* hundimiento profundo y nítido que comprime la nieve, dejando sombra interior azulada/oscura según la iluminación solar.
+>
+> - **Correlación con calzado, peso, lesiones y estado del personaje:**
+>   - *Tipo de huella:* diferenciar entre **pies descalzos** (forma anatómica de dedos, arco y talón) y **calzado equipado** (suela lisa o dibujo de botas/sandalias modulares).
+>   - *Profundidad y arrastre según peso:* modular la profundidad, relieve y tamaño del desplazamiento de borde según el **peso corporal total** (bajo peso, equilibrado o alto peso) sumado a la **carga acarreable actual** (mochila llena o cargar troncos/piedras genera huellas más profundas y marcadas).
+>   - *Locomoción y salud:* reflejar la velocidad y el estado físico en el patrón de pisada (zancadas largas y deslizamiento de tierra al correr o frenar; marcas asimétricas, de arrastre o con menos apoyo si el personaje cojea por una fractura o herida en una pierna/pie).
+>
+> - **Transferencia de suciedad y sangre (huellas contaminadas):**
+>   - Integrar el sistema de suciedad y heridas: si el personaje sale de barro, charcos, agua o tiene una herida sangrante en el pie/pierna, dejar **huellas de transferencia** (de barro, agua húmeda o sangre) sobre superficies duras, piedra o madera que se desvanecen progresivamente con cada paso hasta limpiarse.
+>
+> - **Ciclo de vida, clima y optimización de rendimiento:**
+>   - *Erosión y borrado dinámico:* las huellas no desaparecen de golpe; se suavizan y rellenan de forma gradual según el clima (la lluvia deshace las huellas en barro/arena, la nevada cubre las pisadas en nieve, el viento borra las de arena/polvo seco y el secado solar endurece temporalmente las de lodo antes de erosionarlas).
+>   - *Eficiencia gráfica:* implementar mediante un sistema de *decals* proyectados de bajo costo, *render target* local de desplazamiento (heightfield/normal blending) alrededor del jugador y un *ring buffer* / *pooling* circular que recicle las huellas más lejanas o antiguas, garantizando altos FPS sin saturar memoria ni afectar el renderizado PBR.
+
+Después de ver las primeras fotos:
+
+> Las pisadas son muy profundas en el barro y de lejos parecen una luz en el suelo, en la nieve está bien la profundidad pero es muy caricaturezco, tiene que ser más simple
+
+- [x] Hecho el 29/12/2026 con lo que ya existe: cada huella sale cuando el pie toca el suelo, descalza, con la inclinación del terreno. Barro, nieve, tierra, pasto que se aplasta y vuelve, y piedra y madera que solo se manchan si el pie está mojado o embarrado. Más hondas con más peso de cada cuerpo y con más carga. Se borran de a poco y hay un tope.
+- [x] Lo de las fotos: sin brillo, menos hondas en el barro y de forma simple.
+- [x] Senderos: cuadraditos del ancho de un pie que pasan de a poco a tierra, y vuelven a ser pasto si no se usan.
+
+**S3:** huella del calzado según cuál lleve, y hondura según el peso del cuerpo, que ahí empieza a variar.
+**S5:** arena seca y húmeda, si hay costas.
+**S6:** sangre, cojera, y lluvia, viento, nevada y secado que las borran o endurecen. Asfalto no hay.
+**Más adelante, con animales de carga:** senderos de carros y caballos, un poco más reducidos.
+**Aldeanos:** no hay otras personas en el mundo. Si las hubiera, dejarían las mismas huellas.
+
 ### Saltar, trepar y escalar (pedido el 29/12/2026, después de publicar el HUD nuevo)
 
 > Sistema realista de salto, trepado y escalada para personajes jugables, totalmente integrado con IK de manos/pies, zero foot-sliding, física del entorno, construcciones del jugador y correlaciones biométricas y metabólicas ya definidas:
@@ -393,10 +440,10 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 - La cámara no gira: del lado de atrás de una pared o de un cerro no se vería a quien escala. Hay que abrir lo que lo tapa, como con los árboles (`recortar`), o no dejar escalar de ese lado.
 - Tiene que poder hacerse con los dos joysticks y el menú de tocar, sin llenar la pantalla de botones.
 
-**S2, parte 2:**
-- [ ] Altura del personaje en la simulación: saltar, caer y quedar parado sobre algo.
-- [ ] Salto corto y en carrera: preparación, despegue, vuelo y caída amortiguada, con polvo o salpicadura. Gasta aire, y con carga salta menos.
-- [ ] Subirse a piedras grandes y a lo construido apoyando las manos, y bajar. Es lo mismo que hace falta para poner el techo.
+**S2, parte 2** (hecho el 29/12/2026, falta que lo pruebe en el iPhone):
+- [x] Altura del personaje en la simulación: saltar, caer y quedar parado sobre algo.
+- [x] Salto corto y en carrera: preparación, despegue, vuelo y caída amortiguada, con polvo o salpicadura. Gasta aire, y con carga salta menos.
+- [x] Subirse a piedras grandes y a lo construido apoyando las manos, y bajar. Es lo mismo que hace falta para poner el techo.
 
 **S3:** fuerza y peso del cuerpo, calzado y guantes que agarran mejor, herramientas para escalar, y palmas, rodillas y punteras sucias.
 **S4:** muros, andamios, escaleras y techos, según el material y cómo está.
@@ -405,6 +452,12 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 **Con todos los demás sonidos:** roce de roca y gravilla.
 
 **Decidido el 29/12/2026:** el reparto de arriba, con saltar y treparse en la parte 2 de la S2. Se salta con un botón redondo cerca del de esprintar; "Treparse" sale en el menú al tocar la piedra o la construcción.
+
+### Revisión de los movimientos (pedido el 29/12/2026)
+
+> Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.
+
+- [x] Hecho el 29/12/2026 con `herramientas/revisar-movimientos.ts`. Lo encontrado y lo que queda, en `ETAPAS.md`. **Volver a pasarlo cada vez que cambie un movimiento.**
 
 ### El medidor de la temperatura (pedido el 29/12/2026)
 
@@ -428,6 +481,13 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 - [ ] La ropa del personaje anterior: vestido rojo con cinto amarillo y bolsillo; túnica beige con cinto, pantalón azul grisáceo y botas. Su forma está en el historial, en `muneco.ts` del commit `9ca21d1`.
 - [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
 - [ ] Del pedido de las velocidades (textual en la S2): la ropa, la armadura y la ropa mojada frenan según su peso, en tierra y nadando. Entran por `carga` en `src/sim/juego.ts`.
+- [ ] Huellas según el calzado y el peso del cuerpo (textual en la S2).
+- [ ] **Ropa que se mueve** (pedido el 28/12/2026):
+
+> Simulación ligera de telas modulares en 3D optimizada para altos FPS (sin simulación completa de tela de alta resolución): usar aproximación híbrida con vértice-shader (ondas direccionales, inercia por velocidad y ráfagas de viento) combinada con cadenas cortas de huesos/springs limitados en capas, faldones o cintas. Respetar los límites de distancia y cámara (desactivar o congelar simulación lejos, reducir iteraciones en planos medios y usar LODs), evitar colisiones de malla complejas contra todo el cuerpo (usar cápsulas o esferas simples de colisión y anclajes limpios), mantener la coherencia con las texturas PBR y la ropa generada en el juego, y amortiguar rebotes para evitar vibraciones o estiramientos.
+
+**Cómo entenderlo:** la tela y lo que cuelga se mueven con una cuenta barata que responde al viento y al paso, como ya hace el pelo, no con una simulación física completa.
+
 - [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
 
 **Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
@@ -600,6 +660,7 @@ Por tandas:
 - [ ] Materiales que solo están lejos.
 - [ ] La tanda grande de especies de plantas y hongos, según el bioma (pedido textual en la S3).
 - [ ] Mapa que se va descubriendo.
+- [ ] Huellas en la arena, seca y húmeda, si hay costas (textual en la S2).
 - [ ] Mareas en las costas, y plantas y hongos que reaccionan a la luna (textual en la S6).
 - [ ] Arbustos nuevos que nacen de las bayas que caen, al lado de los que ya hay, con un límite.
 
@@ -616,7 +677,7 @@ El sol y sus colores ya están. Falta el clima.
 
 **Cómo entenderlo:** ya existe que las hojas cambien de color y caigan de a poco, que los pinos sigan verdes y que haya nieve, todo con números globales y sin duplicar nada. Falta: brote de primavera ramita por ramita y más flexible, color y fecha propios de cada especie, hojas que vuelan y se juntan en el suelo, y que lluvia y viento las mojen, las muevan y las borren. Va con el clima porque depende de la lluvia y del viento. El manto de hojas se calcula de la fecha, del clima y de los árboles de cada zona: no se guarda.
 
-- [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva, y más hondas en la nieve según el peso (textual en la S3).
+- [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva, y más hondas en la nieve según el peso (textual en la S3). También sangre, cojera y barro que se endurece al sol (textual en la S2).
 - [ ] El peso del cuerpo cambia cuánto se aguantan los golpes y las heridas (textual en la S3).
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S3.
 - [ ] Caerse lastima, y lo mojado o embarrado resbala al trepar (textual en la S2).
@@ -726,3 +787,4 @@ El sol y sus colores ya están. Falta el clima.
 - [ ] Cultivos que cambian de a poco con el suelo, la estación y el clima.
 - [ ] Cultivar las especies que ya existen y hacer abono (flora, textual en la S3).
 - [ ] Animales de granja.
+- [ ] Senderos de carros o caballos, como los de a pie pero un poco más reducidos (textual en la S2). En esta etapa si entran animales de carga; si no, cuando los haya.

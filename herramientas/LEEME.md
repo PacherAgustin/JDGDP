@@ -44,16 +44,18 @@ CC0 permite usar todo sin condiciones. MIT pide conservar este aviso: *ez-tree, 
 
 ## Comprobar el juego sin el iPhone
 
+- `npx tsx herramientas/revisar-movimientos.ts [cuántas] [parte] [partes] [tipo]`: arma cientos de situaciones al azar (caminar, girar, saltar, treparse, construir…) a distintas velocidades y pendientes, y busca en cada cuadro lo que se vería mal: pies que patinan o se hunden, brazos o piernas que no llegan, partes que se atraviesan y tirones. No usa navegador. `DETALLE=número` muestra una sola, cuadro por cuadro; `TANDA=número` arma otras situaciones, para no revisar siempre las mismas; `ESTRICTO=1` marca también lo que casi no se ve. Lo que marca hay que mirarlo: no todo se nota.
 - `npx tsx herramientas/repetir-registro.ts registro.txt`: repite la partida de un registro pegado y dice si termina igual.
 
 Las demás usan un navegador (Playwright) y el juego servido con `npm run build && npx vite preview --port 4173`:
-- `node herramientas/probar-toques.cjs`: usa el juego con toques, como en un teléfono, y avisa si algo no responde. Con `PARTE=1` a `4` delante hace solo una parte; las cuatro pueden correr a la vez.
+- `node herramientas/probar-toques.cjs`: usa el juego con toques, como en un teléfono, y avisa si algo no responde. Con `PARTE=1` a `8` delante hace solo una parte; se pueden correr de a dos o tres a la vez.
 - `node herramientas/caminata.cjs http://localhost:4173/ "semilla=7&graficos=bajo"`: camina sola varios kilómetros y muestra si crece la memoria, si alguna zona llegó tarde y cuánto trabajo da cada cuadro.
 - `node herramientas/medir-recorrido.cjs [dirección] [gráficos]`: cuenta cuánto se dibuja a cada distancia, para comparar antes y después de un cambio.
 - `node herramientas/comparar-versiones.cjs [gráficos] [distancias]`: cuánto tarda cada cuadro en la versión publicada, servida en el puerto 4199, contra la nueva. Sirve para comparar, no para saber cuánto rinde un teléfono.
 
 Para mirar al personaje y los árboles de cerca, con `npx vite --port 4310` andando (no se publican):
 - `node herramientas/ver-posturas.cjs lista.json salida.png`: una hoja de fotos con las posturas que se pidan. Qué se puede pedir está en `banco.ts`: por ejemplo, `pista` pone troncos y piedras en el camino, y `rumbo` lo hace ir de costado o para atrás.
+- `node herramientas/medir-piedras.cjs src/datos/piedras.json`: mide la altura de cada modelo de piedra, que es donde se apoyan los pies al treparse. Rehacerlo si cambian los modelos, y revisar que quede el mismo formato.
 - `http://127.0.0.1:4310/herramientas/arboles.html`: los árboles de perfil junto a una persona de 1,75 metros.
 
 Para probar, la dirección acepta `?semilla=7&sexo=mujer&graficos=medio&modo=permanente&lugar=este,sur`. Con `modo=paseo` no hay hambre ni sed. Con `semilla` no se toca la partida guardada.

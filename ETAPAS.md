@@ -10,7 +10,7 @@
 > Todavía no dan ganas de jugar porque no hay mucho que hacer, todavía no metimos tantas cosas como para decir que quiero seguir jugando, los gráficos y físicas están muy bien y me inspira a seguir mejorando
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
-- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint, elegir dónde queda el joystick fijo, tocar las cosas para elegir qué hacer, arrastrar la vista y el HUD con el estilo de Anno 1800. **Hecho y publicado el 29/12/2026 con su aprobación: falta que lo pruebe.** Parte 2, ropa que se mueve con el viento, huellas y senderos: en otra sesión.
+- **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint, elegir dónde queda el joystick fijo, tocar las cosas para elegir qué hacer, arrastrar la vista y el HUD con el estilo de Anno 1800. **Hecho y publicado el 29/12/2026.** Lo probó: no le gustaron las tres velocidades del botón y el aire duraba poco. **Parte 2, con eso arreglado, saltar, treparse, subirse a poner el techo, huellas, senderos y una revisión grande de los movimientos: programada el 29/12/2026. Falta publicarla, con su aprobación, y que la pruebe.** La ropa que se mueve pasó a la S3, con su aprobación.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -23,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada, con los personajes rehechos: falta que los pruebe en el iPhone. Falta la parte 2 |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 programada: falta publicarla y que la pruebe en el iPhone |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Peso, musculatura y carga. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -177,10 +177,36 @@ No se pudo comprobar: si es cómodo mantener el dedo a mitad de camino en el iPh
 
 Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniendo en una esquina de la obra, sobre todo en el lugar para guardar.
 
-### Parte 2: pendiente
-Ropa que se mueve con el viento y el paso, huellas según el suelo y senderos (solo un dibujo), saltar, treparse a piedras y construcciones, y subirse a poner el techo. Está en `PEDIDOS.md`.
+### Parte 2: saltar, treparse, huellas y revisión de los movimientos (29/12/2026)
+- **Un solo botón** cambia entre caminar y esprintar. El trote está en el joystick, bastante más allá del borde (`controles.json`).
+- **El aire** dura más. Medido: esprint a fondo, 40 a 45 segundos; trote rápido, 2 a 3 minutos según el terreno; el suave no se corta.
+- **Saltar** es un botón. **Treparse y bajar** salen en el menú de tocar una piedra grande o una construcción. Nunca salta ni trepa solo. Caerse no lastima hasta la S6.
+- **El techo** se pone desde arriba: al construir, sube solo cuando la pieza que sigue va arriba, porque es parte de la orden.
+- **Se da vuelta primero y después trabaja.** Si lo que construyó lo deja adentro de una pared, se corre caminando.
+- **Huellas** (`huellas.ts`): solo dibujo, no se guardan. Barro, nieve, tierra, pasto aplastado, y manchas en piedra y madera con el pie mojado o embarrado. A la persona dueña le parecieron muy hondas, brillantes y caricaturescas: se simplificaron.
+- **Senderos** (`senderos.ts`): son de la simulación y se guardan. Cuadraditos del ancho de un pie que pasan a tierra solo tras muchísimas pasadas por el mismo lugar. Sin uso, vuelve el pasto.
+- **La partida pasa a la versión 9.** Las anteriores se abren y siguen. El mundo no cambió de lugar.
 
-Preguntarle al empezar: se le propuso pasar la ropa que se mueve a la S3, porque ahora empiezan en ropa interior y no hay tela suelta que mover. No contestó.
+#### La revisión de los movimientos
+`herramientas/revisar-movimientos.ts` arma cientos de situaciones al azar (velocidad, ángulo, terreno, carga, hombre o mujer, 30 o 60 cuadros) y busca tirones, pies que patinan o se hunden, articulaciones imposibles, piernas encimadas y manos que no llegan. Se arregló y se volvió a revisar varias veces.
+
+Lo más importante que apareció y se corrigió:
+- Al abrir una partida guardada estando arriba de una piedra o un techo, el juego se rompía.
+- Al terminar una pared, aparecía de golpe medio metro más allá.
+- Al construir se arrodillaba mientras giraba, saltaba entre poses y martillaba más rápido que una persona.
+- Al saltar sobre un desnivel, el cuerpo copiaba en el aire el escalón que tenía abajo.
+- Al caer, el tronco se doblaba de golpe; en el techo, los pies se metían en la paja.
+- Un pie se levantaba de golpe si cambiaba dónde pisar al pasar un tronco o una piedra.
+
+**Última pasada:** 800 situaciones que no se habían usado para corregir; en 612 no apareció nada raro. En las otras 188 queda algo chico: un tirón de una mano o un pie en un solo cuadro, un pie que se corre unos centímetros o tobillos que se rozan. Lo que más se nota: caminar arriba del techo, que es muy empinado, y alguna mano que queda a 30 o 40 centímetros de una pieza lejana.
+
+Los números de las primeras pasadas no se pueden comparar con los últimos: un control estaba apagado por error y las reglas se afinaron en el camino.
+
+Comprobado: 138 pruebas; 8 de 8 viven diez días; toques simulados de todos los controles; capturas en bajo, alto y ultra.
+
+No se pudo comprobar: cuántos cuadros por segundo da el iPhone con las huellas, si el trote queda cómodo en el joystick, si el aire dura lo que se espera, y si los senderos tardan lo justo en aparecer.
+
+**Aprendido:** una revisión automática solo ve lo que se le enseñó a buscar. Si da muy bien, romper algo a propósito para ver si lo marca. Y repetirla con situaciones nuevas (`TANDA`), no con las mismas que se usaron para corregir.
 
 ## Puertas
 
@@ -192,12 +218,12 @@ Preguntarle al empezar: se le propuso pasar la ropa que se mueve a la S3, porque
 
 | Parte | Archivos |
 |---|---|
-| Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, choques, órdenes por tick), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
+| Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, saltar, treparse, choques, órdenes por tick), `relieve.ts` (la forma de arriba de piedras y construcciones), `senderos.ts` (el pasto gastado), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
 | Sobrevivir, sin gráficos | `src/sim/cuerpo.ts` (el metabolismo), `juego.ts` (las manos, dormir y morir), `cosas.ts` (materiales, recetas y mochila), `obras.ts` (construir pieza por pieza), `frio.ts` (grados y sol). Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
 | Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
-| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |
+| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `saltos.ts` (saltar, treparse y bajar), `huellas.ts` (lo que marca cada pie), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |
 | La piel, sin gráficos | `src/sim/piel.ts` y `src/datos/piel.json`: sol por cada parte del cuerpo, barro y polvo |
 | Manejo | `controles.ts` (joysticks y paneles), `camara.ts`, `main.ts` |
 | Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación |
