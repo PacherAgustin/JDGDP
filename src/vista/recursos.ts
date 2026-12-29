@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import cuerpos from '../recursos/cuerpos.glb?url';
 import modelos from '../recursos/modelos.glb?url';
 
 const imagenes = import.meta.glob('../recursos/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -17,7 +16,7 @@ export async function traerFinas(r: Recursos): Promise<void> {
 const gris = () => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d')!; x.fillStyle = '#8080ff'; x.fillRect(0, 0, 1, 1); return new THREE.Texture(c); };
 export async function cargar(avance: (parte: number) => void): Promise<Recursos> {
   const nombres = Object.keys(imagenes); let listos = 0;
-  const paso = () => avance(++listos / (nombres.length + 2));
+  const paso = () => avance(++listos / (nombres.length + 1));
   const tex: Recursos['tex'] = {}, geo: Recursos['geo'] = {};
   const cargador = new THREE.TextureLoader();
   await Promise.all([
@@ -28,7 +27,7 @@ export async function cargar(avance: (parte: number) => void): Promise<Recursos>
       if (!n.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace;
       tex[n] = t; paso();
     }),
-    ...[modelos, cuerpos].map((url) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((g) => {
+    ...[modelos].map((url) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((g) => {
       g.scene.updateMatrixWorld(true);
       g.scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;

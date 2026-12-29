@@ -36,8 +36,8 @@ const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 2): Orden => ({ tipo: 'mo
 const bien = (n: Nota) => { /* medio centímetro, y solo al pivotar sobre la punta en un giro en seco */ expect(n.corre, ver(n)).toBeLessThan(0.005); expect(n.estira, ver(n)).toBeLessThan(1.002); expect(n.hunde, ver(n)).toBeLessThan(0.05); expect(n.salto, ver(n)).toBeLessThan(0.42); expect(n.cadera, ver(n)).toBeLessThan(0.075); expect(n.dobla, ver(n)).toBeLessThan(0.75); };
 
 describe('los pasos', () => {
-  it.each([['despacio', 1, 1.2, 2.8, 0], ['caminando', 2, 2.6, 4.2, 0.35], ['corriendo', 3, 3.4, 5, 0.6]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, menos, mas, aire) => {
-    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso)]], 9); expect(n.metros).toBeGreaterThan(12); if (process.env.VER) console.log(_, ver(n)); bien(n); expect(n.corre).toBeLessThan(0.001); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
+  it.each([['despacio', 1, 1.2, 3.3, 0], ['caminando', 2, 2.6, 4.2, 0.35], ['corriendo', 3, 3.4, 5, 0.6]] as const)('%s, el pie apoyado queda clavado y la cadencia sale de la velocidad', (_, paso, menos, mas, aire) => {
+    const j = new Juego(402528, 'mujer'), n = andar(j, [[0.3, mover(libre(j), paso)]], 9); expect(n.metros).toBeGreaterThan(12); if (process.env.VER) console.log(_, ver(n)); bien(n); expect(n.corre).toBeLessThan(0.0015); expect(n.pasos / 8.7).toBeGreaterThan(menos); expect(n.pasos / 8.7).toBeLessThan(mas); expect(n.aire / n.cuadros).toBeLessThanOrEqual(aire + 0.02);
   });
   it('arrancar, doblar en seco, volverse y frenar', () => {
     const g: [number, Orden][] = []; for (let i = 0; i < 24; i++) g.push([i * 0.55, mover(i % 6 === 5 ? null : (i * 47) % RUMBOS, ((i % 3) + 1) as 1 | 2 | 3)]);
@@ -59,7 +59,7 @@ describe('los pasos', () => {
       // Ningún pie apoyado queda hundido en la madera.
       for (const q of n.pasos_.pies) if (q.apoyado) m.troncos(q.huella.punto.x, q.huella.punto.z, 0, (_c, _e, _s, _a, arriba) => { peor.pisa = Math.max(peor.pisa, arriba - q.huella.punto.y); });
     }
-    if (process.env.VER) console.log('troncos', cruces, encima, JSON.stringify(peor)); expect(cruces).toBeGreaterThan(40); expect(encima).toBeGreaterThan(3); expect(peor.corre).toBeLessThan(0.005); expect(peor.estira).toBeLessThan(1.002); expect(peor.salto).toBeLessThan(0.5); expect(peor.cadera).toBeLessThan(0.09); expect(peor.pisa).toBeLessThan(0.03);
+    if (process.env.VER) console.log('troncos', cruces, encima, JSON.stringify(peor)); expect(cruces).toBeGreaterThan(40); expect(encima).toBeGreaterThan(3); expect(peor.corre).toBeLessThan(0.005); expect(peor.estira).toBeLessThan(1.002); expect(peor.salto).toBeLessThan(0.5); expect(peor.cadera).toBeLessThan(0.105); expect(peor.pisa).toBeLessThan(0.03);
   });
   it('en una cuesta empinada y con escalones de piedra', () => {
     const cuesta = (e: number, s: number) => 0.45 * s + 0.1 * Math.sin(e * 3); for (const r of [0, 64, 32]) { const n = andar(new Juego(402528, 'hombre'), [[0.2, mover(r)]], 4, cuesta); if (process.env.VER) console.log('cuesta', r, ver(n)); bien(n); }

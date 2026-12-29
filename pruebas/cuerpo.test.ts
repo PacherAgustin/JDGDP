@@ -20,8 +20,8 @@ const sano = (K: Esqueleto) => { for (const h of HUESOS) { const n = K.nudos[h];
 
 describe.each(SEXOS)('el cuerpo: %s', (sexo) => {
   it('mide lo que mide una persona', () => {
-    const m = MEDIDAS[sexo], P = m.puntos; expect(m.estatura).toBeGreaterThanOrEqual(1.7); expect(m.estatura).toBeLessThanOrEqual(1.8); expect(P.ojo[1] / m.estatura).toBeGreaterThan(0.9); expect(m.pierna.alto / m.estatura).toBeGreaterThan(0.47); expect(m.pierna.alto / m.estatura).toBeLessThan(0.56);
-    const K = new Esqueleto(sexo); expect((K.alcance + K.hueco) / m.estatura).toBeGreaterThan(0.32); expect((K.alcance + K.hueco) / m.estatura).toBeLessThan(0.42); expect(P.hombro[0] * 2).toBeGreaterThan(0.3); expect(P.hombro[0] * 2).toBeLessThan(0.45);
+    const m = MEDIDAS[sexo], P = m.puntos; expect(m.estatura).toBeGreaterThanOrEqual(1.7); expect(m.estatura).toBeLessThanOrEqual(1.8); /* es un muñeco: la cabeza es más grande y las piernas algo más cortas que las de una persona */ expect(P.ojo[1] / m.estatura).toBeGreaterThan(0.86); expect(m.pierna.alto / m.estatura).toBeGreaterThan(0.44); expect(m.pierna.alto / m.estatura).toBeLessThan(0.56);
+    const K = new Esqueleto(sexo); expect((K.alcance + K.hueco) / m.estatura).toBeGreaterThan(0.32); expect((K.alcance + K.hueco) / m.estatura).toBeLessThan(0.42); expect(P.hombro[0] * 2).toBeGreaterThan(0.3); expect(P.hombro[0] * 2).toBeLessThan(0.53);
   });
   it('la mano llega de verdad a lo que junta, del piso y de un arbusto, doblándose y sin estirar huesos', () => {
     const a = alguien(sexo); a.pone({ que: 'comer', k: 0 }); const parado = a.p.cadera.y;

@@ -4,7 +4,7 @@ import type { Sexo } from '../sim/juego';
 
 /**
  * El cuerpo: un esqueleto que mueve la piel, el pelo y lo que tenga puesto.
- * Las mallas y las medidas las arma `herramientas/preparar-cuerpos.py`; una prenda nueva es una malla más con los mismos huesos, y por eso no se atraviesa con la piel.
+ * Las medidas están en `src/datos/cuerpo.json` y la forma la arma `muneco.ts`; una prenda nueva es una malla más con los mismos huesos, y por eso no se atraviesa con la piel.
  * No sabe caminar ni trabajar: se le da una `Postura` (dónde van la cadera, las manos y los pies) y resuelve codos, rodillas y todo lo demás.
  * Todo va en metros, visto desde el personaje: x hacia su izquierda, y hacia arriba, z hacia adelante. El lado 0 es el derecho (-1) y el 1, el izquierdo (+1).
  */
@@ -20,21 +20,21 @@ export interface Mano { p: V3; q: Q4; codo: V3; cierra: number }
 export interface PieFijo { p: V3; q: Q4; rodilla: V3; punta: number }
 /** Todo lo que define una pose. Los giros van en radianes: inclinar hacia adelante, girar hacia la izquierda, ladear. */
 export class Postura {
-  cadera = v3(0, 0.9); giro = v3(); espalda = v3(); cabeza = v3(); /** Cuánto se llena de aire el pecho. */ infla = 0; /** Cuánto gira sobre su propio largo, ya inclinado: al nadar, se hamaca de un hombro al otro. */ rola = 0; /** Cuánto cierra los ojos, de 0 a 1. */ parpado = 0;
+  cadera = v3(0, 0.9); giro = v3(); espalda = v3(); cabeza = v3(); /** Cuánto se llena de aire el pecho. */ infla = 0; /** Cuánto gira sobre su propio largo, ya inclinado: al nadar, se hamaca de un hombro al otro. */ rola = 0;
   manos: [Mano, Mano] = [0, 1].map(() => manoNueva()) as [Mano, Mano];
   pies: [PieFijo, PieFijo] = [0, 1].map(() => ({ p: v3(), q: new THREE.Quaternion(), rodilla: v3(0, 0, 1), punta: 0 })) as [PieFijo, PieFijo];
   /** Todos sus números en fila, para poder mezclar una pose con otra. */
   lista(l: number[] = []): number[] {
-    l.length = 0; for (const v of [this.cadera, this.giro, this.espalda, this.cabeza]) l.push(v.x, v.y, v.z); l.push(this.infla, this.rola, this.parpado);
+    l.length = 0; for (const v of [this.cadera, this.giro, this.espalda, this.cabeza]) l.push(v.x, v.y, v.z); l.push(this.infla, this.rola);
     for (const m of this.manos) l.push(m.p.x, m.p.y, m.p.z, m.codo.x, m.codo.y, m.codo.z, m.cierra, m.q.x, m.q.y, m.q.z, m.q.w); for (const m of this.pies) l.push(m.p.x, m.p.y, m.p.z, m.rodilla.x, m.rodilla.y, m.rodilla.z, m.punta, m.q.x, m.q.y, m.q.z, m.q.w); return l;
   }
   deLista(l: number[]): this {
-    let i = 0; for (const v of [this.cadera, this.giro, this.espalda, this.cabeza]) { v.fromArray(l, i); i += 3; } this.infla = l[i++]; this.rola = l[i++]; this.parpado = l[i++];
+    let i = 0; for (const v of [this.cadera, this.giro, this.espalda, this.cabeza]) { v.fromArray(l, i); i += 3; } this.infla = l[i++]; this.rola = l[i++];
     for (const m of this.manos) { m.p.fromArray(l, i); m.codo.fromArray(l, i + 3); m.cierra = l[i + 6]; m.q.fromArray(l, i + 7).normalize(); i += 11; } for (const m of this.pies) { m.p.fromArray(l, i); m.rodilla.fromArray(l, i + 3); m.punta = l[i + 6]; m.q.fromArray(l, i + 7).normalize(); i += 11; } return this;
   }
 }
 /** Dónde empiezan los pies en la fila, y dónde cada giro de cuatro números: dos giros opuestos en signo son el mismo, y al mezclarlos hay que elegir el más cercano. */
-const PRIMERO = 15, PIES = [PRIMERO + 22, PRIMERO + 33], GIROS = [0, 1, 2, 3].map((i) => PRIMERO + i * 11 + 7);
+const PRIMERO = 14, PIES = [PRIMERO + 22, PRIMERO + 33], GIROS = [0, 1, 2, 3].map((i) => PRIMERO + i * 11 + 7);
 const acercar = (l: number[], a: number[]) => { for (const i of GIROS) if (l[i] * a[i] + l[i + 1] * a[i + 1] + l[i + 2] * a[i + 2] + l[i + 3] * a[i + 3] < 0) for (let k = 0; k < 4; k++) l[i + k] *= -1; };
 /** Pasa una pose hacia otra: con "k" en 0 queda igual y en 1 es la otra. */
 export function mezclar(p: Postura, a: Postura, k: number): Postura { if (k <= 0) return p; const l = p.lista(), m = a.lista(); if (k < 1) { acercar(m, l); for (let i = 0; i < l.length; i++) m[i] = l[i] + (m[i] - l[i]) * k; } return p.deLista(m); }
@@ -57,8 +57,8 @@ export class Enlace {
   cortar() { this.visto = this.resto = null; }
 }
 
-/** El orden en que están los huesos en las mallas: el mismo que en `herramientas/preparar-cuerpos.py`. */
-export const HUESOS = ['pelvis', 'abdomen', 'pecho', 'cuello', 'cabeza', 'parpados', ...['I', 'D'].flatMap((l) => ['clavicula', 'hombro', 'brazo', 'codo', 'antebrazo', 'muneca', 'mano', 'dedos', 'falanges', 'pulgar', 'pulgar2', 'ingle', 'muslo', 'rodilla', 'canilla', 'pie', 'punta'].map((h) => h + l))];
+/** El orden en que están los huesos en las mallas. */
+export const HUESOS = ['pelvis', 'abdomen', 'pecho', 'cuello', 'cabeza', ...['I', 'D'].flatMap((l) => ['clavicula', 'hombro', 'brazo', 'codo', 'antebrazo', 'muneca', 'mano', 'dedos', 'falanges', 'pulgar', 'pulgar2', 'ingle', 'muslo', 'rodilla', 'canilla', 'pie', 'punta'].map((h) => h + l))];
 const E = new THREE.Euler(0, 0, 0, 'YXZ'), giroDe = (v: V3, k: number, q: Q4) => q.setFromEuler(E.set(v.x * k, v.y * k, v.z * k, 'YXZ')), BASE = new THREE.Matrix4(), DX = v3(), DZ = v3();
 /** El giro que tiene su "arriba" en y y su "adelante" lo más cerca posible de z. */
 export const deEjes = (y: V3, z: V3, q: Q4) => { DX.crossVectors(y, z).normalize(); return q.setFromRotationMatrix(BASE.makeBasis(DX, y, DZ.crossVectors(DX, y))); };
@@ -76,7 +76,7 @@ export class Esqueleto {
   private tuerceReposo = [0, 0]; private brazoReposo = [v3(), v3()]; private bolaEnPie = v3();
   constructor(readonly sexo: Sexo) {
     const m = (this.m = MEDIDAS[sexo]), r = this.restos, q0 = () => new THREE.Quaternion(), en = (k: Punto, s = 1) => { const p = m.puntos[k]; return v3(p[0] * s, p[1], p[2]); };
-    for (const k of ['pelvis', 'abdomen', 'pecho', 'cuello', 'cabeza'] as const) r[k] = { p: en(k), q: q0() }; r.parpados = { p: en('ojo', 0), q: q0() };
+    for (const k of ['pelvis', 'abdomen', 'pecho', 'cuello', 'cabeza'] as const) r[k] = { p: en(k), q: q0() };
     this.brazo = en('hombro').distanceTo(en('codo')); this.antebrazo = en('codo').distanceTo(en('muneca')); this.palma = en('muneca').distanceTo(en('nudillos'));
     LADOS.forEach((s, i) => {
       const l = LETRA[i], H = en('hombro', s), C = en('codo', s), W = en('muneca', s), N = en('nudillos', s), adel = polo(H, C, W).negate(), qb = deEjes(H.clone().sub(C).normalize(), adel, q0()), qa = deEjes(C.clone().sub(W).normalize(), adel, q0()), y = W.clone().sub(N).normalize(), z = en('indice', s).sub(en('menique', s)), qm = deEjes(y, z.addScaledVector(y, -z.dot(y)).normalize(), q0());
@@ -154,12 +154,11 @@ export class Esqueleto {
       deEjes(y.subVectors(mus.p, ca.p).normalize(), z, mus.q); deEjes(y.subVectors(ca.p, pi.p).normalize(), z, ca.q); const ro = N[`rodilla${l}`], ing = N[`ingle${l}`]; ro.p.copy(ca.p); ing.p.copy(mus.p); this.relativo(`muslo${l}`, QA); ing.q.copy(N.pelvis.q).slerp(QA, 0.5); ro.q.copy(QA).slerp(this.relativo(`canilla${l}`, QB), 0.5);
       pi.q.copy(F.q); const pt = N[`punta${l}`]; pt.p.copy(this.bolaEnPie).applyQuaternion(pi.q).add(pi.p); pt.q.copy(pi.q).multiply(Q.setFromAxisAngle(EJE_X, -F.punta));
     });
-    this.hija('parpados', 'cabeza').q.multiply(Q.setFromAxisAngle(EJE_X, p.parpado * CIERRA_OJO));
     const uno = v3(1, 1, 1), hondo = v3(1 + 0.4 * p.infla, 1 + 0.25 * p.infla, 1 + p.infla); for (const h of HUESOS) this.bones[h].matrixWorld.compose(N[h].p, N[h].q, h === 'pecho' ? hondo : uno);
   }
   /** Cuánto giró un hueso desde la pose en que vienen las mallas. */
   private relativo(h: string, a: Q4): Q4 { return a.copy(this.nudos[h].q).multiply(QC.copy(this.restos[h].q).invert()); }
 }
-/** Cuánto baja el párpado para cerrar, en radianes, y a qué distancia de la palma queda el centro de lo que se agarra. */
-const CIERRA_OJO = 0.62, HONDO = 0.026;
+/** A qué distancia de la palma queda el centro de lo que se agarra. */
+const HONDO = 0.026;
 const Q = new THREE.Quaternion(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), QC = new THREE.Quaternion(), QD = new THREE.Quaternion();

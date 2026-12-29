@@ -6,8 +6,8 @@ import { MEDIDAS } from './cuerpo';
 import type { Recursos } from './recursos';
 
 /**
- * De qué está hecho el cuerpo: la piel, la tela que lleva puesta y lo que se les pega (agua, sudor, barro, polvo y sol).
- * Las mallas traen en "dato" cuánto cielo ve cada punto, qué tan fina es ahí la carne y cuánto se ensucia. Todo lo demás se pinta acá: ensuciarse o quemarse no cambia ninguna foto.
+ * De qué está hecho el cuerpo: la piel, la ropa que lleva puesta y lo que se les pega (agua, sudor, barro, polvo y sol).
+ * Las mallas de `muneco.ts` traen el color y, en "dato", cuánto cielo ve cada punto, qué tan fina es ahí la carne (o si es cuero) y cuánto se ensucia. Todo lo demás se pinta acá.
  * El barro y el agua se miden sobre el cuerpo parado y no sobre el mundo: al agacharse, el barro de las piernas no salta a los brazos.
  */
 export const ESTADO = {
@@ -62,23 +62,18 @@ const poner = (s: THREE.WebGLProgramParametersWithUniforms, que: 0 | 1) => {
 const HUECOS = /* glsl */ `
   { float o = vDato.r; reflectedLight.indirectDiffuse *= o*1.45; reflectedLight.indirectSpecular *= o*o; reflectedLight.directDiffuse *= mix(0.72, 1.0, smoothstep(0.1, 0.55, o)); reflectedLight.directSpecular *= smoothstep(0.05, 0.5, o); }`;
 
-const TONO = new THREE.Color('#d9b79c');
-/** La piel de uno de los dos. */
-export function materialPiel(r: Recursos, sexo: Sexo): THREE.MeshStandardMaterial {
-  const fuerza = sexo === 'hombre' ? 0.55 : 0.18, m = new THREE.MeshStandardMaterial({ map: r.tex[`piel_${sexo}`], normalMap: r.tex.piel_n, normalScale: new THREE.Vector2(fuerza, fuerza), color: TONO, roughness: 0.52, metalness: 0 });
-  m.customProgramCacheKey = () => 'piel';
+/** La piel. El color de cada parte viene en la malla. */
+export function materialPiel(sexo: Sexo): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0 }), q = MEDIDAS[sexo].puntos; m.customProgramCacheKey = () => 'piel';
   m.onBeforeCompile = (s) => {
-    poner(s, 0); { const q = MEDIDAS[sexo].puntos; Object.assign(s.uniforms, { uSol: SOL, uAltos: { value: new THREE.Vector3(q.cuello[1], q.cadera[1], q.hombro[0]) } }); s.vertexShader = s.vertexShader.replace('void main() {', `${ASOLEA}\nvoid main() {`).replace('vReposo = position;', 'vReposo = position; vSol = asolear(position, normal);'); }
-    s.uniforms.uOjos = { value: new THREE.Vector3(...(MEDIDAS[sexo].puntos.ojo as [number, number, number])) }; s.uniforms.uPunto = U.uPunto;
-    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, uReal > 0.5 ? 0.0 : 1.5);'); // con píxeles, la foto va borrosa: el dibujo lo hacen los píxeles
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SUCIEDAD}\n vec3 tiene; varying vec3 vSol; float deQue = 0.0; uniform vec3 uOjos; uniform float uPunto, uReal;`).replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${PENETRA}`)
+    poner(s, 0); Object.assign(s.uniforms, { uSol: SOL, uAltos: { value: new THREE.Vector3(q.cuello[1] + 0.02, q.cadera[1], q.hombro[0]) }, uCara: { value: new THREE.Vector3(...(q.ojo as [number, number, number])) } });
+    s.vertexShader = s.vertexShader.replace('void main() {', `${ASOLEA}\nvoid main() {`).replace('vReposo = position;', 'vReposo = position; vSol = asolear(position, normal);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SUCIEDAD}\n vec3 tiene; varying vec3 vSol; float deQue = 0.0; uniform vec3 uCara;`).replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${PENETRA}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        tiene = encima(); bool ojo = vMapUv.x > 0.845 && vMapUv.y < 0.155;
-        // Con píxeles, cada ojo es un punto oscuro que nunca mide menos de un píxel: si no, la mirada aparecería y desaparecería al moverse.
-        if (uReal < 0.5 && vReposo.z > uOjos.z - 0.012 && abs(abs(vReposo.x) - uOjos.x) < max(0.013, uPunto*0.5) && abs(vReposo.y - uOjos.y) < max(0.007, uPunto*0.62)) { diffuseColor.rgb = vec3(0.020, 0.012, 0.009); ojo = true; }
-        if (!ojo) {
+        tiene = encima();
+        {
           // El bronceado oscurece y entibia. La quemadura enrojece a manchas, más en la nariz y los pómulos, y al curarse se descama.
-          float mancha = manchas(vReposo*17.0), cara = smoothstep(uOjos.z - 0.035, uOjos.z + 0.012, vReposo.z)*smoothstep(0.085, 0.02, abs(vReposo.y - uOjos.y + 0.025)), rojo = clamp(vSol.x*(0.72 + 0.62*mancha)*(1.0 + 0.45*cara), 0.0, 1.0), bronce = clamp(vSol.y*(1.0 + 0.25*cara), 0.0, 1.0);
+          float mancha = manchas(vReposo*17.0), cara = smoothstep(uCara.z - 0.05, uCara.z, vReposo.z)*smoothstep(0.085, 0.02, abs(vReposo.y - uCara.y + 0.03)), rojo = clamp(vSol.x*(0.72 + 0.62*mancha)*(1.0 + 0.45*cara), 0.0, 1.0), bronce = clamp(vSol.y*(1.0 + 0.25*cara), 0.0, 1.0);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.56, 0.42, 0.32), bronce);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(1.02, 0.42, 0.36) + vec3(0.035, 0.0, 0.0), rojo*0.88);
           float pela = vSol.z*smoothstep(0.60, 0.66, manchas(vReposo*62.0))*smoothstep(0.40, 0.55, mancha); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.46, 0.36), pela*0.6);
@@ -88,28 +83,26 @@ export function materialPiel(r: Recursos, sexo: Sexo): THREE.MeshStandardMateria
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.070, 0.045)*mix(1.25, 0.8, tiene.x), tiene.y*0.93);
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        // El ojo brilla. Mojada o transpirada, la piel también; con polvo o barro seco, nada.
-        float brilla = max(tiene.x, uSucio.x*(0.45 + 0.5*manchas(vReposo*70.0))); roughnessFactor = ojo ? 0.10 : mix(mix(roughnessFactor, 0.24, brilla*0.85), mix(0.95, 0.42, tiene.x), clamp(tiene.y + tiene.z*0.7, 0.0, 1.0));`)
+        // Mojada o transpirada, la piel brilla; con polvo o barro seco, nada.
+        float brilla = max(tiene.x, uSucio.x*(0.45 + 0.5*manchas(vReposo*70.0))); roughnessFactor = mix(mix(roughnessFactor, 0.24, brilla*0.85), mix(0.95, 0.42, tiene.x), clamp(tiene.y + tiene.z*0.7, 0.0, 1.0));`)
       .replace('#include <aomap_fragment>', HUECOS);
   };
   return m;
 }
-const LINO = new THREE.Color('#6b5c42'), SOGA = new THREE.Color('#2f2419');
-/** La tela rústica de lo que lleva puesto. No tiene foto propia: el tejido se pone en metros, sobre la prenda. */
+/** La ropa y el cuero de las botas y el cinto (los que traen "dato.g" alto). El tejido se pone en metros, sobre la prenda. */
 export function materialTela(r: Recursos): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ color: LINO, roughness: 0.92, metalness: 0, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'tela';
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }); m.customProgramCacheKey = () => 'tela';
   m.onBeforeCompile = (s) => {
-    poner(s, 1); Object.assign(s.uniforms, { tLino: { value: r.tex.lino }, uSoga: { value: SOGA } });
+    poner(s, 1); s.uniforms.tLino = { value: r.tex.lino };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n varying vec3 vCaraR;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vCaraR = normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SUCIEDAD}\n varying vec3 vCaraR; uniform sampler2D tLino; uniform vec3 uSoga; uniform float uReal; vec3 tiene;`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SUCIEDAD}\n varying vec3 vCaraR; uniform sampler2D tLino; uniform float uReal; vec3 tiene;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        tiene = encima(); bool soga = vDato.g < 0.5;
-        if (soga) diffuseColor.rgb = uSoga*(0.7 + 0.5*step(0.5, fract((vReposo.x + vReposo.y*0.6 + vReposo.z)*90.0)));
-        else if (uReal > 0.5) { vec3 a = abs(vCaraR); vec2 q = a.z > a.x ? vReposo.xy : vReposo.zy; float t = texture2D(tLino, q*5.5).g/0.31; diffuseColor.rgb *= clamp(t, 0.35, 1.6)*(0.90 + 0.22*(manchas(vReposo*vec3(26.0, 5.0, 26.0)) - 0.3)); }
+        tiene = encima(); bool cuero = vDato.g > 0.3;
+        if (uReal > 0.5 && !cuero) { vec3 a = abs(vCaraR); vec2 q = a.z > a.x ? vReposo.xy : vReposo.zy; float t = texture2D(tLino, q*5.5).g/0.31; diffuseColor.rgb *= mix(1.0, clamp(t, 0.35, 1.6), 0.55); }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.28, 0.19), tiene.z*0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.42, 0.40, 0.38), tiene.x);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.100, 0.066, 0.042)*mix(1.25, 0.8, tiene.x), tiene.y*0.9);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.5, tiene.x*0.7);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(cuero ? 0.62 : roughnessFactor, 0.45, tiene.x*0.7);')
       .replace('#include <aomap_fragment>', HUECOS);
   };
   return m;

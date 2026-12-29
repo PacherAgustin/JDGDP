@@ -2,20 +2,20 @@ import * as THREE from 'three';
 import type { Esqueleto } from './cuerpo';
 import type { Lugar } from './posturas';
 import { esSuyo } from './piel';
-import type { Recursos } from './recursos';
+import { type Muneco, NUDOS } from './muneco';
 
 /**
  * El pelo, que se mueve con el cuerpo, con el aire y en el agua. Es solo de la vista: no toca la partida.
  * El largo va colgado de unos hilos invisibles que se mueven como sogas: tiran hacia el peinado, pesan, chocan con el cuerpo y no se estiran. Cada mechón se dibuja entre dos de esos hilos.
  * El corto tiene unas pocas matas que apenas se levantan y vuelven.
- * Las mallas y los hilos los arma `herramientas/preparar-cuerpos.py`. La cuenta de la curva es la misma allá que acá.
+ * Las mallas y los hilos los arma `muneco.ts`. La cuenta de la curva es la misma allá que acá.
  */
 export interface Aire { /** Velocidad del viento, en metros por segundo. */ e: number; s: number; /** Cuánto está mojado, de 0 a 1. */ mojado: number; /** Si hay agua a la altura cero del mundo. */ agua: boolean; reloj: number }
 /** Lo que necesita cualquier material para dibujar el pelo en su lugar. */
 export interface Peinado { uniforms: Record<string, { value: unknown }>; declara: string; pone: string }
 export interface Pelo { readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; /** Si la malla va pegada a la cabeza (y se mueve con ella) o ya viene ubicada en el cuerpo. */ readonly pegado: boolean; actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire): void }
 
-const NUDOS = 7, PASO = 1 / 60, G = 9.8;
+const PASO = 1 / 60, G = 9.8;
 type V3 = THREE.Vector3; const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /** Lo que el pelo no atraviesa: tramos redondos que van con un hueso. */
 interface Tramo { hueso: string; hasta: string; a: V3; b: V3; r: number; pa: V3; pb: V3 }
@@ -27,19 +27,17 @@ function tramosDe(K: Esqueleto): Tramo[] {
 }
 const cercano = (p: V3, a: V3, b: V3, q: V3) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, k = Math.min(1, Math.max(0, ((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / (x * x + y * y + z * z || 1))); return q.set(a.x + x * k, a.y + y * k, a.z + z * k); };
 
-/** Lee los hilos de la malla de guías: dónde están en el peinado y cuánto se suelta cada nudo. */
-const hilos = (g: THREE.BufferGeometry) => { const p = g.getAttribute('position'), s = g.getAttribute('_suelto'); return { n: p.count, x: Float32Array.from({ length: p.count * 3 }, (_, i) => p.getComponent(Math.floor(i / 3), i % 3)), suelto: Float32Array.from({ length: p.count }, (_, i) => s.getX(i)) }; };
 /** Pasa el pelo del peinado (como viene la malla) al lugar en que está la cabeza ahora, en el mundo. */
 function enLaCabeza(K: Esqueleto, en: Lugar, de: Float32Array, a: Float64Array) { const n = K.nudos.cabeza, r = K.restos.cabeza, q = Q.copy(en.giro).multiply(n.q).multiply(Q2.copy(r.q).invert()), o = en.afuera(V.copy(n.p)); for (let i = 0; i < de.length; i += 3) { W.set(de[i], de[i + 1], de[i + 2]).sub(r.p).applyQuaternion(q); a[i] = W.x + o.x; a[i + 1] = W.y + o.y; a[i + 2] = W.z + o.z; } return q; }
 const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), V = v3(), W = v3(), A = v3(), B = v3();
 
 export class PeloLargo implements Pelo {
-  readonly pegado = false; readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; private h: ReturnType<typeof hilos>; private guias: number;
+  readonly pegado = false; readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; private h: Muneco['hilos']; private guias: number;
   /** Dónde está cada nudo, dónde estaba y dónde lo quiere el peinado, en el mundo. */ private x: Float64Array; private antes: Float64Array; private quiere: Float64Array; private previo: Float64Array; private listo = false; private resto = 0;
   /** Largo de cada tramo, y los hilos vecinos con lo que los separa. */ private largo: Float32Array; private pares: { a: number; b: number; d: number }[] = []; private tramos: Tramo[]; private radio: Float32Array;
   private datos: Float32Array; private tex: THREE.DataTexture;
-  constructor(r: Recursos, K: Esqueleto) {
-    this.geo = r.geo.mujer_pelo; const h = (this.h = hilos(r.geo.mujer_guias)), n = h.n; this.guias = n / NUDOS; this.x = new Float64Array(n * 3); this.antes = new Float64Array(n * 3); this.quiere = new Float64Array(n * 3); this.previo = new Float64Array(n * 3); this.largo = new Float32Array(n);
+  constructor(m0: Muneco, K: Esqueleto) {
+    this.geo = m0.pelo; const h = (this.h = m0.hilos), n = h.n; this.guias = n / NUDOS; this.x = new Float64Array(n * 3); this.antes = new Float64Array(n * 3); this.quiere = new Float64Array(n * 3); this.previo = new Float64Array(n * 3); this.largo = new Float32Array(n);
     const en = (i: number, v: V3) => v.set(h.x[i * 3], h.x[i * 3 + 1], h.x[i * 3 + 2]); for (let i = 0; i < n; i++) if (i % NUDOS) this.largo[i] = en(i, A).distanceTo(en(i - 1, B));
     const g = this.geo.getAttribute('_guias'), ya = new Set<number>(); for (let i = 0; i < g.count; i++) { const a = Math.min(g.getX(i), g.getY(i)), b = Math.max(g.getX(i), g.getY(i)); if (a === b || ya.has(a * 256 + b)) continue; ya.add(a * 256 + b); for (let k = 1; k < NUDOS; k++) this.pares.push({ a: a * NUDOS + k, b: b * NUDOS + k, d: en(a * NUDOS + k, A).distanceTo(en(b * NUDOS + k, B)) }); }
     // Cada nudo respeta la distancia que ya tiene al cuerpo en el peinado: así nada lo empuja cuando está quieto.
@@ -54,8 +52,8 @@ export class PeloLargo implements Pelo {
         p = (h*h*h*a + (3.0*f3 - 6.0*f2 + 4.0)*b + (-3.0*f3 + 3.0*f2 + 3.0*f + 1.0)*c + f3*e)/6.0; d = (-h*h*a + (3.0*f2 - 4.0*f)*b + (-3.0*f2 + 2.0*f + 1.0)*c + f2*e)*0.5;
       }
       vec3 peinar(){
-        vec3 pa, da, pb, db; vec2 l = _lugar/16384.0; curva(int(_guias.x + 0.5), l.y, pa, da); curva(int(_guias.y + 0.5), l.y, pb, db);
-        vec3 T = normalize(mix(da, db, l.x)), X = pb - pa; X = normalize(X - T*dot(X, T)); peloE = mat3(X, cross(T, X), T); return mix(pa, pb, l.x) + peloE*(_resto.xyz/65536.0);
+        vec3 pa, da, pb, db; vec2 l = _lugar; curva(int(_guias.x + 0.5), l.y, pa, da); curva(int(_guias.y + 0.5), l.y, pb, db);
+        vec3 T = normalize(mix(da, db, l.x)), X = pb - pa; X = normalize(X - T*dot(X, T)); peloE = mat3(X, cross(T, X), T); return mix(pa, pb, l.x) + peloE*_resto.xyz;
       }` };
   }
   actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire) {
@@ -76,7 +74,7 @@ export class PeloLargo implements Pelo {
       const lx = (quiere[j] - previo[j]) * parte * 0.3, ly = (quiere[j + 1] - previo[j + 1]) * parte * 0.72, lz = (quiere[j + 2] - previo[j + 2]) * parte * 0.3; x[j] += lx; antes[j] += lx; x[j + 1] += ly; antes[j + 1] += ly; x[j + 2] += lz; antes[j + 2] += lz;
       const vx = x[j] - antes[j], vz = x[j + 2] - antes[j + 2], sube = x[j + 1] - ty; let vy = x[j + 1] - antes[j + 1]; const hondo = a.agua ? Math.min(1, Math.max(0, 0.01 - x[j + 1]) * 40) : 0; let ax: number, ay: number, az: number, frena: number, tira: number;
       // El aire empuja más cuanto más rápido va; mojado pesa y casi no se levanta. Abajo del agua flota, se abre y todo pasa más despacio.
-      const f = i * 1.7, rx = a.e * (0.8 + 0.35 * Math.sin(a.reloj * 2.3 + f)) - vx / PASO, ry = 0.25 * Math.sin(a.reloj * 3.1 + f * 1.3) - vy / PASO, rz = a.s * (0.8 + 0.35 * Math.sin(a.reloj * 1.9 + f * 0.7)) - vz / PASO, c = Math.min(0.24 * Math.hypot(rx, ry, rz), 1) * seco * s;
+      const f = i * 1.7, rx = a.e * (0.8 + 0.35 * Math.sin(a.reloj * 2.3 + f)) - vx / PASO, ry = 0.25 * Math.sin(a.reloj * 3.1 + f * 1.3) - vy / PASO, rz = a.s * (0.8 + 0.35 * Math.sin(a.reloj * 1.9 + f * 0.7)) - vz / PASO, c = Math.min(0.13 * Math.hypot(rx, ry, rz), 0.8) * seco * s;
       ax = rx * c + cae.x * s; ay = ry * c + cae.y * s; az = rz * c + cae.z * s; frena = 0.955 - 0.012 * a.mojado; /* las hebras se rozan entre sí: el pelo no sigue de largo como un látigo */ tira = 0.5 * Math.pow(0.012 + 0.01 * a.mojado, s);
       if (sube > 0 && !hondo) { ay -= G * s * Math.min(1, sube * 16); if (vy > 0) vy *= Math.max(0, 1 - sube * 8); } // lo que queda en el aire, cae
       if (hondo) { ax += (Math.sin(a.reloj * 0.9 + f) * 1.4 - ax) * hondo; ay += (4.5 * s + Math.sin(a.reloj * 1.1 + f * 2) * 0.8 - ay) * hondo; az += (Math.cos(a.reloj * 0.8 + f * 1.4) * 1.4 - az) * hondo; frena += (0.86 - frena) * hondo; tira *= 1 - 0.75 * hondo; }
@@ -94,11 +92,11 @@ export class PeloLargo implements Pelo {
 
 /** Pelo corto: cada mata es un resorte que se corre a lo sumo un par de centímetros. */
 export class PeloCorto implements Pelo {
-  readonly pegado = true; readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; private h: ReturnType<typeof hilos>; private matas: number; private x: Float64Array; private v: Float64Array; private quiere: Float64Array; private previo: Float64Array; private corre: V3[]; private afuera: V3[]; private listo = false; private resto = 0;
-  constructor(r: Recursos) {
-    this.geo = r.geo.hombre_pelo; const h = (this.h = hilos(r.geo.hombre_guias)); this.matas = h.n / 2; this.x = new Float64Array(this.matas * 3); this.v = new Float64Array(this.matas * 3); this.quiere = new Float64Array(h.n * 3); this.previo = new Float64Array(h.n * 3);
+  readonly pegado = true; readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; private h: Muneco['hilos']; private matas: number; private x: Float64Array; private v: Float64Array; private quiere: Float64Array; private previo: Float64Array; private corre: V3[]; private afuera: V3[]; private listo = false; private resto = 0;
+  constructor(m0: Muneco) {
+    this.geo = m0.pelo; const h = (this.h = m0.hilos); this.matas = h.n / 2; this.x = new Float64Array(this.matas * 3); this.v = new Float64Array(this.matas * 3); this.quiere = new Float64Array(h.n * 3); this.previo = new Float64Array(h.n * 3);
     this.corre = Array.from({ length: this.matas }, () => v3()); this.afuera = this.corre.map((_, i) => v3(h.x[i * 6 + 3] - h.x[i * 6], h.x[i * 6 + 4] - h.x[i * 6 + 1], h.x[i * 6 + 5] - h.x[i * 6 + 2]).normalize());
-    this.peinado = { uniforms: { uMatas: { value: this.corre } }, declara: `attribute vec4 _guias; attribute vec2 _lugar; uniform vec3 uMatas[${this.matas}]; vec3 peloN, peloT;`, pone: 'vec2 lp = _lugar/16384.0; transformed += mix(uMatas[int(_guias.x + 0.5)], uMatas[int(_guias.y + 0.5)], lp.x)*lp.y; peloN = normal; peloT = vec3(0.0);' };
+    this.peinado = { uniforms: { uMatas: { value: this.corre } }, declara: `attribute vec4 _guias; attribute vec2 _lugar; uniform vec3 uMatas[${this.matas}]; vec3 peloN, peloT;`, pone: 'transformed += mix(uMatas[int(_guias.x + 0.5)], uMatas[int(_guias.y + 0.5)], _lugar.x)*_lugar.y; peloN = normal; peloT = vec3(0.0);' };
   }
   actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire) {
     const { x, v, quiere, previo, h } = this, q = enLaCabeza(K, en, h.x, quiere).clone(), inv = q.clone().invert(); if (!this.listo || Math.hypot(quiere[0] - previo[0], quiere[1] - previo[1], quiere[2] - previo[2]) > 1.2) { for (let i = 0; i < this.matas; i++) for (let k = 0; k < 3; k++) { x[i * 3 + k] = quiere[i * 6 + 3 + k]; v[i * 3 + k] = 0; } previo.set(quiere); this.listo = true; }
@@ -128,22 +126,19 @@ const BRILLO = /* glsl */ `
   void RE_Direct_Pelo(const in IncidentLight l, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 nc, const in PhysicalMaterial m, inout ReflectedLight r) {
     float nl = dot(n, l.direction), da = smoothstep(-0.45, 0.8, nl); r.directDiffuse += l.color*BRDF_Lambert(m.diffuseColor)*da;
     vec3 h = normalize(l.direction + v), t1 = normalize(hebra - n*0.10), t2 = normalize(hebra + n*0.16); float a = dot(t1, h), b = dot(t2, h), k = max(nl + 0.25, 0.0);
-    r.directSpecular += l.color*k*((0.030 + 0.075*uPelo.x)*pow(sqrt(max(0.0, 1.0 - a*a)), mix(70.0, 160.0, uPelo.x)) + m.diffuseColor*0.55*pow(sqrt(max(0.0, 1.0 - b*b)), 18.0));
+    r.directSpecular += 0.45*l.color*k*((0.030 + 0.10*uPelo.x)*pow(sqrt(max(0.0, 1.0 - a*a)), mix(70.0, 160.0, uPelo.x)) + m.diffuseColor*0.55*pow(sqrt(max(0.0, 1.0 - b*b)), 18.0));
   }
   #undef RE_Direct
   #define RE_Direct RE_Direct_Pelo`;
-/** Cuánto está mojado el pelo y cuánto polvo tiene. */
-export const TONO = new THREE.Color('#3d2a1e');
-export function materialPelo(r: Recursos, p: Peinado, largo: boolean): { mat: THREE.MeshStandardMaterial; estado: THREE.Vector2 } {
-  const estado = new THREE.Vector2(), m = new THREE.MeshStandardMaterial({ map: r.tex.pelo, color: TONO, roughness: 0.75, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.42 });
-  conPeinado(m, p, `pelo${largo}`, (s) => {
+/** El material del pelo. Sin "p", el que va firme en la cabeza. "estado": cuánto está mojado y cuánto polvo tiene. */
+export function materialPelo(p: Peinado | null, clave: string, estado: THREE.Vector2): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
+  conPeinado(m, p ?? { uniforms: {}, declara: 'vec3 peloN, peloT;', pone: 'peloN = normal; peloT = vec3(0.0, -1.0, 0.001);' }, `pelo${clave}`, (s) => {
     esSuyo(s, 2); s.uniforms.uPelo = { value: estado }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 dato; varying float vCielo;').replace('#include <project_vertex>', '#include <project_vertex>\n vCielo = dato.r;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHebra; varying float vCielo;').replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${BRILLO}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(1.0, 0.5, uPelo.x); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.24, 0.17), uPelo.y*0.35);')
-      // Sin dato de la hebra, sale de cómo está puesta la foto: corre a lo largo.
-      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-        ${largo ? 'hebra = normalize(vHebra);' : 'vec3 px = dFdx(vViewPosition), py = dFdy(vViewPosition); vec2 ux = dFdx(vMapUv), uy = dFdy(vMapUv); hebra = normalize((px*uy.x - py*ux.x)*sign(ux.y*uy.x - uy.y*ux.x + 1e-9) + 1e-6);'}`)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n hebra = normalize(vHebra + 1e-5);')
       .replace('#include <aomap_fragment>', '{ float o = mix(0.62, 1.0, vCielo); reflectedLight.indirectDiffuse *= o; reflectedLight.directDiffuse *= mix(0.6, 1.0, o); reflectedLight.directSpecular *= o; }');
   });
-  return { mat: m, estado };
+  return m;
 }

@@ -31,7 +31,7 @@ export function andar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, a: Animo) {
   // Parado nunca está del todo quieto: pasa el peso de una pierna a la otra.
   const va = (Math.sin(a.reloj * 0.41) + 0.5 * Math.sin(a.reloj * 0.67 + 1)) * 0.6 * quieto, tirita = a.tiembla * (0.6 + 0.4 * Math.sin(a.reloj * 1.3)) * Math.sin(a.reloj * 41) * libre, frio = a.tiembla * (1 - 0.6 * corre) * 0.9 * libre, r = a.rodillas * libre;
   const inclina = (L(L(0.04, 0.1, trota), 0.21, corre) * frente + (0.14 * a.traba + 0.1 * vado)) * anda + 0.3 * a.encorva + 0.14 * frio + a.agitado * aire * 0.03, gira = t * L(0.1, 0.17, corre) * frente * (1 + 0.6 * vado), mareo = Math.sin(a.reloj * 1.15) * 0.07 * a.mareo;
-  p.cadera.set(0.017 * va, s.cadera.y - en.o.y - 0.02 * a.encorva - 0.03 * frio - 0.075 * r - 0.012 * vado * anda, -0.13 * r); p.rola = p.parpado = 0;
+  p.cadera.set(0.017 * va, s.cadera.y - en.o.y - 0.02 * a.encorva - 0.03 * frio - 0.075 * r - 0.012 * vado * anda, -0.13 * r); p.rola = 0;
   p.giro.set(inclina * 0.4 + 0.4 * r, gira, 0.045 * peso * anda * (1 - 0.4 * corre) + va * 0.028 + a.ladea * 0.55 - costado * inclina * 0.3);
   p.espalda.set(inclina * 0.6 + 0.42 * r, -gira * L(1.85, 2.1, corre) + tirita * 0.03, -p.giro.z * 0.9 + a.ladea * 0.9 + mareo + tirita * 0.01);
   p.cabeza.set(-(p.giro.x + p.espalda.x) * L(0.8, 0.5, r) + 0.12 * a.encorva, -(p.giro.y + p.espalda.y) + 0.05 * Math.sin(a.reloj * 0.31) * quieto, -(p.giro.z + p.espalda.z) * 0.75 + mareo * 0.5);
@@ -76,7 +76,7 @@ export function nadar(p: Postura, K: Esqueleto, agua: number, n: Nado, reloj: nu
   if (f !== p) mezclar(p, f, cuanto);
 }
 function flotar(p: Postura, K: Esqueleto, agua: number, w: number, reloj: number) {
-  const o = Math.sin(w * PI2), P = K.m.puntos, alto = agua - (P.hombro[1] - P.pelvis[1]) + 0.02 + 0.015 * Math.sin(reloj * 1.9); p.cadera.set(0, alto, -0.1); p.giro.set(0.16, 0.05 * o, 0); p.espalda.set(0.06, -0.08 * o, 0); p.cabeza.set(-0.2, 0.04 * o, 0); p.infla = 0.02; p.rola = p.parpado = 0; K.tronco(p);
+  const o = Math.sin(w * PI2), P = K.m.puntos, alto = agua - (P.hombro[1] - P.pelvis[1]) + 0.02 + 0.015 * Math.sin(reloj * 1.9); p.cadera.set(0, alto, -0.1); p.giro.set(0.16, 0.05 * o, 0); p.espalda.set(0.06, -0.08 * o, 0); p.cabeza.set(-0.2, 0.04 * o, 0); p.infla = 0.02; p.rola = 0; K.tronco(p);
   LADOS.forEach((s, n) => {
     // Las manos barren el agua de un lado al otro, y las piernas pedalean abiertas.
     const i = n as 0 | 1, m = p.manos[i], c = Math.cos(w * PI2 * 2 + i * 0.6), H = K.hombro(i); m.p.set(H.x + s * (0.27 + 0.13 * c), H.y - 0.3 + 0.03 * Math.sin(w * PI2 * 2), H.z + 0.3 - 0.05 * c); m.codo.set(s, -0.35, -0.5); m.cierra = 0.08; mano(m, i, v3(s * 0.25, -0.12, 1), v3(-s, 0.45 * Math.sin(w * PI2 * 2) * s, 0));
@@ -88,7 +88,7 @@ function mano(m: { q: THREE.Quaternion }, _i: number, dedos: V3, pulgar: V3) { c
 const M4 = new THREE.Matrix4();
 function crol(p: Postura, K: Esqueleto, agua: number, w: number) {
   const pierna = K.m.pierna.muslo + K.m.pierna.canilla, ts = (K.alcance + 0.45) / 0.985, rola = 0.52 * Math.cos((w - 0.13) * PI2), alto = agua - 0.13;
-  p.cadera.set(0, alto, -0.35); p.giro.set(1.4, 0, 0); p.rola = rola * 0.55; p.espalda.set(-0.06, rola * 0.6, 0); p.infla = 0.015; p.parpado = 0;
+  p.cadera.set(0, alto, -0.35); p.giro.set(1.4, 0, 0); p.rola = rola * 0.55; p.espalda.set(-0.06, rola * 0.6, 0); p.infla = 0.015;
   // Mira adelante y abajo, y saca la cara para respirar una vez por vuelta.
   const respira = suave(Math.cos((w - 0.72) * PI2), 0.35, 0.9); p.cabeza.set(-0.55 + 0.15 * respira, -rola * 0.9 + 0.85 * respira, 0); K.tronco(p);
   LADOS.forEach((s, n) => {
@@ -99,7 +99,7 @@ function crol(p: Postura, K: Esqueleto, agua: number, w: number) {
 }
 function pecho(p: Postura, K: Esqueleto, agua: number, w: number) {
   const pierna = K.m.pierna.muslo + K.m.pierna.canilla, ts = (K.alcance + 0.45) / 0.985, sube = suave(Math.cos((w - 0.42) * PI2), 0.1, 1), alto = agua - 0.2 - 0.05 * sube + 0.02 * Math.sin(w * PI2);
-  p.cadera.set(0, alto, -0.35); p.giro.set(1.36 - 0.2 * sube, 0, 0); p.rola = p.parpado = 0; p.espalda.set(-0.12 - 0.22 * sube, 0, 0); p.cabeza.set(-0.75 - 0.12 * sube, 0, 0); p.infla = 0.02 * sube; K.tronco(p);
+  p.cadera.set(0, alto, -0.35); p.giro.set(1.36 - 0.2 * sube, 0, 0); p.rola = 0; p.espalda.set(-0.12 - 0.22 * sube, 0, 0); p.cabeza.set(-0.75 - 0.12 * sube, 0, 0); p.infla = 0.02 * sube; K.tronco(p);
   LADOS.forEach((s, n) => {
     const i = n as 0 | 1, m = p.manos[i], q = p.pies[i], k = w - Math.floor(w), junta = suave(k, 0.3, 0.44) * (1 - suave(k, 0.48, 0.66)); enVuelta(PECHO, w, m.p); m.p.set(s * m.p.x, agua + m.p.y - 0.03, -0.35 + m.p.z * ts); m.codo.set(s, L(0.15, -0.5, junta), -0.1); m.cierra = 0.08; const tira = suave(k, 0.12, 0.28) * (1 - suave(k, 0.42, 0.55));
     mano(m, i, v3(L(0, s * 0.35, tira), L(-0.05, -0.75, tira), 1), v3(-s, L(0, 0.2, tira), L(0, 0.5, tira)));
@@ -109,9 +109,9 @@ function pecho(p: Postura, K: Esqueleto, agua: number, w: number) {
 
 const SENTADO = new Postura(), ACOSTADO = new Postura();
 /** Se sienta, se acuesta boca arriba y al revés. "k" va de 0, parado, a 1, acostado. Los pies quedan hacia donde mira. */
-export function acostar(p: Postura, K: Esqueleto, k: number, reloj: number, duerme: number) {
+export function acostar(p: Postura, K: Esqueleto, k: number, reloj: number) {
   const tob = K.m.pierna.tobillo, aire = Math.sin(reloj * 1.25);
-  { const s = SENTADO; s.cadera.set(0, 0.125, -0.2); s.giro.set(-0.32, 0, 0); s.espalda.set(0.3, 0, 0); s.cabeza.set(0.12, 0, 0); s.infla = 0; s.rola = s.parpado = 0; K.tronco(s); LADOS.forEach((l, n) => { const i = n as 0 | 1, m = s.manos[i]; m.p.set(l * 0.3, 0.07, -0.47); m.codo.set(l * 0.6, 0.2, -1); m.cierra = 0.05; mano(m, i, v3(l * 0.25, -0.15, -1), v3(l, 0, 0)); const f = s.pies[i]; f.p.set(l * 0.13, tob, 0.3); f.rodilla.set(l * 0.25, 1, 0.3); f.punta = 0; f.q.setFromEuler(E.set(0, l * 0.12, 0, 'YXZ')); }); }
-  { const s = ACOSTADO; s.cadera.set(0, 0.1, -0.06); s.giro.set(-1.52, 0, 0); s.espalda.set(-0.02, 0, 0.03); s.cabeza.set(0.16, 0.42, 0); s.infla = 0.014 * aire; s.rola = 0; s.parpado = duerme; K.tronco(s); LADOS.forEach((l, n) => { const i = n as 0 | 1, m = s.manos[i]; if (i) { K.colgar(s, i, 0.05, 0.3, 0.35, 0.9); m.p.y = 0.05; m.codo.set(l, -0.2, 0); } else { const c = K.en('abdomen', v3(0.03, K.m.puntos.abdomen[1] + 0.07, K.m.puntos.abdomen[2] + 0.165)); K.agarrar(m, i, c, v3(1, 0.05, 0.25), v3(0, 0.1, -1), 0.2); m.codo.set(l, 0.15, 0.3); } m.cierra = 0.25; const f = s.pies[i]; f.p.set(l * (i ? 0.1 : 0.15), 0.055, K.alto * 0.905 - 0.06); f.rodilla.set(l * 0.35, 1, 0); f.punta = 0; f.q.setFromEuler(E.set(-1.2, l * 0.35, 0, 'YXZ')); }); }
+  { const s = SENTADO; s.cadera.set(0, 0.125, -0.2); s.giro.set(-0.32, 0, 0); s.espalda.set(0.3, 0, 0); s.cabeza.set(0.12, 0, 0); s.infla = 0; s.rola = 0; K.tronco(s); LADOS.forEach((l, n) => { const i = n as 0 | 1, m = s.manos[i]; m.p.set(l * 0.3, 0.07, -0.47); m.codo.set(l * 0.6, 0.2, -1); m.cierra = 0.05; mano(m, i, v3(l * 0.25, -0.15, -1), v3(l, 0, 0)); const f = s.pies[i]; f.p.set(l * 0.13, tob, 0.3); f.rodilla.set(l * 0.25, 1, 0.3); f.punta = 0; f.q.setFromEuler(E.set(0, l * 0.12, 0, 'YXZ')); }); }
+  { const s = ACOSTADO; s.cadera.set(0, 0.1, -0.06); s.giro.set(-1.52, 0, 0); s.espalda.set(-0.02, 0, 0.03); s.cabeza.set(0.16, 0.42, 0); s.infla = 0.014 * aire; s.rola = 0; K.tronco(s); LADOS.forEach((l, n) => { const i = n as 0 | 1, m = s.manos[i]; if (i) { K.colgar(s, i, 0.05, 0.3, 0.35, 0.9); m.p.y = 0.05; m.codo.set(l, -0.2, 0); } else { const c = K.en('abdomen', v3(0.03, K.m.puntos.abdomen[1] + 0.07, K.m.puntos.abdomen[2] + 0.165)); K.agarrar(m, i, c, v3(1, 0.05, 0.25), v3(0, 0.1, -1), 0.2); m.codo.set(l, 0.15, 0.3); } m.cierra = 0.25; const f = s.pies[i]; f.p.set(l * (i ? 0.1 : 0.15), 0.055, K.alto * 0.905 - 0.06); f.rodilla.set(l * 0.35, 1, 0); f.punta = 0; f.q.setFromEuler(E.set(-1.2, l * 0.35, 0, 'YXZ')); }); }
   if (k < 0.5) mezclar(p, SENTADO, suave(k, 0, 0.5)); else { mezclar(p, SENTADO, 1); mezclar(p, ACOSTADO, suave(k, 0.45, 1)); }
 }

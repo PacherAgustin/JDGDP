@@ -234,6 +234,26 @@ Al probarlo en el iPhone, en gráficos sin píxeles (con una captura):
 - [ ] Volver al personaje anterior, mejorado. Se le mandaron fotos: **esperar lo que diga antes de hacerlo.** El personaje anterior está en el historial, en el commit `f63cce8` (`src/vista/personaje.ts`).
 - [ ] Revisar las piernas: en su captura queda parado con las piernas muy abiertas, una a cada lado de una piedra.
 
+Lo que contestó al ver las fotos del personaje anterior (29/12/2026):
+
+> Prompt maestro de mejora y unificación para personajes jugables (hombre y mujer, base semidesnuda modular) fieles a la dirección artística, escala real y sistemas físicos ya definidos del juego:
+>
+> - **Identidad, escala y fidelidad PBR:** partir del prototipo visual del juego manteniendo la coherencia con las texturas PBR (albedo sin iluminación horneada, normal, roughness, subsurface scattering sutil y LODs), proporciones humanas reales calibradas frente a árboles, arbustos y objetos del mundo, y rostros básicos y limpios sin rasgos exagerados. Preparar ambos cuerpos base para recibir ropa, bolsillos, cinturones y mochilas modulares sin clips ni deformaciones.
+> - **Interacción física del cabello y el cuerpo con el agua:** integrar el sistema de vadeo y natación para que el agua moje de forma progresiva la piel, la ropa modular y el cabello. El pelo debe oscurecerse, perder volumen, agruparse en mechones más pesados y responder con inercia/arrastre al sumergirse, salir o sacudirse, con goteo temporal y secado gradual según viento, sol y temperatura ambiente.
+> - **Correlación con sistemas ambientales y metabólicos:** sincronizar el aspecto y la postura del personaje con el resto del mundo: oclusión/dithering de copas sin perder lectura, telas ligeras de alto FPS, atravesar flores sin colisión y arbustos con resistencia, acumulación de barro/polvo/humedad, bronceado o quemaduras solares con marcas de ropa y señales diegéticas de salud, hambre, sed, frío/calor, cansancio y venenos.
+> - **Locomoción biomecánica sin deslizamiento:** aplicar zero foot-sliding con trayectoria completa de pisada (talón, planta, puntera y arco), inclinación en pendientes, arrastre proporcional en agua o maleza y transiciones limpias entre caminar, trotar, correr, frenar, girar, agacharse/arrastrarse, trepar o nadar.
+> - **Agarre físico de herramientas y acciones específicas:** usar IK de manos, dedos y torso para tomar objetos del suelo o arbustos y guardarlos en bolsillos o mochila; empuñar hachas, martillos, sierras o antorchas con puntos de anclaje reales y peso percibido; ejecutar tala con arco e impacto sincronizado, construcción manual (encaje, amarre y martilleo), recolección/cosecha, uso de remedios o consumo de alimentos/agua, y reacciones defensivas o de fatiga al realizar esfuerzos prolongados.
+
+> Perdón, no quiero nada realista en los gráficos c físicas del juego si
+
+**Esto último manda sobre lo anterior:** el personaje se ve caricaturesco, nada realista; lo realista son las físicas (pasos, agua, pelo, herramientas).
+
+> El modelo del personaje inicial que teníamos antes (adjuntado) está bien, pero vamos a mejorar añadiéndole articulaciones y movimientos bien elaborados para agarrar objetos y construcción, etc
+
+**Definido (adjuntó la foto del personaje anterior, vestido):** queda ese modelo, con su cabeza redonda, su ropa y sus colores. Se le agregan articulaciones (hombros, codos, muñecas, dedos, cintura, cadera, rodillas, tobillos) y los movimientos de la parte 1.
+
+**De otras etapas:** ropa, bolsillos, mochila, martillo, sierra, antorcha, remedios y marcas de la ropa, en la S3; reacciones defensivas, en la S7, con los animales. Agacharse, arrastrarse y trepar no existen en el juego y hoy no sirven para nada: falta decidir cuándo.
+
 ### El sol en la piel (pedido el 28/12/2026, mientras se hacían los cuerpos)
 
 > Sistema realista de exposición solar acumulativa sobre la piel (quemadura solar aguda y bronceado/oscurecimiento progresivo) integrado con el shader PBR, la ropa modular y el ciclo día/noche del juego:

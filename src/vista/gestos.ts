@@ -24,7 +24,7 @@ export interface EnMano { que: string; mano: Lado; q?: Q4; p?: V3; k?: number }
 /** Cómo estaba el cuerpo antes de empezar a doblarse. */
 const B = { cadera: v3(), giro: v3(), espalda: v3() };
 /** Baja la cadera "s" (0 parado, 1 en cuclillas) y se inclina. */
-function doblar(p: Postura, K: Esqueleto, s: number, baja = 0.57, giro = 0.72, espalda = 0.85, atras = 0.17) {
+function doblar(p: Postura, K: Esqueleto, s: number, baja = 0.6, giro = 0.42, espalda = 0.62, atras = 0.14) {
   const e = K.alto / 0.96; p.cadera.set(B.cadera.x, B.cadera.y - baja * s * e, B.cadera.z - atras * Math.sin(Math.min(1, s * 1.15) * Math.PI * 0.5) * e); p.giro.set(B.giro.x + giro * s, B.giro.y, B.giro.z); p.espalda.set(B.espalda.x + espalda * s, B.espalda.y, B.espalda.z); p.cabeza.set(-0.35 * s, 0, 0); K.tronco(p);
 }
 /** Lo mínimo que hay que doblarse para que lleguen las manos. */

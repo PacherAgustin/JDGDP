@@ -12,29 +12,26 @@ import type { EnAgua } from './estela';
 import { type EnMano, ESCALA_HACHA, type Gesto, GOLPE, type Pieza, trabajar } from './gestos';
 import { formaDe, HACHA } from './piezas';
 import { Pasos, type Terreno } from './pasos';
+import { muneco } from './muneco';
 import { type Aire, conPeinado, materialPelo, type Pelo, PeloCorto, PeloLargo } from './pelo';
 import { ESTADO, materialPiel, materialTela, SOL } from './piel';
-import { acostar, andar, type Animo, Lugar, nadar, type Nado, suave } from './posturas';
+import { acostar, andar, type Animo, Lugar, nadar, type Nado } from './posturas';
 import type { Recursos } from './recursos';
 import { materialPiezas } from './telas';
 
 /** Color de quien queda detrás de un árbol: clara de costumbre y oscura sobre la nieve. */
 const CLARA = new THREE.Color('#fff0b8'), OSCURA = new THREE.Color('#6b2a12');
 const va = (de: number, a: number, dt: number, cuanto: number) => de + (a - de) * (1 - Math.exp(-dt * cuanto));
-/** Las mallas traen sus datos donde three.js espera un color: acá se les pone su nombre. */
-const conDato = (g: THREE.BufferGeometry) => { const c = g.getAttribute('color'); if (c) { g.setAttribute('dato', c); g.deleteAttribute('color'); } return g; };
-
 /** Uno de los dos cuerpos: sus mallas, sus huesos, su pelo y sus pies. */
 class Figura {
   readonly grupo = new THREE.Group(); readonly silueta = new THREE.Group(); /** Lo mismo, para dibujar su sombra. */ readonly bulto = new THREE.Group();
-  readonly K: Esqueleto; readonly en = new Lugar(); readonly postura = new Postura(); readonly enlace = new Enlace(); readonly pasos: Pasos; readonly pelo: Pelo; private estadoPelo: THREE.Vector2; readonly peinados: THREE.Mesh[] = [];
+  readonly K: Esqueleto; readonly en = new Lugar(); readonly postura = new Postura(); readonly enlace = new Enlace(); readonly pasos: Pasos; readonly pelo: Pelo; private estadoPelo = new THREE.Vector2(); readonly peinados: THREE.Mesh[] = [];
   /** Dónde pisa cada pie en el mundo: el medio de la planta. Los otros dos son de trabajo. */ readonly pisa = [0, 1, 2, 3].map(() => new THREE.Vector3());
   constructor(readonly sexo: Sexo, suelo: Terreno, r: Recursos, tapado: THREE.MeshBasicMaterial, oscuro: THREE.MeshBasicMaterial) {
     this.K = new Esqueleto(sexo); this.pasos = new Pasos(suelo, MEDIDAS[sexo].pierna);
-    this.vestir(conDato(r.geo[`${sexo}_piel`]), materialPiel(r, sexo), tapado, oscuro); this.vestir(conDato(r.geo[`${sexo}_ropa`]), materialTela(r), tapado, oscuro);
-    conDato(r.geo[`${sexo}_pelo`]); this.pelo = sexo === 'mujer' ? new PeloLargo(r, this.K) : new PeloCorto(r); const { mat, estado } = materialPelo(r, this.pelo.peinado, sexo === 'mujer'); this.estadoPelo = estado;
-    // Detrás de un árbol y en la sombra, del pelo solo importa la forma.
-    const forma = (m: THREE.MeshBasicMaterial) => { const c = m.clone(), antes = m.onBeforeCompile; c.color = m.color; c.map = r.tex.pelo; c.side = THREE.DoubleSide; conPeinado(c, this.pelo.peinado, `${m.name}${sexo}`, (s) => { antes.call(m, s, null as unknown as THREE.WebGLRenderer); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'if (texture2D(map, vMapUv).a < 0.42) discard;'); }); return c; };
+    const M0 = muneco(sexo); this.vestir(M0.piel, materialPiel(sexo), tapado, oscuro); this.vestir(M0.ropa, materialTela(r), tapado, oscuro); this.vestir(M0.gorro, materialPelo(null, 'firme', this.estadoPelo), tapado, oscuro);
+    this.pelo = sexo === 'mujer' ? new PeloLargo(M0, this.K) : new PeloCorto(M0); const mat = materialPelo(this.pelo.peinado, sexo, this.estadoPelo);
+    const forma = (m: THREE.MeshBasicMaterial) => { const c = m.clone(), antes = m.onBeforeCompile; c.color = m.color; conPeinado(c, this.pelo.peinado, `${m.name}${sexo}`, (s) => antes.call(m, s, null as unknown as THREE.WebGLRenderer)); return c; };
     for (const [g, m, orden] of [[this.grupo, mat, 2], [this.silueta, forma(tapado), 1], [this.bulto, forma(oscuro), 0]] as [THREE.Group, THREE.Material, number][]) { const x = new THREE.Mesh(this.pelo.geo, m); x.frustumCulled = false; x.matrixAutoUpdate = !this.pelo.pegado; x.renderOrder = orden; x.receiveShadow = orden === 2; g.add(x); this.peinados.push(x); }
   }
   /** Suma una malla que se mueve con los huesos: la piel, o cualquier prenda. */
@@ -98,7 +95,7 @@ export class Personaje {
     const trabaja = !!a && !cama && !a.va && this.nado < 0.3; this.ocupado = va(this.ocupado, trabaja ? 1 : 0, dt, a ? 14 : 9); this.lleva = this.tieneEnMano(j, trabaja ? a : null);
     en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira);
     const animo: Animo = { reloj, pulmon: this.pulmon, agitado: N.agitado, tiembla: N.tiembla, encorva: N.encorva, mareo: N.mareo, rodillas: this.rodillas, ladea: this.ladea, traba: this.traba, hondo: this.hondo, lleva: !!this.lleva, ocupado: Math.max(this.ocupado, this.nado) };
-    andar(P, K, f.pasos, en, animo); if (this.nado > 0) nadar(P, K, -y, this.nada, reloj, this.nado); if (this.tumba) acostar(P, K, this.tumba, reloj, j.duerme || j.fin ? suave(this.tumba, 0.7, 1) : 0); this.pestanear(P, dt);
+    andar(P, K, f.pasos, en, animo); if (this.nado > 0) nadar(P, K, -y, this.nada, reloj, this.nado); if (this.tumba) acostar(P, K, this.tumba, reloj);
     this.manos = []; let clave = cama ? a!.que : ''; const g = trabaja ? this.gesto(j, a!, k, en, reloj) : null; if (g) { this.manos = trabajar(P, K, f.pasos, en, g); clave = `${a!.que}:${a!.zona ?? ''}:${a!.id ?? ''}:${this.plantado}:${g.pieza ? g.pieza.fin.elements[13] < 0.62 : a!.cosa}`; } this.avisarGolpe(j, a, k, g, en);
     f.enlace.pasar(P, clave, dt, clave.startsWith('construir') || clave.startsWith('fabricar') || clave.startsWith('beber') ? 0.42 : 0.32); this.respirar(dt, j, ve, vs, reloj); f.armar(dt, this.aire);
     this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
@@ -130,8 +127,6 @@ export class Personaje {
     this.hachazo = null; if (g && a!.que === 'beber' && ((this.antesK < 0.3 && k >= 0.3) || (this.antesK < 0.44 && k >= 0.44 && k < 0.6))) { const q = en.afuera(V.copy(g.punto)); this.enAgua.golpes.push({ x: q.x, z: q.z, fuerza: 0.1 }); } const pega = g && a!.que === 'golpe' && g.ancho > 0 && this.antesK < GOLPE && k >= GOLPE && k < GOLPE + 0.2; this.antesK = g ? k : 0; if (!pega) return;
     const p = en.afuera(V.copy(g.punto).add(V2.set(-0.82 * g.ancho, 0, -0.57 * g.ancho))), m = j.persona.mira; this.hachazo = { este: p.x, alto: p.y, sur: p.z, ve: -Math.sin(m) - Math.cos(m) * 0.8, vs: -Math.cos(m) + Math.sin(m) * 0.8, cosa: a!.cosa!, zona: a!.zona!, id: a!.id! };
   }
-  /** Parpadea cada tanto. */ private proximo = 2; private ojo = 0;
-  private pestanear(P: Postura, dt: number) { this.proximo -= dt; if (this.proximo < 0) { this.ojo = 0.16; this.proximo = 1.8 + Math.random() * 4; } this.ojo = Math.max(0, this.ojo - dt); P.parpado = Math.max(P.parpado, Math.sin((Math.PI * this.ojo) / 0.16)); }
   /** El viento que le mueve el pelo: el mismo que mueve las plantas, que viene en ráfagas. */
   private respirar(_dt: number, j: Juego, _ve: number, _vs: number, reloj: number) {
     const { x, z } = this.lugar, r = 0.55 + 0.45 * Math.sin(reloj * 0.42 - x * 0.09 - z * 0.06), v = 0.5 + 1.9 * r * r; Object.assign(this.aire, { e: v * 0.83, s: v * 0.55, mojado: this.mojado.alto > 1.45 ? Math.min(1, this.mojado.queda * 1.4) : 0, agua: this.hondo > 0.2, reloj }); void j;
@@ -161,6 +156,6 @@ export class Personaje {
   }
   /** Los dos cuerpos, uno al lado del otro, para elegir. */
   mostrar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt = 0.016) {
-    cuerpos.forEach((c, i) => { const f = this.figuras[c.sexo], y = this.altura(c.este, c.sur); f.visible = true; f.pasos.actualizar(dt, c.este, c.sur, 0, 0, mira); f.en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira); andar(f.postura, f.K, f.pasos, f.en, { reloj: reloj + i * 7.3, pulmon: reloj * 1.7 + i, agitado: 0, tiembla: 0, encorva: 0, mareo: 0, rodillas: 0, ladea: 0, traba: 0, hondo: 0, lleva: false, ocupado: 0 }); if (!i) this.pestanear(f.postura, dt); this.lugar.set(c.este, y, c.sur); Object.assign(this.aire, { e: 0.9, s: 0.5, mojado: 0, agua: false, reloj }); f.armar(dt, this.aire); });
+    cuerpos.forEach((c, i) => { const f = this.figuras[c.sexo], y = this.altura(c.este, c.sur); f.visible = true; f.pasos.actualizar(dt, c.este, c.sur, 0, 0, mira); f.en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira); andar(f.postura, f.K, f.pasos, f.en, { reloj: reloj + i * 7.3, pulmon: reloj * 1.7 + i, agitado: 0, tiembla: 0, encorva: 0, mareo: 0, rodillas: 0, ladea: 0, traba: 0, hondo: 0, lleva: false, ocupado: 0 }); this.lugar.set(c.este, y, c.sur); Object.assign(this.aire, { e: 0.9, s: 0.5, mojado: 0, agua: false, reloj }); f.armar(dt, this.aire); });
   }
 }
