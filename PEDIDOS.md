@@ -263,7 +263,7 @@ Lo que agregó el 29/12/2026, al ver que se rehacía:
 
 **Cómo entenderlo:** empiezan en ropa interior (ella bombacha y corpiño, él calzoncillo) y descalzos; el vestido, la túnica, el pantalón y las botas del personaje anterior se fabrican en la S3. **No se publica hasta que apruebe las fotos.**
 
-**De otras etapas:** ropa, bolsillos, mochila, martillo, sierra, antorcha, remedios y marcas de la ropa, en la S3; reacciones defensivas, en la S7, con los animales. Agacharse, arrastrarse y trepar no existen en el juego y hoy no sirven para nada: falta decidir cuándo.
+**De otras etapas:** ropa, bolsillos, mochila, martillo, sierra, antorcha, remedios y marcas de la ropa, en la S3; reacciones defensivas, en la S7, con los animales. Treparse y agacharse se hicieron después, en la S2. Arrastrarse no existe: falta decidir cuándo.
 
 ### El sol en la piel (pedido el 28/12/2026, mientras se hacían los cuerpos)
 
@@ -529,6 +529,17 @@ Después de publicarlo, el 29/12/2026:
 
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
 
+> Las marcas de los pasos que son de agua, duran poco en lo que desaparece de donde se piso cada pisada de forma progresiva y suave
+
+**Hecho el 29/12/2026, falta que lo pruebe en el iPhone:**
+- [x] Pisadas mojadas al salir del agua. Dependen de hasta dónde se metió el cuerpo: con el agua a los tobillos deja pocas; si se sumergió, el agua sigue bajando del pelo y de la piel y deja muchas más. Cada paso deja menos. Quieto se le junta un charquito, y caen gotas.
+- [x] Con mucha agua la pisada tapa el arco; con menos se ven los dedos. Cada pisada dura poco, unos 12 segundos en un día templado, y se borra de a poco y suave, en el orden en que se pisó. Con sol o calor, antes; con frío, algo más. En piedra y tierra se notan más que entre el pasto. En el pie mojado se pega la tierra.
+- [x] Descalzo marca el pie. El calzado ya está previsto (suela lisa, no entra agua si es alto, y si entra la suelta de a poco): se enciende con la ropa, en la S3.
+- [x] Botón de agacharse, que también para. Quieto baja más y apoya los antebrazos en las piernas. Tiene sus movimientos al azar: apoyar una rodilla, juntar las manos, tocar el piso, escarbar la tierra, mecerse, mirar alrededor.
+- [x] Agachado camina de 0,7 a 1,1 metros por segundo, trota de 1,6 a 2,2 y esprinta de 2,9 a 3,5. Con el joystick a fondo, el aire dura unos 55 segundos al trote (parado, 140) y 20 esprintando (parado, 44). Caminando no se acaba. Cada metro cansa más.
+- [x] Si salta o se trepa, queda parado. Con agua arriba de la rodilla se para solo. Para trabajar se acomoda como siempre y después vuelve a agacharse; comer, come agachado.
+- Esconderse de los animales agachado va en la S7: está anotado ahí.
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.
@@ -558,6 +569,7 @@ Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar m�
 - [ ] La ropa del personaje anterior: vestido rojo con cinto amarillo y bolsillo; túnica beige con cinto, pantalón azul grisáceo y botas. Su forma está en el historial, en `muneco.ts` del commit `9ca21d1`.
 - [ ] Del pedido del metabolismo (textual en la S1b): cada prenda abriga y pesa, y demasiada ropa cansa y da calor; comida en mal estado, y bayas y hongos tóxicos que tardan en hacer efecto, con especies reales. Entran por `siente` y `carga` y por `incuba`, en `src/sim/cuerpo.ts`.
 - [ ] Del pedido de las velocidades (textual en la S2): la ropa, la armadura y la ropa mojada frenan según su peso, en tierra y nadando. Entran por `carga` en `src/sim/juego.ts`.
+- [ ] Del pedido de las pisadas mojadas (textual en la S2): al agregar calzado, avisarle a la vista cuál lleva (`Escurre.calzado` en `src/vista/escurre.ts`; cada uno es un renglón de `escurre.calzado` en `juego.json`). La ropa puesta también junta agua.
 - [ ] Huellas según el calzado y el peso del cuerpo (textual en la S2).
 - [ ] **Ropa que se mueve** (pedido el 28/12/2026):
 
@@ -853,6 +865,7 @@ El sol y sus colores ya están. Falta el clima.
 
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
+- [ ] Idea, sin aprobar todavía: que agachado y despacio lo oigan y lo vean menos. El botón de agacharse ya está (S2).
 - [ ] Veneno de plantas para las armas (flora, textual en la S3).
 - [ ] Animales más activos de noche según la luna (textual en la S6).
 - [ ] Mordeduras que lastiman y pueden infectarse, en la parte del cuerpo donde fue (textual en la S6; pedido del metabolismo, en la S1b).

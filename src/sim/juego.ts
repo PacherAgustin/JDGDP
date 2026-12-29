@@ -29,6 +29,7 @@ export interface Mirar { tipo: 'mirar'; rumbo: number | null }
 export interface Usar { tipo: 'usar'; rumbo: number | null }
 /** Un salto, hacia donde vaya. */
 export interface Saltar { tipo: 'saltar' }
+/** Se agacha, o se para si ya estaba agachado. */ export interface Agachar { tipo: 'agachar' }
 /** Hacer lo que ofrece "opcion" en ese momento: juntar, tomar agua, dormir... En la pantalla está de reserva: ver `controles.json`. */
 export interface Mano { tipo: 'mano' }
 /** Tener en la mano lo de un lugar de la mochila, o nada. */
@@ -39,7 +40,7 @@ export interface Tocado { de: Juntable | Talable | Sentadero | 'bultos' | 'obras
 export type Sentadero = 'caidos' | 'tocones';
 /** Hacer una de las cosas que ofrece "posibles" con algo que se tocó. */
 export interface Hacer { tipo: 'hacer'; que: Opcion['que']; a: Tocado }
-export type Orden = Mover | Mirar | Usar | Saltar | Mano | Hacer | Elegir
+export type Orden = Mover | Mirar | Usar | Saltar | Agachar | Mano | Hacer | Elegir
   | { tipo: 'comer'; lugar: number } | { tipo: 'dejar'; lugar: number } | { tipo: 'cambiar'; de: number; a: number }
   | { tipo: 'fabricar'; clave: string } | { tipo: 'colocar'; clave: string; orientacion: Orientacion } | { tipo: 'desarmar'; obra: number }
   | { tipo: 'guardar'; obra: number; lugar: number } | { tipo: 'sacar'; obra: number; que: string } | { tipo: 'dormir' } | { tipo: 'gesto'; cual: Gesto };
@@ -54,6 +55,7 @@ export interface Persona {
   /** Hacia dónde se está corriendo, si lo que construyó lo dejó adentro de una pared. */ sale?: [number, number];
   /** Ticks que lleva caminando derecho contra una piedra mediana: enseguida la sube. */ empuja?: number;
   /** Está saltando por encima de una piedra: cuál, para qué lado, y cuánto tiene que subir y avanzar. */ salva?: { zona: string; id: number; hacia: number; alto: number; largo: number };
+  /** Anda agachado. */ agachado?: boolean;
   /** Está sentado, y dónde. */ sentado?: Asiento;
   /** Salió de nadar con el pelo empapado y todavía no se lo sacudió: los ticks que lleva pudiendo sacudirse (sin esprintar ni usar las manos) y desde que salió. */ chorrea?: { quieto: number; hace: number };
 }
@@ -90,7 +92,7 @@ export interface Foto {
 }
 
 const P = datos.persona, A = datos.agua, J = datos.salto, T = datos.trepar, S = VIDA.sentarse, DT = 1 / TICKS, V = VIDA, H = 1 / TICKS_HORA;
-const VELOCIDAD = [P.caminar, P.trotar, P.esprintar], entreDos = ([a, b]: number[], k: number) => a + ((b - a) * k) / FUERZAS;
+const G = datos.agachado, VELOCIDAD = [P.caminar, P.trotar, P.esprintar], AGACHADO = [G.caminar, G.trotar, G.esprintar], entreDos = ([a, b]: number[], k: number) => a + ((b - a) * k) / FUERZAS;
 /** Qué parte de la velocidad queda al ir hacia un lado mirando para otro. "de" es el coseno del ángulo: 1 de frente, 0 de costado y -1 para atrás. */
 const deLado = (de: number, costado: number, espalda: number) => costado + (de > 0 ? 1 - costado : costado - espalda) * de;
 /** Cómo cambia la velocidad en una cuesta: "sube" son los metros que sube por cada metro que avanza. */
@@ -155,7 +157,7 @@ export class Juego {
     if (o.tipo === 'gesto') return this.gesticular(o);
     if (this.echado) { if (o.tipo === 'hacer') return this.elegida(o); if (o.tipo === 'dormir') return this.gesticular({ tipo: 'gesto', cual: 'dormir' }); if (o.tipo !== 'dejar') return this.despertar(o.tipo === 'mano' || o.tipo === 'saltar' ? undefined : o); }
     else if (this.duerme) { if (o.tipo === 'mano' && this.dormido) this.despertar(); return; }
-    if (o.tipo === 'saltar') return this.saltar(); if (this.persona.vuela || this.persona.prepara) return;
+    if (o.tipo === 'saltar') return this.saltar(); if (this.persona.vuela || this.persona.prepara) return; if (o.tipo === 'agachar') return this.agacharse(o);
     // Con algo a medio hacer no se empieza otra cosa, pero dejar el hacha para juntar algo es enseguida.
     if (o.tipo === 'hacer') return this.elegida(o);
     if (this.accion && this.accion.que !== 'golpe') return; if (this.persona.sentado && (['mano', 'fabricar', 'colocar', 'desarmar'].includes(o.tipo) || (o.tipo === 'dormir' && this.persona.sentado.de !== 'suelo'))) return this.pararse(o); // sentado se puede comer y ordenar la mochila
@@ -176,11 +178,11 @@ export class Juego {
     const p = this.persona, o = this.pide, c = this.cuerpo; p.antesEste = p.este; p.antesSur = p.sur; p.antesMira = p.mira; p.antesAlto = p.alto; if (p.prepara && !--p.prepara) this.despegar();
     this.trabajar(); this.verArriba(); const a = this.accion; if (a?.que === 'sentarse' && a.asiento?.de === 'piedras') { const c = this.laCosa('piedras', a.asiento.zona!, a.asiento.id!) as Piedra | undefined; if (c) { this.pasan ??= []; this.pasanPiedras.push(c); } } /* se arrima a la piedra en la que se va a sentar */ const quieto = !!this.duerme || !!p.sentado || (!!a && a.que !== 'golpe' && a.que !== 'comer'), rumbo = quieto ? null : o.rumbo, pasos = a?.que === 'ir' ? this.andando(a) : a?.va ? this.camino(a) : a?.que === 'golpe' && rumbo === null ? this.acomodarse(a) : null;
     // El agua frena de a poco, más cuanto más hondo. Cuando ya no hace pie, nada; y vuelve a caminar un poco antes, para no ir y venir en el borde.
-    if (p.nada && p.alto) p.alto = Math.max(0, p.alto - 2.5 * DT); const hondo = -this.mundo.altura(p.este, p.sur) - (p.nada ? 0 : p.alto), arriba = p.alto > 0.2, hundido = Math.max(0, Math.min(1, hondo / A.hondo)); if (hondo > A.nada) p.nada = true; else if (hondo < A.hacePie) p.nada = false; if (hondo < 0.1 && !p.vuela && !p.sobre) { this.seco.este = p.este; this.seco.sur = p.sur; }
+    if (p.nada && p.alto) p.alto = Math.max(0, p.alto - 2.5 * DT); const hondo = -this.mundo.altura(p.este, p.sur) - (p.nada ? 0 : p.alto), arriba = p.alto > 0.2, hundido = Math.max(0, Math.min(1, hondo / A.hondo)); if (hondo > A.nada) p.nada = true; else if (hondo < A.hacePie) p.nada = false; if (p.agachado && (p.nada || hondo > G.hondo)) delete p.agachado; if (hondo < 0.1 && !p.vuela && !p.sobre) { this.seco.este = p.este; this.seco.sur = p.sur; }
     let qe = 0, qs = 0; const paso = o.paso > 1 && (c.jadea || c.energia < V.energia.sinCorrer || p.sobre) ? 1 : o.paso, maleza = p.nada || arriba ? 0 : this.mundo.maleza(p.este, p.sur);
     if (rumbo !== null) { const g = (rumbo / RUMBOS) * 2 * Math.PI; const s0 = seno(g), s1 = -seno(g + Math.PI / 2), barro = p.nada || arriba ? 0 : this.mundo.barro(p.este, p.sur), de = this.apunta === null ? 1 : seno(((rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2);
       // Lo que intenta: según el paso y cuánto se alejó el joystick. El esprint afloja cuando se acaba el aire. Todo lo demás se lo saca el camino.
-      let v = entreDos((p.nada ? A.nado : VELOCIDAD)[paso - 1], o.fuerza); if (paso === 3 && !p.nada) v = P.trotar[1] + (v - P.trotar[1]) * Math.min(1, c.aliento / P.afloja); this.ritmo = v; this.torcido = de; this.embarrado = barro;
+      const van = p.nada ? A.nado : this.agachado ? AGACHADO : VELOCIDAD; let v = entreDos(van[paso - 1], o.fuerza); if (paso === 3 && !p.nada) v = van[1][1] + (v - van[1][1]) * Math.min(1, c.aliento / P.afloja); this.ritmo = v; this.torcido = de; this.embarrado = barro;
       v *= p.nada ? 1 - A.carga * this.carga : (1 - (1 - A.lento) * hundido) * (1 - (1 - P.enBarro) * barro) * (p.sobre ? (p.sobre.de === 'obras' ? T.enTecho : T.despacio) : hundido > 0.3 || p.vuela ? 1 : enCuesta(this.mundo.altura(p.este + s0 * 0.5, p.sur + s1 * 0.5) - this.mundo.altura(p.este - s0 * 0.5, p.sur - s1 * 0.5)));
       v *= this.empuje() * (a?.que === 'golpe' ? 0.35 : a ? 0.6 : 1) * (1 - (1 - P.enMaleza) * maleza); if (!p.nada && !arriba && this.mundo.sobreTronco(p.este, p.sur)) v *= P.sobreTronco; v *= p.nada ? deLado(de, A.deCostado, A.deEspaldas) : paso > 1 ? deLado(de, P.correrDeCostado, P.correrDeEspaldas) : deLado(de, P.deCostado, P.deEspaldas); qe = s0 * v; qs = s1 * v; }
     else if (pasos) {
@@ -217,9 +219,9 @@ export class Juego {
   get carga(): number { return entre(0, (pesoDe(this.mochila) - V.peso.libre) / (V.peso.pleno - V.peso.libre), 1); }
   /** Cuánto se esfuerza con lo que está haciendo. "sube": metros que subió por cada metro caminado. */
   private seEsfuerza(anduvo: number, hundido: number, maleza: number, sube: number): number {
-    const E = V.esfuerzo, a = this.accion; if (this.dormido) return E.durmiendo; const p = this.persona, camina = anduvo > 0.005; let x = p.sentado || this.echado ? E.sentado : E.quieto;
+    const E = V.esfuerzo, a = this.accion; if (this.dormido) return E.durmiendo; const p = this.persona, camina = anduvo > 0.005; let x = p.sentado || this.echado ? E.sentado : this.agachado ? G.quieto : E.quieto;
     const lado = this.torcido, cuesta = (costado: number, espalda: number) => 1 + (1 - Math.abs(lado)) * (costado - 1) + Math.max(0, -lado) * (espalda - 1);
-    if (p.nada) x = camina ? Math.max(E.flotar, E.nadar + E.nadarRapido * (this.ritmo - 1)) * cuesta(E.nadarDeCostado, E.nadarDeEspaldas) * (1 + 0.3 * E.carga * this.carga) : E.flotar; else if (camina) x = 1 + (E.porMetro * this.ritmo + E.corriendo * this.ritmo * this.ritmo * this.ritmo) * cuesta(E.deCostado, E.deEspaldas) * (1 + E.carga * this.carga) * (1 + E.maleza * maleza) * (1 + E.barro * this.embarrado) * (1 + E.agua * hundido) * (1 + Math.min(E.subidaMaxima, Math.max(0, sube) * E.subida));
+    if (p.nada) x = camina ? Math.max(E.flotar, E.nadar + E.nadarRapido * (this.ritmo - 1)) * cuesta(E.nadarDeCostado, E.nadarDeEspaldas) * (1 + 0.3 * E.carga * this.carga) : E.flotar; else if (camina) x = 1 + (E.porMetro * this.ritmo + E.corriendo * this.ritmo * this.ritmo * this.ritmo) * (this.agachado ? G.cansa : 1) * cuesta(E.deCostado, E.deEspaldas) * (1 + E.carga * this.carga) * (1 + E.maleza * maleza) * (1 + E.barro * this.embarrado) * (1 + E.agua * hundido) * (1 + Math.min(E.subidaMaxima, Math.max(0, sube) * E.subida));
     return a ? Math.max(x, ((E.acciones as Record<string, number>)[a.que] ?? E.manos) * (1 + T.cansaApurado * (a.prisa ?? 0))) : x;
   }
   /** Si hay un árbol o un techo que le haga sombra. */
@@ -232,7 +234,7 @@ export class Juego {
       asolear(c.piel, { tick, mira: p.mira, inclina: p.nada ? POSTURA.nada : this.duerme ? POSTURA.acostado : trabaja ? POSTURA.trabaja : 0, sombra: c.sombra, techo: !!t, hondo: Math.max(0, hondo), mojado: c.mojado, descansa: d || quieto, calor: c.acalorado > QUEMA.calorDesde && siente(c, tick, !!t) > V.calor.agobia }, 15 * H);
     }
     const descansa = d ? (this.duerme!.obra === null ? E.enElSuelo : construccion(this.obra(this.duerme!.obra)!.clave).descanso ?? E.enElSuelo) : quieto ? Math.max(t ? E.enRefugio : 0, fuego ? E.alFuego : 0) + (p.sentado ? p.sentado.de === 'suelo' ? E.sentado : E.enAsiento : this.echado ? E.acostado : 0) : 0;
-    vivir(c, { tick, dormido: d, esfuerzo, fuego, pasa: t ? construccion(t.clave).pasa ?? 1 : 1, descansa, moja: p.nada ? 1 : hondo > M.hondo ? 0.6 : hondo > 0.05 ? M.botas : 0, carga: this.carga, sentado: !!p.sentado || this.echado, anda: !p.nada && (!this.accion || this.accion.que === 'ir') }, (causa, n) => { this.danos[causa] = (this.danos[causa] ?? 0) + n; if (!this.hechos.some((h) => h[1] === 'cero' && h[2] === causa && tick - h[0] < TICKS_DIA)) this.anotar('cero', causa); });
+    vivir(c, { tick, dormido: d, esfuerzo, fuego, pasa: t ? construccion(t.clave).pasa ?? 1 : 1, descansa, moja: p.nada ? 1 : hondo > M.hondo ? 0.6 : hondo > 0.05 ? M.botas : 0, carga: this.carga, sentado: !!p.sentado || this.echado, agachado: this.agachado, anda: !p.nada && (!this.accion || this.accion.que === 'ir') }, (causa, n) => { this.danos[causa] = (this.danos[causa] ?? 0) + n; if (!this.hechos.some((h) => h[1] === 'cero' && h[2] === causa && tick - h[0] < TICKS_DIA)) this.anotar('cero', causa); });
     if (c.salud > 95) this.danos = {};
     if (d) { const e = ESTACIONES[estacionDe(tick)], h = this.hora, dia = h >= e.amanece && h < e.anochece; if ((c.energia >= 100 && dia) || c.salud < 25) this.despertar(); else for (const q of ['comida', 'agua', 'calor'] as const) if (c[q] < V.grave && c[q] > V.grave - 0.01 && (q !== 'calor' || this.pierdeCalor(p.este, p.sur) > 0)) { this.avisar(`despierta ${q}`); this.despertar(); break; } }
     if (c.salud <= 0) this.morir();
@@ -243,14 +245,14 @@ export class Juego {
     // Lo que llevaba queda donde cayó, en tierra firme. Despierta en su último refugio o donde empezó.
     const cosas: Cantidades = {}; for (const x of this.mochila) if (x) suma(cosas, x.que, x.n); if (Object.keys(cosas).length) { for (const b of this.bultos) b.muerte = false; this.bultos.push({ id: this.siguiente++, ...this.seco, cosas, desde: this.tick, muerte: true }); this.cambio(); }
     this.mochila = this.mochila.map(() => null); this.mano = null; this.murio = { tick: this.tick, causa }; this.danos = {}; this.cuerpo = cuerpoAlMorir();
-    const casa = [...this.obras].reverse().find((o) => construccion(o.clave).techo && terminada(o)), a = casa ? this.puerta(casa) : this.lugarLibre(this.inicio.este, this.inicio.sur); Object.assign(p, { ...a, antesEste: a.este, antesSur: a.sur, ve: 0, vs: 0, nada: false, ...EN_EL_SUELO }); delete p.sentado; delete p.chorrea; this.seco = { ...a }; this.empezar('levantarse', segundos(1.6), a);
+    const casa = [...this.obras].reverse().find((o) => construccion(o.clave).techo && terminada(o)), a = casa ? this.puerta(casa) : this.lugarLibre(this.inicio.este, this.inicio.sur); Object.assign(p, { ...a, antesEste: a.este, antesSur: a.sur, ve: 0, vs: 0, nada: false, ...EN_EL_SUELO }); delete p.sentado; delete p.chorrea; delete p.agachado; this.seco = { ...a }; this.empezar('levantarse', segundos(1.6), a);
   }
   private puerta(o: Obra) { const t = construccion(o.clave), [e, s] = enElMundo(o, 0, t.alto / 2 + 0.6); return this.lugarLibre(e, s); }
   private lugarLibre(e: number, s: number) { for (let i = 0; i < 200; i++) { const g = i * 2.4, r = 0.25 * Math.sqrt(i), x = e + seno(g) * r, y = s + seno(g + Math.PI / 2) * r; if (this.libre(x, y) && this.mundo.altura(x, y) > 0) return { este: x, sur: y }; } return { este: e, sur: s }; }
 
   // --- Lo que hace con las manos ---
   private empezar(que: Accion['que'], ticks: number, a: { este: number; sur: number }, mas: Partial<Accion> = {}) {
-    const x: Accion = (this.accion = { que, falta: ticks, total: ticks, este: a.este, sur: a.sur, ...mas }); if (this.pide.rumbo !== null) x.sigue = true;
+    if (que === 'sentarse' || que === 'acostarse') delete this.persona.agachado; const x: Accion = (this.accion = { que, falta: ticks, total: ticks, este: a.este, sur: a.sur, ...mas }); if (this.pide.rumbo !== null) x.sigue = true;
     if (x.cerca !== undefined && !this.persona.alto && que !== 'golpe') { const { velocidad, tarda } = V.acercarse, c = this.camino(x, 0.05); if (c) x.va = Math.min(segundos(tarda), Math.ceil((c.falta / velocidad) * TICKS * 1.5) + 8); }
   }
   /** Los pasos que faltan para poder hacerlo: hacia dónde, a qué velocidad y cuántos metros. Si ya llegó, nada. */
@@ -341,7 +343,7 @@ export class Juego {
   }
   private gesticular(o: { tipo: 'gesto'; cual: Gesto }) {
     const g = this.gestos().find((x) => x.clave === o.cual), p = this.persona, y = p.sentado, L = V.acostarse; if (!g) return; if (g.porque) return this.avisar(g.porque);
-    if (o.cual === 'pararse') return y ? this.pararse() : this.despertar();
+    delete p.agachado; if (o.cual === 'pararse') return y ? this.pararse() : this.despertar();
     if (o.cual === 'dormir') { delete this.duerme!.despierto; suma(this.cuenta, 'suenos', 1); return; }
     const pasa = this.echado || y?.de === 'suelo', m = p.mira, corre = (d: number): Punto => [p.este + seno(m) * d, p.sur + seno(m + Math.PI / 2) * d];
     if (o.cual === 'acostarse') return this.tenderse(o);
@@ -625,9 +627,15 @@ export class Juego {
     for (const x of this.cercanas) { let toca = false; if (x.piedra) toqueDe(x.piedra, p.este, p.sur, P.radio - 0.01, () => { toca = true; }); for (let i = 0; i < x.choca.length; i += 3) if (raiz(x.choca[i] - p.este, x.choca[i + 1] - p.sur) < x.choca[i + 2] + P.radio - 0.01) toca = true; if (toca || y >= (x.apoyo(p.este, p.sur) ?? x.cima) - 0.08 || (s && this.esta(x.de, x.id, x.zona)) || (p.salva && x.piedra && p.salva.id === x.id && p.salva.zona === x.zona) || (s && x.cima <= y + T.escalon)) { l.push(...x.choca); if (x.piedra) this.pasanPiedras.push(x.piedra); } }
     this.pasan = l;
   }
+  /** Está agachado de verdad: para trabajar con las manos se acomoda como haga falta, y al terminar vuelve a agacharse. Comer se come agachado. */
+  get agachado(): boolean { return !!this.persona.agachado && (!this.accion || this.accion.que === 'comer'); }
+  private agacharse(o: Agachar) {
+    const p = this.persona, a = this.accion; if (p.sentado) return a ? undefined : this.pararse(o); if (p.nada || (a && ['trepar', 'bajar', 'sentarse', 'pararse', 'acostarse', 'levantarse'].includes(a.que))) return;
+    if (p.agachado) { delete p.agachado; return; } if (-this.mundo.altura(p.este, p.sur) - p.alto > G.hondo) return this.avisar('hondo para agacharse'); p.agachado = true;
+  }
   private saltar() {
     const p = this.persona, a = this.accion; if (p.sentado || (a?.que === 'sentarse' && a.falta < a.total)) return this.pararse(); if (p.nada || p.vuela || p.prepara || (a && ['acostarse', 'levantarse', 'trepar', 'bajar'].includes(a.que))) return; if (-this.mundo.altura(p.este, p.sur) - p.alto > J.hondo) return this.avisar('hondo para saltar');
-    if (p.sobre && !this.lodeArriba(p.sobre)) return; /* colgado de un armazón no hay de dónde tomar impulso */ this.accion = null; delete p.salva; if (this.aLaPiedra()) return; p.prepara = segundos(J.prepara[raiz(p.ve, p.vs) > 1 ? 1 : 0]);
+    if (p.sobre && !this.lodeArriba(p.sobre)) return; /* colgado de un armazón no hay de dónde tomar impulso */ this.accion = null; delete p.salva; delete p.agachado; if (this.aLaPiedra()) return; p.prepara = segundos(J.prepara[raiz(p.ve, p.vs) > 1 ? 1 : 0]);
   }
   /** Si tiene una piedra adelante, el salto es por ella: a una grande se sube, y corriendo la alcanza de más lejos y sube más rápido, pero se cansa más; a las otras las pasa por encima. Devuelve si se está subiendo. */
   private aLaPiedra(): boolean {

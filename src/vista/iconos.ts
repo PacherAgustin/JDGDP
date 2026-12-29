@@ -54,6 +54,7 @@ const I: Record<string, string> = {
   saltar: `<circle cx="18.5" cy="4.6" r="3.3" fill="currentColor"/>${linea('M16.500 10 14 17l6 1.500 3.500 5M14 17l-4 3.500-4.500-1.500M16.500 10l-5.500-1.500-3-4M16.500 10l5.500 1 3.500-4', 3)}${linea('M8 28.500h14', 2)}`,
   trepar: `<path d="M17 31V16.500l3-2.500h11v17Z" fill="currentColor" opacity=".45"/><circle cx="12.5" cy="6" r="3.3" fill="currentColor"/>${linea('M11.500 11.500 10 19.500l5 2.500M10 19.500l-1.500 5 .5 5M11.500 11.500l5 1.500 4.500-1.500', 3)}`,
   bajar: `<path d="M17 31V16.500l3-2.500h11v17Z" fill="currentColor" opacity=".45"/>${linea('M24 11V6.500a3 3 0 0 0-3-3h-7a4 4 0 0 0-4 4V25M4.500 19.500 10 25.500l5.500-6', 3)}`,
+  agachar: `<circle cx="15.5" cy="9.5" r="3.3" fill="currentColor"/>${linea('M14 15 20.500 22.500H12l1.500 6.500h-3.500M14 15l-4.500 5-3.500-1', 3)}${linea('M26.500 3v9.500M23.200 9.500l3.300 3.300 3.300-3.300', 2.2)}`,
   sentarse: `<path d="M3 21.500h11.500V31H3Z" fill="currentColor" opacity=".45"/><circle cx="12.5" cy="5.5" r="3.3" fill="currentColor"/>${linea('M11 11.500 10.500 19.500h10.500V29h3.500M11 13l5.500 3.500 4-1', 3)}`,
   enElSuelo: `<circle cx="11" cy="7" r="3.400" fill="currentColor"/>${linea('M10 13 8.500 23.500h5l6-8.500 4.500 8.500h4M11 14l6.500 3', 3)}${linea('M2.500 28.500h27', 2.200)}`,
   acostarse: `<circle cx="6" cy="18.500" r="3.300" fill="currentColor"/>${linea('M11 20.500h9l8.500 1M13 20l5-4.500 4 1.500', 3.200)}${linea('M2.500 26.500h27', 2.200)}`,

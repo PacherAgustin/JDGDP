@@ -28,8 +28,7 @@ Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están 
 | Lavarse a mano en el agua | S2 (pedido para la S3) | Bajo | Hoy se limpia solo al meterse. Sirve de verdad cuando la suciedad cambie algo |
 | Treparse a los árboles para mirar lejos y encontrar agua | S5, con el mapa | Alto | Muy útil para explorar, pero es un movimiento difícil de hacer creíble |
 | Zambullirse y bucear | S5 | Medio | Hoy no hay nada para buscar bajo el agua |
-| Caminar agachado | S7 | Medio | Sin animales de los que esconderse no sirve |
-| Pisadas mojadas que se secan solas al salir del agua, sobre piedra y tierra seca | S2 | Bajo | Solo dibujo. Usa las huellas que ya hay |
+| Que agachado los animales lo oigan y lo vean menos | S7 | Bajo | El botón de agacharse ya está. Le daría una razón para usarlo |
 | Apartar el pasto alto y las ramas con las manos al pasar | S2 | Medio | Solo dibujo. Haría más creíble el bosque cerrado |
 | Caer de muy alto y rodar para frenar el golpe | S2, o S6 con las heridas | Medio | Hoy caerse no lastima: gana sentido con las heridas |
 | Más gestos en el círculo: saludar, señalar, ponerse en cuclillas | S2 | Bajo | No cambian nada del juego |

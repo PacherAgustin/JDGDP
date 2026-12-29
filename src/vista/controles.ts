@@ -55,10 +55,11 @@ export class Controles {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.soltarTodo(); }); addEventListener('blur', () => this.soltarTodo());
     // Para probar desde una computadora.
     lienzo.addEventListener('wheel', (e) => { e.preventDefault(); this.cam.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
-    addEventListener('keydown', (e) => { if (e.key === 'Shift') { if (!e.repeat) this.esprintar(!this.esprinta); } else if (e.key === ' ') { if (!e.repeat && this.activo) this.saltar(); } else this.teclas.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.teclas.delete(e.key.toLowerCase()));
+    addEventListener('keydown', (e) => { if (e.key === 'Shift') { if (!e.repeat) this.esprintar(!this.esprinta); } else if (e.key === ' ') { if (!e.repeat && this.activo) this.saltar(); } else if (e.key.toLowerCase() === 'c') { if (!e.repeat && this.activo) this.juego().ordenar({ tipo: 'agachar' }); } else this.teclas.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.teclas.delete(e.key.toLowerCase()));
 
     this.esprintar(false); $('correr').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.esprintar(!this.esprinta); });
     $('saltar').innerHTML = ico('saltar', 36); $('saltar').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.saltar(); });
+    $('agachar').innerHTML = ico('agachar', 34); $('agachar').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.juego().ordenar({ tipo: 'agachar' }); });
     $('abrir').innerHTML = ico('engranaje', 22); $('cerrar-opciones').innerHTML = ico('mal', 18);
     $('abrir').onclick = () => this.panel(!!$('opciones').hidden); $('cerrar-opciones').onclick = () => this.panel(false);
     $('arco').onclick = () => { this.cartel = $('fecha').hidden ? 3500 : 0; this.espera = 0; };
@@ -134,12 +135,13 @@ export class Controles {
     const v = this.mira, x = v ? v.x - v.x0 : 0, y = v ? v.y - v.y0 : 0, l = Math.hypot(x, y), tira = l < MUERTO ? null : this.rumbo(x, y, j.usa ?? j.apunta), con = datos.joystickUsa ? j.herramienta : null;
     const tiene = !!j.herramienta && this.activo, usa = con ? tira : tiene ? this.alUsar() : null, mira = con ? null : tira; if (!tiene) this.usando = null; if (usa !== j.usa) j.ordenar({ tipo: 'usar', rumbo: usa }); if (usa === null && (mira !== null || j.accion?.que !== 'golpe') && mira !== j.apunta) j.ordenar({ tipo: 'mirar', rumbo: mira });
     if (con !== this.con) { this.con = con; $('mirar').querySelector('i')!.innerHTML = ico(con ?? 'ojo', con ? 34 : 26); }
+    const bajo = !!j.persona.agachado; if (bajo !== this.bajo) { this.bajo = bajo; const b = $('agachar'); b.classList.toggle('si', bajo); b.setAttribute('aria-label', bajo ? 'Pararse' : 'Agacharse'); }
     const que = tiene ? j.enMano : null; if (que !== this.util) { this.util = que; const b = $('usar'); b.hidden = !que; if (que) b.querySelector('i')!.innerHTML = ico(que, 34); }
     // Un solo dedo, apoyado en la mitad derecha, arrastra la vista. Al soltarlo, vuelve.
     const s = this.sueltos.size === 1 ? [...this.sueltos.values()][0] : null; this.cam.arrastrar(s?.movio && s.xa > innerWidth / 2 && s.t > this.juntos ? { x: (s.x - s.xa) / innerHeight, y: (s.y - s.ya) / innerHeight } : null);
     this.dibujar();
   }
-  private con: string | null | undefined = undefined; private util: string | null = null; /** Cuándo hubo dos dedos por última vez: el que queda al levantar el otro no arrastra. */ private juntos = -1;
+  private bajo = false; private con: string | null | undefined = undefined; private util: string | null = null; /** Cuándo hubo dos dedos por última vez: el que queda al levantar el otro no arrastra. */ private juntos = -1;
   private dibujar() {
     const a = this.anda, base = $('andar'), bola = (de: HTMLElement, d: Dedo | null, hasta = RADIO) => { const x = d ? d.x - d.x0 : 0, y = d ? d.y - d.y0 : 0, k = Math.min(1, hasta / (Math.hypot(x, y) || 1)); (de.querySelector('i') as HTMLElement).style.transform = `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`; };
     base.hidden = !a && !(this.fijo && this.activo); base.classList.toggle('si', !!a); if (a && !this.fijo) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; } base.classList.toggle('trota', this.trotando); base.classList.toggle('esprinta', this.esprinta); bola(base, a, this.trotando ? TROTE : RADIO); bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira); bola($('usar'), this.usando?.movio ? this.usando : null, 40); $('usar').classList.toggle('si', !!this.usando);

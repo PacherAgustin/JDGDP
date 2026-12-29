@@ -23,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados y probados. **Los arreglos que pidió después (trepar con el salto, botón de la herramienta, acostarse por partes, movimientos al azar) están programados: falta su aprobación para publicarlos** |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados y probados. **Los arreglos que pidió después (trepar con el salto, botón de la herramienta, acostarse por partes, movimientos al azar) están programados, y también las pisadas mojadas y el botón de agacharse: falta su aprobación para publicarlos** |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Peso, musculatura y carga. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -247,6 +247,17 @@ Lo que queda del revisor: al treparse, en algunas la mano roza la pierna o la ca
 
 No se pudo comprobar: en el iPhone, si el botón de la herramienta queda cómodo para el pulgar, si el de gestos se encuentra siendo tan transparente, y si acelerar traba.
 
+### Agregado a la parte 2: pisadas mojadas y agacharse (29/12/2026)
+
+Lo que pidió, textual y con lo hecho, está en `PEDIDOS.md`, "Pisadas mojadas y agacharse". Falta su aprobación para publicarlo.
+- **Pisadas mojadas** (`escurre.ts`, `huellas.ts`, `gotas.ts`; números en `juego.json`, `escurre`): son solo dibujo. `Escurre` lleva la cuenta del agua en la piel, la ropa, el pelo y cada pie.
+- **Agacharse** (`agacharse` y `agachado` en `juego.ts`; números en `juego.json`, `agachado`): es una orden más, y se guarda con la partida. La versión sigue en 9.
+- **El cuerpo agachado** está en `agachado.ts`; los pasos más cortos y pegados al piso, en `pasos.ts` (`bajo`); los movimientos al azar, en `ratos.ts` con `agachado`.
+
+Comprobado: 183 pruebas; 7 de 8 viven diez días, igual que antes; 160 situaciones del revisor, 121 sin nada para marcar y el resto con marcas chicas, más 120 solo de agacharse; toques simulados, con el botón nuevo.
+
+No se pudo comprobar: en el iPhone, si el botón de agacharse queda cómodo para el pulgar, y si las pisadas mojadas se ven bien a la distancia normal de la vista.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.
@@ -262,7 +273,7 @@ No se pudo comprobar: en el iPhone, si el botón de la herramienta queda cómodo
 | Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
-| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `descanso.ts` (sentarse y los gestos que salen solos), `gotas.ts` (el agua que se sacude), `saltos.ts` (saltar, treparse y bajar), `huellas.ts` (lo que marca cada pie), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |
+| El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `descanso.ts` (sentarse y los gestos que salen solos), `gotas.ts` (el agua que se sacude), `saltos.ts` (saltar, treparse y bajar), `agachado.ts` (andar agachado), `escurre.ts` (el agua que le queda encima), `huellas.ts` (lo que marca cada pie), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |
 | La piel, sin gráficos | `src/sim/piel.ts` y `src/datos/piel.json`: sol por cada parte del cuerpo, barro y polvo |
 | Manejo | `controles.ts` (joysticks y paneles), `radial.ts` (el círculo de gestos), `camara.ts`, `main.ts` |
 | Guardado para otras etapas, sin usar | `viejo/`, con su propia explicación |

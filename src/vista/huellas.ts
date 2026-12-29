@@ -49,17 +49,18 @@ export class Huellas {
           float d = unir(talon, unir(ovalo(p, vec2(0.03, 0.40), vec2(0.76, 0.30)), ovalo(p, vec2(-0.34, -0.12), vec2(0.27, 0.56)) + 0.12));
           float y = min(ovalo(p, vec2(0.50, 0.86), vec2(0.23, 0.135)), ovalo(p, vec2(0.14, 0.89), vec2(0.15, 0.095))); y = min(y, min(ovalo(p, vec2(-0.14, 0.83), vec2(0.14, 0.09)), min(ovalo(p, vec2(-0.40, 0.74), vec2(0.135, 0.085)), ovalo(p, vec2(-0.62, 0.63), vec2(0.13, 0.08))))); return min(d, y + 0.08);
         }
-        /** Cuánto oscurece el agua ahí. Mucha agua desborda y tapa el arco; con poca quedan el talón, la planta y manchones. Se seca primero lo más finito: los bordes y los dedos. */
+        /** Por dónde va secándose, de 0 a 1: con menos agua, dura menos. */ float seca(){ return clamp(vComo.y/(0.45 + 0.55*min(vMas.x, 1.3)), 0.0, 1.0); }
+        /** Cuánto oscurece el agua ahí. Mucha agua desborda y tapa el arco; con poca quedan el talón, la planta y manchones. Al secarse se afina apenas por los bordes, y toda la pisada se aclara de a poco. */
         float mojada(vec2 p){
           float w = vMas.x, piso = floor(vMas.w/2.0), suela = mod(vMas.w, 2.0), n = azar(vLugar*38.0) + 0.5*azar(vLugar*90.0) - 0.75, tierra = step(0.5, piso)*step(piso, 1.5), roto = step(1.5, piso); float d = planta(p, suela) + n*(0.18 + 0.12*tierra + 0.5*roto) - 0.42*max(0.0, w - 0.85);
-          float b = 0.10 + 0.22*tierra, adentro = 1.0 - smoothstep(1.0 - b, 1.0 + b, d), capa = min(w, 1.5)*mix(0.45, 1.0, smoothstep(0.0, 0.75, 1.0 - d)) - vComo.y + n*0.16;
-          return adentro*smoothstep(-0.02, 0.30, capa)*mix(0.56, 0.50*vMas.y, tierra);
+          float b = 0.10 + 0.22*tierra, adentro = 1.0 - smoothstep(1.0 - b, 1.0 + b, d), capa = min(w, 1.5)*mix(0.45, 1.0, smoothstep(0.0, 0.75, 1.0 - d))*(1.0 - 0.5*seca()) + n*0.16;
+          return adentro*smoothstep(-0.02, 0.30, capa)*mix(0.60, 0.62*vMas.y, tierra);
         }
         /** Altura del suelo ahí, con el borde blando. Con el tiempo se desmorona y se empareja. */
         float alto(vec2 p, float rompe){ float b = 0.30 + 0.25*vComo.y; return -(1.0 - smoothstep(1.0 - b, 1.0 + b, forma(p) + rompe)); }
         void main(){
           if (vComo.w > 3.5) { // mojada
-            float a = mojada(vP)*smoothstep(-0.9, 0.5, vComo.z*14.0 - vP.y - 0.6); if (uReal < 0.5) a = step(0.2, a)*0.42; if (a < 0.01) discard; gl_FragColor = vec4(vec3(0.008, 0.009, 0.010)*a, a); return;
+            float a = mojada(vP)*smoothstep(-0.9, 0.5, vComo.z*14.0 - vP.y - 0.6); if (uReal < 0.5) a = step(0.2, a)*0.42; float e = seca(), g = azar(floor(vLugar*150.0)*0.37 + 0.5); a *= (1.0 - smoothstep(0.0, 0.7, e*1.7 - g)); if (a < 0.004) discard; /* cada granito se seca en su momento: así se borra parejo, sin saltos de color */ gl_FragColor = vec4(vec3(0.008, 0.009, 0.010)*a, a); return;
           }
           if (vComo.x < 0.01 || vComo.y >= 1.0) discard; float tipo = vComo.w, rompe = (azar(vLugar*46.0) - 0.5)*(tipo < 0.5 ? 0.55 : 0.15 + 0.6*vComo.y);
           float pone = smoothstep(-0.9, 0.5, vComo.z*14.0 - vP.y - 0.6), queda = vComo.x*(1.0 - smoothstep(0.35, 1.0, vComo.y))*pone; // primero marca el talón y enseguida la punta
@@ -81,7 +82,7 @@ export class Huellas {
     else if (p.duro || piedritas) { que = H.mancha; tipo = TIPO.mancha; k = pie.barro; }
     // Al pie mojado se le pega tierra, y después la deja en la piedra junto con el agua.
     if (barro > 0.15) { pie.barro = Math.max(pie.barro, 0.5 + 0.5 * barro); X.pies[cual] = Math.max(X.pies[cual], moja * 0.5); } else { pie.barro *= piedra ? H.limpia : H.limpia + 0.1; if (!piedra && !nevado) pie.barro = Math.max(pie.barro, 0.4 * tierra * Math.min(1, w)); }
-    if (k >= 0.1) this.poner(p, nevado, tipo, k, que, peso, moja); if (w && !nevado && barro <= 0.15) pie.marca = this.mojar(p, w, p.duro ? 0 : piedritas ? 2 : 1, piedra ? 1 : Math.max(0.45, tierra)); // entre el pasto apenas se nota
+    if (k >= 0.1) this.poner(p, nevado, tipo, k, que, peso, moja); if (w && !nevado && barro <= 0.15) pie.marca = this.mojar(p, w, p.duro ? 0 : piedritas ? 2 : 1, piedra ? 1 : Math.max(0.9, tierra)); // entre el pasto se nota un poco menos
   }
   /** Una marca mojada. Devuelve cuál es, para que siga creciendo si se queda parado ahí. "piso": 0 piedra o madera, 1 tierra, 2 piedritas sueltas. */
   private mojar(p: Pisada, w: number, piso: number, tierra: number): number {

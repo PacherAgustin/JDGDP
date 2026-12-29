@@ -97,6 +97,7 @@ export class Pasos {
   private debajo(p: Pie, e: number, s: number, mira: number) { const ancho = p.lado * (mezcla(0.105, 0.075, this.anda) + 0.055 * Math.abs(this.costado) * this.anda); return this.lugar.set(e + Math.cos(mira) * ancho, s - Math.sin(mira) * ancho); }
   /** Cuántos metros quedó corrido un pie hacia el lado del otro. */
   private cruzado(p: Pie, mira: number, donde = p.huella.punto) { const l = this.debajo(p, this.aqui.e, this.aqui.s, mira); return ((l.x - donde.x) * Math.cos(mira) - (l.y - donde.z) * Math.sin(mira)) * p.lado; }
+  /** Cuánto va agachado, de 0 a 1: pasos más cortos y pegados al piso, y siempre con un pie apoyado. */ bajo = 0;
   /** Está trabajando con los dos pies puestos: no los corre por poco. */ firmes = false; /** Todavía le falta acomodar algún pie. */ acomoda = false;
   private aqui = { e: 0, s: 0, mira: 0 };
   /** Cuánto del apoyo ya hizo: sale de cuánto le pasó el cuerpo por encima, no del reloj. */
@@ -112,9 +113,9 @@ export class Pasos {
     // Cuesta arriba o cuesta abajo, pasos más cortos.
     const { altura } = this.suelo, dx = this.dir.x * 0.4, dy = this.dir.y * 0.4, cuesta = Math.min(0.5, Math.abs(altura(e + dx, s + dy) - altura(e - dx, s - dy)) / 0.8) * anda;
     // Más rápido: pasos más largos y más seguidos. El cuerpo pasa sobre el pie siempre más o menos lo mismo; lo que crece es el tramo en el aire.
-    this.contacto = this.tranco * (mezcla(0.44, 0.94, anda) + 0.12 * suave(v, 1.4, 2)) * (1 - 0.5 * lateral) * (1 - 0.25 * atras) * (1 - 0.7 * cuesta); const zancada = this.tranco * (0.62 + 0.88 * v - 0.04 * v * v) * (1 - 0.35 * lateral) * (1 - 0.15 * atras) * (1 - 0.35 * cuesta);
+    this.contacto = this.tranco * (mezcla(0.44, 0.94, anda) + 0.12 * suave(v, 1.4, 2)) * (1 - 0.5 * lateral) * (1 - 0.25 * atras) * (1 - 0.7 * cuesta) * (1 - 0.2 * this.bajo); const zancada = this.tranco * (0.62 + 0.88 * v - 0.04 * v * v) * (1 - 0.35 * lateral) * (1 - 0.15 * atras) * (1 - 0.35 * cuesta) * (1 - 0.16 * this.bajo);
     // Caminando, por rápido que vaya, siempre hay un pie en el suelo. Desde el trote, no.
-    this.apoyo = entre(this.contacto / zancada, mezcla(0.24, 0.52, (1 - suave(v, 2.1, 2.7)) * suave(this.frente, 0.6, 0.95)), 0.64); this.largo = this.contacto / this.apoyo;
+    this.apoyo = entre(this.contacto / zancada, mezcla(0.24, 0.52, Math.max((1 - suave(v, 2.1, 2.7)) * suave(this.frente, 0.6, 0.95), this.bajo * (0.96 - 0.4 * suave(v, 1.8, 3.4)))), 0.64); this.largo = this.contacto / this.apoyo;
     this.acomoda = false; const [a, b] = this.pies, quieto = v < 0.35; this.decidir(e, s, quieto);
     // --- ¿Levanta alguno? ---
     // Quieto se compara con el lugar que de verdad puede pisar: si no, al lado de una piedra o un tronco no pararía de moverse.
@@ -176,7 +177,7 @@ export class Pasos {
     m.punto.lerp(q.punto, corrige); m.normal.lerp(q.normal, corrige).normalize(); m.rumbo = q.rumbo; m.lado = q.lado; p.desvio.set(q.punto.x - bx, q.punto.z - by);
     const w = p.vuelo, golpe = this.golpe(corre), va2 = mezcla(w * w * (3 - 2 * w), 1 - (1 - w) ** 2.2, p.arranca), aire = Math.sin(Math.PI * Math.pow(w, 0.8)); apoyar(this.m, m, golpe, this.fin.tobillo, this.fin.giro);
     p.cabeceo = mezcla(p.sale.cabeceo, golpe, suave(w, 0.12, 0.88)) + (0.18 * this.anda + 0.55 * corre) * Math.max(0, this.frente) * Math.sin(Math.PI * Math.min(1, w * 1.35)) ** 2;
-    const alto = mezcla(0.045, mezcla(0.1, 0.36, suave(v, 2.1, 5.2)) * (1 - 0.45 * Math.abs(this.costado)), this.anda) + 0.19 * agua, t = p.tobillo; t.lerpVectors(p.sale.tobillo, this.fin.tobillo, va2); t.y += alto * Math.pow(aire, 1.25);
+    const alto = mezcla(0.045, mezcla(0.1, 0.36, suave(v, 2.1, 5.2)) * (1 - 0.45 * Math.abs(this.costado)) * (1 - 0.3 * this.bajo), this.anda) + 0.19 * agua, t = p.tobillo; t.lerpVectors(p.sale.tobillo, this.fin.tobillo, va2); t.y += alto * Math.pow(aire, 1.25);
     // Nunca raspa una loma a mitad de camino.
     const salva = this.salva(t.x, t.z, p.sale.punto, m.punto); p.salva = w < 0.02 ? 0 : p.salva + Math.max(-4.5 * dt, Math.min(4.5 * dt, salva - p.salva)); const gira = p.cabeceo, minimo = this.suelo.altura(t.x, t.z) + p.salva * suave(w, 0, 0.2) * (1 - suave(w, 0.8, 1)) + (this.m.tobillo * Math.cos(gira) + (gira > 0 ? this.m.bola : -this.m.talon) * Math.abs(Math.sin(gira))) + 0.03 * Math.sin(Math.PI * w); if (w < 1) t.y = Math.max(t.y, mezcla(p.sale.tobillo.y, minimo, suave(w, 0, 0.12)));
     const h = p.huella; h.punto.lerpVectors(p.sale.punto, m.punto, va2); h.normal.lerpVectors(p.sale.normal, m.normal, va2).normalize(); h.rumbo = p.sale.rumbo + vuelta(m.rumbo - p.sale.rumbo) * va2; acostado(h, p.giro).multiply(Q2.setFromAxisAngle(X, gira));
@@ -202,7 +203,7 @@ export class Pasos {
     const va = (de: number, a: number, cuanto: number) => de + (a - de) * (1 - Math.exp(-dt * cuanto)), [a, b] = this.pies;
     this.peso = va(this.peso, a.apoyado === b.apoyado ? 0 : b.apoyado ? 1 : -1, 15); const corrida = this.peso * this.anda * mezcla(0.034, 0.013, corre), x = e + this.corrido.x + Math.cos(mira) * corrida, z = s + this.corrido.y - Math.sin(mira) * corrida;
     // Al caminar la cadera sube cuando el pie está justo debajo; al correr, ahí amortigua y sube en el aire.
-    const vaiven = Math.cos(4 * Math.PI * (this.fase(a) - this.apoyo / 2)) * mezcla(0.012, -0.045, suave(this.rapidez, 2.1, 4.4)) * this.anda, pisa = this.pies.some((p) => this.encima(p.apoyado ? p.huella : p.meta)), impulso = this.pies.some((p) => !p.apoyado && p.cuelga) ? 0 : pisa ? 1 : 0.5 * suave(this.rapidez, 1, 2.2), arriba = (this.subido = va(this.subido, impulso, impulso > this.subido || !impulso ? 14 : 5)), lomo = this.lomo(e, s), deApie = this.pies.filter((p) => p.apoyado).map((p) => p.huella.punto.y - this.suelo.altura(p.huella.punto.x, p.huella.punto.z)), alza = (this.alza = deApie.length ? va(this.alza, Math.min(...deApie), 10) : va(this.alza, 0, 8)), piso = this.suelo.altura(e, s) + Math.max(alza, arriba * lomo), parado = this.parado = piso + (this.pierna + this.m.tobillo) * (0.995 - 0.012 * this.anda - 0.035 * corre - 0.01 * agua) + vaiven;
+    const vaiven = Math.cos(4 * Math.PI * (this.fase(a) - this.apoyo / 2)) * mezcla(0.012, -0.045, suave(this.rapidez, 2.1, 4.4)) * this.anda * (1 - 0.6 * this.bajo), pisa = this.pies.some((p) => this.encima(p.apoyado ? p.huella : p.meta)), impulso = this.pies.some((p) => !p.apoyado && p.cuelga) ? 0 : pisa ? 1 : 0.5 * suave(this.rapidez, 1, 2.2), arriba = (this.subido = va(this.subido, impulso, impulso > this.subido || !impulso ? 14 : 5)), lomo = this.lomo(e, s), deApie = this.pies.filter((p) => p.apoyado).map((p) => p.huella.punto.y - this.suelo.altura(p.huella.punto.x, p.huella.punto.z)), alza = (this.alza = deApie.length ? va(this.alza, Math.min(...deApie), 10) : va(this.alza, 0, 8)), piso = this.suelo.altura(e, s) + Math.max(alza, arriba * lomo), parado = this.parado = piso + (this.pierna + this.m.tobillo) * (0.995 - 0.012 * this.anda - 0.035 * corre - 0.01 * agua) + vaiven;
     let quiere = parado, tope = 1e9;
     for (const p of this.pies) {
       if (p.apoyado) { const l = this.llega(p.tobillo, x, z, p, mira); quiere = Math.min(quiere, l); tope = Math.min(tope, l); }
