@@ -34,7 +34,7 @@ Juego web de supervivencia en 3D y en horizontal, pensado para Safari en iPhone.
 - Las partidas guardadas llevan versión y migraciones.
 - Todo lo que se construye tiene orientación y lados definidos.
 - La cámara sigue al personaje, se acerca y se arrastra con el dedo desde la mitad derecha, pero no gira. Un botón interno de prueba la gira 90°; no es una función para el jugador.
-- Todo lo que se hace con algo del mundo sale en el menú de tocarlo (`posibles` en `src/sim/juego.ts`): lo nuevo se suma ahí, no en botones aparte.
+- Todo lo que se hace con algo del mundo sale en el menú de tocarlo (`posibles` en `src/sim/juego.ts`): lo nuevo se suma ahí, no en botones aparte. Excepciones, pedidas por la persona dueña: a las piedras se sube con el salto o caminando contra ellas, y talar y picar van con el botón de la herramienta.
 - El HUD lleva siempre el estilo parecido al de Anno 1800 que está en `src/vista/estilo.css`: barras carbón, medallones con aro de metal y hojas crema con cabecera violeta. Solo colores y formas: nada de sumar cosas de ese juego.
 - Medí el ritmo: más de 5 minutos sin nada útil para hacer o decidir es una falla.
 - El personaje hace lo que ordena quien juega. El juego no decide por él.

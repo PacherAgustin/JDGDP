@@ -1,6 +1,8 @@
 {
   "nota": "Lo que está de reserva en la pantalla. 'botonDeLaMano': el botón que hace lo más cercano, sin tocar nada del mundo. 'joystickUsa': el joystick derecho usa la herramienta de la mano hacia ese lado. Se sacaron el 29/12/2026; con true vuelven.",
   "botonDeLaMano": false, "joystickUsa": false,
+  "notaAcelerar": "Cuántas veces más rápido pasa el tiempo con el botón que aparece al construir.",
+  "acelerar": 4,
   "notaTocar": "En puntos de la pantalla: 'dedo', cuánto se le perdona al dedo; 'justo', hasta dónde cuenta como tocado de lleno; 'quieto', cuánto se puede mover un toque. En milisegundos: 'corto', lo más que dura. En metros: 'alrededor', qué más se ofrece junto a lo que se tocó. 'opciones': lo más que entra en el menú.",
   "dedo": 24, "justo": 6, "quieto": 12, "corto": 600, "alrededor": 1.1, "opciones": 6
 }

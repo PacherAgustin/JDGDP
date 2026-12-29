@@ -23,7 +23,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados con su aprobación: falta que los pruebe en el iPhone |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados y probados. **Los arreglos que pidió después (trepar con el salto, botón de la herramienta, acostarse por partes, movimientos al azar) están programados: falta su aprobación para publicarlos** |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Peso, musculatura y carga. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -231,6 +231,21 @@ No se pudo comprobar: cómo se ve y si va fluido en el iPhone, y si los gestos a
 Comprobado: 163 pruebas; 7 de 8 viven diez días, igual que antes; toques simulados, con una parte nueva para el círculo; 210 situaciones al azar de acostarse, 200 sin nada raro; en 3, el pie se mete un momento en una piedrita del suelo.
 
 No se pudo comprobar: en el iPhone, si el botón queda cómodo y si el círculo tapa algo.
+
+### Agregado a la parte 2: arreglos después de probar (29/12/2026)
+Lo que pidió, textual y con lo hecho, está en `PEDIDOS.md`, "Arreglos después de probar". Falta su aprobación para publicarlo.
+- **Piedras** (`bordes.ts`, `relieve.ts`, `aLaPiedra`, `escalon` y `subirA` en `juego.ts`; números en `juego.json`, `trepar`): se choca con la forma de verdad de cada una. Desde 62 centímetros se trepan con el salto; las más bajas se pasan de un salto o caminando derecho contra ellas. Una piedrita al pie de una grande no impide treparla.
+- **Botón de la herramienta** (`controles.ts`, `#usar`): sale solo con una herramienta en la mano. El pico, en la S3, usa el mismo.
+- **Acelerar** (`apuro.ts`, `acelerar` en `controles.json`): solo cambia cuántos ticks pasan por cuadro; la simulación no se entera.
+- **Movimientos al azar** (`ratos.ts`): son solo dibujo. Para sumar uno, un renglón en `RATOS`; cada cuánto salen, `ENTRE`.
+- **Pies al sentarse:** se corrían unos 15 centímetros ya apoyados. Ahora el que espera su turno queda clavado (`Enlace` en `cuerpo.ts`) y los dos van al asiento, no al cuerpo que todavía se acomoda.
+- La partida sigue en la versión 9: las guardadas se abren igual.
+
+Comprobado: 172 pruebas; 7 de 8 viven diez días, igual que antes; frente a piedras grandes, quieto, caminando, trotando y esprintando, se sube en 244 de 246 intentos; toques simulados con los tres botones.
+
+Lo que queda del revisor: al treparse, en algunas la mano roza la pierna o la cadera pega un tirón de un instante; bajando de un tronco caminando, los dos pies quedan un momento en el aire.
+
+No se pudo comprobar: en el iPhone, si el botón de la herramienta queda cómodo para el pulgar, si el de gestos se encuentra siendo tan transparente, y si acelerar traba.
 
 ## Puertas
 

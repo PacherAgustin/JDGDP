@@ -15,14 +15,14 @@ import { alAlcance, type Ahora, type Como, enElPelo, palma, Ratos } from './rato
 type V3 = THREE.Vector3; type Lado = 0 | 1; const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = THREE.MathUtils.lerp, entre = THREE.MathUtils.clamp;
 const M1 = manoNueva(), M2 = manoNueva(), A = v3(), F = v3(), Q = new THREE.Quaternion();
 
-export interface Silla { /** 0 parado, 1 sentado. */ w: number; /** Altura del asiento vista desde el cuerpo, y cuánto detrás queda. */ alto: number; atras: number; /** En el piso: con las rodillas arriba. */ piso: boolean; lleva: boolean; reloj: number; tirita: number }
+export interface Silla { /** Dónde queda el asiento respecto del cuerpo, que al llegar todavía se está acomodando: los pies y la cadera van al asiento. */ corre: [number, number]; /** 0 parado, 1 sentado. */ w: number; /** Altura del asiento vista desde el cuerpo, y cuánto detrás queda. */ alto: number; atras: number; /** En el piso: con las rodillas arriba. */ piso: boolean; lleva: boolean; reloj: number; tirita: number }
 /** Se sienta y se para. Los pies quedan plantados y es la cadera la que va hacia atrás y baja, con el tronco adelante para no caerse. */
 export function sentar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, a: Silla) {
-  const { w, piso } = a, e = K.alto / 0.8, u = suave(w, 0.08, 0.84), dobla = Math.sin(Math.PI * u), z = -a.atras, mira = 0.2 * Math.sin(a.reloj * 0.23) + 0.1 * Math.sin(a.reloj * 0.61), aire = Math.sin(a.reloj * 1.5);
+  const { w, piso } = a, e = K.alto / 0.8, u = suave(w, 0.08, 0.84), dobla = Math.sin(Math.PI * u), [cx, cz] = a.corre, z = -a.atras + cz, mira = 0.2 * Math.sin(a.reloj * 0.23) + 0.1 * Math.sin(a.reloj * 0.61), aire = Math.sin(a.reloj * 1.5);
   const B = { cadera: p.cadera.clone(), giro: p.giro.clone(), espalda: p.espalda.clone(), cabeza: p.cabeza.clone() }, antes = p.manos.map((m) => mezclarMano(manoNueva(), m, 1));
   const lejos = z + (piso ? 0.5 : 0.43) * e, giro = piso ? -0.1 : 0.2, espalda = piso ? 0.5 : 0.4;
-  p.pies.forEach((q, n) => { const i = n as Lado, l = LADOS[i], f = s.pies[i], d = en.adentro(F.copy(f.huella.punto)), g = en.mira + l * (piso ? 0.1 : 0.16) - f.huella.rumbo; s.plantar(f, l * (piso ? 0.12 : 0.145) - d.x, lejos - d.z, en.mira, Math.atan2(Math.sin(g), Math.cos(g)), 0, F, Q); en.adentro(q.p.copy(F)); q.q.copy(en.inv).multiply(Q); q.punta = 0; q.rodilla.set(l * (0.12 + 0.12 * u), 0.7 * u, 1); });
-  p.cadera.set(B.cadera.x * (1 - u), L(B.cadera.y, a.alto + 0.095 * e, u), L(B.cadera.z, z, suave(w, 0, 0.76))); p.rola = 0;
+  p.pies.forEach((q, n) => { const i = n as Lado, l = LADOS[i], f = s.pies[i], d = en.adentro(F.copy(f.huella.punto)), g = en.mira + l * (piso ? 0.1 : 0.16) - f.huella.rumbo; s.plantar(f, cx + l * (piso ? 0.12 : 0.145) - d.x, lejos - d.z, en.mira, Math.atan2(Math.sin(g), Math.cos(g)), 0, F, Q); en.adentro(q.p.copy(F)); q.q.copy(en.inv).multiply(Q); q.punta = 0; q.rodilla.set(l * (0.12 + 0.12 * u), 0.7 * u, 1); });
+  p.cadera.set(L(B.cadera.x, cx, u), L(B.cadera.y, a.alto + 0.095 * e, u), L(B.cadera.z, z, suave(w, 0, 0.76))); p.rola = 0;
   p.giro.set(L(B.giro.x, giro, u) + dobla * (piso ? 0.42 : 0.5), B.giro.y * (1 - u), B.giro.z * (1 - u)); p.espalda.set(L(B.espalda.x, espalda, u) + dobla * 0.22 + 0.012 * aire * u, B.espalda.y * (1 - u), B.espalda.z * (1 - u) + a.tirita * 0.02);
   p.cabeza.set(L(B.cabeza.x, -(giro + espalda) * 0.72, u) - dobla * 0.3, L(B.cabeza.y, mira, u), B.cabeza.z * (1 - u)); K.tronco(p);
   // Las rodillas ya están en su lugar: las manos bajan con el cuerpo, una se apoya atrás si va al piso, y terminan flojas sobre las rodillas.

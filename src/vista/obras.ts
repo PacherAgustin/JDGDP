@@ -99,7 +99,7 @@ class Armador {
     const l = Object.entries(b.cosas); l.forEach(([m, n], i) => { const g = (i / l.length) * 6.283, r = l.length > 1 ? 0.42 : 0; this.pila(m, n, Math.cos(g) * r, Math.sin(g) * r, l.length > 1 ? 0.6 : 0.9, l.length > 1 ? 0.6 : 0.9); });
   }
   /** La leña que le queda al fuego, a un costado: un palo por cada hora. */
-  private lena(horas: number) { const n = Math.ceil(horas - 1e-6); for (let i = 0; i < n; i++) { const lado = i % 2 ? 1 : -1, j = i >> 1, capa = j >= 7 ? 1 : 0, k = j - capa * 7; this.poner(PALO, lado * (0.92 + (k % 7) * 0.075 + capa * 0.04), 0.05 + capa * 0.09, -0.05 - k * 0.012, [0, Math.PI / 2 + ((i * 7) % 5) * 0.02, 0], [0.55, 0.72, 0.72], true); } }
+  private lena(horas: number) { const n = Math.ceil(horas - 1e-6); for (let i = 0; i < n; i++) { const lado = i % 2 ? 1 : -1, j = i >> 1, capa = j >= 7 ? 1 : 0, k = j - capa * 7; this.poner(PALO, lado * (0.6 + (k % 7) * 0.075 + capa * 0.04), 0.05 + capa * 0.09, -0.05 - k * 0.012, [0, Math.PI / 2 + ((i * 7) % 5) * 0.02, 0], [0.55, 0.72, 0.72], true); } }
   /** Con "fino", cada pieza que tenga versión detallada la usa. */
   mallas(mat: THREE.Material, sombra: boolean, fino: THREE.Material | null = null): THREE.InstancedMesh[] {
     const finas = fino ? piezasFinas() : null;
@@ -111,14 +111,14 @@ class Armador {
 type Dibujo = (a: Armador, t: Construccion) => ((() => void)[] | (() => void)[][])[];
 
 const fogata: Dibujo = (a, t) => {
-  // Una piedra por cada una que se lleva. El tamaño sale de cuántas pide la obra, para que entre todas cierren el aro, y empieza girado para que ninguna quede justo detrás del fuego.
-  const v = a.azar(5), total = costoDe(t).piedra, palos = costoDe(t).ramas, aro = v.entre(0.55, 0.61), oval = v.entre(0.94, 1.06), tam = (aro * 6.283) / total / 0.39, armado = a.variante % 3, piedras = Array.from({ length: total }, () => [v.entre(0.9, 1.12), v.entre(-0.03, 0.03), v.entre(0, 6)]), leños = Array.from({ length: palos }, () => [a.vara(v), v.entre(0.78, 0.94), v.entre(-0.12, 0.12)] as const);
-  return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + Math.round(total * 0.375) + 0.5) / total) * 6.283 + 3.927, [k, r, q] = piedras[i]; a.poner(CANTO, Math.cos(g) * (aro + r) * oval, 0.08, (Math.sin(g) * (aro + r)) / oval, [q, i * 2, 0], tam * k, true); }),
+  // Una piedra por cada una que se lleva, del tamaño que entra en una mano: unos veinte centímetros. El aro sale de cuántas pide la obra, y empieza girado para que ninguna quede justo detrás del fuego.
+  const v = a.azar(5), total = costoDe(t).piedra, palos = costoDe(t).ramas, aro = Math.max(0.27, (total * 0.235) / 6.283) * v.entre(0.97, 1.05), oval = v.entre(0.94, 1.06), tam = 0.52, armado = a.variante % 3, piedras = Array.from({ length: total }, () => [v.entre(0.9, 1.12), v.entre(-0.015, 0.015), v.entre(0, 6)]), leños = Array.from({ length: palos }, () => [a.vara(v), v.entre(0.46, 0.56), v.entre(-0.12, 0.12)] as const);
+  return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + Math.round(total * 0.375) + 0.5) / total) * 6.283 + 3.927, [k, r, q] = piedras[i]; a.poner(CANTO, Math.cos(g) * (aro + r) * oval, 0.045, (Math.sin(g) * (aro + r)) / oval, [q, i * 2, 0], tam * k, true); }),
     Array.from({ length: palos }, (_, i) => () => {
       const [g0, largo, corre] = leños[i], g = (i / palos) * 6.283 + corre;
-      if (armado === 1) { const piso = Math.floor(i / 2), l = i % 2 ? 1 : -1; a.poner(g0, piso % 2 ? 0 : l * 0.15, 0.1 + piso * 0.1, piso % 2 ? l * 0.15 : 0, [0, (piso % 2 ? 0 : Math.PI / 2) + corre, 0], largo * 0.8); } // en cuadro, de a dos
-      else if (armado === 2) a.poner(g0, Math.cos(g) * 0.3, 0.17, Math.sin(g) * 0.3, [0, -g, -0.28], largo * 0.85); // en estrella
-      else a.poner(g0, Math.cos(g) * 0.2, 0.34, Math.sin(g) * 0.2, [0, -g, -1.02 + corre * 0.5], largo); // parados, en punta
+      if (armado === 1) { const piso = Math.floor(i / 2), l = i % 2 ? 1 : -1; a.poner(g0, piso % 2 ? 0 : l * 0.09, 0.05 + piso * 0.07, piso % 2 ? l * 0.09 : 0, [0, (piso % 2 ? 0 : Math.PI / 2) + corre, 0], [largo * 0.85, 0.7, 0.7]); } // en cuadro, de a dos
+      else if (armado === 2) a.poner(g0, Math.cos(g) * 0.18, 0.1, Math.sin(g) * 0.18, [0, -g, -0.28], [largo * 0.85, 0.7, 0.7]); // en estrella
+      else a.poner(g0, Math.cos(g) * 0.13, 0.2, Math.sin(g) * 0.13, [0, -g, -1.02 + corre * 0.5], [largo, 0.7, 0.7]); // parados, en punta
     })];
 };
 
@@ -166,13 +166,13 @@ class Fuego {
   // Las llamas claras están adentro de la roja: se adelantan un poco para que se vean.
   private static color = (c: string, adelante: number) => new THREE.MeshBasicMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -adelante });
   private static mats = [Fuego.color('#e8561c', 0), Fuego.color('#ff9a26', 24000), Fuego.color('#ffe27a', 40000)];
-  private static formas = [[0.36, 1], [0.25, 0.7], [0.14, 0.42], [0.14, 0.55]].map(([r, h]) => new THREE.LatheGeometry([[0.6, 0], [1, 0.15], [0.84, 0.38], [0.4, 0.7], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)), 7).scale(r, h, r));
+  private static formas = [[0.21, 0.78], [0.15, 0.56], [0.09, 0.34], [0.085, 0.42]].map(([r, h]) => new THREE.LatheGeometry([[0.6, 0], [1, 0.15], [0.84, 0.38], [0.4, 0.7], [0, 1]].map(([x, y]) => new THREE.Vector2(x, y)), 7).scale(r, h, r));
   /** La claridad en el piso. Copia la forma del suelo punto por punto: así queda pegada y no ilumina de más las piernas del que está al lado. */ readonly piso: THREE.Mesh;
   private static disco = new THREE.RingGeometry(0.001, 2.6, 24, 7).rotateX(-Math.PI / 2);
   private static brillo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -3000, uniforms: { f: { value: 1 } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader: 'varying vec3 p; uniform float f; void main(){ float d = 1.0 - length(p.xz)/2.6; gl_FragColor = vec4(vec3(1.0,0.42,0.10)*0.42*f*d*d, 1.0); }' });
   constructor() {
-    const llama = (forma: number, color: number, y: number, giro = -1) => { const m = new THREE.Mesh(Fuego.formas[forma], Fuego.mats[color]); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.27, y, giro < 0 ? 0 : Math.sin(giro) * 0.27); m.renderOrder = 1; this.grupo.add(m); this.llamas.push(m); };
-    llama(0, 0, 0.1); llama(1, 1, 0.12); llama(2, 2, 0.14); for (let i = 0; i < 3; i++) llama(3, i % 2, 0.12, i * 2.1);
+    const llama = (forma: number, color: number, y: number, giro = -1) => { const m = new THREE.Mesh(Fuego.formas[forma], Fuego.mats[color]); m.position.set(giro < 0 ? 0 : Math.cos(giro) * 0.14, y, giro < 0 ? 0 : Math.sin(giro) * 0.14); m.renderOrder = 1; this.grupo.add(m); this.llamas.push(m); };
+    llama(0, 0, 0.07); llama(1, 1, 0.08); llama(2, 2, 0.1); for (let i = 0; i < 3; i++) llama(3, i % 2, 0.08, i * 2.1);
     const piso = (this.piso = new THREE.Mesh(Fuego.disco.clone(), Fuego.brillo)); piso.renderOrder = 3; this.humo.position.y = 1; this.humo.frustumCulled = false; this.humo.renderOrder = 2; this.grupo.add(piso, this.humo);
   }
   /** Ya puesto en su lugar: el resplandor toma la forma del suelo. */

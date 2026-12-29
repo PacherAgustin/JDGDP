@@ -20,6 +20,7 @@ import datosJuego from '../datos/juego.json';
 import { Huellas, Polvo, SenderosVista } from './huellas';
 import { Vaho } from './vaho';
 import { Radial } from './radial';
+import { Apuro } from './apuro';
 import { Toque } from './toque';
 import { Gotas } from './gotas';
 import { Virutas } from './virutas';
@@ -167,7 +168,7 @@ async function empezar() {
     guardado.empezarDeNuevo(); location.reload();
   };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  const controles = new Controles(() => j, cam, grafs, lienzo); controles.mirando = () => amb.forzada; const hud = new Hud(() => j, cam); hud.avisar = (t) => controles.avisar(t, 2200); hud.otraPartida = () => { guardado.empezarDeNuevo(); location.reload(); }; const toque = new Toque(() => j, cam, altura, (p) => plantas.hastaLasHojas(p)), radial = new Radial(() => j); controles.alTocar = () => { hud.panel(null); radial.cerrar(); }; radial.alAbrir = () => { hud.panel(null); toque.cerrar(); }; toque.alAbrir = (o) => hud.abrirObra(o); controles.alElegir = (x, y) => { if (elegida && !hud.planta && (!j.duerme || j.echado) && !j.fin) toque.tocar(x, y); }; controles.alCambiarGraficos = () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); };
+  const controles = new Controles(() => j, cam, grafs, lienzo); controles.mirando = () => amb.forzada; const hud = new Hud(() => j, cam); hud.avisar = (t) => controles.avisar(t, 2200); hud.otraPartida = () => { guardado.empezarDeNuevo(); location.reload(); }; const toque = new Toque(() => j, cam, altura, (p) => plantas.hastaLasHojas(p)), radial = new Radial(() => j); controles.alTocar = () => { hud.panel(null); radial.cerrar(); }; radial.avisar = (t) => controles.avisar(t, 2600); const apuro = new Apuro(); radial.alAbrir = () => { hud.panel(null); toque.cerrar(); }; toque.alAbrir = (o) => hud.abrirObra(o); controles.alElegir = (x, y) => { if (elegida && !hud.planta && (!j.duerme || j.echado) && !j.fin) toque.tocar(x, y); }; controles.alCambiarGraficos = () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); };
   registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
   const guardarYa = () => { if (elegida) guardado.ya(j); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarYa(); }); addEventListener('pagehide', guardarYa);
@@ -196,9 +197,9 @@ async function empezar() {
     medidor.cuadro(ms); if (grafs.mejorado && !preparando && !medidor.fijo && !parametros.has('graficos') && alivio.cuadro(ms)) ajustar();
     // La simulación avanza de a ticks enteros; el dibujo completa el movimiento entre uno y otro.
     let ticks = 0; reloj += dt;
-    if (elegida) { controles.mandar(); const rapido = j.dormido, tope = rapido ? 40 : 6; resto += dt * TICKS * (rapido ? SUENO : 1); while (resto >= 1 && ticks < tope) { j.avanzar(); resto--; ticks++; } if (rapido && !j.dormido) resto = 0; if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.fin && !termino) { termino = true; guardarYa(); /* una sola vida: recargar la página no la devuelve */ } if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
-    controles.actualizar(ms);
-    if (elegida) { personaje.pieza = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); personaje.dibujar(j, resto, dt, reloj); hud.actualizar(ms); const h = personaje.hachazo, x = h && j.mundo.zona(...(h.zona.split(',').map(Number) as [number, number]))[h.cosa as 'arboles'].find((q) => q.id === h.id); if (h && x) { virutas.saltar(h.este, h.alto, h.sur, h.ve, h.vs, h.cosa === 'arbustos', altura(h.este, h.sur)); plantas.temblar(h.zona, x.este, x.sur, -h.ve, -h.vs); } } else personaje.mostrar(parejas(), cam.giro, reloj, dt);
+    if (elegida) { controles.mandar(); const rapido = j.dormido, tope = rapido ? 40 : 6 * apuro.veces; resto += dt * TICKS * (rapido ? SUENO : apuro.veces); while (resto >= 1 && ticks < tope) { j.avanzar(); resto--; ticks++; } if (rapido && !j.dormido) resto = 0; if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.fin && !termino) { termino = true; guardarYa(); /* una sola vida: recargar la página no la devuelve */ } if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
+    controles.actualizar(ms); apuro.actualizar(ms, elegida ? j : null);
+    if (elegida) { personaje.pieza = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); personaje.dibujar(j, resto, dt * apuro.veces, reloj); hud.actualizar(ms); const h = personaje.hachazo, x = h && j.mundo.zona(...(h.zona.split(',').map(Number) as [number, number]))[h.cosa as 'arboles'].find((q) => q.id === h.id); if (h && x) { virutas.saltar(h.este, h.alto, h.sur, h.ve, h.vs, h.cosa === 'arbustos', altura(h.este, h.sur)); plantas.temblar(h.zona, x.este, x.sur, -h.ve, -h.vs); } } else personaje.mostrar(parejas(), cam.giro, reloj, dt);
     if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.fin ? 0 : personaje.nota.nubla, reloj); }
     if (elegida) {
       const c = personaje.cayo, nieve = U.uNieve.value, carga = j.carga, peso = datosJuego.huellas.peso[j.persona.sexo] * (1 + datosJuego.huellas.carga * carga); for (const q of personaje.pisadas) { const s = j.mundo.suelo(q.x, q.z); huellas.marcar(q, s, nieve, peso); if (!q.duro && s.orilla > 0) senderos.aplastar(q, carga); }

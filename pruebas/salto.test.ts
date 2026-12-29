@@ -59,6 +59,19 @@ describe('subirse a una piedra saltando', () => {
       expect(trepo, `${z} ${c.id} ${alto}`).toBe(false); if ((p.este - c.este) * x + (p.sur - c.sur) * y < -0.1) bien++;
     } if (process.env.VER) console.log('medianas', bien, n); expect(n).toBeGreaterThan(6); expect(bien / n).toBeGreaterThan(0.9);
   });
+  it('de frente a cualquier piedra grande se sube, aunque tenga una chica al pie', () => {
+    let n = 0; const j = nuevo(), p = j.persona; for (let zy = -3; zy < 3; zy++) for (let zx = -3; zx < 3; zx++) for (const c of mundo.zona(zx, zy).piedras) for (let g = 0; g < 6; g += 0.6) {
+      const cima = j.lodeArriba({ de: 'piedras', zona: claveDe(zx, zy), id: c.id })!.cima, d = hastaElBorde(c, c.este + Math.sin(g), c.sur + Math.cos(g)) + 0.5, e = c.este + Math.sin(g) * d, s = c.sur + Math.cos(g) * d, alto = cima - mundo.altura(e, s); if (alto < 0.7 || alto > 2.4 || !j.libre(e, s) || mundo.altura(e, s) < 0) continue;
+      Object.assign(p, { este: e, sur: s, antesEste: e, antesSur: s, ve: 0, vs: 0, mira: g + Math.PI, antesMira: g + Math.PI, vuela: false, prepara: 0 }); j.accion = null; saltar(j); n++; expect((j.accion as { que: string } | null)?.que, `${zx},${zy} ${c.id} ${g}`).toBe('trepar');
+    } expect(n).toBeGreaterThan(20);
+  });
+  it('caminando derecho contra una mediana la sube como un escalón y sigue; trotando, no', () => {
+    let bien = 0, n = 0; for (let zy = -3; zy < 3; zy++) for (let zx = -3; zx < 3; zx++) for (const c of mundo.zona(zx, zy).piedras) {
+      const j = new Juego(7, 'mujer', mundo, 'paseo'), z = claveDe(zx, zy), alto = j.lodeArriba({ de: 'piedras', zona: z, id: c.id })!.cima - mundo.altura(c.este, c.sur); if (alto < 0.28 || alto > 0.52 || mundo.zona(zx, zy).piedras.some((q) => q !== c && q.escala > 0.8 && Math.hypot(q.este - c.este, q.sur - c.sur) < 3.5)) continue;
+      const g = c.giro, x = Math.sin(g), y = Math.cos(g), p = j.persona, en = (d: number): [number, number] => [c.este + x * d, c.sur + y * d]; if (![2, 1.6, 1.2, -1.2, -1.6, -2, -2.4].every((d) => j.libre(...en(d)) && mundo.altura(...en(d)) > 0.1)) continue; n++;
+      for (const paso of [1, 2] as const) { const [e, s] = en(1.8); Object.assign(p, { este: e, sur: s, antesEste: e, antesSur: s, ve: 0, vs: 0, mira: g + Math.PI, antesMira: g + Math.PI, sobre: null, alto: 0, antesAlto: 0 }); j.accion = null; let subio = false; ir(j, ((Math.round((-g / 6.2832) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, paso, 0); for (let i = 0; i < TICKS * 6; i++) { j.avanzar(); subio ||= p.sobre?.id === c.id; } if (paso === 2) expect(subio).toBe(false); else if (subio && (p.este - c.este) * x + (p.sur - c.sur) * y < -0.1) bien++; }
+    } expect(n).toBeGreaterThan(4); expect(bien / n).toBeGreaterThan(0.7);
+  });
   it('nadie queda con el cuerpo metido en una piedra', () => { const j = nuevo(); for (const z of [[0, 0], [1, 0], [0, 1], [-1, -1]]) for (const c of mundo.zona(z[0], z[1]).piedras) for (let g = 0; g < 6; g++) { const e = c.este + Math.sin(g) * 2.2, s = c.sur + Math.cos(g) * 2.2; if (!j.libre(e, s) || mundo.altura(e, s) < 0.1) continue; Object.assign(j.persona, { este: e, sur: s, antesEste: e, antesSur: s, ve: 0, vs: 0 }); ir(j, ((Math.round((-g / 6.2832) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS, 2, 25); const d = Math.hypot(j.persona.este - c.este, j.persona.sur - c.sur); expect(d).toBeGreaterThan(hastaElBorde(c, j.persona.este, j.persona.sur) + (c.escala < 0.8 ? 0.17 : 0.25)); } });
 });
 

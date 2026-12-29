@@ -47,6 +47,7 @@ describe('juntar y llevar', () => {
 });
 
 describe('fabricar, talar y construir', () => {
+  it('con el hacha y nada adelante, un toque corto da un golpe solo y al aire', () => { const j = nuevo(); j.mochila[0] = { que: 'hacha', n: 1 }; j.mano = 0; for (let g = 0; g < 4000; g++) { const e = Math.sin(g) * g * 0.05, s = Math.cos(g) * g * 0.05; if (j.libre(e, s) && !j.mundo.cercaDeAlgo(e, s, 3) && j.mundo.altura(e, s) > 0.2) { Object.assign(j.persona, { este: e, sur: s, antesEste: e, antesSur: s }); break; } } const antes = JSON.stringify(j.cambios); let golpes = 0; pide(j, { tipo: 'usar', rumbo: 20 }); avanza(j, 3); pide(j, { tipo: 'usar', rumbo: null }); let habia = false; for (let i = 0; i < 120; i++) { const hay = j.accion?.que === 'golpe'; if (hay && !habia) golpes++; habia = hay; j.avanzar(); } expect(golpes).toBe(1); expect(j.accion).toBeNull(); expect(JSON.stringify(j.cambios)).toBe(antes); });
   it('el hacha pide sus materiales, y con ella en la mano se tala', () => {
     const j = nuevo(); pide(j, { tipo: 'fabricar', clave: 'hacha' }); expect(j.accion).toBeNull(); pon(j, ['ramas', 1], ['piedra', 1], ['fibras', 3]); pide(j, { tipo: 'fabricar', clave: 'hacha' }); libre(j); expect(j.mochila.filter(Boolean)).toEqual([{ que: 'hacha', n: 1 }]);
     const { c, zona, g } = junto(j, 'arboles'), rumbo = (Math.round((Math.PI - g) / 6.2832 * 128) + 128) % 128; pide(j, { tipo: 'elegir', lugar: null }); pide(j, { tipo: 'usar', rumbo }); avanza(j, 90); expect(j.cambios[zona]?.[c.id]).toBeUndefined(); // con las manos vacías no pasa nada

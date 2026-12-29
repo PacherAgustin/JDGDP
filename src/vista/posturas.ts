@@ -174,6 +174,7 @@ export function acostar(p: Postura, K: Esqueleto, k: number, o: Tendido) {
     const f = p.pies[i], s = suave(u, i ? 0.62 : 0.4, i ? 1 : 0.8); f.p.lerp(A0.set(l * (i ? 0.1 : 0.15), 0.055, K.alto * 0.905 - 0.06), s); f.rodilla.lerp(A0.set(l * 0.35, 1, 0), s); f.punta *= 1 - s; f.q.slerp(QP.setFromEuler(E.set(-1.2, l * 0.35, 0, 'YXZ')), s);
   });
   if (o.cuesta) { p.cadera.y += p.cadera.z * o.cuesta * u; for (const m of [...p.manos, ...p.pies]) m.p.y += m.p.z * o.cuesta * u; } // sigue la pendiente del suelo
+  K.tronco(p); LADOS.forEach((_, i) => { const m = p.manos[i], h = K.hombro(i as 0 | 1, A0), d = m.p.distanceTo(h), tope = K.alcance * 0.985; if (d > tope) m.p.lerp(h, 1 - tope / d); }); // ninguna mano más lejos de lo que da el brazo
 }
 /** El medio de la panza, un poco hacia un costado. */ export const enLaPanza = (K: Esqueleto, x: number, y = 0.07) => K.en('abdomen', v3(x, K.m.puntos.abdomen[1] + y, K.m.puntos.abdomen[2] + 0.165));
 const A0 = v3(), QP = new THREE.Quaternion(), B0 = manoNueva(), QUIETA = new Postura();

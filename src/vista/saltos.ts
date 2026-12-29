@@ -75,5 +75,6 @@ export function trepar(p: Postura, K: Esqueleto, en: Lugar, t: Trepada) {
   // A lo bajo se sube de un paso: un pie arriba, la mano en esa rodilla, y empuja.
   if (bajo && fuerza > 0.01 && h > 0.24) { enRodilla(p, K, 0, M); M.p.y += 0.015; mezclarMano(p.manos[0], M, fuerza * suave(h, 0.24, 0.36)); K.colgar(p, 1, -0.35 * fuerza + 0.12, 0.2, 0.5).cierra = 0.4; }
   LADOS.forEach((l, n) => { const i = n as Lado; if (apoya < 0.01) return; K.agarrar(M, i, manos[i], frente.clone().setY(-0.12), izq.clone().multiplyScalar(-l), 0.16); M.codo.copy(izq).multiplyScalar(l).setY(0.1).addScaledVector(frente, -0.8); mezclarMano(p.manos[i], M, apoya * llega(K, i, M)); });
-  K.mirarA(p, punto(Math.max(rb + 0.15, r0 + 0.5), 0, L(hb, lleva + alto + 0.45, suave(w, 0.55, 0.95))), 0.8);
+  // Con la cara hacia donde va: adelante y en diagonal para abajo, a donde va a pisar, por más que el tronco se incline. Bajando mira más hacia sus pies.
+  const ojo = K.boca(); K.mirarA(p, ojo.clone().addScaledVector(frente, 1.4).add(v3(0, -1.4 * L(L(0.6, t.sube ? 0.42 : 0.85, suave(w, 0.05, 0.4)), 0.12, suave(w, 0.8, 1)))), 1);
 }

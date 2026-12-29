@@ -13,7 +13,7 @@ import { type Muneco, NUDOS } from './muneco';
 export interface Aire { /** Velocidad del viento, en metros por segundo. */ e: number; s: number; /** Cuánto está mojado, de 0 a 1. */ mojado: number; /** Si hay agua a la altura cero del mundo. */ agua: boolean; reloj: number; /** Las manos lo juntan: entre qué dos puntos del mundo, y cuánto. */ junta: { a: THREE.Vector3; b: THREE.Vector3; k: number } | null }
 /** Lo que necesita cualquier material para dibujar el pelo en su lugar. */
 export interface Peinado { uniforms: Record<string, { value: unknown }>; declara: string; pone: string }
-export interface Pelo { readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; /** Si la malla va pegada a la cabeza (y se mueve con ella) o ya viene ubicada en el cuerpo. */ readonly pegado: boolean; actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire): void }
+export interface Pelo { readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; /** Si la malla va pegada a la cabeza (y se mueve con ella) o ya viene ubicada en el cuerpo. */ readonly pegado: boolean; actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire): void; /** Una punta al azar: dónde está y a qué velocidad va, en el mundo. */ punta(p: V3, v: V3): void }
 
 const PASO = 1 / 60, G = 9.8;
 type V3 = THREE.Vector3; const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -64,6 +64,7 @@ export class PeloLargo implements Pelo {
     this.resto = Math.min(this.resto + dt, 0.1); const pasos = Math.floor(this.resto / PASO); this.resto -= pasos * PASO; const caeE = v3(0, -G).applyQuaternion(q).negate(); caeE.y -= G; for (let i = 1; i <= pasos; i++) this.paso(i / pasos, a, caeE, 1 / pasos);
     if (pasos) previo.set(quiere); for (let i = 0; i < h.n; i++) { en.adentro(V.set(x[i * 3], x[i * 3 + 1], x[i * 3 + 2])); this.datos[i * 4] = V.x; this.datos[i * 4 + 1] = V.y; this.datos[i * 4 + 2] = V.z; } this.tex.needsUpdate = true;
   }
+  punta(p: V3, v: V3) { const i = (Math.floor(Math.random() * this.guias) * NUDOS + NUDOS - 1) * 3, { x, antes } = this; p.set(x[i], x[i + 1], x[i + 2]); v.set(x[i] - antes[i], x[i + 1] - antes[i + 1], x[i + 2] - antes[i + 2]).divideScalar(PASO); }
   /** Un sesentavo de segundo. "k": por dónde va entre el cuadro anterior y este. "cae": para dónde tira el peso; con la cabeza derecha es nada, porque el peinado ya viene colgando. */
   private paso(k: number, a: Aire, cae: V3, parte: number) {
     const { x, antes, quiere, previo, h, largo, tramos, radio } = this, n = h.n, m = tramos.length, seco = 1 - 0.62 * a.mojado;
@@ -96,6 +97,7 @@ export class PeloLargo implements Pelo {
 /** Pelo corto: cada mata es un resorte que se corre a lo sumo un par de centímetros. */
 export class PeloCorto implements Pelo {
   readonly pegado = true; readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; private h: Muneco['hilos']; private matas: number; private x: Float64Array; private v: Float64Array; private quiere: Float64Array; private previo: Float64Array; private corre: V3[]; private afuera: V3[]; private listo = false; private resto = 0;
+  punta(p: V3, w: V3) { const i = Math.floor(Math.random() * this.matas) * 3, { x, v } = this; p.set(x[i], x[i + 1], x[i + 2]); w.set(v[i], v[i + 1], v[i + 2]); }
   constructor(m0: Muneco) {
     this.geo = m0.pelo; const h = (this.h = m0.hilos); this.matas = h.n / 2; this.x = new Float64Array(this.matas * 3); this.v = new Float64Array(this.matas * 3); this.quiere = new Float64Array(h.n * 3); this.previo = new Float64Array(h.n * 3);
     this.corre = Array.from({ length: this.matas }, () => v3()); this.afuera = this.corre.map((_, i) => v3(h.x[i * 6 + 3] - h.x[i * 6], h.x[i * 6 + 4] - h.x[i * 6 + 1], h.x[i * 6 + 5] - h.x[i * 6 + 2]).normalize());

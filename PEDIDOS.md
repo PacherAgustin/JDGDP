@@ -501,6 +501,26 @@ Después de publicarlo, el 29/12/2026:
 
 > Esos movimientos al azar tienen que tener un tiempo entre cada movimiento para que no sean muy consecutivos, tiene que pasar un buen tiempo
 
+> Cuando escala una piedra, la dirección de su cabeza es prácticamente la misma que la de su torso, tiene que ser natural, moviéndo hacia donde se va a mover (hacia el frente) pero no horizontalmente literalmente, sino medio en diagonal
+
+> Cuando termines dame ideas de qué más puede ir en esta etapa, y vemos para seguir o pasar a la siguiente etapa
+
+**Hecho el 29/12/2026, falta que lo pruebe en el iPhone:**
+- [x] Al frotarse las manos, las palmas se tocan.
+- [x] Al refugio se entra en cuclillas, y adentro se acuesta. Para salir, al revés.
+- [x] A las piedras grandes se sube solo con el botón de saltar, de frente. Esprintando la alcanza de más lejos y sube más rápido, y gasta más aire. Tocarlas ya no ofrece treparse.
+- [x] Las medianas se pasan de un salto, o caminando derecho contra ellas: sube una pierna, hace fuerza y sigue.
+- [x] Al trepar va con la espalda más derecha, y la cara mira hacia adelante y un poco hacia abajo.
+- [x] Botón de la herramienta, arriba del joystick de mirar. Aparece con el hacha en la mano. Un toque da un golpe; apretado muestra que es un joystick y sigue golpeando para donde se lo lleva. Sin nada adelante golpea al aire, una vez para cada lado. Talar ya no sale al tocar el árbol.
+- [x] Se escurre el pelo caminando y trotando. Esprintando, en cada pisada saltan gotas para el lado que ondula.
+- [x] Piedras de la fogata de unos 20 centímetros. La fogata quedó más chica.
+- [x] Botón para acelerar el tiempo mientras construye, entre la estación y las opciones. Va cuatro veces más rápido y se apaga solo al terminar.
+- [x] Las piernas ya no traspasan las piedras, y no suben a ellas para esquivarlas: el cuerpo choca con la forma de verdad de cada una.
+- [x] Botón de gestos más transparente. Se mantiene apretado, se arrastra hacia un gesto y se suelta.
+- [x] Se acuesta por partes: se agacha, se sienta, apoya los brazos atrás, los codos y la espalda. De sentado pasa a acostado, y al revés, sin pararse.
+- [x] Movimientos al azar parado, sentado en el piso, sentado en algo y acostado. Entre uno y otro pasan de 30 a 70 segundos. Se cortan apenas se ordena algo. La lista está en `src/vista/ratos.ts`.
+- El pico va en la S3, y las escaleras en la S4: están anotados ahí.
+
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.
 
 ### Revisión de los movimientos (pedido el 29/12/2026)
@@ -517,6 +537,7 @@ Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar m�
 
 ## Etapa S3: fabricar
 
+- [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
 - [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
@@ -691,6 +712,7 @@ Por tandas:
 
 ## Etapa S4: la casa
 
+- [ ] **Escaleras:** se suben con el movimiento de subir una piedra mediana: una pierna arriba y hace fuerza (pedido el 29/12/2026, textual en la S2). Es `escalon` en `src/sim/juego.ts` y `trepar` en `src/vista/saltos.ts`.
 - [ ] Pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles.
 - [ ] Empezar con un refugio de ramas y mejorarlo hasta tener una casa completa.
 - [ ] Cada pieza se ve poner; nada aparece de golpe.
