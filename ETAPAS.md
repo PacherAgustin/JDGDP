@@ -178,7 +178,7 @@ No se pudo comprobar: si es cómodo mantener el dedo a mitad de camino en el iPh
 Corregido de paso: al construir, el personaje a veces se quedaba yendo y viniendo en una esquina de la obra, sobre todo en el lugar para guardar.
 
 ### Parte 2: pendiente
-Ropa que se mueve con el viento y el paso, huellas según el suelo y senderos (solo un dibujo), y subirse a poner el techo. Está en `PEDIDOS.md`.
+Ropa que se mueve con el viento y el paso, huellas según el suelo y senderos (solo un dibujo), saltar, treparse a piedras y construcciones, y subirse a poner el techo. Está en `PEDIDOS.md`.
 
 Preguntarle al empezar: se le propuso pasar la ropa que se mueve a la S3, porque ahora empiezan en ropa interior y no hay tela suelta que mover. No contestó.
 

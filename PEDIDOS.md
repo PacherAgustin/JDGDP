@@ -361,6 +361,49 @@ Después corrigió: "El arrastre para mover la cámara para ver lejos del person
 - [x] Todo, hecho el 29/12/2026. Reemplaza lo pedido antes: que el joystick derecho use la herramienta, el botón de la mano y la mochila sin cuadrados. "Cortar corteza" va en la S3 con las demás reglas de materiales: aparece en el mismo menú.
 - [x] El botón de la mano y el joystick que usa la herramienta están de reserva en `src/datos/controles.json`.
 
+### Saltar, trepar y escalar (pedido el 29/12/2026, después de publicar el HUD nuevo)
+
+> Sistema realista de salto, trepado y escalada para personajes jugables, totalmente integrado con IK de manos/pies, zero foot-sliding, física del entorno, construcciones del jugador y correlaciones biométricas y metabólicas ya definidas:
+>
+> - **Saltos sobre obstáculos, rocas y construcciones:**
+>   - Evaluar altura, distancia, pendiente y agarre disponible para diferenciar entre *paso alto* (sin salto), *salto corto/en carrera* (rocas bajas, troncos, vallas, cimientos) y *salto con impulso/apoyo* (muros de construcción, salientes bajos).
+>   - Incluir fase de preparación (flexión de rodillas y cadera), despegue con transferencia de peso, trayectoria balística coherente y aterrizaje amortiguado (absorción articular, contacto talón-puntera, polvo/salpicaduras y posible daño/esguince si la caída supera un umbral).
+>   - Permitir trepar/impulsarse sobre construcciones del jugador (andamios, muros, techos, escaleras improvisadas) respetando el estado estructural y el material (madera húmeda o resbaladiza reduce agarre).
+>
+> - **Escalada progresiva en paredes verticales y salientes de montaña:**
+>   - Detectar bordes, grietas, fisuras, raíces y salientes utilizables mediante muestreo geométrico/normal del terreno y construcciones.
+>   - Secuencia biomecánica fiel: *salto inicial de alcance* (lanzando uno o ambos brazos hacia el borde/saliente), *anclaje de manos* (ajuste IK de dedos y muñecas con carga de tracción), *tracción y ascenso de piernas* (búsqueda de apoyos en repisas o fricción de calzado/pies descalzos), *mantle/izamiento* para subir el torso al plano superior y *descenso controlado* (rapel/descolgado o búsqueda de apoyo inferior).
+>   - Distinguir entre escalada libre asistida (bordes/grietas) y escalada de pared casi lisa (requiere mayor fuerza, precisión o herramientas).
+>
+> - **Correlación estricta con características del personaje:**
+>   - *Resistencia (estamina y fatiga):* el salto consume un pico de energía; colgarse, traccionar y escalar drenan estamina de forma continua. Si se agota, aparecen temblores, fallos de agarre, resbalones o caída.
+>   - *Peso corporal (grasa/masa total) y carga acarreable:* mayor masa propia o mochila/troncos pesados reducen la altura de salto, el alcance vertical del impulso inicial, la velocidad de ascenso y la resistencia en los brazos; un cuerpo más ligero facilita el impulso y el agarre, aunque con menor aguante ante impactos de caída.
+>   - *Musculatura:* mayor fuerza muscular mejora la explosividad del salto, el tiempo de suspensión con una mano, la tracción en salientes pronunciados y la capacidad de izarse cargado; poca fuerza obliga a buscar rutas más escalonadas o descargar peso.
+>   - *Condiciones ambientales, ropa y piel:* lluvia, barro, nieve, agua o sudor reducen la fricción de manos y pies/calzado; guantes o calzado adecuado mejoran el agarre, mientras que heridas en manos/piernas, frío intenso (rigidez) o quemaduras solares severas penalizan el control y el dolor.
+>
+> - **Coherencia visual, física y de rendimiento:**
+>   - Mantener zero foot-sliding y anclaje de manos sin flotación ni atravesar geometría, usando colisiones selectivas y verificación de espacio libre antes de completar el izamiento.
+>   - Sincronizar sonidos de roce de roca, respiración entrecortada, desprendimiento de gravilla y marcas de suciedad/polvo en palmas, rodillas y punteras tras escalar.
+
+**Lo que ya existe:** pasar por arriba de troncos caídos y piedras chicas, y pisarles el lomo. La simulación no guarda a qué altura está el personaje: siempre va pegado al suelo. Hay que agregarlo primero (lleva migración).
+
+**Cómo entenderlo:**
+- Se reparte según cuándo haya algo que saltar o trepar: hoy hay lomas, piedras de hasta un par de metros y tres construcciones; no hay muros ni montañas.
+- Nunca salta ni trepa solo: lo ordena quien juega. Pasar un tronco caminando sigue como hasta ahora.
+- La cámara no gira: del lado de atrás de una pared o de un cerro no se vería a quien escala. Hay que abrir lo que lo tapa, como con los árboles (`recortar`), o no dejar escalar de ese lado.
+- Tiene que poder hacerse con los dos joysticks y el menú de tocar, sin llenar la pantalla de botones.
+
+**S2, parte 2:**
+- [ ] Altura del personaje en la simulación: saltar, caer y quedar parado sobre algo.
+- [ ] Salto corto y en carrera: preparación, despegue, vuelo y caída amortiguada, con polvo o salpicadura. Gasta aire, y con carga salta menos.
+- [ ] Subirse a piedras grandes y a lo construido apoyando las manos, y bajar. Es lo mismo que hace falta para poner el techo.
+
+**S3:** fuerza y peso del cuerpo, calzado y guantes que agarran mejor, herramientas para escalar, y palmas, rodillas y punteras sucias.
+**S4:** muros, andamios, escaleras y techos, según el material y cómo está.
+**S5:** escalar paredes y salientes de montaña: bordes y grietas, colgarse, izarse, bajar con control, temblar y soltarse sin fuerzas.
+**S6:** daño y esguinces al caer, heridas en manos y piernas, y lluvia, barro y nieve que hacen resbalar. Hasta entonces, caerse no lastima.
+**Con todos los demás sonidos:** roce de roca y gravilla.
+
 ### El medidor de la temperatura (pedido el 29/12/2026)
 
 > Divide el coso de temperatura para que muestre el calor y el frío, mitad frío hacia la izquierda y mitad calor hacia la derecha, con el icono del dominante.
@@ -431,6 +474,8 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 - [ ] La lluvia ablanda y lava, los charcos y el pasto empapado ensucian, y el desgaste con las estaciones.
 - [ ] La sangre, con las heridas (y al faenar, en la S7).
 
+- [ ] Del pedido de saltar y escalar (textual en la S2): fuerza y peso del cuerpo, calzado y guantes que agarran, herramientas para escalar, y manos y rodillas sucias.
+
 ### El peso del cuerpo y lo que se carga (pedido el 29/12/2026, después de publicar el HUD nuevo)
 
 > Sistema dinámico de peso corporal del personaje (sin microgestión calórica numérica) y capacidad de carga acarreable, totalmente correlacionado con los atributos físicos, la locomoción, el metabolismo y el apartado visual del personaje jugable (hombre y mujer):
@@ -459,7 +504,7 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 - El año del juego dura 28 días, así que un día vale por unos 13 de verdad. El cuerpo cambia en ese ritmo: algo se nota en unos días y un cambio grande lleva cerca de una estación.
 - Las formas del cuerpo se hacen antes que la ropa: cada prenda tiene que quedar bien en todas, y al revés habría que rehacerla.
 - "Realismo anatómico" quiere decir que el cambio sea creíble: los cuerpos siguen siendo caricaturescos ("no quiero nada realista en los gráficos").
-- El juego no tiene salto. Trepar llega con subirse a poner el techo (S2, parte 2).
+- El salto, trepar y escalar tienen su propio pedido (textual en la S2).
 
 **S3:**
 - [ ] Tope de carga y sobrecarga, que lastima. Hoy, pasados los 34 kilos, llevar más no empeora nada, y en la mochila entran hasta 77 kilos de piedras.
@@ -535,6 +580,7 @@ Por tandas:
 - [ ] Pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles.
 - [ ] Empezar con un refugio de ramas y mejorarlo hasta tener una casa completa.
 - [ ] Cada pieza se ve poner; nada aparece de golpe.
+- [ ] Treparse a muros, andamios, escaleras y techos, según el material y cómo está (textual en la S2).
 - [ ] Los muros y techos que tapan al personaje se abren igual que los árboles (`recortar`, en `src/vista/despeje.ts`; pedido textual en la S1a).
 - [ ] Ver solo lo que el personaje puede ver:
 
@@ -546,6 +592,7 @@ Por tandas:
 
 - [ ] Biomas distintos, costas y lagos, montañas y cañones, y pendientes pronunciadas donde no se construye.
 - [ ] Del pedido de las velocidades (textual en la S2): corriente en el río, que empuja y cansa más al ir en contra.
+- [ ] Escalar paredes y salientes de montaña (textual en la S2).
 - [ ] Materiales que solo están lejos.
 - [ ] La tanda grande de especies de plantas y hongos, según el bioma (pedido textual en la S3).
 - [ ] Mapa que se va descubriendo.
@@ -567,6 +614,7 @@ El sol y sus colores ya están. Falta el clima.
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva, y más hondas en la nieve según el peso (textual en la S3).
 - [ ] El peso del cuerpo cambia cuánto se aguantan los golpes y las heridas (textual en la S3).
 - [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S3.
+- [ ] Caerse lastima, y lo mojado o embarrado resbala al trepar (textual en la S2).
 - [ ] Heridas y cómo curarlas. El dolor y las lesiones frenan el paso, y la lluvia también (textual en la S2, velocidades).
 - [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
 - [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
