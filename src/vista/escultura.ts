@@ -63,3 +63,5 @@ export function tallar(f: Campo, caja: THREE.Box3, h: number, donde: (x: number,
   for (let v = 0; v < alisa; v++) { const M = N.slice(); for (let i = 0; i < I.length; i += 3) for (let a = 0; a < 3; a++) { const p = I[i + a] * 3; for (const b of [I[i + ((a + 1) % 3)] * 3, I[i + ((a + 2) % 3)] * 3]) for (let c = 0; c < 3; c++) M[p + c] += N[b + c] * 0.25; } for (let i = 0; i < N.length; i += 3) { const l = Math.sqrt(M[i] ** 2 + M[i + 1] ** 2 + M[i + 2] ** 2) || 1; N[i] = M[i] / l; N[i + 1] = M[i + 1] / l; N[i + 2] = M[i + 2] / l; } }
   return { P, N, I };
 }
+/** La misma forma, dada vuelta como en un espejo: la mano y el pie del otro lado. */
+export function espejo(t: Talla): Talla { const da = (l: number[]) => l.map((x, i) => (i % 3 ? x : -x)), I = t.I.slice(); for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; return { P: da(t.P), N: da(t.N), I }; }

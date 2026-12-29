@@ -264,6 +264,8 @@ Lo que agregó el 29/12/2026, al ver que se rehacía:
 
 > Añádeles un pequeño ombligo
 
+> En las fotos de los modelos de los personajes, el dedo meñique sobresale del pie, arréglalo y ponlo bien
+
 **Cómo entenderlo:** empiezan en ropa interior (ella bombacha y corpiño, él calzoncillo) y descalzos; el vestido, la túnica, el pantalón y las botas del personaje anterior se fabrican en la S3. **No se publica hasta que apruebe las fotos.**
 
 **De otras etapas:** ropa, bolsillos, mochila, martillo, sierra, antorcha, remedios y marcas de la ropa, en la S3; reacciones defensivas, en la S7, con los animales. Agacharse, arrastrarse y trepar no existen en el juego y hoy no sirven para nada: falta decidir cuándo.
@@ -288,6 +290,49 @@ Lo que agregó enseguida, el 28/12/2026:
 
 **Decidido el 28/12/2026:** el sendero marcado por el paso es solo un dibujo; no se camina más rápido por ahí.
 
+### La suciedad por capas (pedido el 29/12/2026, mientras se rehacían los personajes)
+
+> Sistema dinámico y realista de suciedad acumulativa condicionado por capas de vestimenta (barro, polvo, tierra, sangre, ceniza y resina) para personajes jugables, integrado con el shader PBR, la física del terreno y el ciclo climático del juego:
+>
+> - **Lógica de oclusión por capas (ropa vs. piel):**
+>   - Si el personaje lleva prendas equipadas (túnica, pantalones, botas, guantes o abrigo): la suciedad se acumula exclusiva y lógicamente sobre la capa exterior textil o de cuero, actuando como escudo protector. La piel cubierta por la ropa permanece limpia, sin traspaso de texturas de suciedad.
+>   - Si el personaje va semidesnudo o le faltan prendas (descalzo, sin torso, mangas arremangadas o sin pantalones): la suciedad se aplica directamente sobre la piel expuesta en esas zonas específicas.
+>   - Al equipar o desequipar prendas en tiempo real, el shader transfiere o limpia las máscaras correspondientes (por ejemplo, al quitarse unas botas llenas de barro, los pies y tobillos debajo aparecen limpios, pero si camina descalzo por lodo, la piel de los pies se ensucia al instante).
+>
+> - **Acumulación zonal y por contacto físico real:**
+>   - *Calzado y extremidades inferiores:* barro y tierra en botas/pies, pantorrillas y bajos del pantalón al caminar, correr o arrodillarse sobre terreno húmedo, lodo o hierba empapada.
+>   - *Salpicaduras dinámicas:* salpicaduras direccionales en piernas y faldones de la túnica al correr por charcos, barro o vadeo, proporcionales a la velocidad del movimiento.
+>   - *Extremidades superiores y torso:* barro, polvo y resina en manos, antebrazos, mangas o pecho al talar árboles, cargar materiales, recolectar en el suelo, construir o arrastrarse.
+>   - *Actividades específicas:* hollín y cenizas en manos y mangas al alimentar o interactuar con hogaras; polvo y tierra seca en hombros y espalda al cargar troncos o recursos pesados.
+>
+> - **Diferenciación física de materiales PBR por tipo de suciedad:**
+>   - *Barro húmedo/lodo:* oscurecimiento del albedo, brillo especular bajo (roughness húmedo) y leve relieve en normal map para acumulación de barro espeso sobre tela o piel.
+>   - *Barro seco y polvo:* secado progresivo por el sol, viento o calor de hogueras, transformándose en tonos terrosos claros, mate, polvorientos y de alta rugosidad, con costras que se agrietan sutilmente sobre los pliegues de la ropa.
+>   - *Ceniza, hollín y resina:* manchas de carbón mate oscuro en puntos de contacto de fuego, y pátinas orgánicas de tierra/resina vegetal en herramientas y manos.
+>
+> - **Interacción con el agua, lluvia y lavado:**
+>   - La lluvia ligera ablanda el barro seco; la lluvia intensa, el vadeo y la natación lavan progresivamente la suciedad de la ropa o de la piel según la profundidad del agua, diluyendo primero el calzado y piernas, y luego el torso y brazos al nadar.
+>   - Limpieza manual en fuentes de agua al agacharse o frotarse.
+>
+> - **Optimización y fidelidad técnica:**
+>   - Uso de máscaras dinámicas (multi-layer vertex/texture blending) controladas por un script de inventario y estado corporal, garantizando que el coste de GPU sea mínimo, sin duplicación de mallas y con perfecta compatibilidad con los LODs y el sistema de quemaduras solares, mojado y desgaste estacional.
+
+**Cómo entenderlo:** la suciedad se comporta de forma realista, pero se dibuja con los colores y el estilo del juego ("no quiero nada realista en los gráficos"). Ya existe algo simple: barro que sube por las piernas en la orilla del río, polvo al andar y trabajar, y el agua que lo lava. Son tres números para todo el cuerpo; pasa a llevarse por zonas, como ya se lleva el sol.
+
+**S2, sobre la piel** (junto con las huellas, que necesitan saber lo mismo: qué suelo se pisa y si está mojado):
+- [ ] Suciedad por zonas y por contacto: pies, piernas, rodillas al arrodillarse, manos, antebrazos, pecho, hombros y espalda.
+- [ ] Salpicaduras según la velocidad.
+- [ ] Barro húmedo, que se seca con el sol, el viento o el fuego, se aclara y se agrieta; tierra y polvo; ceniza y hollín al tocar el fuego; resina al talar.
+- [ ] Vadear y nadar lavan de abajo hacia arriba, y lavarse a mano en el agua.
+
+**S3, con la ropa:**
+- [ ] La suciedad va en la prenda de afuera y la piel de abajo queda limpia; ponerse y sacarse ropa en el momento.
+- [ ] Hombros y espalda al cargar troncos, y resina en las herramientas.
+
+**S6, con el clima y las heridas:**
+- [ ] La lluvia ablanda y lava, los charcos y el pasto empapado ensucian, y el desgaste con las estaciones.
+- [ ] La sangre, con las heridas (y al faenar, en la S7).
+
 ## Etapa S3: fabricar
 
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
@@ -310,6 +355,8 @@ Lo que agregó enseguida, el 28/12/2026:
 El pedido textual está en la S2, donde se hizo la parte de la piel descubierta. Acá quedan:
 - [ ] Las marcas nítidas de la ropa, los tirantes y la mochila al sacárselos.
 - [ ] Los remedios que alivian la quemadura.
+
+De la suciedad por capas (textual y casillas en la S2): la parte de la ropa.
 
 ### La flora (pedido el 28/12/2026)
 
@@ -387,7 +434,7 @@ El sol y sus colores ya están. Falta el clima.
 **Cómo entenderlo:** ya existe que las hojas cambien de color y caigan de a poco, que los pinos sigan verdes y que haya nieve, todo con números globales y sin duplicar nada. Falta: brote de primavera ramita por ramita y más flexible, color y fecha propios de cada especie, hojas que vuelan y se juntan en el suelo, y que lluvia y viento las mojen, las muevan y las borren. Va con el clima porque depende de la lluvia y del viento. El manto de hojas se calcula de la fecha, del clima y de los árboles de cada zona: no se guarda.
 
 - [ ] Huellas que se borran más rápido con lluvia, viento o nieve nueva.
-- [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia.
+- [ ] Barro, polvo y humedad en botas y bajos, según el suelo y la lluvia. Con lluvia, charcos y sangre: ver "La suciedad por capas", en la S2.
 - [ ] Heridas y cómo curarlas.
 - [ ] De la flora (textual en la S3): humedad que cambia con la lluvia, brote y marchitado, y plantas que curan.
 - [ ] Del pedido del metabolismo (textual en la S1b): viento y lluvia que enfrían; golpes, caídas, cortes y quemaduras; heridas sin tratar que se infectan y dan fiebre; cojera; y remedios naturales, antídotos y cuidados que aceleran la recuperación. Sin contagio: enfermedades contagiosas, no.
