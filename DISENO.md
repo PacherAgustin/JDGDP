@@ -113,7 +113,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] iPhone en horizontal. Si está en vertical, un aviso pide girarlo.
 - [C] 3D visto en diagonal desde arriba, sin perspectiva. La cámara sigue al personaje.
 - [C] Estilo: pixel art de píxeles finos, con paleta fija de colores vivos y contorno suave, hecho a partir de la escena 3D.
-- [C] Cinco niveles de gráficos: muy bajo, bajo, medio, alto y ultra. Hasta medio son píxeles cada vez más finos; alto y ultra, sin píxeles. [C] El personaje usa siempre su propia paleta de pocos colores y un contorno, para que no parezca de otro juego. Todo lo nuevo tiene que verse bien en bajo y en alto.
+- [C] Cinco niveles de gráficos: muy bajo, bajo, medio, alto y ultra. Hasta medio son píxeles cada vez más finos; alto y ultra, sin píxeles. [C] El personaje usa siempre su propia paleta de pocos colores y un contorno, para que no parezca de otro juego; en alto y ultra, sin píxeles, como el resto. Todo lo nuevo tiene que verse bien en bajo y en alto.
 - [C] Alto y ultra son para equipos más potentes. La fluidez en el iPhone 14 Plus se cuida en bajo y medio.
 - [C] El sol sigue un recorrido real según la hora y la estación, y las sombras se mueven con él. Las estaciones cambian el paisaje de a poco.
 - [C] Plantas, animales y objetos se basan en especies y cosas reales.

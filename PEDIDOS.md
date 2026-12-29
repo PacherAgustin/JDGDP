@@ -214,6 +214,7 @@ Lo que decidió al preguntarle, el 28/12/2026:
 - En el juego se ve el cuerpo base desde ya; se viste recién en la S3, con lo que fabrique.
 - Árboles "Grandes, pero con el grosor real de los árboles": de 12 a 17 metros.
 - La ropa que se mueve, las huellas y los senderos van después, en otra sesión.
+- En alto y ultra, el personaje queda sin píxeles, con sus pocos colores y el contorno fino. Lo eligió viendo las dos versiones lado a lado.
 - "No importa que afecte a mi partida guardada, lo importante es que quede bien hecho."
 
 Hecho el 28/12/2026, falta que lo pruebe en el iPhone:
