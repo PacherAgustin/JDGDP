@@ -455,7 +455,7 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 **Lo que ya existe:** cada material pesa; desde 16 kilos se camina más lento, se gasta más energía y aire, se nada peor y el personaje se encorva. Los números están en `supervivencia.json` ("peso") y entran por `carga` en `src/sim/juego.ts`.
 
 **Cómo entenderlo:**
-- El peso y la musculatura son dos valores continuos, que se guardan en la partida (lleva migración). Se ven en su medidor y en el cuerpo, sin números ni calorías.
+- El peso y la musculatura son un solo valor continuo, hacia un lado o hacia el otro, que se guarda en la partida (lleva migración). Se ve en su medidor y en el cuerpo, sin números ni calorías.
 - El año del juego dura 28 días, así que un día vale por unos 13 de verdad. El cuerpo cambia en ese ritmo: algo se nota en unos días y un cambio grande lleva cerca de una estación.
 - Las formas del cuerpo se hacen antes que la ropa: cada prenda tiene que quedar bien en todas, y al revés habría que rehacerla.
 - "Realismo anatómico" quiere decir que el cambio sea creíble: los cuerpos siguen siendo caricaturescos ("no quiero nada realista en los gráficos").
@@ -463,8 +463,8 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 
 **S3:**
 - [ ] Tope de carga y sobrecarga, que lastima. Hoy, pasados los 34 kilos, llevar más no empeora nada, y en la mochila entran hasta 77 kilos de piedras.
-- [ ] El peso del cuerpo y la musculatura, con su medidor partido, que cambian con la comida, el movimiento y el descanso, con sus ventajas y desventajas. Necesita comida variada: hoy solo hay bayas y nadie podría engordar.
-- [ ] Los cuerpos delgado, robusto y musculoso, de mujer y de hombre, antes de empezar la ropa.
+- [ ] El peso del cuerpo y la musculatura, en un solo medidor partido, que cambia con la comida, el movimiento y el descanso, con sus ventajas y desventajas. Necesita comida variada: hoy solo hay bayas y nadie podría engordar.
+- [ ] El cuerpo que pasa de a poco de robusto a normal y a musculoso, de mujer y de hombre, antes de empezar la ropa.
 - [ ] Suman peso la herramienta, la ropa, el calzado, la ropa mojada, el barro y los troncos al hombro.
 - [ ] Postura, balanceo y pisada según el cuerpo y la carga, sin que resbalen los pies.
 
@@ -474,9 +474,13 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 
 > Tiene que haber sistema de peso y musculatura, como el del frío/calor, dividido a la mitad, correr, nadar y llevar mucho peso sin excederse para no perder vida aumenta la musculatura mientras que no hacer actividad física baja la musculatura y aumenta el peso.
 
-- Son dos valores, peso y musculatura, en un medidor partido al medio como el de la temperatura. Reemplaza "delgado carga más": cuánto se puede cargar sale sobre todo de los músculos.
-- Correr, nadar y cargar mucho suben la musculatura; quedarse quieto la baja y sube el peso. Excederse con la carga quita vida.
-- Propuesto por quien programa, falta confirmarlo: pasar hambre baja el peso y también los músculos, así no conviene no comer.
+- Después aclaró:
+
+> No se puede ser gordo y musculoso al mismo tiempo; como tampoco se puede tener frío y calor al mismo tiempo
+
+- Es un solo valor, en un medidor partido al medio como el de la temperatura: de un lado se llena el peso, del otro la musculatura, nunca los dos. En el medio, un cuerpo delgado y normal. Reemplaza las tres franjas del pedido y que el delgado cargue más: del lado de los músculos se carga más, del lado del peso, menos.
+- Correr, nadar y cargar mucho llevan hacia los músculos; quedarse quieto y comer de más, hacia el peso. Excederse con la carga quita vida.
+- Propuesto por quien programa, falta confirmarlo: pasar hambre lleva hacia el medio desde los dos lados. Se pierde peso, pero también músculo.
 
 ### Lo que falta del sol en la piel
 
