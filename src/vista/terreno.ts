@@ -42,7 +42,7 @@ function materialSuelo(r: Recursos): THREE.Material {
       varying vec3 vSuelo; varying vec3 vMundo;
       uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca, uReal; 
       uniform sampler2D uPies; uniform vec4 uPiesCaja; uniform float uRio, uTiempo, uZoom; uniform vec3 uOjo, uDirSol; uniform vec4 uCorte; uniform vec2 uClaroBosque;
-      float gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS} ${ESTELA}`)
+      float gTerron = 0.5, gBarro, gMoja, gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS} ${ESTELA}`)
       .replace('#include <map_fragment>', `
       // Bajo el agua no se ve el punto que está justo detrás, sino el que alcanza la luz doblada por las olas.
       gP = vMundo.xz; gHondo = uRio*max(-vMundo.y, 0.0); gVista = gSol = 0.0;
@@ -50,7 +50,7 @@ function materialSuelo(r: Recursos): THREE.Material {
         vec2 sup = gP + uOjo.xz*(gHondo/uOjo.y); vec3 dobla = refract(-uOjo, normalDe((olas(sup, uTiempo) + rizos(sup, uTiempo)*0.55)*1.5 + estela(sup).xy*9.0), 0.75);
         gP = sup - dobla.xz*(gHondo/dobla.y); gVista = -gHondo/dobla.y; gSol = -gHondo/refract(-uDirSol, vec3(0.0, 1.0, 0.0), 0.75).y;
       }
-      vec2 p = gP; float orilla = vSuelo.x, bosque = vSuelo.y;
+      vec2 p = gP; float orilla = vSuelo.x, bosque = max(vSuelo.y, 0.0);
       float g = ruido2(p*0.09), n = ruido2(p*0.55+9.0), f = ruido2(p*2.3);
       vec3 tp = mix(texture2D(tPasto, p*0.36).rgb, texture2D(tPasto, p.yx*0.11+0.37).rgb, 0.42);
       float lp = dot(tp, vec3(0.3,0.55,0.15));
@@ -70,8 +70,17 @@ function materialSuelo(r: Recursos): THREE.Material {
       vec3 tg = texture2D(tGuijarros, p*0.42).rgb;
       vec3 barro = piso*vec3(0.95,0.84,0.7);
       gGuijarro = smoothstep(2.1, 0.7, orilla + (n-0.5)*2.6 + (f-0.5)*0.8);
+      // Los manchones de barro son los del mundo (mundo.ts, "barro"): donde se ven, ensucian. El borde se deshace en el pasto, y en lo más hundido queda agua.
+      gBarro = smoothstep(0.22, 0.50, -vSuelo.y + (n-0.5)*0.30 + (f-0.5)*0.34); gGuijarro *= 1.0 - gBarro;
+      gMoja = gBarro*smoothstep(0.55, 0.95, -vSuelo.y + (f-0.5)*0.9 + (n-0.5)*0.4);
       col = mix(col, barro, 0.75*smoothstep(3.6, 1.2, orilla + (n-0.5)*3.0));
       col = mix(col, tg*0.92, gGuijarro);
+      if (gBarro > 0.0) {
+        // Terrones y huellas viejas: lo alto más seco y claro, lo hundido mojado y oscuro.
+        float t1 = ruido2(p*3.7+31.0), t2 = ruido2(p*8.3+7.0), alto = t1*0.6 + t2*0.4; gTerron = alto; gMoja *= smoothstep(0.62, 0.40, alto);
+        vec3 lodo = mix(vec3(0.082, 0.045, 0.022), vec3(0.165, 0.098, 0.052), smoothstep(0.36, 0.66, alto))*(0.70 + 1.3*lb);
+        col = mix(col, lodo*mix(1.0, 0.60, gMoja), gBarro*0.96);
+      }
       col *= mix(1.0, 0.5, smoothstep(0.75, 0.05, orilla)); // piedra mojada
       float junto = 0.0;
       if (uRio > 0.5) {
@@ -88,9 +97,10 @@ function materialSuelo(r: Recursos): THREE.Material {
       diffuseColor.rgb = col * (1.0 + 0.9*abierto*(1.0 - vSuelo.z)) * mix(vec3(0.42,0.45,0.5), vec3(1.0), mix(vSuelo.z, 1.0, abierto*0.8)) * (1.0 - 0.50*junto*junto);`)
       .replace('#include <normal_fragment_maps>', `
       vec3 na = texture2D(normalMap, gP*0.33).xyz*2.0-1.0, nb = texture2D(tGuijarrosN, gP*0.42).xyz*2.0-1.0;
-      vec3 nm = mix(na, nb*vec3(1.5,1.5,1.0), gGuijarro); nm.xy *= 1.0-gNieve*0.75;
+      vec3 nm = mix(na, nb*vec3(1.5,1.5,1.0), gGuijarro); nm.xy *= (1.0-gNieve*0.75)*(1.0-gMoja*0.8);
+      if (gBarro > 0.0) { vec2 q = gP*3.7+31.0, k = gP*8.3+7.0; float a = 0.10; vec2 g1 = vec2(ruido2(q+vec2(a,0.0)) - ruido2(q-vec2(a,0.0)), ruido2(q+vec2(0.0,a)) - ruido2(q-vec2(0.0,a))), g2 = vec2(ruido2(k+vec2(a,0.0)) - ruido2(k-vec2(a,0.0)), ruido2(k+vec2(0.0,a)) - ruido2(k-vec2(0.0,a))); nm.xy += vec2(-1.0, 1.0)*(g1*1.5 + g2*1.1)*gBarro*(1.0-gMoja); }
       normal = normalize((viewMatrix*vec4(normalize(inverseTransformDirection(normal, viewMatrix) + vec3(nm.x, 0.0, -nm.y)*0.85), 0.0)).xyz);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, smoothstep(0.7, 0.1, vSuelo.x)*step(gHondo, 0.0));')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, smoothstep(0.7, 0.1, vSuelo.x)*step(gHondo, 0.0)); roughnessFactor = mix(roughnessFactor, mix(0.72, 0.22, gMoja), gBarro*(1.0 - gNieve));')
       // Absorción según lo que recorre la luz, desde el sol hasta el fondo y desde el fondo hasta el ojo. Las cáusticas van solo en la luz directa: en la sombra no hay.
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       if (gHondo > 0.0) {
@@ -149,7 +159,7 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
         vec2 lugar = mata.xy;
         vec4 campo = texture2D(uCampo, (lugar - uCampoCaja.xy)/uCampoCaja.zw);
         float gr = ruido2(lugar*0.09), nn = ruido2(lugar*0.55+9.0), hierba = ruido2(lugar*0.23+31.0);
-        float hay = smoothstep(1.3, 3.2, campo.g + (nn-0.5)*2.0) * (1.0 - 0.85*smoothstep(0.25, 0.75, campo.b)) * (1.0 - 0.75*smoothstep(0.60, 0.80, ruido2(lugar*0.17+50.0)*0.72 + nn*0.26));
+        float hay = smoothstep(1.3, 3.2, campo.g + (nn-0.5)*2.0) * (1.0 - 0.85*smoothstep(0.25, 0.75, max(campo.b, 0.0))) * (1.0 - smoothstep(0.12, 0.42, -campo.b + (nn-0.5)*0.3)) * (1.0 - 0.75*smoothstep(0.60, 0.80, ruido2(lugar*0.17+50.0)*0.72 + nn*0.26));
         float medio = length(lugar - uCentro)/(uLado*0.5);
         float tam = step(mata.w, hay*mix(0.45+hierba, 0.72+0.55*hierba, uReal)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
         ${detalle ? 'tam *= smoothstep(41.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}

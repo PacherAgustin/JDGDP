@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { Azar } from '../src/sim/azar';
 import { Juego, type Orden, RUMBOS } from '../src/sim/juego';
 import { TICKS } from '../src/sim/reloj';
 import { MEDIDAS } from '../src/vista/cuerpo';
@@ -60,6 +61,37 @@ describe('los pasos', () => {
       for (const q of n.pasos_.pies) if (q.apoyado) m.troncos(q.huella.punto.x, q.huella.punto.z, 0, (_c, _e, _s, _a, arriba) => { peor.pisa = Math.max(peor.pisa, arriba - q.huella.punto.y); });
     }
     if (process.env.VER) console.log('troncos', cruces, encima, JSON.stringify(peor)); expect(cruces).toBeGreaterThan(40); expect(encima).toBeGreaterThan(3); expect(peor.corre).toBeLessThan(0.005); expect(peor.estira).toBeLessThan(1.002); expect(peor.salto).toBeLessThan(0.5); expect(peor.cadera).toBeLessThan(0.105); expect(peor.pisa).toBeLessThan(0.03);
+  });
+  it('el primer paso lo da una pierna sola, y la otra empuja: nunca quedan las dos atrás', () => {
+    for (const sexo of ['mujer', 'hombre'] as const) for (const paso of [1, 2, 3] as const) for (const espera of [0.4, 0.55, 0.7]) {
+      const j = new Juego(402528, sexo), m = MEDIDAS[sexo].pierna, W = new Pasos({ altura: () => 0 }, m), r = libre(j), g = (r / RUMBOS) * 2 * Math.PI; let resto = 0, juntos = 0, atras = 0;
+      // Arranca, frena un instante y vuelve a arrancar: los dos arranques tienen que salir bien.
+      const guion: [number, Orden][] = [[espera, mover(r, paso)], [espera + 0.5, mover(null)], [espera + 0.7, mover(r, paso)]];
+      for (let i = 0; i < 2.2 * FPS; i++) {
+        while (guion.length && guion[0][0] <= i * DT) j.ordenar(guion.shift()![1]); resto += DT * TICKS; while (resto >= 1) { j.avanzar(); resto--; }
+        const p = j.persona, k = (a: number, b: number) => a + (b - a) * resto; W.actualizar(DT, k(p.antesEste, p.este), k(p.antesSur, p.sur), (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS, k(p.antesMira, p.mira));
+        const x = W.pies.map((q) => (q.tobillo.x - W.cadera.x) * Math.sin(g) - (q.tobillo.z - W.cadera.z) * Math.cos(g)); juntos = W.rapidez > 1 && x[0] < -0.1 && x[1] < -0.1 ? juntos + 1 : 0; atras = Math.max(atras, juntos);
+      }
+      expect(atras, `${sexo} ${paso} ${espera}`).toBeLessThanOrEqual(5);
+    }
+  });
+  it('muchos recorridos al azar entre troncos y piedras, sin posturas imposibles', () => {
+    const m = new Juego(7, 'hombre').mundo, lugares: [number, number][] = []; for (let zy = -3; zy < 3; zy++) for (let zx = -3; zx < 3; zx++) { const z = m.zona(zx, zy); for (const c of z.caidos) lugares.push([c.este, c.sur]); for (let i = 0; i < z.blandos.length; i += 40) lugares.push([z.blandos[i], z.blandos[i + 1]]); }
+    let cuadros = 0; const peor = { estira: 0, dobla: 1, salto: 0, cadera: 0, flota: 0 };
+    for (let caso = 0; caso < 90; caso++) {
+      const u = new Azar(caso * 7919 + 13), sexo = caso % 2 ? 'mujer' : 'hombre', j = new Juego(7, sexo, m), p = j.persona, M = MEDIDAS[sexo].pierna, L = M.muslo + M.canilla, c = lugares[Math.floor(u.sig() * lugares.length)];
+      p.este = p.antesEste = c[0] + (u.sig() - 0.5) * 3; p.sur = p.antesSur = c[1] + (u.sig() - 0.5) * 3; if (!j.libre(p.este, p.sur) || m.altura(p.este, p.sur) < 0) continue;
+      const W = new Pasos({ altura: (e, s) => m.altura(e, s), duros: (e, s, d, f) => { m.duros(e, s, d, f); m.blandos(e, s, d, (a, b, r, fr) => { if (!fr) f(a, b, r, r * 0.8); }); }, troncos: (e, s, d, f) => m.troncos(e, s, d, f) }, M); let resto = 0, prox = 0.2, flota = 0, antes: { y: number; pies: THREE.Vector3[] } | null = null;
+      for (let i = 0; i < 6 * FPS; i++) {
+        if (i * DT >= prox) { prox += 0.08 + u.sig() * [0.2, 0.7, 1.5][caso % 3]; j.ordenar(mover(u.sig() < 0.25 ? null : Math.floor(u.sig() * RUMBOS), ([1, 2, 3] as const)[Math.floor(u.sig() * 3)])); }
+        resto += DT * TICKS; while (resto >= 1) { j.avanzar(); resto--; } if (p.nada || m.altura(p.este, p.sur) < -0.25) break; const k = (a: number, b: number) => a + (b - a) * resto, e = k(p.antesEste, p.este), s = k(p.antesSur, p.sur), mira = k(p.antesMira, p.mira), suelo = m.altura(e, s);
+        W.actualizar(DT, e, s, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS, mira); cuadros++;
+        for (const q of W.pies) { const l = Math.hypot(q.tobillo.x - W.cadera.x - Math.cos(mira) * q.lado * M.ancho, q.tobillo.y - W.cadera.y, q.tobillo.z - W.cadera.z + Math.sin(mira) * q.lado * M.ancho) / L; peor.estira = Math.max(peor.estira, l); peor.dobla = Math.min(peor.dobla, l); }
+        flota = Math.min(...W.pies.map((q) => q.tobillo.y - m.altura(q.tobillo.x, q.tobillo.z))) > 0.3 && !m.sobreTronco(e, s) ? flota + DT : 0; peor.flota = Math.max(peor.flota, flota);
+        if (antes) { peor.cadera = Math.max(peor.cadera, Math.abs(W.cadera.y - suelo - antes.y) / DT); W.pies.forEach((q, n) => { peor.salto = Math.max(peor.salto, q.tobillo.distanceTo(antes!.pies[n]) / DT); }); } antes = { y: W.cadera.y - suelo, pies: W.pies.map((q) => q.tobillo.clone()) };
+      }
+    }
+    if (process.env.VER) console.log('azar', cuadros, JSON.stringify(peor)); expect(cuadros).toBeGreaterThan(15000); expect(peor.estira).toBeLessThan(1.02); expect(peor.dobla).toBeGreaterThan(0.2); expect(peor.salto).toBeLessThan(22); expect(peor.cadera).toBeLessThan(6.5); expect(peor.flota).toBeLessThan(0.5);
   });
   it('en una cuesta empinada y con escalones de piedra', () => {
     const cuesta = (e: number, s: number) => 0.45 * s + 0.1 * Math.sin(e * 3); for (const r of [0, 64, 32]) { const n = andar(new Juego(402528, 'hombre'), [[0.2, mover(r)]], 4, cuesta); if (process.env.VER) console.log('cuesta', r, ver(n)); bien(n); }

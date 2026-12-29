@@ -12,7 +12,8 @@ import type { Recursos } from './recursos';
  */
 export const ESTADO = {
   /** Hasta dónde se mojó, contando desde los pies, y cuánto le queda, de 0 a 1. */ uMoja: { value: new THREE.Vector2() },
-  /** Cuánto suda, cuánto barro tiene, cuánto polvo, y hasta dónde le llega el barro. */ uSucio: { value: new THREE.Vector4() },
+  /** Cuánto suda y cuánto polvo tiene. */ uSucio: { value: new THREE.Vector2() },
+  /** El barro de cada pie: cuánto tiene y hasta qué altura, primero el de x negativa. */ uBarro: { value: new THREE.Vector4() },
 };
 const DECLARA = /* glsl */ `
   attribute vec4 dato; varying vec4 vDato; varying vec3 vReposo;`;
@@ -29,17 +30,20 @@ const ASOLEA = /* glsl */ `
     return s*smoothstep(0.12, 0.60, dato.r);
   }`;
 const SUCIEDAD = /* glsl */ `
-  varying vec4 vDato; varying vec3 vReposo; uniform vec2 uMoja; uniform vec4 uSucio; ${RUIDO}
+  varying vec4 vDato; varying vec3 vReposo; uniform vec2 uMoja; uniform vec2 uSucio; uniform vec4 uBarro; ${RUIDO}
   /** Manchas en las tres caras, sin costuras. */
   float manchas(vec3 p){ return (ruido2(p.xy + p.z*0.7) + ruido2(p.zy + p.x*0.9 + 11.0) + ruido2(p.xz + p.y*0.8 + 23.0))/3.0; }
   /** Lo que tiene encima ese punto: agua, barro y polvo, de 0 a 1. */
   vec3 encima(){
     float n = manchas(vReposo*9.0), f = manchas(vReposo*41.0), y = vReposo.y;
     float agua = uMoja.y*smoothstep(0.05, -0.05, y - uMoja.x - (n - 0.5)*0.14);
-    // El barro sube desde los pies con el borde desparejo y salpica por arriba.
-    float b = min(1.0, uSucio.y*1.45)*max(smoothstep(0.10, -0.07, y - uSucio.w - (n - 0.5)*0.34 - (f - 0.5)*0.10), smoothstep(0.62, 0.72, f)*smoothstep(0.55, 0.0, y - uSucio.w)*0.85);
-    // El polvo se junta donde se apoya: manos, rodillas, codos y pies.
-    float p = uSucio.z*clamp(0.10 + 0.55*smoothstep(0.42, 0.66, n) + 1.25*vDato.b*(0.55 + 0.6*f), 0.0, 1.0);
+    // El barro se pega en lo que pisa: la planta y el borde del pie, y más arriba solo si se hundió. Con poco, quedan manchones sueltos.
+    float b = 0.0; if (y < 0.2) {
+      vec2 pie = vReposo.x < 0.0 ? uBarro.xy : uBarro.zw; float g = manchas(vReposo*vec3(23.0, 31.0, 23.0) + 5.0), h = pie.y*(1.0 + (n - 0.5)*1.5 + (g - 0.5)*1.3), corta = mix(0.64, 0.28, pie.x) - 0.10*smoothstep(0.012, 0.002, y);
+      b = smoothstep(0.0, 0.08, pie.x)*smoothstep(0.004, -0.004, y - h)*smoothstep(corta, corta + 0.07, g*0.6 + f*0.4);
+    }
+    // El polvo se junta donde se apoya: manos, rodillas, codos y pies. La planta, siempre más.
+    float p = uSucio.y*clamp(0.10 + 0.55*smoothstep(0.42, 0.66, n) + 1.25*vDato.b*(0.55 + 0.6*f), 0.0, 1.0) + min(uSucio.y*9.0, 0.7)*smoothstep(0.016, 0.003, y)*(0.5 + f);
     return vec3(agua, clamp(b, 0.0, 1.0), clamp(p, 0.0, 1.0)*(1.0 - agua*0.75));
   }`;
 /** La luz que entra en la piel y vuelve a salir: pasa de luz a sombra sin un corte, más con el rojo, y las orejas y los dedos se encienden a contraluz. */
@@ -80,11 +84,11 @@ export function materialPiel(sexo: Sexo): THREE.MeshStandardMaterial {
           deQue = rojo > 0.16 ? 3.0 : 0.0; if (max(tiene.y, tiene.z*0.8) > 0.34) deQue = 4.0;
           diffuseColor.rgb *= mix(1.0, 0.86, tiene.x);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.34, 0.26)*(0.75 + 0.35*diffuseColor.g), tiene.z*0.72);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.070, 0.045)*mix(1.25, 0.8, tiene.x), tiene.y*0.93);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.066, 0.034, 0.015)*mix(1.25, 0.85, tiene.x)*(0.75 + 0.5*manchas(vReposo*60.0)), tiene.y*0.96);
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         // Mojada o transpirada, la piel brilla; con polvo o barro seco, nada.
-        float brilla = max(tiene.x, uSucio.x*(0.45 + 0.5*manchas(vReposo*70.0))); roughnessFactor = mix(mix(roughnessFactor, 0.24, brilla*0.85), mix(0.95, 0.42, tiene.x), clamp(tiene.y + tiene.z*0.7, 0.0, 1.0));`)
+        float brilla = max(tiene.x, uSucio.x*(0.45 + 0.5*manchas(vReposo*70.0))); roughnessFactor = mix(mix(roughnessFactor, 0.24, brilla*0.85), mix(0.95, mix(0.42, 0.80, tiene.y), tiene.x), clamp(tiene.y + tiene.z*0.7, 0.0, 1.0));`)
       .replace('#include <aomap_fragment>', HUECOS);
   };
   return m;

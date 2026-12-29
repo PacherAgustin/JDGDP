@@ -13,14 +13,14 @@ import { horaDe, TICKS, TICKS_HORA } from './reloj';
 export interface Piel {
   /** Por cada parte de `ZONAS`: el sol que lleva encima, la quemadura que todavía no se ve, la que se ve, cuánto se pela y cuánto se bronceó. Todo de 0 a 1, salvo la dosis. */
   dosis: number[]; viene: number[]; rojo: number[]; pela: number[]; bronce: number[];
-  /** Cuánto barro tiene en las piernas, hasta qué altura, y cuánto polvo en todo el cuerpo. */ barro: number; hasta: number; polvo: number;
+  /** Cuánto barro tiene en cada pie (de 0 a 1), hasta qué altura le llega (en metros, desde la planta) y cuánto polvo en todo el cuerpo. */ barro: number[]; hasta: number[]; polvo: number;
   /** Ya se le avisó que se está quemando. */ avisado: boolean;
 }
 export const ZONAS = datos.zonas;
 const S = datos.sol, B = datos.bronce, Q = datos.quema, X = datos.siente, U = datos.sucio, RAD = Math.PI / 180, entre = (a: number, x: number, b: number) => Math.max(a, Math.min(b, x));
 /** Con cuatro decimales: guardarlo ocupa poco y se repite igual en cualquier teléfono. */
 const corto = (x: number) => Math.round(x * 1e5) / 1e5;
-export const pielNueva = (): Piel => { const l = () => ZONAS.map(() => 0); return { dosis: l(), viene: l(), rojo: l(), pela: l(), bronce: l(), barro: 0, hasta: 0, polvo: 0, avisado: false }; };
+export const pielNueva = (): Piel => { const l = () => ZONAS.map(() => 0); return { dosis: l(), viene: l(), rojo: l(), pela: l(), bronce: l(), barro: [0, 0], hasta: [0, 0], polvo: 0, avisado: false }; };
 export const POSTURA = datos.postura;
 
 /** Hacia dónde está el sol: este, arriba y sur. Con "arriba" en 0 o menos es de noche. Es el mismo recorrido que se dibuja: ver `ambiente.ts`. */
@@ -54,13 +54,21 @@ export function asolear(p: Piel, a: AlSol, horas: number): boolean {
 /** Lo que le hace la quemadura al resto del cuerpo: grados que siente de más, agua que gasta de más por hora, cuánto peor descansa, si la salud puede volver sola y cuánta saca. */
 export function arde(p: Piel, salud: number) { const q = quemada(p); return { grados: q * X.grados, agua: q * X.agua, peor: q * X.descanso, cura: q < X.sinCurar, dano: q > X.grave && salud > X.piso ? (X.dano * (q - X.grave)) / (1 - X.grave) : 0 }; }
 
-/** Se ensucia al andar: el polvo de a poco, y el barro en la orilla mojada. "hondo" son los metros de agua que tiene alrededor. */
-export function andarSucio(p: Piel, metros: number, orilla: number, hondo: number, nada: boolean, segundos: number) {
-  const H = segundos / (TICKS_HORA / TICKS); p.polvo = Math.min(1, p.polvo + metros * U.porMetro);
-  if (metros > 0 && hondo < 0.12 && orilla < U.orilla) { p.barro = Math.min(1, p.barro + metros * U.porBarro); p.hasta = Math.min(U.altoBarro, Math.max(0.08, p.hasta) + metros * U.subeBarro); } else p.barro = Math.max(0, p.barro - U.cae * H);
-  // El agua limpia hasta donde llega: caminando, las piernas; nadando, todo.
-  if (hondo > 0.06 || nada) { const k = U.lava * segundos * (nada ? 1 : entre(0, hondo / Math.max(0.1, p.hasta), 1)); p.barro = Math.max(0, p.barro - k); p.polvo = Math.max(0, p.polvo - (nada ? k : k * 0.12 * hondo)); }
-  if (!p.barro) p.hasta = 0; p.barro = corto(p.barro); p.hasta = corto(p.hasta); p.polvo = corto(p.polvo);
+/**
+ * Se ensucia al andar: el polvo de a poco, y el barro solo donde hay barro y solo en lo que lo toca, que es la planta y el borde del pie.
+ * "barro" es cuánto hay donde pisa y "blando", qué tan blando está debajo de cada pie: en lo más blando se hunde y se le pega más arriba. "hondo" son los metros de agua que tiene alrededor.
+ */
+export function andarSucio(p: Piel, metros: number, barro: number, blando: readonly number[], hondo: number, nada: boolean, segundos: number) {
+  const H = segundos / (TICKS_HORA / TICKS), lava = hondo > 0.03 || nada ? U.lava * segundos * (nada ? 1 : entre(0, hondo / 0.12, 1)) : 0; p.polvo = Math.min(1, p.polvo + metros * U.porMetro);
+  for (let i = 0; i < 2; i++) {
+    let b = p.barro[i], h = p.hasta[i]; const pisa = barro * (0.25 + 0.75 * entre(0, (blando[i] - 0.2) / 0.6, 1));
+    if (metros > 0 && barro > 0.08 && hondo < 0.08) { const k = Math.min(1, metros * U.porBarro), lleno = 0.25 + 0.75 * pisa, sube = U.planta + (U.altoBarro - U.planta) * pisa * pisa; b += Math.max(0, lleno - b) * k; h += Math.max(0, sube - h) * k; }
+    // En lo seco se lo va dejando en el piso: primero la planta queda más limpia, y lo que subió se seca y se cae.
+    else { b -= metros * U.deja + U.cae * H; h -= h * Math.min(1, metros * U.deja * 0.5); }
+    b = Math.max(0, b - lava); p.barro[i] = corto(b); p.hasta[i] = b > 0 ? corto(h) : 0;
+  }
+  // El agua limpia hasta donde llega: caminando, los pies y las piernas; nadando, todo.
+  p.polvo = corto(Math.max(0, p.polvo - (nada ? lava : lava * 0.12 * hondo)));
 }
 /** Terminar un trabajo también ensucia, más si se hace con las manos en la tierra. */
 export function trabajoSucio(p: Piel, que: string) { p.polvo = corto(Math.min(1, p.polvo + ((U.trabajo as Record<string, number>)[que] ?? 0))); }

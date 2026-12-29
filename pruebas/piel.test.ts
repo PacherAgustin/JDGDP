@@ -28,12 +28,21 @@ describe('el sol en la piel', () => {
   });
 });
 describe('la mugre', () => {
-  it('se embarra en la orilla hasta media pierna, junta polvo trabajando, y el agua limpia', () => {
-    const p = pielNueva(); for (let i = 0; i < 40; i++) andarSucio(p, 0.5, 0.5, 0, false, 0.2); expect(p.barro).toBeGreaterThan(0.5); expect(p.hasta).toBeGreaterThan(0.2); expect(p.hasta).toBeLessThan(0.6); for (let i = 0; i < 8; i++) trabajoSucio(p, 'cavar'); expect(p.polvo).toBeGreaterThan(0.3);
-    const polvo = p.polvo; for (let i = 0; i < 40; i++) andarSucio(p, 0.3, -2, 0.7, false, 0.2); expect(p.barro).toBe(0); expect(p.polvo).toBeGreaterThan(polvo * 0.3); for (let i = 0; i < 60; i++) andarSucio(p, 0.3, -3, 2, true, 0.2); expect(p.polvo).toBe(0);
+  it('solo se embarra donde hay barro, solo los pies, y nunca los dos igual', () => {
+    const p = pielNueva(), seco = pielNueva(); for (let i = 0; i < 40; i++) andarSucio(seco, 0.5, 0, [0.5, 0.5], 0, false, 0.2); expect(seco.barro).toEqual([0, 0]); expect(seco.hasta).toEqual([0, 0]);
+    for (let i = 0; i < 12; i++) andarSucio(p, 0.5, 0.9, [0.75, 0.35], 0, false, 0.2); expect(p.barro[0]).toBeGreaterThan(p.barro[1] + 0.1); expect(p.barro[1]).toBeGreaterThan(0.2); expect(p.hasta[0]).toBeGreaterThan(p.hasta[1] + 0.02); expect(Math.max(...p.hasta)).toBeLessThan(0.1);
+    // Con poco barro, solo la planta. Y en lo seco se va cayendo.
+    const poco = pielNueva(); for (let i = 0; i < 12; i++) andarSucio(poco, 0.5, 0.3, [0.5, 0.5], 0, false, 0.2); expect(poco.hasta[0]).toBeLessThan(0.022); const antes = p.barro[0]; for (let i = 0; i < 60; i++) andarSucio(p, 0.5, 0, [0.5, 0.5], 0, false, 0.2); expect(p.barro[0]).toBeLessThan(antes - 0.2); expect(p.barro[0]).toBeGreaterThan(0);
+  });
+  it('junta polvo trabajando, y el agua limpia hasta donde llega', () => {
+    const p = pielNueva(); for (let i = 0; i < 12; i++) andarSucio(p, 0.5, 1, [0.7, 0.7], 0, false, 0.2); for (let i = 0; i < 8; i++) trabajoSucio(p, 'cavar'); expect(p.polvo).toBeGreaterThan(0.3);
+    const polvo = p.polvo; for (let i = 0; i < 40; i++) andarSucio(p, 0.3, 0, [0.5, 0.5], 0.7, false, 0.2); expect(p.barro).toEqual([0, 0]); expect(p.polvo).toBeGreaterThan(polvo * 0.3); for (let i = 0; i < 60; i++) andarSucio(p, 0.3, 0, [0.5, 0.5], 2, true, 0.2); expect(p.polvo).toBe(0);
+  });
+  it('el barro del mundo está en manchones cerca del agua, no en toda la orilla', () => {
+    const m = new Juego(7, 'mujer').mundo; let orilla = 0, con = 0; for (let e = -200; e < 200; e += 1.5) for (let s = -200; s < 200; s += 1.5) { const d = m.orilla(e, s), b = m.barro(e, s); expect(m.suelo(e, s).barro).toBe(b); if (d > 5) expect(b).toBe(0); else if (d > 0.2 && d < 2) { orilla++; if (b > 0.4) con++; } } expect(orilla).toBeGreaterThan(200); if (process.env.VER) console.log('orilla con barro', con / orilla); expect(con / orilla).toBeGreaterThan(0.2); expect(con / orilla).toBeLessThan(0.65);
   });
   it('se guarda, y una partida de antes de esto se abre con la piel limpia', () => {
-    const j = new Juego(7, 'mujer', undefined, 'normal'); j.cuerpo.piel.barro = 0.4; j.cuerpo.piel.rojo[2] = 0.3; const v = JSON.parse(guardar(j)); expect(abrir(JSON.stringify(v)).cuerpo.piel).toEqual(j.cuerpo.piel);
+    const j = new Juego(7, 'mujer', undefined, 'normal'); j.cuerpo.piel.barro = [0.4, 0.1]; j.cuerpo.piel.rojo[2] = 0.3; const v = JSON.parse(guardar(j)); expect(abrir(JSON.stringify(v)).cuerpo.piel).toEqual(j.cuerpo.piel);
     v.version = 5; delete v.cuerpo.piel; v.accion = { que: 'levantarse' }; v.duerme = { obra: null }; const k = abrir(JSON.stringify(v)); expect(k.cuerpo.piel).toEqual(pielNueva()); expect(k.accion).toBeNull(); expect(k.duerme).toBeNull();
   });
 });

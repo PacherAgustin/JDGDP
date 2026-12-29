@@ -14,7 +14,7 @@ export const VUELTA = 8;
 export const enVuelta = (z: number): number => ((z % VUELTA) + VUELTA) % VUELTA;
 const N = POR_ZONA * VUELTA, LARGO = ZONA * VUELTA;
 
-/** Altura, distancia a la orilla, bosque y sombra de las copas alrededor de la vista. Lo leen el pasto y la tarjeta gráfica. */
+/** Altura, distancia a la orilla, bosque (o, si es negativo, barro) y sombra de las copas alrededor de la vista. Lo leen el pasto y la tarjeta gráfica. */
 export class Campo {
   private d = new Float32Array(N * N * 4); private mitad = new Uint16Array(N * N * 4); private textura: THREE.DataTexture;
   constructor() {

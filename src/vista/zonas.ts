@@ -80,7 +80,7 @@ export class Zonas {
     const W = PUNTOS + 2, x0 = zx * ZONA, y0 = zy * ZONA, propia = vecinas[4];
     for (let j = -1; j <= PUNTOS; j++) {
       if (j % 3 === 0) yield;
-      for (let i = -1; i <= PUNTOS; i++) { const c = m.suelo(x0 + i * PASO, y0 + j * PASO); alturas[(j + 1) * W + i + 1] = c.altura; if (i < 0 || j < 0 || i === PUNTOS || j === PUNTOS) continue; const k = (j * PUNTOS + i) * 4; g[k] = c.altura; g[k + 1] = c.orilla; g[k + 2] = c.bosque; g[k + 3] = 1; }
+      for (let i = -1; i <= PUNTOS; i++) { const c = m.suelo(x0 + i * PASO, y0 + j * PASO); alturas[(j + 1) * W + i + 1] = c.altura; if (i < 0 || j < 0 || i === PUNTOS || j === PUNTOS) continue; const k = (j * PUNTOS + i) * 4; g[k] = c.altura; g[k + 1] = c.orilla; g[k + 2] = c.bosque * (1 - c.barro) - c.barro; /* donde hay barro no hay bosque: van en el mismo número, el barro como negativo */ g[k + 3] = 1; }
     }
     yield; let n = 0;
     /** La sombra pareja que dejan las copas y las piedras. */

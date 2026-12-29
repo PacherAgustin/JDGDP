@@ -21,7 +21,7 @@ export interface Zona {
   /** Todo lo que no se puede atravesar, como círculos: este, sur y radio, de a tres. */ duros: Float64Array;
   /** Lo que se atraviesa: este, sur, radio y cuánto frena (0 las piedras chicas, que solo se esquivan con el pie). De a cuatro. */ blandos: Float64Array;
 }
-export interface Suelo { altura: number; /** Distancia a la orilla: negativa adentro del agua. */ orilla: number; bosque: number }
+export interface Suelo { altura: number; /** Distancia a la orilla: negativa adentro del agua. */ orilla: number; bosque: number; /** Cuánto barro hay, de 0 a 1. */ barro: number }
 
 type Tipo = 'arboles' | 'arbustos' | 'piedras' | 'caidos' | 'tocones' | 'juncos' | 'ramas';
 /** Las listas de una zona. */
@@ -54,7 +54,7 @@ const COPAS: Record<string, number> = Object.fromEntries([...datos.especies, dat
 export const copaDe = (p: Planta): number => COPAS[p.especie] * p.escala;
 
 export class Mundo {
-  private zonas = new Map<string, Zona>(); private charcas = new Map<number, Float64Array | null>(); private rios = new Map<string, Float64Array>(); private s: Suelo = { altura: 0, orilla: 0, bosque: 0 };
+  private zonas = new Map<string, Zona>(); private charcas = new Map<number, Float64Array | null>(); private rios = new Map<string, Float64Array>(); private s: Suelo = { altura: 0, orilla: 0, bosque: 0, barro: 0 };
   constructor(readonly semilla: number) {}
 
   // --- El río ---
@@ -136,7 +136,13 @@ export class Mundo {
     return fondo + (tierra - fondo) * suave(-0.7, 2.2, d);
   }
   /** Altura, orilla y bosque de un punto, con una sola cuenta. El resultado se pisa en la llamada siguiente. */
-  suelo(e: number, s: number): Suelo { const d = this.orillaEn(e, s), v = this.ultimoVado; this.s.orilla = d; this.s.altura = this.alturaEn(e, s, d, v); this.s.bosque = this.bosqueEn(e, s, d); return this.s; }
+  suelo(e: number, s: number): Suelo { const d = this.orillaEn(e, s), v = this.ultimoVado; this.s.orilla = d; this.s.altura = this.alturaEn(e, s, d, v); this.s.bosque = this.bosqueEn(e, s, d); this.s.barro = this.barroEn(e, s, d, v); return this.s; }
+  /** Manchones de barro en las orillas bajas de los ríos y los charcos. En los vados y entre un manchón y otro hay pasto o piedritas. */
+  private barroEn(e: number, s: number, d: number, vado: number): number { const B = datos.barro; if (d > B.lejos + 1 || d < -B.adentro) return 0; const r = ruidoCapas(this.semilla + 57, e * B.escala, s * B.escala, 2); return suave(B.umbral, B.umbral + 0.14, r) * suave(-B.adentro, 0, d) * suave(B.lejos, B.lejos * 0.45, d + (ruido(this.semilla + 58, e * 0.7, s * 0.7) - 0.5) * 1.4) * (1 - vado); }
+  /** Cuánto barro hay en ese punto, de 0 a 1. Es el mismo que se ve. */
+  barro(e: number, s: number): number { const d = this.orillaEn(e, s); return this.barroEn(e, s, d, this.ultimoVado); }
+  /** Qué tan blando está justo ahí, para cada pie: no hay dos pisadas iguales. */
+  blando(e: number, s: number, pie: 0 | 1): number { return ruido(this.semilla + 59 + pie, e * 1.3, s * 1.3); }
   altura(e: number, s: number): number { const d = this.orillaEn(e, s); return this.alturaEn(e, s, d, this.ultimoVado); }
   orilla(e: number, s: number): number { return this.orillaEn(e, s); }
   bosque(e: number, s: number): number { return this.bosqueEn(e, s, this.orillaEn(e, s)); }

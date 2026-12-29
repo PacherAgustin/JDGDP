@@ -152,7 +152,7 @@ export class Personaje {
     if (llega >= m.alto || queda <= 0) { m.alto = llega; m.queda = llega ? Math.max(0.5, queda) : 0; } else m.queda = Math.min(1, queda * 1.3);
     this.enAgua.moja = m.queda > 0 ? Math.min(1, 0.3 + m.alto * 0.7) * Math.exp(-m.afuera / 5) : 0; U.uMojado.value.set(this.lugar.y, m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uMoja.value.set(m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uSucio.value.x = this.enAgua.suda;
     // El barro y el polvo cambian de a saltos en la simulación, y acá de a poco.
-    const s = piel, u = ESTADO.uSucio.value; u.y = va(u.y, s.barro, dt, 1.5); u.z = va(u.z, s.polvo, dt, 1.5); u.w = va(u.w, s.hasta, dt, 1.5); SOL.value.forEach((v, i) => v.set(s.rojo[i], s.bronce[i], s.pela[i]));
+    const s = piel, u = ESTADO.uSucio.value, b = ESTADO.uBarro.value; u.y = va(u.y, s.polvo, dt, 1.5); b.set(va(b.x, s.barro[0], dt, 2), va(b.y, s.hasta[0], dt, 2), va(b.z, s.barro[1], dt, 2), va(b.w, s.hasta[1], dt, 2)); SOL.value.forEach((v, i) => v.set(s.rojo[i], s.bronce[i], s.pela[i]));
   }
   /** Los dos cuerpos, uno al lado del otro, para elegir. */
   mostrar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt = 0.016) {
