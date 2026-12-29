@@ -260,7 +260,11 @@ Lo que agregó el 29/12/2026, al ver que se rehacía:
 
 > Primero pásame fotos de los modelos finalizados y yo te digo si están bien o si falta mejorar algo, pásame fotos de muchas formas y haciendo distintas acciones
 
-**Cómo entenderlo:** empiezan con lo mínimo puesto (calzón corto, y ella además una banda) y descalzos; el vestido, la túnica, el pantalón y las botas del personaje anterior se fabrican en la S3. **No se publica hasta que apruebe las fotos.**
+> A la mujer hazle más mechones de pelos y más finos, para que parezca que tiene mucho pelo. Los dedos de los pies de los dos no tienen continuidad, están muy abajo. A la mujer ponle en ropa interior, bragas y corpiño. Al hombre déjalo en calzoncillos
+
+> Añádeles un pequeño ombligo
+
+**Cómo entenderlo:** empiezan en ropa interior (ella bombacha y corpiño, él calzoncillo) y descalzos; el vestido, la túnica, el pantalón y las botas del personaje anterior se fabrican en la S3. **No se publica hasta que apruebe las fotos.**
 
 **De otras etapas:** ropa, bolsillos, mochila, martillo, sierra, antorcha, remedios y marcas de la ropa, en la S3; reacciones defensivas, en la S7, con los animales. Agacharse, arrastrarse y trepar no existen en el juego y hoy no sirven para nada: falta decidir cuándo.
 
