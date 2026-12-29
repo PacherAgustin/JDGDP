@@ -126,7 +126,7 @@ export class Personaje {
   private gestos(j: Juego, parte: number, dt: number, en: Lugar, e: number, s: number, libre: boolean) {
     const p = j.persona, c = p.chorrea, C = VIDA.sacudirse, G = this.ademanes; if (p.nada) G.escurrido = 0; let fuego: THREE.Vector3 | null = null, d = 3; for (const o of j.obras) if (o.lena) { const l = Math.hypot(o.este - e, o.sur - s); if (l < d) { d = l; fuego = new THREE.Vector3(o.este, this.altura(o.este, o.sur), o.sur); } }
     const [x, y, z] = solEn(j.tick), sol = y > 0.25 && y < 0.78 && j.cuerpo.sombra < 0.3 && !j.techo(p.este, p.sur) ? new THREE.Vector3(x, y, z).applyQuaternion(en.inv) : null, K = this.figura.K, P = this.figura.postura;
-    G.sumar(P, K, { dt, libre, sexo: p.sexo, lleva: !!this.lleva, sentado: !!p.sentado, sacude: c && c.quieto > 0 ? { paso: c.paso, t: (c.quieto + parte) / TICKS - C.espera } : null, fuego: fuego && this.nota.suda < 0.4 ? en.adentro(fuego) : null, sol }); if (P.cadera.y) K.tronco(P);
+    G.sumar(P, K, { dt, libre, sexo: p.sexo, lleva: !!this.lleva, sentado: !!p.sentado, sacude: c && c.quieto > 0 ? (c.quieto + parte) / TICKS - C.espera : null, fuego: fuego && this.nota.suda < 0.4 ? en.adentro(fuego) : null, sol }); if (P.cadera.y) K.tronco(P);
   }
   /** Por dónde iba el trabajo en el cuadro anterior, y cuántas veces empezó de nuevo sin parar: cada pieza o cada hachazo es un movimiento aparte. */ private iba = 0; private tanda = 0; private paso = 0;
   /** Cuánto se agacha para llegar a la pieza, suavizado. */ private doblado = { tanda: -1, x: 0, v: 0 };

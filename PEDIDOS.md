@@ -461,7 +461,7 @@ Eligió "Sentarse a descansar" (en el suelo, un tronco, una piedra o junto al fu
 
 - [x] Sentarse a descansar. **Hecho el 29/12/2026.**
 - [x] Manos al fuego: después de 1,5 segundos quieto, dura unos 10 segundos y descansa entre 5 y 10. **Hecho el 29/12/2026.**
-- [x] Sacudirse al salir del agua: una mano, la otra y el pelo; el pelo solo si se mojó la cabeza. **Hecho el 29/12/2026.**
+- [x] Sacudirse al salir del agua: el pelo, después de nadar. **Hecho el 29/12/2026.** La sacudida de las manos se sacó el mismo día: "La animación de sacudirse la mano elimínala, queda horrible".
 - [x] Taparse del sol: unos 3 segundos, y pasa cerca de un minuto o más hasta que se repite. **Hecho el 29/12/2026.**
 
 Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar más rápido.

@@ -7,7 +7,7 @@ import type { Pasos } from './pasos';
 import { type Lugar, suave } from './posturas';
 
 /**
- * Sentarse, y los gestos que salen solos cuando no se está haciendo nada: acercar las manos al fuego, sacudirse al salir del agua y taparse los ojos del sol.
+ * Sentarse, y los gestos que salen solos cuando no se está haciendo nada: acercar las manos al fuego, sacudirse el pelo al salir del agua y taparse los ojos del sol.
  * Son nada más que dibujo: no cambian la partida y se cortan enseguida si se ordena algo. Duran un rato y se van; nunca siguen a lo que los provocó como un imán.
  * Todo va visto desde el cuerpo: x hacia su izquierda, y arriba desde el piso, z adelante.
  */
@@ -43,18 +43,18 @@ export function sentar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, a: Silla) 
 export interface Gotita { x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number }
 export interface Rato {
   dt: number; /** No está haciendo nada y está quieto. */ libre: boolean; sexo: Sexo; /** Tiene algo en la mano derecha. */ lleva: boolean; sentado: boolean;
-  /** Le toca sacudirse: qué (0 la mano derecha, 1 la izquierda, 2 el pelo) y por qué segundo va. */ sacude: { paso: number; t: number } | null;
+  /** Le toca sacudirse el pelo: por qué segundo va. */ sacude: number | null;
   /** El fuego más cercano, visto desde el cuerpo. */ fuego: V3 | null; /** Hacia dónde está el sol, visto desde el cuerpo, si le pega fuerte. */ sol: V3 | null;
 }
-const D = datos.sacudirse.dura, GOLPES = [0.27, 0.43, 0.59];
+const D = datos.sacudirse.dura;
 /** Los gestos que salen solos, de a uno por vez. */
 export class Ademanes {
-  private que: '' | 'fuego' | 'sol' | 'mano0' | 'mano1' | 'pelo' = ''; private t = 0; /** Cuánto se nota: baja enseguida si lo interrumpen. */ private k = 0; private quieto = 0; private espera = { fuego: 0, sol: 0 }; private dura = 0; private hacia = v3(); private ultimo = 0; private resto = 0;
+  private que: '' | 'fuego' | 'sol' | 'pelo' = ''; private t = 0; /** Cuánto se nota: baja enseguida si lo interrumpen. */ private k = 0; private quieto = 0; private espera = { fuego: 0, sol: 0 }; private dura = 0; private hacia = v3(); private ultimo = 0; private resto = 0;
   /** Cuánto se escurrió el pelo, de 0 a 1. */ escurrido = 0; /** Mientras lo escurre, el pelo queda junto entre estos dos puntos del mundo. */ readonly junta = { a: v3(), b: v3(), k: 0 };
   readonly gotas: Gotita[] = [];
   /** Para el revisor: qué está haciendo. */ get cual(): string { return this.k > 0.05 ? this.que : ''; }
   private quiere(r: Rato): typeof this.que {
-    if (!r.libre) return ''; if (r.sacude && !r.sentado) return r.sacude.t < 0 ? '' : r.sacude.paso === 2 ? 'pelo' : r.sacude.paso ? 'mano1' : r.lleva ? '' : 'mano0';
+    if (!r.libre) return ''; if (r.sacude !== null && !r.sentado) return r.sacude < 0 ? '' : 'pelo';
     const de = (v: V3) => Math.abs(Math.atan2(v.x, v.z)); if (this.que === 'fuego' ? this.t < this.dura : this.quieto > 1.5 && this.espera.fuego <= 0 && r.fuego && Math.hypot(r.fuego.x, r.fuego.z) < 2.4 && de(r.fuego) < 0.8) return 'fuego';
     if (this.que === 'sol' ? this.t < this.dura : this.quieto > 2.2 && this.espera.sol <= 0 && r.sol && de(r.sol) < 0.55) return 'sol'; return '';
   }
@@ -62,12 +62,12 @@ export class Ademanes {
   sumar(p: Postura, K: Esqueleto, r: Rato): number {
     this.quieto = r.libre ? this.quieto + r.dt : 0; this.espera.fuego -= r.dt; this.espera.sol -= r.dt; const q = this.quiere(r);
     if (q !== this.que) { this.k = this.entra() < 0.03 ? 0 : Math.max(0, this.k - r.dt / 0.3); if (!this.k) { if (this.que === 'fuego') this.espera.fuego = r.libre ? 5 + Math.random() * 5 : 0; if (this.que === 'sol') this.espera.sol = 50 + Math.random() * 50; this.que = q; this.t = this.ultimo = 0; this.k = q ? 1 : 0; if (q === 'fuego') { this.hacia.copy(r.fuego!); this.dura = 9 + Math.random() * 3; } if (q === 'sol') { this.hacia.copy(r.sol!); this.dura = 2.6 + Math.random() * 0.8; } } }
-    else if (q) { this.k = Math.min(1, this.k + r.dt / 0.3); this.t = q === 'fuego' || q === 'sol' ? this.t + r.dt : r.sacude!.t; }
+    else if (q) { this.k = Math.min(1, this.k + r.dt / 0.3); this.t = q === 'fuego' || q === 'sol' ? this.t + r.dt : r.sacude!; }
     this.junta.k = 0; const k = this.entra() * suave(this.k); if (!this.que || k <= 0) return 0;
-    if (this.que === 'fuego') this.calentar(p, K, k, r); else if (this.que === 'sol') this.tapar(p, K, k, r); else if (this.que === 'pelo') { if (r.sexo === 'mujer') this.escurrir(p, K, k, r); else this.revolver(p, K, k, r); } else this.sacudir(p, K, k, this.que === 'mano0' ? 0 : 1); return k;
+    if (this.que === 'fuego') this.calentar(p, K, k, r); else if (this.que === 'sol') this.tapar(p, K, k, r); else if (r.sexo === 'mujer') this.escurrir(p, K, k, r); else this.revolver(p, K, k, r); return k;
   }
   /** Entra y sale de a poco. */
-  private entra(): number { const { t } = this; switch (this.que) { case 'fuego': return suave(t, 0, 0.8) * (1 - suave(t, this.dura - 0.9, this.dura)); case 'sol': return suave(t, 0, 0.5) * (1 - suave(t, this.dura - 0.55, this.dura)); case 'pelo': return suave(t, 0, 0.32) * (1 - suave(t, D[2] - 0.36, D[2] - 0.02)); case '': return 0; default: return suave(t, 0, 0.22) * (1 - suave(t, D[0] - 0.22, D[0] - 0.01)); } }
+  private entra(): number { const { t } = this; switch (this.que) { case 'fuego': return suave(t, 0, 0.8) * (1 - suave(t, this.dura - 0.9, this.dura)); case 'sol': return suave(t, 0, 0.5) * (1 - suave(t, this.dura - 0.55, this.dura)); case 'pelo': return suave(t, 0, 0.32) * (1 - suave(t, D - 0.36, D - 0.02)); default: return 0; } }
   /** Lleva una mano hasta donde va, pasando por delante del cuerpo y no a través. */
   private llevar(p: Postura, K: Esqueleto, i: Lado, k: number, curva = 0.1) { const m = p.manos[i]; mezclarMano(m, alAlcance(K, i, M1), k); m.p.z += curva * Math.sin(Math.PI * k); m.p.x += LADOS[i] * curva * 0.5 * Math.sin(Math.PI * k); alAlcance(K, i, m); }
 
@@ -84,11 +84,6 @@ export class Ademanes {
     const i: Lado = r.lleva ? 1 : 0, l = LADOS[i], a = entre(Math.atan2(this.hacia.x, this.hacia.z), -0.5, 0.5); p.cabeza.x += 0.06 * k; p.cabeza.y += (a * 0.6 + 0.1 * Math.sin(this.t * 1.6)) * k; K.tronco(p);
     const o = K.punto('ojo'), c = K.enCabeza(v3(l * 0.062, o.y + 0.052, o.z + 0.04)), g = K.nudos.cabeza.q; palma(K, M1, i, c, v3(-l * 0.93, 0.12, 0.3).applyQuaternion(g), v3(0, -0.95, -0.25).applyQuaternion(g), 0.12); M1.codo.set(l, -0.45, 0.25); this.llevar(p, K, i, k, 0.12);
   }
-  /** Tres latigazos cortos de la muñeca, con el brazo adelante. */
-  private sacudir(p: Postura, K: Esqueleto, k: number, i: Lado) {
-    const l = LADOS[i], { t } = this; let baja = 0; for (const g of GOLPES) baja = Math.max(baja, suave(t, g - 0.045, g) * (1 - suave(t, g + 0.01, g + 0.1))); p.espalda.y -= l * 0.07 * k; p.cabeza.x += 0.16 * k; p.cabeza.y += l * 0.16 * k; K.tronco(p);
-    const c = K.hombro(i).add(v3(l * 0.05, -0.36 - 0.07 * baja, 0.33)); K.agarrar(M1, i, c, v3(l * 0.1, L(0.05, -1, baja), L(1, 0.45, baja)), v3(-l, 0.1, 0.1), 0.12); M1.codo.set(l * 0.6, -0.8, -0.5); this.llevar(p, K, i, k, 0.03);
-  }
   /** Cómo va una mano apoyada en el pelo: "f" es por dónde de la cabeza, desde la frente (0) por arriba hasta la nuca (1) y siguiendo el pelo hacia abajo (2). */
   private enElPelo(K: Esqueleto, i: Lado, f: number, afuera: number, cierra: number) {
     const l = LADOS[i], o = K.punto('ojo'), g = L(0.55, 3.45, Math.min(1, f)), b = Math.max(0, f - 1), n = v3(0, Math.sin(g), Math.cos(g)), c = v3(l * afuera, o.y + 0.03 + 0.138 * n.y, o.z - 0.085 + 0.142 * n.z), d = v3(-l * 0.35, Math.cos(g), -Math.sin(g)); if (b) { c.y -= 0.27 * b; c.z -= 0.05 * b; n.set(0, 0.1, -1); d.set(-l * 0.9, -0.45, 0); }
@@ -97,8 +92,8 @@ export class Ademanes {
   }
   /** Se peina el pelo hacia atrás con las dos manos, lo junta en la nuca y lo escurre apretándolo hacia abajo. */
   private escurrir(p: Postura, K: Esqueleto, k: number, r: Rato) {
-    const { t } = this, f = suave(t, 0.22, 0.98) + suave(t, 1.05, D[2] - 0.45), junto = suave(t, 0.75, 1.1), tuerce = Math.sin(t * 9) * 0.012 * suave(t, 1.1, 1.3); p.cabeza.x -= 0.24 * k; p.espalda.x -= 0.07 * k; p.giro.x -= 0.03 * k; K.tronco(p);
-    LADOS.forEach((_, n) => { const i = n as Lado; if (r.lleva && !i) return; this.enElPelo(K, i, f, L(0.055, 0.02, junto), L(0.08, 0.75, junto)); M1.p.y += (i ? 1 : -1) * (0.022 * junto + tuerce); this.llevar(p, K, i, k, 0.16 * (1 - Math.min(1, t))); }); this.escurrido = Math.max(this.escurrido, suave(t, 0.4, D[2] - 0.4) * k); this.junta.k = junto * k;
+    const { t } = this, f = suave(t, 0.22, 0.98) + suave(t, 1.05, D - 0.45), junto = suave(t, 0.75, 1.1), tuerce = Math.sin(t * 9) * 0.012 * suave(t, 1.1, 1.3); p.cabeza.x -= 0.24 * k; p.espalda.x -= 0.07 * k; p.giro.x -= 0.03 * k; K.tronco(p);
+    LADOS.forEach((_, n) => { const i = n as Lado; if (r.lleva && !i) return; this.enElPelo(K, i, f, L(0.055, 0.02, junto), L(0.08, 0.75, junto)); M1.p.y += (i ? 1 : -1) * (0.022 * junto + tuerce); this.llevar(p, K, i, k, 0.16 * (1 - Math.min(1, t))); }); this.escurrido = Math.max(this.escurrido, suave(t, 0.4, D - 0.4) * k); this.junta.k = junto * k;
   }
   /** Se pasa la mano por el pelo y sacude la cabeza. */
   private revolver(p: Postura, K: Esqueleto, k: number, r: Rato) {
@@ -109,10 +104,9 @@ export class Ademanes {
   gotear(K: Esqueleto, en: Lugar, dt: number) {
     this.gotas.length = 0; const { t, ultimo } = this; this.ultimo = t; if (this.k < 0.5 || t <= ultimo) return; const az = (a: number, b: number) => a + Math.random() * (b - a);
     const suelta = (o: V3, v: V3, r: number) => { const a = en.afuera(o.clone()), w = v.clone().applyQuaternion(en.giro); this.gotas.push({ x: a.x, y: a.y, z: a.z, vx: w.x, vy: w.y, vz: w.z, r }); };
-    if (this.que === 'mano0' || this.que === 'mano1') { const i = this.que === 'mano0' ? 0 : 1, l = LADOS[i], n = K.nudos[i ? 'falangesI' : 'falangesD']; for (const [q, g] of GOLPES.entries()) if (ultimo < g - 0.015 && t >= g - 0.015) for (let c = 0; c < 9 - q * 2; c++) suelta(A.set(az(-0.04, 0.04), az(-0.05, 0), az(-0.04, 0.04)).applyQuaternion(n.q).add(n.p), v3(l * az(-0.3, 0.9), az(-1.4, 0.5), az(0.4, 1.9)), az(0.006, 0.014)); return; }
     if (this.que !== 'pelo') return; const o = K.punto('ojo');
     if (this.junta.k > 0.02) { // el chorro cae de donde aprietan las manos, para atrás
-      this.resto += dt * 70 * this.junta.k * (1 - 0.6 * suave(t, 1.4, D[2] - 0.3)); const p = K.nudos.manoI.p.clone().add(K.nudos.manoD.p).multiplyScalar(0.5); while (this.resto > 1) { this.resto--; suelta(p.clone().add(v3(az(-0.025, 0.025), az(-0.16, -0.04), az(-0.05, -0.01))), v3(az(-0.12, 0.12), az(-0.7, -0.1), az(-0.45, -0.08)), az(0.007, 0.015)); } return;
+      this.resto += dt * 70 * this.junta.k * (1 - 0.6 * suave(t, 1.4, D - 0.3)); const p = K.nudos.manoI.p.clone().add(K.nudos.manoD.p).multiplyScalar(0.5); while (this.resto > 1) { this.resto--; suelta(p.clone().add(v3(az(-0.025, 0.025), az(-0.16, -0.04), az(-0.05, -0.01))), v3(az(-0.12, 0.12), az(-0.7, -0.1), az(-0.45, -0.08)), az(0.007, 0.015)); } return;
     }
     const peina = t > 0.3 && t < 1, tira = t > 1 && t < 1.8 && !this.esMujer(K); this.resto += dt * (tira ? 85 * (1 - suave(t, 1.3, 1.85)) : peina ? 16 : 0);
     while (this.resto > 1) { this.resto--; const g = az(0, 6.283), c = K.enCabeza(v3(Math.sin(g) * 0.09, o.y + az(0, 0.1), o.z - 0.08 + Math.cos(g) * 0.1)); if (tira) { const lado = Math.sin((t - 0.98) * 27 + 1.2) > 0 ? 1 : -1; suelta(c, v3(Math.cos(g) * 1.5 * lado + az(-0.4, 0.4), az(-0.1, 1.1), -Math.sin(g) * 1.5 * lado + az(-0.4, 0.4)), az(0.006, 0.013)); } else suelta(c.setZ(Math.min(c.z, o.z - 0.1)), v3(az(-0.25, 0.25), az(-0.2, 0.1), az(-0.6, -0.1)), az(0.006, 0.012)); }

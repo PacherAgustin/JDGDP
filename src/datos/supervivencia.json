@@ -21,7 +21,7 @@
   "notaSentarse": "En metros y segundos. 'seco': el suelo tiene que estar más alto que eso sobre el agua. 'piso', 'tronco' y 'piedra': cuánto detrás de los pies queda el asiento (en la piedra, lo primero que sirva). 'fuego': a cuánto del medio de la fogata pone los pies. 'desnivel': lo más torcido que puede estar el piso. 'bajo' y 'alto': qué alturas sirven de asiento. 'tarda' en sentarse y 'para' en pararse: en el suelo y en algo alto.",
   "sentarse": { "seco": 0.05, "piso": 0.48, "tronco": 0.44, "piedra": [0.42, 0.48, 0.36], "fuego": 1.1, "desnivel": 0.16, "bajo": 0.17, "alto": 0.6, "tarda": [1.5, 1.15], "para": [1.1, 0.8] },
   "notaSacudirse": "Al salir del agua, quieto: una mano, la otra y el pelo. 'hondo': con cuánta agua se le mojan las manos; el pelo, solo nadando. 'espera' ese rato quieto antes de empezar y se le pasa a los 'vence' segundos de haber salido. 'dura' es cada cosa, y 'seca' cuánto menos mojado queda con cada una.",
-  "sacudirse": { "hondo": 0.7, "espera": 0.5, "vence": 25, "dura": [0.85, 0.85, 2.3], "seca": [0.02, 0.02, 0.1] },
+  "sacudirse": { "espera": 0.5, "vence": 25, "dura": 2.3, "seca": 0.1 },
   "peso": { "libre": 16, "pleno": 34, "minimo": 0.6 },
   "mochila": 7,
   "comer": 1,

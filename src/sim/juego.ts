@@ -49,7 +49,7 @@ export interface Persona {
   /** Arriba de qué está parado, si no es el suelo. */ sobre: Sobre | null;
   /** Hacia dónde se está corriendo, si lo que construyó lo dejó adentro de una pared. */ sale?: [number, number];
   /** Está sentado, y dónde. */ sentado?: Asiento;
-  /** Salió empapado del agua y todavía no se sacudió: si también se mojó el pelo, qué le toca (0 y 1 las manos, 2 el pelo), y los ticks que lleva quieto y desde que salió. */ chorrea?: { pelo: boolean; paso: number; quieto: number; hace: number };
+  /** Salió de nadar con el pelo empapado y todavía no se lo sacudió: los ticks que lleva quieto y desde que salió. */ chorrea?: { quieto: number; hace: number };
 }
 /** Un lugar para sentarse. "este" y "sur" es donde quedan los pies; "mira", para dónde queda de frente; "atras", a cuánto detrás de los pies está el asiento, y "alto", a qué altura de verdad. */
 export interface Asiento { de: 'suelo' | Sentadero | 'piedras'; zona?: string; id?: number; este: number; sur: number; mira: number; atras: number; alto: number }
@@ -402,9 +402,9 @@ export class Juego {
   }
   /** Recién salido del agua, si se queda quieto se sacude: una mano, la otra y el pelo. Queda un poco menos mojado. Si se mueve, lo que faltaba lo hace cuando vuelva a parar, si no pasó mucho. */
   private sacudirse(hondo: number) {
-    const p = this.persona, C = V.sacudirse; if (p.nada || (hondo > C.hondo && !p.vuela)) { p.chorrea = { pelo: p.nada || !!p.chorrea?.pelo, paso: 0, quieto: 0, hace: 0 }; return; } const x = p.chorrea; if (!x) return;
+    const p = this.persona, C = V.sacudirse; if (p.nada) { p.chorrea = { quieto: 0, hace: 0 }; return; } const x = p.chorrea; if (!x) return;
     if (hondo > 0.05) { x.quieto = 0; return; } if (++x.hace > segundos(C.vence)) { delete p.chorrea; return; } if (this.accion || this.duerme || p.sentado || p.vuela || p.prepara || this.pide.rumbo !== null || this.usa !== null || raiz(p.ve, p.vs) > 0.1) { x.quieto = 0; return; }
-    const espera = segundos(C.espera); if (++x.quieto < espera + segundos(C.dura[x.paso])) return; this.cuerpo.mojado = Math.max(0, this.cuerpo.mojado - C.seca[x.paso]); x.quieto = espera; if (++x.paso > (x.pelo ? 2 : 1)) delete p.chorrea;
+    if (++x.quieto < segundos(C.espera) + segundos(C.dura)) return; this.cuerpo.mojado = Math.max(0, this.cuerpo.mojado - C.seca); delete p.chorrea;
   }
   /** Deja cosas en el suelo, al lado. */
   private tirar(cosas: Cantidades, a = this.delante(0.55), desde = this.tick) {
