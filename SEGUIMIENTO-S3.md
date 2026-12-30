@@ -8,7 +8,7 @@ Una línea por cada característica de `ESPECIFICACION-S3.md` (apartados 2 a 24)
 - La etapa es donde se hace por primera vez. Si depende de algo posterior, se completa ahí y mientras tanto queda "Implementada parcialmente", con la nota de lo que falta.
 - Los apartados 1, 25 y 26 no son características sueltas: valen para todas y están resumidos en `PLAN-S3.md`.
 
-**Al 30/12/2026:** 7 implementadas, 21 a medias y 579 sin hacer. Por etapa: S3a1 22, S3a2 11, S3b 42, S3c 26, S3d 14, S3e 32, S3f 8, S3g 39, S3h 21, S3j 32, S3k 26, S3l 27, S3m 33, S3n 18, S4a 34, S4b 49, S5a 7, S5b 14, S5c 32, S6 12, S7a 2, S7b 41, S8a 52, S8b 13.
+**Al 30/12/2026:** 7 implementadas, 21 a medias y 579 sin hacer. Por etapa: S3a1 22, S3a2 16, S3b 37, S3c 26, S3d 14, S3e 32, S3f 8, S3g 39, S3h 21, S3j 32, S3k 26, S3l 27, S3m 33, S3n 18, S4a 34, S4b 49, S5a 7, S5b 14, S5c 32, S6 12, S7a 2, S7b 41, S8a 52, S8b 13.
 
 ### 2. HERRAMIENTAS
 
@@ -17,7 +17,7 @@ Una línea por cada característica de `ESPECIFICACION-S3.md` (apartados 2 a 24)
 El juego debe incluir:
 
 - `2.1-1` **S3a1** · Implementada parcialmente · Herramientas primitivas fabricadas con piedra, madera y hueso. _(Solo el hacha, sin hueso)_
-- `2.1-2` **S3b** · Implementada parcialmente · Herramientas manuales como martillos, hachas y sierras. _(Solo el hacha)_
+- `2.1-2` **S3a2** · Implementada parcialmente · Herramientas manuales como martillos, hachas y sierras. _(Solo el hacha)_
 - `2.1-3` **S3b** · No implementada · Herramientas de construcción.
 - `2.1-4` **S8a** · No implementada · Herramientas agrícolas.
 - `2.1-5` **S3b** · No implementada · Herramientas de reparación y mantenimiento.
@@ -125,7 +125,7 @@ El jugador debe poder:
 
 - `4.3-1` **S3a2** · No implementada · Cortar troncos en secciones de diferentes longitudes.
 - `4.3-2` **S3b** · No implementada · Dividir troncos longitudinalmente utilizando hachas y cuñas.
-- `4.3-3` **S5c** · No implementada · Convertir troncos en tablas mediante sierras manuales. _(una sierra que corte tablas necesita metal; antes, se parten con cuñas, y una sierra de piedra corta ramas y troncos finos)_
+- `4.3-3` **S5c** · No implementada · Convertir troncos en tablas mediante sierras manuales. _(una sierra que corte tablas necesita metal; antes, se parten con cuñas, y la sierra de dientes de piedra, de la S3a2, corta ramas y troncos finos)_
 - `4.3-4` **S3b** · No implementada · Fabricar tablones, vigas, listones y piezas de diferentes dimensiones.
 - `4.3-5` **S5c** · No implementada · Utilizar aserraderos o estaciones especializadas.
 - `4.3-6` **S3a2** · No implementada · Obtener corteza, astillas y aserrín como subproductos. _(corteza y astillas en la S3a2; aserrín cuando haya sierra)_
@@ -136,9 +136,9 @@ El jugador debe poder:
 ### 5.1. Tipos de estaciones
 
 - `5.1-1` **S3b** · No implementada · Deben existir diferentes mesas y estaciones especializadas según la profesión o actividad.
-- `5.1-2` **S3b** · No implementada · Las estaciones deben construirse manualmente utilizando piezas individuales.
+- `5.1-2` **S3a2** · No implementada · Las estaciones deben construirse manualmente utilizando piezas individuales.
 - `5.1-3` **S3b** · No implementada · Su funcionamiento puede requerir herramientas específicas.
-- `5.1-4` **S3b** · No implementada · Deben colocarse sobre superficies estables.
+- `5.1-4` **S3a2** · No implementada · Deben colocarse sobre superficies estables.
 - `5.1-5` **S4a** · No implementada · Pueden instalarse tanto en interiores como en exteriores.
 - `5.1-6` **S3b** · No implementada · El jugador debe poder mejorarlas agregando componentes adicionales.
 - `5.1-7` **S3b** · No implementada · Deben poder transportarse o desmontarse.
@@ -154,11 +154,11 @@ También deben existir estaciones especializadas como:
 
 ### 5.2. Interacción física
 
-- `5.2-1` **S3b** · No implementada · La fabricación debe ser física y no limitarse a pulsar un botón.
+- `5.2-1` **S3a2** · No implementada · La fabricación debe ser física y no limitarse a pulsar un botón.
 
 El jugador debe poder:
 
-- `5.2-2` **S3b** · No implementada · Colocar cada material físicamente sobre la mesa.
+- `5.2-2` **S3a2** · No implementada · Colocar cada material físicamente sobre la mesa.
 - `5.2-3` **S3a2** · No implementada · Utilizar herramientas directamente sobre los materiales.
 - `5.2-4` **S3b** · No implementada · Mover, rotar y acomodar objetos manualmente.
 - `5.2-5` **S3a2** · No implementada · Encajar piezas físicamente para construir componentes.

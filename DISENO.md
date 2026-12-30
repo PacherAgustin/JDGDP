@@ -81,6 +81,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Cada material tiene pocas propiedades, como humedad, resistencia, valor como combustible y color. Las recetas usan esas propiedades.
 - [C] No se agrega un material si no tiene al menos 2 usos o estados que cambien una decisión.
 - [C] Al principio se junta a mano lo que hay en el suelo: ramas, piedras sueltas, fibras y bayas.
+- [C] Hay cinco tamaños de piedra. [H] Piedrita, de mano, mediana, grande y roca. [C] Las más chicas se afilan en una mesa de trabajo que se puede hacer desde el principio, y con muchas encastradas en un palo se arma una sierra.
 - [H] Para talar, picar piedra o pescar hace falta la herramienta.
 - [H] Herramientas y ropa se gastan. La ropa protege del frío. Desde cuándo se gastan se decide en la S3.
 

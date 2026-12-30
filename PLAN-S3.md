@@ -12,9 +12,9 @@ Una por sesión. Cada una se prueba en el iPhone antes de seguir. Se ordenan por
 
 | Parte | Qué trae | Necesita | De los pedidos anteriores |
 |---|---|---|---|
-| **S3a1. La madera pesa** | Cada tronco y rama es una pieza de verdad, con medidas, peso y humedad. El árbol cae según el corte y la inclinación, rompe ramas y golpea lo que toca. El tronco queda en el suelo y rueda. Llevar al hombro o arrastrar. El hacha pierde filo y se rompe | Lo que hay | Árboles que caen, troncos al hombro |
-| **S3a2. Trabajar con las manos** | La vista en primera persona y su transición. Con el dedo: sacar ramas y corteza, cortar el tronco en trozos, partir leña y armar el hacha encajando la piedra y atándola. La madera del suelo se humedece y se pudre | S3a1 | Trabajos en primera persona, corteza y troncos, guardar en el suelo |
-| **S3b. Mesa de trabajo y piedra** | Primer puesto, provisorio y que se mejora. Se ponen las piezas encima y se trabajan en primera persona. Mango y cabeza por separado, con distintos diseños y calidad. Martillo, cuña, cuchillo, cincel y pico. Las piedras se agrietan y se parten. Tablas partidas con cuñas. Afilar y reparar | S3a2 | Pico, puestos, secciones en el HUD |
+| **S3a1. La madera pesa** | Cada tronco y rama es una pieza de verdad, con medidas, peso y humedad. El árbol cae según el corte y la inclinación, rompe ramas y golpea lo que toca. El tronco queda en el suelo y rueda. Llevar al hombro o arrastrar. El hacha pierde filo y se rompe. Cinco tamaños de piedra en el mundo | Lo que hay | Árboles que caen, troncos al hombro |
+| **S3a2. Trabajar con las manos** | La vista en primera persona y su transición. Con el dedo: sacar ramas y corteza, cortar el tronco en trozos, partir leña y armar el hacha encajando la piedra y atándola. Mesa provisoria para afilar piedritas, y la sierra: un palo con piedritas afiladas encastradas. La madera del suelo se humedece y se pudre | S3a1 | Trabajos en primera persona, mesa para afilar y sierra, corteza y troncos, guardar en el suelo |
+| **S3b. Mesa de trabajo y piedra** | La mesa de la S3a2 se mejora y aparecen otros puestos. Se ponen las piezas encima y se trabajan en primera persona. Mango y cabeza por separado, con distintos diseños y calidad. Martillo, cuña, cuchillo, cincel y pico. Las piedras se agrietan y se parten. Tablas partidas con cuñas. Afilar y reparar | S3a2 | Pico, puestos, secciones en el HUD |
 | **S3c. El fuego** | Encender por fricción o con chispas, nido de fibras, brasas, viento, regular y apagar. Antorcha y brasero. Luz según la llama, con sombras | S3a2 | Antorcha |
 | **S3d. Cuerdas y tejido** | Fibras de plantas y corteza, hilo, cuerdas de varios grosores, cestas, bolsas, telar y tela | S3b | Mochila |
 | **S3e. Barro y agua limpia** | Arcilla, secar y cocer, vasijas y ollas, hornos, hervir, filtrar y llevar agua | S3c, S3d | Hervir y llevar agua |
@@ -68,7 +68,7 @@ No volver a preguntarlo:
 | **Vidrio** (11) | Está en el título, pero no dice qué se fabrica | Preguntar qué quiere | Al empezar la S5c |
 | **Ruido del calzado** (14.1) | El juego es mudo y nadie escucha | Se anota cuánto ruido hace; sirve con el sonido y con los animales | S7 |
 | **Prendas sin patrón** (14.2) | Dibujar cualquier forma que quede bien en un cuerpo que cambia es de lo más caro | Elegir largo, mangas, capas y tela por partes del cuerpo | Al empezar la S3j |
-| **Sierras antes del metal** (4.3) | Una sierra que corte tablas necesita metal | Hasta la S5c: una sierra de piedra dentada para ramas y troncos finos, el hacha para los gruesos y cuñas para las tablas | Decidido por lo que es real |
+| **Sierras antes del metal** (4.3) | Una sierra que corte tablas necesita metal | Hasta la S5c: la sierra de dientes de piedra para ramas y troncos finos, el hacha para los gruesos y cuñas para las tablas | Decidido por lo que es real |
 | **Enfermedades de las plantas** (7.3) | Solo se dejaron afuera las contagiosas entre personas | Se hacen | S8a |
 
 ## Cómo se arma por dentro

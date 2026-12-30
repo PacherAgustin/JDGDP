@@ -665,6 +665,28 @@ Después agregó:
 
 - [ ] La transición y la vista de cerca, con las manos del personaje.
 - [ ] Más calidad en lo de cerca, fondo borroso y simple, y nada dibujado detrás.
+
+### Mesa para afilar, cinco tamaños de piedra y la sierra (pedido el 30/12/2026)
+
+> Al principio se puede hacer una mesa de trabajo donde se puedan afilar piedras, de ahora en más tiene que haber 5 tipos de tamaño de piedras, entonces las más chicas se pueden afilar y hacer una sierra con un palo de madera y muchas piedras pequeñas afiladas y encastradas por la madera.
+
+**Cómo entenderlo:** la mesa es de lo primero que se hace, con materiales del suelo. Los cinco tamaños valen para todo el mundo. La medida y el uso de cada uno los propuso quien programa, a confirmar:
+
+| Tamaño | Ancho | Para qué |
+|---|---|---|
+| Piedrita | 3 a 8 cm | Se afila: dientes de la sierra y puntas |
+| De mano | 8 a 20 cm | Cabeza de hacha y de martillo, y para afilar |
+| Mediana | 20 a 40 cm | Fogata y cimientos. Se levanta con las dos manos |
+| Grande | 40 cm a 1,2 m | No se levanta: se parte |
+| Roca | más de 1,2 m | Se parte de a poco, y se trepa si es más alta que el torso |
+
+- Hoy la más chica mide unos 20 centímetros de ancho: **las piedritas no existen, hay que agregarlas** con su propio azar, para que nada cambie de lugar en las partidas empezadas.
+- Pisar, saltar o trepar sigue dependiendo de la altura de cada piedra, como ya se aprobó (`trepar` en `juego.json`).
+- La sierra lleva tantos dientes como piedritas se gastaron: lo que se ve es lo que cuesta. Se hace la ranura en el palo y se encastran una por una, en primera persona. Afilar varias de una vez, para que no canse.
+- Los dientes se gastan y se cambian de a uno. Corta ramas y troncos finos; los gruesos, con el hacha.
+
+- [ ] Los cinco tamaños (S3a1).
+- [ ] La mesa provisoria, afilar piedritas y armar la sierra (S3a2).
 - [ ] Cortar un tronco y armar el hacha así.
 
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
