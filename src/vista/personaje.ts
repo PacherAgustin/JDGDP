@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { type Accion, type Asiento, avance, type Juego, type Persona, type Sexo } from '../sim/juego';
 import { material, MATERIALES, receta, sirven, tipoBolsa } from '../sim/cosas';
 import { cualUsa } from '../sim/inventario';
-import { seNota, type SeNota } from '../sim/cuerpo';
+import { type Herida, seNota, type SeNota } from '../sim/cuerpo';
 import { hastaElBorde } from '../sim/bordes';
 import type { Cosa, Piedra } from '../sim/mundo';
 import type { Arriba } from '../sim/relieve';
@@ -20,6 +20,7 @@ import { type EnMano, ESCALA_HACHA, type Gesto, GOLPE, type Pieza, sostener, tra
 import { type Forma, formaDe, HACHA } from './piezas';
 import { Pasos, type Pie, type Terreno } from './pasos';
 import { muneco } from './muneco';
+import { ponerHeridas } from './heridas';
 import { type Aire, conPeinado, materialPelo, type Pelo, PeloCorto, PeloLargo } from './pelo';
 import { ESTADO, materialPiel, materialTela, SOL } from './piel';
 import { acostar, andar, enCuclillas, type Animo, Lugar, nadar, type Nado, suave } from './posturas';
@@ -153,7 +154,7 @@ export class Personaje {
     f.enlace.pasar(P, clave, dt, clave === 'sentado' ? 0.55 : clave.startsWith('construir') || clave.startsWith('fabricar') || clave.startsWith('beber') ? 0.42 : p.vuela ? 0.2 : B.hace < 0.05 ? 0.24 : this.nado > 0.9 ? 0.5 : 0.32, en, B.hace < 0.05); if (p.vuela) { const cae = p.salva ? j.lodeArriba({ de: 'piedras', zona: p.salva.zona, id: p.salva.id }) : null; let toca = false; for (const q of P.pies) { /* al despegar cuesta arriba, el pie que empuja no se mete en el suelo */ const w = en.afuera(V.copy(q.p)), abajo = V2.set(0, -K.m.pierna.tobillo, K.m.pierna.bola).applyQuaternion(q.q).y, falta = Math.max(this.piso.altura(w.x, w.z), cae?.apoyo(w.x, w.z) ?? -9) - (w.y + Math.min(abajo, -K.m.pierna.tobillo * 0.6)); if (falta > 0 && falta < 0.4) { q.p.y += falta; toca = true; } } if (toca) f.enlace.corregida(P); }
     if (!cae && !this.tumba && !cama && !this.nado && !p.vuela && !trepando && !this.echado) { const piso = Math.max(-9, ...f.pasos.pies.filter((q) => q.apoyado).map((q) => q.tobillo.y - en.o.y)) + 0.3 * K.alto; if (P.cadera.y < piso) { P.cadera.y = piso; f.enlace.corregida(P); } } // nunca se sienta más abajo que los pies que apoya
     this.respirar(dt, j, ve, vs, reloj); f.lleva(j.inv.puestas.map((b) => b.clave)); f.armar(dt, this.aire, this.tumba, (x, z) => { const v = en.afuera(new THREE.Vector3(x, 0, z)); return this.piso.altura(v.x, v.z) - en.o.y; }); this.ademanes.gotear(K, en, dt); if (this.salpica && p.chorrea) this.salpicar(ve, vs, this.salpica, 1 - p.chorrea.hace / (VIDA.sacudirse.vence * TICKS)); this.salpica = 0; this.ademanes.juntar(K, en); if (p.vuela) P.pies.forEach((q, i) => en.afuera(this.cayendo[i].copy(q.p))); if (!trepando) { const y1 = P.cadera.y + en.o.y; this.sentado.v = dt > 0 ? THREE.MathUtils.clamp((y1 - this.sentado.y) / dt, -3, 3) : 0; this.sentado.y = y1; }
-    this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
+    this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel, j.cuerpo.heridas); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
     for (const m of this.enLaMano.values()) m.visible = false; if (this.lleva) this.ponerEnMano({ que: this.lleva, mano: 0 }, f); for (const m of this.manos) this.ponerEnMano(m, f);
   }
   /** Lo que hace solo cuando no hace nada: ver `descanso.ts`. */
@@ -263,12 +264,12 @@ export class Personaje {
     A.hondo = Math.max(0, -y); A.nado = this.nado; A.ve = ve; A.vs = vs;
   }
   /** Queda mojado hasta donde llegó el agua y gotea un rato. Cuánto le queda lo dice la partida: se seca de a poco, y al lado del fuego enseguida. */
-  private mojar(dt: number, hondo: number, queda: number, piel: Piel) {
+  private heridas: Herida[] | undefined; private mojar(dt: number, hondo: number, queda: number, piel: Piel, heridas?: Herida[]) {
     const m = this.mojado, llega = this.nado > 0.5 ? 2.4 : hondo > 0.03 ? hondo + 0.06 : 0; m.afuera = hondo > 0.03 ? 0 : m.afuera + dt;
     if (llega >= m.alto || queda <= 0) { m.alto = llega; m.queda = llega ? Math.max(0.5, queda) : 0; } else m.queda = Math.min(1, queda * 1.3);
     U.uMojado.value.set(this.lugar.y, m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uMoja.value.set(m.alto, Math.min(1, m.queda * 1.4)); ESTADO.uSucio.value.x = this.enAgua.suda;
     // El barro y el polvo cambian de a saltos en la simulación, y acá de a poco.
-    const s = piel, u = ESTADO.uSucio.value, b = ESTADO.uBarro.value; u.y = va(u.y, s.polvo, dt, 1.5); b.set(va(b.x, s.barro[0], dt, 2), va(b.y, s.hasta[0], dt, 2), va(b.z, s.barro[1], dt, 2), va(b.w, s.hasta[1], dt, 2)); SOL.value.forEach((v, i) => v.set(s.rojo[i], s.bronce[i], s.pela[i]));
+    const s = piel, u = ESTADO.uSucio.value, b = ESTADO.uBarro.value; u.y = va(u.y, s.polvo, dt, 1.5); b.set(va(b.x, s.barro[0], dt, 2), va(b.y, s.hasta[0], dt, 2), va(b.z, s.barro[1], dt, 2), va(b.w, s.hasta[1], dt, 2)); SOL.value.forEach((v, i) => v.set(s.rojo[i], s.bronce[i], s.pela[i])); if (heridas !== this.heridas) { this.heridas = heridas; ponerHeridas(heridas ?? [], this.figura.sexo); }
   }
   /** Los dos cuerpos, uno al lado del otro, para elegir. */
   mostrar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt = 0.016) {

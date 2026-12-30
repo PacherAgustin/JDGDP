@@ -781,6 +781,16 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
   Eligió hacer ahora el diseño, con lo que ya existe, y dejar las heridas y las vendas para la S6.
 
+- [x] Heridas dibujadas en el cuerpo, pedido el 30/12/2026 al ver esa hoja:
+
+> Los iconos de donde está dañado tienen que ser con respecto a que tenga, por ejemplo si es un arañazo, en el cuerpo en 2D tiene que salir el arañazo bien dibujado y puesto sea donde sea la herida (mano, antebrazo, bíceps, tríceps, cuello, etc), no un círculo rojo o verde.
+> Cosas como veneno o sed no aparecen en el cuerpo, solo a la derecha, veneno tiene que ser color verde (usa el mejor color verde para un veneno)
+
+> Las quemaduras tampoco salen en el cuerpo en 2D.
+> Todas las heridas que tengas tienen que ser visibles en el mundo 3D, dependiendo si tiene ropa puesta, la ropa también puede ser rota o rasguñada
+
+  **Hecho el 30/12/2026.** Las heridas se dibujan sobre la piel del personaje (`src/vista/heridas.ts`), así que salen en la hoja y en el mundo a la vez, y se mueven con el cuerpo: arañazo, corte, golpe y mordida, en cualquiera de las 22 partes. La ropa las tapa, y donde la herida la atravesó queda abierta y deshilachada. La quemadura enrojece y saca ampollas. Lo de todo el cuerpo sale solo en la lista, y el veneno en verde. Falta que algo lastime, que es de la S6: hasta entonces solo aparecen las quemaduras del sol. La rotura se va con la herida: que quede en la prenda, se remiende y dependa del material es de la S3j.
+
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 
@@ -830,7 +840,7 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 - [ ] La sangre, con las heridas (y al faenar, en la S7).
 
 - [ ] Del pedido de saltar y escalar (textual en la S2): fuerza y peso del cuerpo, calzado y guantes que agarran, herramientas para escalar, y manos y rodillas sucias.
-- [ ] Del pedido de las heridas (textual en la S6): la ropa se arma con las partes del cuerpo de ese pedido, para que después proteja y se rasgue donde toca.
+- [ ] Del pedido de las heridas (textual en la S6): la ropa se arma con las partes del cuerpo de ese pedido, para que después proteja y se rasgue donde toca. El dibujo de la tela rota ya está (`src/vista/heridas.ts`); falta que la rotura quede en la prenda aunque la herida se cure, y remendarla.
 
 ### El peso del cuerpo y lo que se carga (pedido el 29/12/2026, después de publicar el HUD nuevo)
 
@@ -986,7 +996,7 @@ El sol y sus colores ya están. Falta el clima.
 
 ### Heridas por parte del cuerpo y panel de salud (pedido el 29/12/2026)
 
-El panel ya está, en la pestaña Heridas, entre Personaje y Mochila (`src/vista/salud.ts`; `partes` y `males` en `src/datos/ficha.json`): el cuerpo de los dos lados con las marcas, la barra de vida, la lista de qué tiene y dónde, y el menú al costado. Por ahora muestra lo que existe: quemaduras del sol por parte del cuerpo, veneno, frío, calor, hambre, sed, cansancio y peso. En la S6 se suman las 22 partes, las heridas, y en el menú, Vendar y Desinfectar con otro menú al costado para elegir con qué.
+El panel ya está, en la pestaña Heridas, entre Personaje y Mochila (`src/vista/salud.ts`; `partes` y `males` en `src/datos/ficha.json`): el cuerpo de los dos lados con las heridas dibujadas, la barra de vida, la lista de qué tiene y dónde, y el menú al costado. Por ahora muestra lo que existe: quemaduras del sol por parte del cuerpo, veneno, frío, calor, hambre, sed, cansancio y peso. Las 22 partes y el dibujo de arañazos, cortes, golpes y mordidas ya están (`src/vista/heridas.ts`): alcanza con anotarlas en `cuerpo.heridas`. En la S6 se suma que las cosas lastimen, y en el menú, Vendar y Desinfectar con otro menú al costado para elegir con qué.
 
 > Sistema avanzado y realista de daño anatómico localizado, lesiones visibles y panel interactivo de salud para personajes jugables (hombre y mujer, base semidesnuda modular), integrado con la ropa protectora, la suciedad, el metabolismo y la locomoción biomecánica ya definidas en el juego:
 >

@@ -10,12 +10,14 @@ import { TICKS, TICKS_HORA } from './reloj';
  * Todo lo lento va por hora de juego, así que si cambia lo que dura el día, cambia solo. El aliento va por segundo, porque es del momento.
  * La ropa (S3), el viento y la lluvia (S6) entran por `Entorno`, sin tocar el resto.
  */
+/** Una herida: qué es, en qué parte del cuerpo (`partes` en `ficha.json`, con su lado) y de qué cara. "fuerza" va de 0 a 1. Las trae la S6: por ahora nada lastima así. */
+export interface Herida { que: 'aranazo' | 'corte' | 'golpe' | 'mordida'; parte: string; cara: 'frente' | 'espalda'; fuerza: number }
 export interface Cuerpo {
   /** De 0 (lo peor) a 100. */ salud: number; comida: number; agua: number; /** Cuánto calor conserva: 0 es congelado. */ calor: number; /** Lo contrario del cansancio del día: solo vuelve descansando. */ energia: number; /** De 0 a 1. */ mojado: number;
   /** Cuánto lo envenenó el agua sucia. Al revés que los demás: 0 es bien. */ veneno: number; /** Agua sucia que tomó y todavía no hizo efecto: desde qué tick y cuánto. */ incuba: [desde: number, queda: number][];
   /** Cuánto se pasó de calor: 0 es bien y 100, un golpe de calor. */ acalorado: number; /** El aire: se gasta corriendo o talando y vuelve al parar. Nunca pasa de `alientoMaximo`. */ aliento: number; /** Se quedó sin aire: hasta que lo recupere no corre. */ jadea: boolean;
   /** Cuánto se está esforzando, en veces lo que gasta quieto. */ esfuerzo: number; /** Cuánta sombra tiene encima, de 0 a 1. */ sombra: number;
-  /** El sol que juntó, y lo sucio que está: ver `piel.ts`. */ piel: Piel;
+  /** El sol que juntó, y lo sucio que está: ver `piel.ts`. */ piel: Piel; heridas?: Herida[];
 }
 export type Necesidad = 'comida' | 'agua' | 'calor' | 'energia';
 /** De qué se puede morir. */
