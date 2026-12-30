@@ -153,6 +153,14 @@ export class Esqueleto {
     const F = p.pies[i], P = this.m.pierna, H = this.en('pelvis', this.punto('cadera', i)), d = F.p.clone().sub(H), D = entre(d.length(), 0.12, (P.muslo + P.canilla) * 0.9995); d.normalize(); const z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)).normalize(), w = (P.muslo ** 2 + D * D - P.canilla ** 2) / (2 * D);
     return a.copy(H).addScaledVector(d, w).addScaledVector(z, Math.sqrt(Math.max(0, P.muslo ** 2 - w * w)));
   }
+  /** Las rodillas nunca cambian de lado en un instante: giran alrededor de la pierna a lo que da una cadera. "antes" guarda cómo iban. */
+  suavizarRodillas(p: Postura, antes: { d: V3; z: V3 }[], dt: number) {
+    this.tronco(p); p.pies.forEach((F, i) => {
+      const d = F.p.clone().sub(this.en('pelvis', this.punto('cadera', i as 0 | 1))).normalize(), z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)), a = antes[i]; if (z.lengthSq() < 1e-8) return; z.normalize();
+      if (a && dt > 0 && dt < 0.2) { const v = a.z.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a.d, d)); v.addScaledVector(d, -v.dot(d)).normalize(); const giro = Math.atan2(v.clone().cross(z).dot(d), v.dot(z)), tope = 13 * dt; if (Math.abs(giro) > tope) { z.copy(v).applyAxisAngle(d, Math.sign(giro) * tope); F.rodilla.copy(z); } }
+      antes[i] = { d, z };
+    });
+  }
   /** Da vuelta la cara hacia un punto, sin pasarse de lo que da el cuello. */
   mirarA(p: Postura, punto: V3, k = 1) {
     this.tronco(p); const d = punto.clone().sub(this.en('cabeza', this.punto('ojo').setX(0))).applyQuaternion(Q.copy(this.nudos.pecho.q).invert()).normalize(), x = entre(Math.asin(-entre(d.y, -1, 1)) - 0.06, -0.8, 0.85), y = entre(Math.atan2(d.x, Math.max(0.05, d.z)), -1.1, 1.1);

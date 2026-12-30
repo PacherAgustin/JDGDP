@@ -77,6 +77,8 @@ export class Pasos {
     this.salta = false; this.cae = this.subido = 0; this.piso = this.suelo.altura(e, s); this.alza = Math.max(0, Math.min(...this.pies.map((p) => p.huella.punto.y)) - this.suelo.altura(e, s)); this.cadera.set(e, this.suelo.altura(e, s) + this.alza + (this.pierna + this.m.tobillo) * 0.995, s); this.listo = true;
   }
   /** Busca dónde poner el pie: afuera de troncos y piedras, a la altura del suelo y acostado sobre la pendiente. "lado": de qué costado de un tronco caído ya decidió apoyar. */
+  /** La altura de lo que pisaría justo ahí: el suelo, o la piedra chica que haya. */
+  altoEn(x: number, z: number): number { const q = this.pisar(this.prueba, x, z, 0).punto; return Math.hypot(q.x - x, q.z - z) < 0.12 ? q.y : -9; }
   private pisar(h: Huella, e: number, s: number, rumbo: number, lado: number | null = null, /** La piedra que ya había elegido, y la que está pisando el otro pie. */ roca: Arriba | null = null, otra: Arriba | null = null): Huella {
     const f = this.suelo.firme?.(e, s); if (f) [e, s] = f;
     let arriba = -1e9; this.suelo.duros?.(e, s, 0.09, (x, y, r) => { const dx = e - x, dy = s - y, d = Math.hypot(dx, dy) || 1; if (d < r + 0.09) { e = x + (dx / d) * (r + 0.09); s = y + (dy / d) * (r + 0.09); } });

@@ -43,6 +43,12 @@ function plantar(p: Postura, s: Pasos, en: Lugar, i: Lado, x: number, z: number,
 export function enRodilla(p: Postura, K: Esqueleto, i: Lado, m: Mano) {
   const l = LADOS[i], H = K.en('pelvis', K.punto('cadera', i)), c = K.rodilla(p, i).lerp(H, 0.14).add(v3(l * 0.01, 0.055, 0.045)), falta = Math.max(0, 0.43 - c.distanceTo(K.hombro(i, A))); c.add(v3(-l * 0.1, -0.8, 0.75).multiplyScalar(falta)); K.agarrar(m, i, c, v3(-l * 0.3, -0.6 - falta * 2, 0.7), v3(-l, 0, -0.1), 0.35); m.codo.set(l, -0.25, -0.3); return m;
 }
+/** Ninguna mano pasa por adentro de los muslos ni de la panza: al cruzarlos, los rodea por afuera. */
+export function librarManos(p: Postura, K: Esqueleto) {
+  K.tronco(p); const pelvis = K.en('pelvis', K.punto('pelvis', 0)), pecho = K.en('pecho', K.punto('pecho', 0)); pelvis.x = pecho.x = (pelvis.x + pecho.x) / 2;
+  p.manos.forEach((m, n) => { const hueco = v3(0, -0.07, 0).applyQuaternion(m.q).add(m.p), l = LADOS[n], corre = (a: V3, b: V3, r: number, x: number, y: number, z: number) => { const d = b.clone().sub(a), u = entre(hueco.clone().sub(a).dot(d) / d.lengthSq(), 0, 1), q = hueco.clone().sub(a.clone().addScaledVector(d, u)), lejos = q.length(); if (lejos >= r) return; q.add(v3(x, y, z).multiplyScalar(0.25)).normalize().multiplyScalar(r - lejos); hueco.add(q); m.p.add(q); };
+    for (const o of [DER, IZQ]) corre(K.en('pelvis', K.punto('cadera', o)), K.rodilla(p, o), 0.088, 0, 0.1, 0.03); corre(pelvis, pecho, 0.125, l * 0.05, 0, 0.1); });
+}
 /** La mano junto a la cintura, donde se guarda lo que se junta. */
 function enCintura(K: Esqueleto, i: Lado, m: Mano) { const l = LADOS[i], c = K.en('pelvis', K.punto('pelvis', i).add(v3(l * 0.17, 0.07, 0.15))); K.agarrar(m, i, c, v3(-l * 0.75, -0.35, 0.45), v3(0, 0.6, 1), 0.7); m.codo.set(l * 0.8, -0.1, -1); return m; }
 /** Una mano que agarra un mango: los dedos siguen al brazo, para que la muñeca no se quiebre. */
@@ -134,18 +140,20 @@ function comer(p: Postura, K: Esqueleto, g: Gesto): EnMano[] {
   const { k } = g, sube = suave(k, 0, 0.32) * (1 - suave(k, 0.78, 1)), muerde = Math.sin(k * g.dura * 17) * suave(k, 0.3, 0.4) * (1 - suave(k, 0.7, 0.8)); p.cabeza.x += 0.1 * sube + 0.035 * muerde; K.tronco(p);
   sostener(p, K, g.sostiene ?? 0); const m = p.manos[DER], c = K.boca().add(v3(-0.015, -0.03, 0.045)); K.agarrar(MANO, DER, c, v3(0.8, 0.35, -0.12), v3(0.1, 1, 0.25), 0.7); MANO.codo.set(-0.7, -1, 0.15); mezclarMano(m, MANO, sube); m.cierra = 0.75; return g.lleva[0] && k < 0.72 ? [{ que: g.lleva[0], mano: DER, k: 1 - 0.65 * suave(k, 0.35, 0.72) }] : [];
 }
+/** Cuánto más alto está el suelo donde apoya la punta de ese pie que donde está el cuerpo: en una cuesta, la cadera acompaña. */
+const pendiente = (p: Postura, K: Esqueleto, i: Lado) => entre(p.pies[i].p.y - K.m.pierna.tobillo * Math.cos(1.18) - K.m.pierna.bola * Math.sin(1.18), -0.12, 0.3);
 /** De rodillas: la derecha en el piso y el pie izquierdo adelante. Con "dos", las dos. "t" es cuánto se inclina. */
 function arrodillar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar) {
   const e = K.alto / 0.96; plantar(p, s, en, DER, -0.02, -0.52 * e, 1.18, 0); plantar(p, s, en, IZQ, 0.045, 0.27 * e, 0, 0.12); p.pies[DER].rodilla.set(-0.2, -0.15, 1); p.pies[IZQ].rodilla.set(0.3, 0, 1);
-  B.cadera.set(0.01, 0.5 * e, -0.03); B.giro.set(0.06, 0, 0); B.espalda.set(0.08, 0, 0);
+  B.cadera.set(0.01, 0.5 * e + pendiente(p, K, DER), -0.03); B.giro.set(0.06, 0, 0); B.espalda.set(0.08, 0, 0);
 }
 const inclinar = (p: Postura, K: Esqueleto, t: number) => { const e = K.alto / 0.96; p.cadera.set(B.cadera.x, B.cadera.y - 0.035 * t * e, B.cadera.z + 0.05 * t * e); p.giro.set(B.giro.x + 0.66 * t, B.giro.y, B.giro.z); p.espalda.set(B.espalda.x + 0.86 * t, B.espalda.y, B.espalda.z); p.cabeza.set(-0.3 * t, 0, 0); K.tronco(p); };
 function beber(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
-  const { k } = g; arrodillar(p, K, s, en); const agua = (i: Lado, a = v3()) => a.set(LADOS[i] * 0.05, g.punto.y - 0.03, g.punto.z), S = buscar((t) => inclinar(p, K, t), () => alcanza(K, DER, agua(DER), 1)), baja = suave(k, 0, 0.32) * (1 - suave(k, 0.42, 0.66)), toma = suave(k, 0.5, 0.68) * (1 - suave(k, 0.9, 1)); inclinar(p, K, L(0.25, S, baja));
+  const { k } = g; arrodillar(p, K, s, en); const agua = (i: Lado, a = v3()) => a.set(LADOS[i] * 0.05, g.punto.y - 0.03, g.punto.z), S = 1.25 * buscar((t) => inclinar(p, K, t * 1.25), () => alcanza(K, DER, agua(DER), 1)), baja = suave(k, 0, 0.32) * (1 - suave(k, 0.42, 0.66)), toma = suave(k, 0.5, 0.68) * (1 - suave(k, 0.9, 1)); inclinar(p, K, L(0.25, S, baja));
   // Las dos manos juntas: entran al agua, suben sin volcar y toma.
-  p.cabeza.x += 0.05 + 0.3 * toma; K.tronco(p); const boca = K.boca();
-  LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i]; K.agarrar(MANO, i, agua(i, T), v3(-l * 0.25, L(-0.75, 0.1, suave(k, 0.3, 0.42)), 0.8), v3(l, 0.15, 0.1), 0.35); MANO.codo.set(l, 0.1, -0.5); K.agarrar(REPOSO, i, boca.clone().add(v3(l * 0.042, -0.035, 0.075)), v3(-l * 0.3, L(0.05, 0.4, toma), 0.9), v3(l, 0.1, 0.1), 0.35); REPOSO.codo.set(l * 0.7, -1, 0); acercarMano(m, REPOSO, MANO, baja); });
-  if (!toma) K.mirarA(p, g.punto, 0.85 * (1 - suave(k, 0.42, 0.55))); return [];
+  p.cabeza.x += 0.05 + 0.3 * toma; K.tronco(p); const boca = K.boca(), orilla = (i: Lado) => { const h = K.hombro(i, A), q = agua(i, T), d = h.distanceTo(q), tope = (K.alcance + K.hueco) * 0.98; return d > tope ? q.sub(h).multiplyScalar(tope / d).add(h) : q; };
+  LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i]; K.agarrar(MANO, i, orilla(i), v3(-l * 0.25, L(-0.75, 0.1, suave(k, 0.3, 0.42)), 0.8), v3(l, 0.15, 0.1), 0.35); MANO.codo.set(l, 0.1, -0.5); K.agarrar(REPOSO, i, boca.clone().add(v3(l * 0.042, -0.035, 0.075)), v3(-l * 0.3, L(0.05, 0.4, toma), 0.9), v3(l, 0.1, 0.1), 0.35); REPOSO.codo.set(l * 0.7, -1, 0); acercarMano(m, REPOSO, MANO, baja); });
+  const mira = 0.85 * (1 - suave(k, 0.32, 0.62)); if (mira > 0) K.mirarA(p, g.punto, mira); return [];
 }
 
 // ---------------------------------------------------------------- fuego, taller y obra
@@ -158,7 +166,7 @@ function avivar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano
 // Fabricar: cada cosa con su postura, sacadas de fotos y videos de gente que trabaja en el suelo: el que talla apoya el trabajo en el muslo de la pierna levantada, el que teje se sienta sobre los talones con el tejido en la falda, y lo grande se arma parado adelante.
 /** Sentado sobre los talones, con las dos rodillas en el piso. */
 function sobreTalones(p: Postura, K: Esqueleto, s: Pasos, en: Lugar) {
-  const e = K.alto / 0.96; LADOS.forEach((l, n) => { const i = n as Lado; plantar(p, s, en, i, l * 0.015, -0.43 * e, 1.18, l * 0.12); p.pies[i].rodilla.set(l * 0.42, -0.2, 1); }); B.cadera.set(0, 0.32 * e, -0.27 * e); B.giro.set(0.02, 0, 0); B.espalda.set(0.06, 0, 0);
+  const e = K.alto / 0.96; LADOS.forEach((l, n) => { const i = n as Lado; plantar(p, s, en, i, l * 0.015, -0.43 * e, 1.18, l * 0.12); p.pies[i].rodilla.set(l * 0.42, -0.2, 1); }); B.cadera.set(0, 0.32 * e + (pendiente(p, K, DER) + pendiente(p, K, IZQ)) / 2, -0.27 * e); B.giro.set(0.02, 0, 0); B.espalda.set(0.06, 0, 0);
 }
 /** Un golpe corto: sube frenando y cae de golpe. "u", de 0 a 1. */
 const golpecito = (u: number) => (u < 0.68 ? Math.sin((u / 0.68) * Math.PI * 0.5) ** 2 : 1 - ((u - 0.68) / 0.32) ** 2);
