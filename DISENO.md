@@ -124,7 +124,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 ## 10. Imagen y cámara
 
 - [C] iPhone en horizontal. Si está en vertical, un aviso pide girarlo.
-- [C] Los trabajos que se hacen con el dedo, como aserrar un tronco o armar una herramienta, son en primera persona: la vista baja desde arriba con una transición y vuelve al terminar. Cada uno tiene su gesto, parecido al real, y se repite unas pocas veces. El tiempo sigue corriendo y se puede salir sin perder lo hecho. Talar, picar y construir siguen desde arriba.
+- [C] Los trabajos que se hacen con el dedo, como aserrar un tronco o armar una herramienta, son en primera persona: la vista baja desde arriba con una transición y vuelve al terminar. Cada uno tiene su gesto, parecido al real, y se repite unas pocas veces. El tiempo sigue corriendo y se puede salir sin perder lo hecho. Talar, picar y construir siguen desde arriba. De cerca, los gráficos son mucho mejores, con el mismo estilo; el fondo va borroso y más simple, y lo que queda detrás del personaje no se dibuja.
 - [C] 3D visto en diagonal desde arriba, sin perspectiva. La cámara sigue al personaje.
 - [C] Estilo: pixel art de píxeles finos, con paleta fija de colores vivos y contorno suave, hecho a partir de la escena 3D.
 - [C] Cinco niveles de gráficos: muy bajo, bajo, medio, alto y ultra. Hasta medio son píxeles cada vez más finos; alto y ultra, sin píxeles. [C] El personaje usa siempre su propia paleta de pocos colores y un contorno, para que no parezca de otro juego; en alto y ultra, sin píxeles, como el resto. Todo lo nuevo tiene que verse bien en bajo y en alto.

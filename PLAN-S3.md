@@ -90,7 +90,10 @@ Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `co
    - Cada gesto es un renglón de datos: recorrido, cuántas veces y qué tan preciso hay que ser.
    - **Decidido:** talar un árbol parado, picar una piedra grande y construir siguen desde arriba. Primera persona es para lo que se hace con las manos sobre una pieza o una mesa.
    - **Decidido:** el tiempo sigue corriendo, con los medidores a la vista. Se puede salir en cualquier momento sin perder lo hecho.
-   - Mismo estilo y paleta que el resto, con más detalle en las manos y las piezas porque se ven de cerca.
+   - **Pedido: gráficos mucho mejores de cerca,** con el mismo estilo. Modelos propios de cerca para manos, piezas y herramientas, con su sombra y su luz. Se preparan antes de entrar y se sueltan al salir.
+   - **Pedido: el fondo, borroso y con menos calidad.** Se dibuja chico y simple, con pocos objetos, y no hace falta rehacerlo en cada cuadro.
+   - **Pedido: no dibujar lo que está detrás.** Mientras dura, la vista de arriba no se dibuja nada; de ahí sale el margen para mejorar lo de cerca. Las zonas ya cargadas se conservan, para que volver no trabe: no dibujar ahorra trabajo de la placa, no memoria. La memoria se cuida soltando los modelos de cerca al salir.
+   - Medir en el iPhone 14 Plus: cuadros por segundo de cerca, memoria, y tirones al entrar y al salir.
 
 **Se conserva:** el mundo por zonas, el metabolismo, la piel, los gestos, los pies, las huellas, los senderos, la fogata, el refugio, el lugar para guardar y el menú de tocar.
 

@@ -654,7 +654,17 @@ Lo de abajo, pedido antes, sigue en pie y tiene su parte asignada en el plan.
 - Se hace en la S3a2 y lo usan todas las partes que siguen.
 - **Decidido el 30/12/2026:** talar, picar y construir siguen desde arriba. Mientras se trabaja de cerca el tiempo sigue corriendo, con los medidores a la vista, y se puede salir sin perder lo hecho.
 
+Después agregó:
+
+> Cuando se ponga en primera persona, los gráficos tienen que ser muchísimo mejores para que se vea bien; la vista de atrás de lo que está pasando (trabajo, aserrar, crear herramientas, etc) tiene que estar borroso y con menos calidad gráfica, mientras que todo lo que está detrás del jugador no se tiene que renderizar para ahorrar memoria
+
+**Cómo entenderlo:**
+- Mucho más detalle en manos, piezas y herramientas: formas, vetas, corteza, filo, cuerda, luz y sombras. El estilo es el mismo del juego, no fotorrealista (apartado 1 de la especificación).
+- El fondo, borroso y más simple. Lo que queda detrás del personaje no se dibuja.
+- Propuesto por quien programa, a confirmar al probarlo: de cerca, sin píxeles en ningún nivel de gráficos, porque a esa distancia los píxeles taparían el detalle.
+
 - [ ] La transición y la vista de cerca, con las manos del personaje.
+- [ ] Más calidad en lo de cerca, fondo borroso y simple, y nada dibujado detrás.
 - [ ] Cortar un tronco y armar el hacha así.
 
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
