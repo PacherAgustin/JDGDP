@@ -275,7 +275,7 @@ Comprobado: pruebas de `bocado.test.ts` y toques simulados (parte 13). Publicado
 
 ### Agregado a la parte 2: piedras sin escalar, medidores, gestos y la muerte (30/12/2026)
 
-Lo que pidió, textual y con lo hecho, está en `PEDIDOS.md`. En la rama, sin publicar.
+Lo que pidió, textual y con lo hecho, está en `PEDIDOS.md`. Publicado el 30/12/2026 con su aprobación; falta que lo pruebe.
 - **Piedras** (`trepar` en `juego.json`): chica hasta 0,30 metros (`pisa`), grande desde 0,62, y desde 1,30 (`torso`) se trepa. Las chicas ya no frenan (`pisable` en `bordes.ts`); los pies las pisan en `pasos.ts`. El salto se calcula al despegar para pasar la mediana entera o caer arriba de la grande (`porLaPiedra` en `juego.ts`). Bajar es de un salto.
 - **La muerte** (`morir`, `caer` y `reaparecer` en `juego.ts`): `murio.yace` dice que todavía no reapareció. Mientras cae pasan ticks; después el tiempo se para. `cama` guarda dónde durmió por última vez. La caída está en `caida.ts`; el cartel, en `hud.ts`; el menú, en `menu.ts`. Los segundos, en `supervivencia.json`, `muerte`.
 - La partida sigue en la versión 9: las guardadas se abren igual, y si alguna vez durmió, reaparece en su último refugio.
@@ -288,7 +288,7 @@ No se pudo comprobar: en el iPhone, si el salto sobre las medianas sale cómodo 
 
 ### Agregado a la parte 2: el relieve se nota, y un solo ángulo (30/12/2026)
 
-En la rama, sin publicar. Textual en `PEDIDOS.md`.
+Publicado el 30/12/2026 con su aprobación; falta que lo pruebe. Textual en `PEDIDOS.md`.
 - `Cuestas` (`cuestas.ts`) hace un mapa con la pendiente y los pliegues cada vez que llega una zona. Lo leen el suelo y el pasto (`RELIEVE`): luz según hacia dónde cae la ladera, más claro arriba y más oscuro abajo, sombra en los pliegues, filo claro, tierra y roca en lo empinado, y un escaloncito por metro de altura.
 - `Desnivel`: bruma suave en lo bajo (`pixeles.ts`) y la vista un 14 % más lejos donde hay mucho desnivel, sin tocar el acercamiento elegido. `Cota`: el cartelito con la altura y la flecha hacia donde sube; en lo llano se va. En una ladera, el bosque se abre antes (`despeje.ts`).
 - La cámara no gira más, tampoco para probar: `Camara.giro` es fijo.
