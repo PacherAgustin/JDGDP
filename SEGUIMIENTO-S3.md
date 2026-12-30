@@ -1,6 +1,6 @@
 # Seguimiento de la especificación S3
 
-Una línea por cada característica de `ESPECIFICACION-S3.md` (apartados 2 a 24): código, etapa donde se hace, estado y texto. Son 607. **No hace falta leerlo entero:** al empezar una etapa, buscar su nombre, por ejemplo `grep '\*\*S3a\*\*' SEGUIMIENTO-S3.md`.
+Una línea por cada característica de `ESPECIFICACION-S3.md` (apartados 2 a 24): código, etapa donde se hace, estado y texto. Son 607. **No hace falta leerlo entero:** al empezar una etapa, buscar su nombre, por ejemplo `grep '\*\*S3a1\*\*' SEGUIMIENTO-S3.md`.
 
 - **Estados:** No implementada, En desarrollo, Implementada, Implementada parcialmente, Pendiente de pruebas, Verificada.
 - **No cuenta como implementada** si es solo un dibujo o una opción de un menú: tiene que funcionar en la simulación y con los demás sistemas.
@@ -8,7 +8,7 @@ Una línea por cada característica de `ESPECIFICACION-S3.md` (apartados 2 a 24)
 - La etapa es donde se hace por primera vez. Si depende de algo posterior, se completa ahí y mientras tanto queda "Implementada parcialmente", con la nota de lo que falta.
 - Los apartados 1, 25 y 26 no son características sueltas: valen para todas y están resumidos en `PLAN-S3.md`.
 
-**Al 30/12/2026:** 7 implementadas, 21 a medias y 579 sin hacer. Por etapa: S3a 29, S3b 46, S3c 26, S3d 14, S3e 32, S3f 8, S3g 39, S3h 21, S3j 32, S3k 26, S3l 27, S3m 33, S3n 18, S4a 34, S4b 49, S5a 7, S5b 14, S5c 32, S6 12, S7a 2, S7b 41, S8a 52, S8b 13.
+**Al 30/12/2026:** 7 implementadas, 21 a medias y 579 sin hacer. Por etapa: S3a1 22, S3a2 11, S3b 42, S3c 26, S3d 14, S3e 32, S3f 8, S3g 39, S3h 21, S3j 32, S3k 26, S3l 27, S3m 33, S3n 18, S4a 34, S4b 49, S5a 7, S5b 14, S5c 32, S6 12, S7a 2, S7b 41, S8a 52, S8b 13.
 
 ### 2. HERRAMIENTAS
 
@@ -16,7 +16,7 @@ Una línea por cada característica de `ESPECIFICACION-S3.md` (apartados 2 a 24)
 
 El juego debe incluir:
 
-- `2.1-1` **S3a** · Implementada parcialmente · Herramientas primitivas fabricadas con piedra, madera y hueso. _(Solo el hacha, sin hueso)_
+- `2.1-1` **S3a1** · Implementada parcialmente · Herramientas primitivas fabricadas con piedra, madera y hueso. _(Solo el hacha, sin hueso)_
 - `2.1-2` **S3b** · Implementada parcialmente · Herramientas manuales como martillos, hachas y sierras. _(Solo el hacha)_
 - `2.1-3` **S3b** · No implementada · Herramientas de construcción.
 - `2.1-4` **S8a** · No implementada · Herramientas agrícolas.
@@ -24,12 +24,12 @@ El juego debe incluir:
 - `2.1-6` **S3b** · No implementada · Herramientas de carpintería.
 - `2.1-7` **S5b** · No implementada · Herramientas de minería.
 - `2.1-8` **S3g** · No implementada · Herramientas de caza y pesca.
-- `2.1-9` **S3a** · Implementada parcialmente · Herramientas improvisadas fabricadas con materiales encontrados en el entorno. _(El hacha se hace con lo del suelo)_
+- `2.1-9` **S3a2** · Implementada parcialmente · Herramientas improvisadas fabricadas con materiales encontrados en el entorno. _(El hacha se hace con lo del suelo)_
 
 ### 2.2. Obtención y fabricación
 
 - `2.2-1` **S3b** · Implementada parcialmente · El jugador debe poder fabricar herramientas desde cero utilizando materias primas. _(Solo el hacha)_
-- `2.2-2` **S3b** · Implementada parcialmente · También debe poder fabricar herramientas improvisadas sin necesitar obligatoriamente una mesa de trabajo. _(El hacha se hace sin mesa)_
+- `2.2-2` **S3a2** · Implementada parcialmente · También debe poder fabricar herramientas improvisadas sin necesitar obligatoriamente una mesa de trabajo. _(El hacha se hace sin mesa)_
 - `2.2-3` **S3b** · No implementada · Cada herramienta debe requerir componentes específicos. Las materias primas deben poder necesitar procesamiento antes de convertirse en componentes utilizables.
 - `2.2-4` **S3b** · No implementada · La calidad de una herramienta debe depender de los materiales utilizados.
 - `2.2-5` **S3b** · No implementada · Deben existir diferentes diseños y métodos de fabricación para una misma categoría de herramienta.
@@ -51,22 +51,22 @@ El procesamiento debe poder realizarse mediante:
 
 El desgaste de las herramientas debe depender de:
 
-- `2.4-1` **S3a** · No implementada · El material trabajado.
-- `2.4-2` **S3a** · No implementada · La intensidad del uso.
-- `2.4-3` **S3a** · No implementada · La duración del trabajo.
-- `2.4-4` **S3a** · No implementada · La dureza del material sobre el que se utilizan.
+- `2.4-1` **S3a1** · No implementada · El material trabajado.
+- `2.4-2` **S3a1** · No implementada · La intensidad del uso.
+- `2.4-3` **S3a1** · No implementada · La duración del trabajo.
+- `2.4-4` **S3a1** · No implementada · La dureza del material sobre el que se utilizan.
 - `2.4-5` **S3b** · No implementada · Cada material de fabricación debe proporcionar una durabilidad diferente.
-- `2.4-6` **S3a** · No implementada · Las herramientas deben perder progresivamente su filo cuando corresponda.
-- `2.4-7` **S3a** · No implementada · Deben poder deteriorarse y romperse completamente.
+- `2.4-6` **S3a1** · No implementada · Las herramientas deben perder progresivamente su filo cuando corresponda.
+- `2.4-7` **S3a1** · No implementada · Deben poder deteriorarse y romperse completamente.
 - `2.4-8` **S3b** · No implementada · El jugador debe poder afilarlas, limpiarlas, lubricarlas y repararlas según sus características.
 
 ### 3. MATERIAS PRIMAS Y RECOLECCIÓN
 
-- `3-1` **S3a** · Implementada parcialmente · El mundo debe contener diferentes materiales naturales con propiedades propias. _(Ramas, piedras, fibras y bayas)_
+- `3-1` **S3a1** · Implementada parcialmente · El mundo debe contener diferentes materiales naturales con propiedades propias. _(Ramas, piedras, fibras y bayas)_
 
 ### 3.1. Materiales disponibles
 
-- `3.1-1` **S3a** · Implementada parcialmente · Diferentes especies de madera. _(Roble, fresno, álamo y pino se ven distintos, pero dan la misma rama)_
+- `3.1-1` **S3a1** · Implementada parcialmente · Diferentes especies de madera. _(Roble, fresno, álamo y pino se ven distintos, pero dan la misma rama)_
 - `3.1-2` **S3b** · No implementada · Piedras de distintas durezas y características.
 - `3.1-3` **S5b** · No implementada · Diferentes tipos de metales.
 - `3.1-4` **S7b** · No implementada · Huesos, dientes, cuernos y pieles de animales.
@@ -76,32 +76,32 @@ El desgaste de las herramientas debe depender de:
 - `3.1-8` **S3e** · No implementada · Barro.
 - `3.1-9` **S5b** · No implementada · Minerales.
 - `3.1-10` **S3e** · No implementada · Otros materiales naturales que requieran tratamientos específicos.
-- `3.1-11` **S3a** · No implementada · Las propiedades de los materiales deben poder cambiar dependiendo de su procesamiento.
+- `3.1-11` **S3a1** · No implementada · Las propiedades de los materiales deben poder cambiar dependiendo de su procesamiento.
 
 ### 3.2. Recolección
 
-- `3.2-1` **S3a** · Implementada · Los materiales deben poder recogerse manualmente directamente del entorno.
-- `3.2-2` **S3a** · Implementada parcialmente · También deben existir herramientas específicas para obtener determinados recursos. _(Solo el hacha, para talar)_
-- `3.2-3` **S3a** · No implementada · La tala de árboles debe ser necesaria para conseguir madera de determinadas dimensiones y características.
+- `3.2-1` **S3a1** · Implementada · Los materiales deben poder recogerse manualmente directamente del entorno.
+- `3.2-2` **S3a1** · Implementada parcialmente · También deben existir herramientas específicas para obtener determinados recursos. _(Solo el hacha, para talar)_
+- `3.2-3` **S3a1** · No implementada · La tala de árboles debe ser necesaria para conseguir madera de determinadas dimensiones y características.
 - `3.2-4` **S3b** · No implementada · Las piedras deben poder romperse en fragmentos de diferentes tamaños.
 - `3.2-5` **S5b** · No implementada · Los minerales deben extraerse del suelo o de formaciones rocosas.
-- `3.2-6` **S3a** · Implementada parcialmente · La disponibilidad de los recursos debe depender de su ubicación y de las condiciones ambientales. _(Depende del lugar, y las bayas de la estación)_
+- `3.2-6` **S3a1** · Implementada parcialmente · La disponibilidad de los recursos debe depender de su ubicación y de las condiciones ambientales. _(Depende del lugar, y las bayas de la estación)_
 
 ### 4. ÁRBOLES Y PROCESAMIENTO DE MADERA
 
 ### 4.1. Tala de árboles
 
-- `4.1-1` **S3a** · No implementada · Los árboles deben tener un comportamiento físico durante la tala.
-- `4.1-2` **S3a** · No implementada · Su caída debe depender de los cortes realizados y de su inclinación.
-- `4.1-3` **S3a** · No implementada · Las ramas pueden romperse durante la caída.
-- `4.1-4` **S3a** · No implementada · Un árbol puede caer sobre otros objetos y afectarlos físicamente.
-- `4.1-5` **S3a** · No implementada · El tronco debe permanecer en el suelo después de caer.
-- `4.1-6` **S3a** · No implementada · El jugador debe poder cortar las ramas antes de procesar el tronco.
-- `4.1-7` **S3a** · No implementada · El tronco debe poder dividirse en secciones utilizando hachas o sierras.
-- `4.1-8` **S3a** · No implementada · Cada sección debe poder convertirse en tablas, troncos más pequeños o leña.
-- `4.1-9` **S3a** · Implementada · Los árboles deben poder permanecer parcialmente cortados si el jugador interrumpe el trabajo. _(Los golpes dados quedan guardados)_
-- `4.1-10` **S3a** · No implementada · Los troncos deben poder rodar por pendientes o desplazarse cuando reciben impactos.
-- `4.1-11` **S3a** · Implementada parcialmente · Los árboles jóvenes y adultos deben tener tamaños y propiedades diferentes. _(Los más grandes piden más golpes y dan más ramas)_
+- `4.1-1` **S3a1** · No implementada · Los árboles deben tener un comportamiento físico durante la tala.
+- `4.1-2` **S3a1** · No implementada · Su caída debe depender de los cortes realizados y de su inclinación.
+- `4.1-3` **S3a1** · No implementada · Las ramas pueden romperse durante la caída.
+- `4.1-4` **S3a1** · No implementada · Un árbol puede caer sobre otros objetos y afectarlos físicamente.
+- `4.1-5` **S3a1** · No implementada · El tronco debe permanecer en el suelo después de caer.
+- `4.1-6` **S3a2** · No implementada · El jugador debe poder cortar las ramas antes de procesar el tronco.
+- `4.1-7` **S3a2** · No implementada · El tronco debe poder dividirse en secciones utilizando hachas o sierras.
+- `4.1-8` **S3a2** · No implementada · Cada sección debe poder convertirse en tablas, troncos más pequeños o leña.
+- `4.1-9` **S3a1** · Implementada · Los árboles deben poder permanecer parcialmente cortados si el jugador interrumpe el trabajo. _(Los golpes dados quedan guardados)_
+- `4.1-10` **S3a1** · No implementada · Los troncos deben poder rodar por pendientes o desplazarse cuando reciben impactos.
+- `4.1-11` **S3a1** · Implementada parcialmente · Los árboles jóvenes y adultos deben tener tamaños y propiedades diferentes. _(Los más grandes piden más golpes y dan más ramas)_
 
 ### 4.2. Crecimiento de árboles
 
@@ -123,13 +123,13 @@ El crecimiento debe contemplar las etapas:
 
 El jugador debe poder:
 
-- `4.3-1` **S3a** · No implementada · Cortar troncos en secciones de diferentes longitudes.
+- `4.3-1` **S3a2** · No implementada · Cortar troncos en secciones de diferentes longitudes.
 - `4.3-2` **S3b** · No implementada · Dividir troncos longitudinalmente utilizando hachas y cuñas.
-- `4.3-3` **S5c** · No implementada · Convertir troncos en tablas mediante sierras manuales. _(una sierra que corte tablas necesita metal; antes, se parten con cuñas)_
+- `4.3-3` **S5c** · No implementada · Convertir troncos en tablas mediante sierras manuales. _(una sierra que corte tablas necesita metal; antes, se parten con cuñas, y una sierra de piedra corta ramas y troncos finos)_
 - `4.3-4` **S3b** · No implementada · Fabricar tablones, vigas, listones y piezas de diferentes dimensiones.
 - `4.3-5` **S5c** · No implementada · Utilizar aserraderos o estaciones especializadas.
-- `4.3-6` **S3a** · No implementada · Obtener corteza, astillas y aserrín como subproductos. _(corteza y astillas en la S3a; aserrín cuando haya sierra)_
-- `4.3-7` **S3a** · No implementada · La madera puede deformarse, agrietarse o pudrirse si se almacena incorrectamente.
+- `4.3-6` **S3a2** · No implementada · Obtener corteza, astillas y aserrín como subproductos. _(corteza y astillas en la S3a2; aserrín cuando haya sierra)_
+- `4.3-7` **S3a2** · No implementada · La madera puede deformarse, agrietarse o pudrirse si se almacena incorrectamente.
 
 ### 5. MESAS DE TRABAJO Y ESTACIONES DE FABRICACIÓN
 
@@ -159,12 +159,12 @@ También deben existir estaciones especializadas como:
 El jugador debe poder:
 
 - `5.2-2` **S3b** · No implementada · Colocar cada material físicamente sobre la mesa.
-- `5.2-3` **S3b** · No implementada · Utilizar herramientas directamente sobre los materiales.
+- `5.2-3` **S3a2** · No implementada · Utilizar herramientas directamente sobre los materiales.
 - `5.2-4` **S3b** · No implementada · Mover, rotar y acomodar objetos manualmente.
-- `5.2-5` **S3b** · No implementada · Encajar piezas físicamente para construir componentes.
+- `5.2-5` **S3a2** · No implementada · Encajar piezas físicamente para construir componentes.
 - `5.2-6` **S3b** · No implementada · Dejar herramientas sobre las mesas cuando las suelta.
 - `5.2-7` **S3b** · No implementada · Utilizar una interfaz de interacción diferente según cada estación.
-- `5.2-8` **S3b** · No implementada · Realizar movimientos y acciones específicas durante la fabricación.
+- `5.2-8` **S3a2** · No implementada · Realizar movimientos y acciones específicas durante la fabricación.
 - `5.2-9` **S3b** · Implementada parcialmente · Dejar trabajos incompletos y continuarlos posteriormente. _(Las obras quedan a medias y se siguen; no hay mesas)_
 
 ### 6. PESCA

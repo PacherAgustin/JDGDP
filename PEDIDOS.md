@@ -642,6 +642,21 @@ Hecho el 30/12/2026, falta que lo pruebe en el iPhone.
 
 Lo de abajo, pedido antes, sigue en pie y tiene su parte asignada en el plan.
 
+### Trabajar con las manos en primera persona (pedido el 30/12/2026, al ver el plan)
+
+> Los trabajos que tengo que hacer el el dedo tiene que ser en primera persona, el juego pasa con una transición desde la cenital a una en primera persona, y ahí por ejemplo aserro los troncos moviendo el dedo de arriba a abajo unas cuantas veces y luego se corta; otro ejemplo, armar herramientas con el dedo, la madera ya está cortada en la parte de arriba, yo bajo lo que vendría siendo el filo del hacha y lo lío (moviendo el dedo en diagonal para pasar las cuerdas por donde tiene que ser) con cuerdas o raíces o lo que sea que se use para que sea una herramienta bien creada
+
+**Cómo entenderlo:**
+- Es la excepción a "un solo ángulo" (30/12/2026): caminar, explorar y todo lo demás se sigue viendo desde arriba y sin girar.
+- Cada trabajo tiene su gesto, parecido al de verdad: aserrar, de arriba a abajo; atar, en diagonal, pasando la cuerda por donde va. Unas pocas veces y se termina.
+- El orden para armar un hacha: el mango ya tiene el corte arriba, se baja la piedra hasta que entra y se ata.
+- Se ata con lo que haya: cuerda, raíces, corteza o fibras. Cada una aguanta distinto.
+- Se hace en la S3a2 y lo usan todas las partes que siguen.
+- **Decidido el 30/12/2026:** talar, picar y construir siguen desde arriba. Mientras se trabaja de cerca el tiempo sigue corriendo, con los medidores a la vista, y se puede salir sin perder lo hecho.
+
+- [ ] La transición y la vista de cerca, con las manos del personaje.
+- [ ] Cortar un tronco y armar el hacha así.
+
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
 - [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.

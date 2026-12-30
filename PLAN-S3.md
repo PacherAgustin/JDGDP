@@ -1,6 +1,6 @@
 # Plan de la S3
 
-**Propuesta del 30/12/2026. Falta que la persona dueña la apruebe: no programar nada de acá antes.**
+**Reparto aprobado por la persona dueña el 30/12/2026.** Las propuestas de "Contradicciones y dudas" que tienen fecha de decisión se preguntan en su momento.
 
 - `ESPECIFICACION-S3.md`: lo que pidió, textual. Es la referencia principal y no se edita.
 - `SEGUIMIENTO-S3.md`: sus 607 características, una por línea, con etapa y estado. Se actualiza al terminar cada parte.
@@ -12,9 +12,10 @@ Una por sesión. Cada una se prueba en el iPhone antes de seguir. Se ordenan por
 
 | Parte | Qué trae | Necesita | De los pedidos anteriores |
 |---|---|---|---|
-| **S3a. La madera pesa** | Cada tronco, rama y corteza es una pieza de verdad, con medidas, peso y humedad. El árbol cae según el corte y la inclinación, rompe ramas y golpea lo que toca. El tronco queda, rueda, se le sacan ramas y corteza, y se corta en trozos y leña. Llevar al hombro o arrastrar. El hacha pierde filo y se rompe. La madera del suelo se humedece y se pudre | Lo que hay | Árboles que caen, corteza y troncos, guardar en el suelo, troncos al hombro |
-| **S3b. Mesa de trabajo y piedra** | Primer puesto, provisorio y que se mejora. Se ponen las piezas encima y se trabajan con el dedo. Mango y cabeza por separado, con distintos diseños y calidad. Martillo, cuña, cuchillo, cincel y pico. Las piedras se agrietan y se parten. Tablas partidas con cuñas. Afilar y reparar | S3a | Pico, puestos, secciones en el HUD |
-| **S3c. El fuego** | Encender por fricción o con chispas, nido de fibras, brasas, viento, regular y apagar. Antorcha y brasero. Luz según la llama, con sombras | S3a | Antorcha |
+| **S3a1. La madera pesa** | Cada tronco y rama es una pieza de verdad, con medidas, peso y humedad. El árbol cae según el corte y la inclinación, rompe ramas y golpea lo que toca. El tronco queda en el suelo y rueda. Llevar al hombro o arrastrar. El hacha pierde filo y se rompe | Lo que hay | Árboles que caen, troncos al hombro |
+| **S3a2. Trabajar con las manos** | La vista en primera persona y su transición. Con el dedo: sacar ramas y corteza, cortar el tronco en trozos, partir leña y armar el hacha encajando la piedra y atándola. La madera del suelo se humedece y se pudre | S3a1 | Trabajos en primera persona, corteza y troncos, guardar en el suelo |
+| **S3b. Mesa de trabajo y piedra** | Primer puesto, provisorio y que se mejora. Se ponen las piezas encima y se trabajan en primera persona. Mango y cabeza por separado, con distintos diseños y calidad. Martillo, cuña, cuchillo, cincel y pico. Las piedras se agrietan y se parten. Tablas partidas con cuñas. Afilar y reparar | S3a2 | Pico, puestos, secciones en el HUD |
+| **S3c. El fuego** | Encender por fricción o con chispas, nido de fibras, brasas, viento, regular y apagar. Antorcha y brasero. Luz según la llama, con sombras | S3a2 | Antorcha |
 | **S3d. Cuerdas y tejido** | Fibras de plantas y corteza, hilo, cuerdas de varios grosores, cestas, bolsas, telar y tela | S3b | Mochila |
 | **S3e. Barro y agua limpia** | Arcilla, secar y cocer, vasijas y ollas, hornos, hervir, filtrar y llevar agua | S3c, S3d | Hervir y llevar agua |
 | **S3f. Plantas y cocina** | Las primeras 20 especies, comestibles, medicinales y tóxicas. Cocinar, secar y lavar. La comida se pudre | S3e | La flora, primera tanda |
@@ -42,9 +43,9 @@ Lo que depende de otra etapa se hace en ella. No se saca nada:
 | S8a Cultivos | Apartado 7, plantar y crecer los árboles, aceites y harina | Necesita lluvia y molinos |
 | S8b Granja | Caballos, bueyes, burros y mulas, carros, arneses y lana | Necesita animales mansos |
 
-Son 14 partes en la S3 y 24 en total contando las demás. Si una resulta grande, se parte en dos y se avisa.
+Son 15 partes en la S3 y 25 en total contando las demás. Si una resulta grande, se parte en dos y se avisa.
 
-**PUERTA A:** se iba a preguntar al terminar la S3. Con 14 partes sería muy tarde: se propone preguntarla al terminar la S3c, y no antes.
+**PUERTA A:** se iba a preguntar al terminar la S3. Con 15 partes sería muy tarde: se le propuso preguntarla al terminar la S3c. No contestó sobre eso: confirmarlo al llegar.
 
 ## Lo que el documento ya contesta
 
@@ -59,7 +60,7 @@ No volver a preguntarlo:
 | Tema | Qué pasa | Propuesta | Cuándo se decide |
 |---|---|---|---|
 | **Túneles y cuevas** (9 y 9.1) | Contradice "sin romper el terreno ni túneles", confirmado y avisado como límite | Que el terreno siga entero y haya laderas con veta donde se abre una galería por tramos, con sus puntales. Romper cualquier parte obligaría a rehacer el mundo, y desde arriba no se vería adentro | Al empezar la S5b |
-| **Todo a mano** (5.2, 25.2) | En una pantalla chica y muchas veces, puede cansar | Gestos grandes y pocos por pieza, y que con la práctica salga más rápido, siempre participando | Se prueba en la S3b |
+| **Todo a mano** (5.2, 25.2) | En una pantalla chica y muchas veces, puede cansar | Gestos grandes y pocos por pieza, y que con la práctica salga más rápido, siempre participando | Se prueba en la S3a2 |
 | **Física de todo a la vez** | Un iPhone no puede con todo en movimiento | Solo se calcula lo que se mueve y está cerca; lo quieto queda dormido. Lo que pasa lejos se calcula al volver | Decidido por cómo está hecho el juego |
 | **El agua** (16) | Simular cada gota no es posible | Corriente por tramos, que empuja y hace flotar. Sin líquido que se derrame libremente | En la S3m |
 | **Pasajeros y personas** (17.1, 19.2) | Hay un solo personaje | La capacidad se cuenta en peso: el personaje, la carga y los animales | Ya decidido: no hay otras personas |
@@ -67,12 +68,12 @@ No volver a preguntarlo:
 | **Vidrio** (11) | Está en el título, pero no dice qué se fabrica | Preguntar qué quiere | Al empezar la S5c |
 | **Ruido del calzado** (14.1) | El juego es mudo y nadie escucha | Se anota cuánto ruido hace; sirve con el sonido y con los animales | S7 |
 | **Prendas sin patrón** (14.2) | Dibujar cualquier forma que quede bien en un cuerpo que cambia es de lo más caro | Elegir largo, mangas, capas y tela por partes del cuerpo | Al empezar la S3j |
-| **Sierras antes del metal** (4.3) | Una sierra que corte tablas necesita metal | Hasta la S5c, tablas partidas con cuñas | Decidido por lo que es real |
+| **Sierras antes del metal** (4.3) | Una sierra que corte tablas necesita metal | Hasta la S5c: una sierra de piedra dentada para ramas y troncos finos, el hacha para los gruesos y cuñas para las tablas | Decidido por lo que es real |
 | **Enfermedades de las plantas** (7.3) | Solo se dejaron afuera las contagiosas entre personas | Se hacen | S8a |
 
 ## Cómo se arma por dentro
 
-Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `cosas.ts`) y las construcciones son recetas fijas (`construcciones.json`). No hay objetos con medidas ni choques entre objetos. El documento pide lo contrario, así que la S3a pone la base que usan todas las demás.
+Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `cosas.ts`) y las construcciones son recetas fijas (`construcciones.json`). No hay objetos con medidas ni choques entre objetos. El documento pide lo contrario, así que la S3a1 pone la base que usan todas las demás.
 
 1. **Material y pieza.** El *material* va en datos: densidad, dureza, resistencia, fricción, cuánto arde, cuánta agua toma y cómo se trabaja. La *pieza* es un objeto del mundo: material, forma (cilindro, tabla, bloque, tira), medidas, humedad, temperatura, desgaste, lugar y giro. **El peso sale siempre de medidas por densidad; nunca se escribe a mano** (25.1).
 2. **Lo chico sigue en cantidades.** Ramas finas, fibras y bayas se cuentan como hoy, con lo que pesa cada una. Pasa a pieza lo que importa por su forma.
@@ -82,7 +83,14 @@ Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `co
 6. **El ambiente.** Humedad, calor, viento y luz de un lugar se preguntan en un solo sitio, que hoy es `frio.ts`. Lo usan el cuerpo, el fuego, la madera, la comida y después los cultivos.
 7. **Lo lejano** se calcula al volver, como ya hacen los arbustos.
 8. **Guardado.** Lleva migración. Hoy se usa `localStorage`, que en Safari admite unos 5 MB: medir cuánto ocupa una partida con muchas piezas y, si hace falta, cambiar de lugar.
-9. **En pantalla.** Se empieza desde el menú de tocar. El trabajo de cerca acerca la vista sin girarla.
+9. **En pantalla.** Se empieza desde el menú de tocar. Los trabajos con el dedo van en primera persona:
+   - Es una escena aparte y chica, con su propia cámara en perspectiva: manos, piezas, mesa o suelo, y el fondo desenfocado. El resto del juego supone la cámara de arriba (árboles, suelo, agua y sombras eligen qué dibujar con ella), así que no se dibuja el mundo entero desde ahí. Mira hacia abajo, a las manos, sin horizonte.
+   - La vista de arriba baja hasta los ojos del personaje y se funde con la de cerca. Al terminar o al salir, vuelve. Tiene que estar preparada antes, para que no trabe.
+   - El dedo entra a la simulación como órdenes por tick: cuánto avanzó el gesto y por dónde. La vista solo muestra el avance que guarda la pieza.
+   - Cada gesto es un renglón de datos: recorrido, cuántas veces y qué tan preciso hay que ser.
+   - **Decidido:** talar un árbol parado, picar una piedra grande y construir siguen desde arriba. Primera persona es para lo que se hace con las manos sobre una pieza o una mesa.
+   - **Decidido:** el tiempo sigue corriendo, con los medidores a la vista. Se puede salir en cualquier momento sin perder lo hecho.
+   - Mismo estilo y paleta que el resto, con más detalle en las manos y las piezas porque se ven de cerca.
 
 **Se conserva:** el mundo por zonas, el metabolismo, la piel, los gestos, los pies, las huellas, los senderos, la fogata, el refugio, el lugar para guardar y el menú de tocar.
 
