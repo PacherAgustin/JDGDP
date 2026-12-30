@@ -74,9 +74,8 @@ export class Llevo {
   /** Para qué lado está. */
   private gira(o: Origen): boolean { if (esPuesta(o)) return false; if (typeof o === 'number') { const p = this.juego().inv.barra[o]; return !!p && this.giradas[o] === p.que; } return this.pendiente && igual(this.pendiente.de, o) ? this.pendiente.gira : !!(this.lo(o) as Puesto | null)?.gira; }
   private apoya(c: HTMLElement, e: PointerEvent) {
-    const t = e.target as HTMLElement; if (this.dedo) return; let b = t.closest<HTMLElement>('[data-i], .pila, [data-puesta]');
-    // Agarrarlo de la figura: de la espalda, la mochila; de más abajo, la bolsa.
-    if (!b && t.closest('.figura canvas')) { const r = t.getBoundingClientRect(), k = ['espalda', 'hombro']; if ((e.clientY - r.top) / r.height > 0.5) k.reverse(); for (const l of k) b ??= document.querySelector<HTMLElement>(`#llevo .ranura[data-lugar="${l}"][data-puesta]`); }
+    const t = e.target as HTMLElement; if (this.dedo) return; const b = t.closest<HTMLElement>('[data-i], .pila, [data-puesta]');
+    // La figura no se agarra: lo puesto se toma de su cuadradito. Así, tocar al personaje no arrastra nada.
     if (!b) { const v = t.closest<HTMLElement>('.ranura'); if (v) { e.preventDefault(); return this.vacio(v.dataset.lugar!); } const k = t.closest<HTMLElement>('.casillas'); if (k) { e.preventDefault(); this.casilla(e.clientX, e.clientY); } return; }
     e.preventDefault(); c.setPointerCapture(e.pointerId); const r = b.getBoundingClientRect(), lado = this.lado(), de = this.de(b); this.dedo = { id: e.pointerId, de, e: b, x: e.clientX, y: e.clientY, va: false, gx: (e.clientX - r.left) / lado, gy: (e.clientY - r.top) / lado, gira: this.gira(de), ex: e.clientX, ey: e.clientY, enGirar: false };
   }
@@ -84,10 +83,15 @@ export class Llevo {
   private lado(): number { const c = document.querySelector<HTMLElement>('#llevo .casillas'); return c?.offsetWidth ? c.clientWidth / Number(c.dataset.ancho) : 27; }
   private arrastra(ex: number, ey: number) {
     const d = this.dedo; if (!d) return; const p = this.lo(d.de); d.ex = ex; d.ey = ey; if (!d.va) {
-      if (!p || Math.hypot(ex - d.x, ey - d.y) < (typeof d.de === 'number' ? 14 : 8)) return; if (esPuesta(d.de) && tipoBolsa(p.que).fijo) { this.soltarDedo(); return this.manda({ tipo: 'sacarse', bolsa: d.de.puesta }); } d.va = true; if (this.abierta) { const pend = this.pendiente; this.nada(); if (esPuesta(d.de)) this.bolsa = d.de.puesta; else { this.elegido = d.de; if (pend && igual(pend.de, d.de)) this.pendiente = pend; } this.yaMismo(); } for (const x of this.agarrados(d.de)) x.classList.add('va'); document.body.classList.toggle('llevando', this.abierta); if (typeof d.de === 'number' || esPuesta(d.de)) { const c = casillas(p.que, d.gira); d.gx = c.ancho / 2; d.gy = c.alto / 2; } this.forma = ''; $('arrastrado').hidden = false;
+      if (!p || Math.hypot(ex - d.x, ey - d.y) < (typeof d.de === 'number' ? 14 : 8)) return; if (esPuesta(d.de) && tipoBolsa(p.que).fijo) { this.soltarDedo(); return this.manda({ tipo: 'sacarse', bolsa: d.de.puesta }); } d.va = true; if (this.abierta) { const pend = this.pendiente; this.nada(); if (esPuesta(d.de)) this.bolsa = d.de.puesta; else { this.elegido = d.de; if (pend && igual(pend.de, d.de)) this.pendiente = pend; } this.yaMismo(); this.resaltar(); } for (const x of this.agarrados(d.de)) x.classList.add('va'); document.body.classList.toggle('llevando', this.abierta); if (typeof d.de === 'number' || esPuesta(d.de)) { const c = casillas(p.que, d.gira); d.gx = c.ancho / 2; d.gy = c.alto / 2; } this.forma = ''; $('arrastrado').hidden = false;
     }
     if (!p) return this.soltarDedo(); const girar = !!document.elementFromPoint(ex, ey)?.closest('[data-hace="girar"]'); if (girar !== d.enGirar) { d.enGirar = girar; if (girar) return this.girarYa(); }
     const q = this.destino(ex, ey, d.de, p, d), [gx, gy] = this.vestir(q, p, d), f = $('arrastrado'); f.style.transform = `translate(${(ex - gx).toFixed(1)}px, ${(ey - gy).toFixed(1)}px)`; this.marcar(q); f.classList.toggle('mal', !!q && typeof q === 'object' && q.mal); f.classList.toggle('suelo', q === 'suelo');
+  }
+  /** Mientras se arrastra, los cuadros no se rehacen: se les cambia solo qué está elegido. Al soltar se rehacen. */
+  private resaltar() {
+    const q = document.querySelectorAll<HTMLElement>('#llevo .ranura, #llevo [data-lleva], #llevo .pila'); for (const x of q) { const { puesta, lleva, id } = x.dataset, bolsa = puesta ?? lleva; x.classList.toggle(lleva !== undefined ? 'si' : 'elegido', bolsa !== undefined ? Number(bolsa) === this.bolsa : id !== undefined && igual(this.de(x), this.elegido)); }
+    delete this.puesto.bolsas; delete this.puesto.ranuras;
   }
   /** Los dibujos de lo que se agarró, aunque se hayan vuelto a hacer. */
   private agarrados(o: Origen): Element[] { return typeof o === 'number' ? [$('lugares').children[o]] : [...document.querySelectorAll(esPuesta(o) ? `#llevo .ranura[data-puesta="${o.puesta}"]` : `#llevo .pila[data-id="${o.id}"]`)]; }
@@ -183,7 +187,7 @@ export class Llevo {
       this.poner(en('.ranuras'), 'ranuras', datosFicha.ranuras.map((r) => { const b = inv.puestas.find((x) => tipoBolsa(x.clave).lugar === r.lugar); return `<div class="ranura ${r.lado} ${b ? '' : r.falta ? 'falta' : 'vacia'} ${(b ? this.bolsa === b.id : this.ranura === r.lugar) ? 'elegido' : ''}" data-lugar="${r.lugar}" ${b ? `data-puesta="${b.id}"` : ''} role="button" aria-label="${r.nombre}">${ico(r.icono, 27)}<small>${r.nombre}</small></div>`; }).join(''));
     }
     const vacia = datosFicha.ranuras.find((r) => r.lugar === this.ranura);
-    this.poner(en('.datos'), 'datos', this.bolsa !== null ? this.deBolsa(j, inv.puestas.find((b) => b.id === this.bolsa)!) : p ? this.deCosa(j, p, this.elegido!) : vacia ? `<h4>${ico(vacia.icono, 30)}<span>${vacia.nombre}</span></h4><p>${vacia.falta ?? vacia.vacia}</p>${vacia.falta ? '<p><em>Más adelante.</em></p>' : ''}` : `<p>Tocá algo para ver qué es.</p><p>Arrastralo para moverlo; mientras lo llevás, tocá con otro dedo para girarlo.</p><p>La mochila y la bolsa se ponen y se sacan arrastrándolas a la figura.</p><div class="botones"><button data-hace="ordenar">Ordenar todo</button></div>`);
+    this.poner(en('.datos'), 'datos', this.bolsa !== null ? this.deBolsa(j, inv.puestas.find((b) => b.id === this.bolsa)!) : p ? this.deCosa(j, p, this.elegido!) : vacia ? `<h4>${ico(vacia.icono, 30)}<span>${vacia.nombre}</span></h4><p>${vacia.falta ?? vacia.vacia}</p>${vacia.falta ? '<p><em>Más adelante.</em></p>' : ''}` : `<p>Tocá algo para ver qué es.</p><p>Arrastralo para moverlo; mientras lo llevás, tocá con otro dedo para girarlo.</p><p>Para ponerte la mochila o la bolsa, llevala hasta la figura. Para sacártela, arrastrá su cuadradito.</p><div class="botones"><button data-hace="ordenar">Ordenar todo</button></div>`);
   }
   /** La figura con lo que lleva puesto; en la hoja de heridas, sin las bolsas y de los dos lados. Se rehace solo si cambió algo; un momento después de abrir, así la hoja aparece enseguida. */
   private retrato(puestas: Bolsa[]) {

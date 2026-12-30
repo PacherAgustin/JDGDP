@@ -791,6 +791,17 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
   **Hecho el 30/12/2026.** Las heridas se dibujan sobre la piel del personaje (`src/vista/heridas.ts`), así que salen en la hoja y en el mundo a la vez, y se mueven con el cuerpo: arañazo, corte, golpe y mordida, en cualquiera de las 22 partes. La ropa las tapa, y donde la herida la atravesó queda abierta y deshilachada. La quemadura enrojece y saca ampollas. Lo de todo el cuerpo sale solo en la lista, y el veneno en verde. Falta que algo lastime, que es de la S6: hasta entonces solo aparecen las quemaduras del sol. La rotura se va con la herida: que quede en la prenda, se remiende y dependa del material es de la S3j.
 
+- [ ] Errores de la mochila y movimientos raros, pedido el 30/12/2026 con tres videos (tocar el cuerpo de la figura agarraba la mochila; mientras se arrastraba algo quedaba marcada otra bolsa; las correas se metían en el pecho):
+
+> Hay errores dentro de la mochila, arréglalos y haz cientos y cientos de pruebas para encontrar errores o movimientos del personaje raros que no sean naturales, por el movimiento más mínimo raro quiero que arregles y lo dejes súper bien pulido y arreglado, cuando termines de hacer las pruebas, vuelve a hacer otras tantas pruebas con movimientos nuevos y combinaciones de movimientos aleatorios para encontrar errores o bugs o movimientos no naturales y poco realistas.
+
+> Las cientas de pruebas no tiene por qué ser solamente de la mochila, también movimientos del jugador
+
+- [ ] Movimientos, pestañas y fabricación inspirados en videos y en otros juegos, pedido el 30/12/2026:
+
+> Busca en internet videos o movimientos de personajes para inspirarte en esos movimientos, por ejemplo los de talar árboles, posición de crafteo y nuchas posiciones distintas e interacciones para dejar el juego súper bien hecho.
+> También busca en todos los juegos del estilo de supervivencia ejemplos de cómo pueden ser las pestañas de salud, heridas, habilidades y la mochila. Lo único que no quiero es que cambies el sistema tetrix del inventario, el resto podes cambiar todo. Cómo están hechos los inventarios de otros juegos parecidos, cómo están hecho el crafteo, etc. busca si tiene buenas reseñas o malas y según qué le guste más a la gente, implementalos y déjalo súper bien hecho, con lujo de detalles y sin que se te escape nada.
+
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 

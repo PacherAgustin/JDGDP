@@ -159,7 +159,7 @@ export function muneco(sexo: Sexo): Muneco {
     soga.bola(v3(0, y1 + 0.03 * e, -0.106 * e), v3(0.014, 0.019, 0.007).multiplyScalar(e), tronco(v3(0, y1, 0)), T.ruedo, [0.9, 0.1, 0.1], undefined, 10);
   }
   // ---- Las correas de la bolsa y de la mochila: van apoyadas sobre el cuerpo, y lo colgado, contra él.
-  const lomo = campo([cuerpo[0], ...(ella ? [] : [cuerpo[2], cuerpo[3]]), ...trapecios, ...bajos]), busto = ella ? LADOS.map((s) => huevo(v3(s * 0.066 * e, cad + 0.425 * e, 0.07 * e), v3(0.062, 0.058, 0.052).multiplyScalar(e), solo('pecho'), 0)) : [], pegado: Campo = (x, y, z) => { let d = lomo(x, y, z); if (z > 0) for (const r of busto) d = funde(d, r.d(x, y, z), 0.04 * e); return d - (ella && y > cad + 0.3 * e ? 0.018 : y < cinturaY + 0.01 ? 0.014 : 0.001); };
+  const lomo = campo([cuerpo[0], ...(ella ? [] : [cuerpo[2], cuerpo[3]]), ...trapecios, ...bajos]), busto = ella ? LADOS.map((s) => huevo(v3(s * 0.066 * e, cad + 0.425 * e, 0.07 * e), v3(0.062, 0.058, 0.052).multiplyScalar(e), solo('pecho'), 0)) : [], pegado: Campo = (x, y, z) => { let d = lomo(x, y, z); if (z > 0) for (const r of busto) d = funde(d, r.d(x, y, z), 0.04 * e); return Math.min(d - (ella && y > cad + 0.3 * e ? 0.018 : y < cinturaY + 0.01 ? 0.014 : 0.001), TODO(x, y, z) - 0.0015); };
   /** Hasta dónde se llega desde afuera antes de tocar el cuerpo. */ const tocar = (p: V3, d: V3) => { const r = p.clone(); for (let k = 0; k < 60; k++) r.addScaledVector(d, pegado(r.x, r.y, r.z) * 0.8); return r; };
   const correa = (m: Malla, l: [number, number, number][], suelto: number) => {
     const c = new THREE.CatmullRomCurve3(l.map((p) => v3(...p))), N = 40, h = 0.002, pts = Array.from({ length: N + 1 }, (_, i) => c.getPoint(i / N)), nor: V3[] = [];
