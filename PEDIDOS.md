@@ -636,6 +636,12 @@ Hecho el 30/12/2026, falta que lo pruebe en el iPhone.
 
 ## Etapa S3: fabricar
 
+**El 30/12/2026 sumó una especificación completa para la S3.** Está textual en `ESPECIFICACION-S3.md`, es la referencia principal y manda si algo de abajo dice otra cosa. El reparto en partes está en `PLAN-S3.md` y el estado de cada característica, en `SEGUIMIENTO-S3.md`. Al mandarla dijo:
+
+> Te voy a pasar más cosas para la S3 y luego me decís vos como repartimos las cosas en más subetapas de la etapa 3
+
+Lo de abajo, pedido antes, sigue en pie y tiene su parte asignada en el plan.
+
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
 - [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
@@ -661,7 +667,7 @@ Hecho el 30/12/2026, falta que lo pruebe en el iPhone.
 
 - [ ] **Ropa y calzado** que se fabrican y se ven puestos, pieza por pieza: tela, cuero y herramientas colgadas.
 
-**Hay que decidir:** si sin la herramienta no se puede hacer el trabajo (recomendada) o solo se hace más lento, y si las herramientas se gastan desde el principio.
+**Ya contestado por la especificación** (3.2 y 2.4): lo suelto se junta a mano, lo grande pide su herramienta, y las herramientas se gastan, se afilan, se reparan y se rompen.
 
 ### La suciedad por capas (pedido el 29/12/2026, mientras se rehacían los personajes)
 

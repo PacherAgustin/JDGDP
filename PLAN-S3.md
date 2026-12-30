@@ -1,0 +1,89 @@
+# Plan de la S3
+
+**Propuesta del 30/12/2026. Falta que la persona dueña la apruebe: no programar nada de acá antes.**
+
+- `ESPECIFICACION-S3.md`: lo que pidió, textual. Es la referencia principal y no se edita.
+- `SEGUIMIENTO-S3.md`: sus 607 características, una por línea, con etapa y estado. Se actualiza al terminar cada parte.
+- `PEDIDOS.md`, "Etapa S3": lo pedido antes para la S3. Sigue valiendo; acá dice en qué parte cae.
+
+## Las partes, en orden
+
+Una por sesión. Cada una se prueba en el iPhone antes de seguir. Se ordenan por lo que cada cosa necesita de las anteriores.
+
+| Parte | Qué trae | Necesita | De los pedidos anteriores |
+|---|---|---|---|
+| **S3a. La madera pesa** | Cada tronco, rama y corteza es una pieza de verdad, con medidas, peso y humedad. El árbol cae según el corte y la inclinación, rompe ramas y golpea lo que toca. El tronco queda, rueda, se le sacan ramas y corteza, y se corta en trozos y leña. Llevar al hombro o arrastrar. El hacha pierde filo y se rompe. La madera del suelo se humedece y se pudre | Lo que hay | Árboles que caen, corteza y troncos, guardar en el suelo, troncos al hombro |
+| **S3b. Mesa de trabajo y piedra** | Primer puesto, provisorio y que se mejora. Se ponen las piezas encima y se trabajan con el dedo. Mango y cabeza por separado, con distintos diseños y calidad. Martillo, cuña, cuchillo, cincel y pico. Las piedras se agrietan y se parten. Tablas partidas con cuñas. Afilar y reparar | S3a | Pico, puestos, secciones en el HUD |
+| **S3c. El fuego** | Encender por fricción o con chispas, nido de fibras, brasas, viento, regular y apagar. Antorcha y brasero. Luz según la llama, con sombras | S3a | Antorcha |
+| **S3d. Cuerdas y tejido** | Fibras de plantas y corteza, hilo, cuerdas de varios grosores, cestas, bolsas, telar y tela | S3b | Mochila |
+| **S3e. Barro y agua limpia** | Arcilla, secar y cocer, vasijas y ollas, hornos, hervir, filtrar y llevar agua | S3c, S3d | Hervir y llevar agua |
+| **S3f. Plantas y cocina** | Las primeras 20 especies, comestibles, medicinales y tóxicas. Cocinar, secar y lavar. La comida se pudre | S3e | La flora, primera tanda |
+| **S3g. Pesca con caña y arpón** | Peces por especie, con lugar, hora y cebo. Tensión de la línea. Limpiar, secar y ahumar | S3d, S3f | Pesca |
+| **S3h. Redes y trampas** | Redes, nasas y cestas que pescan solas. Los peces se agotan y se recuperan | S3g | |
+| **S3i. El cuerpo y la carga** | Medidor de peso y musculatura, cuerpo que cambia, tope de carga | S3f, S3g | El peso del cuerpo |
+| **S3j. Ropa, calzado y suciedad** | Cortar, coser, capas, teñir, remendar. Tela que se mueve. Suciedad por zonas. Agujas de espina de pescado o madera; el cuero llega en la S7 | S3d, S3g, S3i | Ropa, calzado, suciedad por capas, marcas del sol |
+| **S3k. Depósitos, caminos y puentes** | Pilas, estantes, barriles, cobertizos y carteles. Caminos de troncos y puentes que aguantan según sus piezas | S3b, S3d | Guardar bajo techo |
+| **S3l. Carretillas y trineos** | Ruedas de madera, empujar y tirar con cuerda, carga atada, cuestas y barro | S3k | |
+| **S3m. Corrientes y embarcaciones** | El río empuja, las cosas flotan o se hunden. Balsas, canoas y botes, remos, velas y timón | S3k | |
+| **S3n. Molinos y canales** | Manivelas y palancas, rueda de agua, viento, bombas, canales, cañerías y cisternas | S3e, S3m | |
+
+Lo que depende de otra etapa se hace en ella. No se saca nada:
+
+| Etapa | Qué recibe del documento | Por qué ahí |
+|---|---|---|
+| S4a Casa | Cimientos, paredes, techos, aislamiento y estabilidad (apartado 21) | Usa madera, tablas, cuerda y barro ya hechos |
+| S4b Interior | Muebles, puertas, ventanas, chimeneas, ventilación, humo e incendios (22 a 24) | Necesita habitaciones |
+| S5a Explorar | Lagos, arroyos, cascadas, pantanos y mapa físico | Son lugares nuevos |
+| S5b Minería | Vetas, minerales, lavado, y lo que se decida de los túneles (9) | Los minerales están lejos |
+| S5c Metal y vidrio | Fundición, forja, clavos, sierras y aserradero (10) | Necesita mineral y hornos |
+| S6 Clima | Lluvia, hielo, crecidas y orillas que se gastan | Hoy no hay clima |
+| S7a Caza | Arcos y animales que reaccionan a la luz | Hoy no hay animales |
+| S7b Cuero y hueso | Apartado 13, botas de cuero y velas de grasa | Salen de animales |
+| S8a Cultivos | Apartado 7, plantar y crecer los árboles, aceites y harina | Necesita lluvia y molinos |
+| S8b Granja | Caballos, bueyes, burros y mulas, carros, arneses y lana | Necesita animales mansos |
+
+Son 14 partes en la S3 y 24 en total contando las demás. Si una resulta grande, se parte en dos y se avisa.
+
+**PUERTA A:** se iba a preguntar al terminar la S3. Con 14 partes sería muy tarde: se propone preguntarla al terminar la S3c, y no antes.
+
+## Lo que el documento ya contesta
+
+No volver a preguntarlo:
+- **Herramientas:** se gastan, pierden filo, se rompen, se afilan y se reparan (2.4).
+- **Sin la herramienta:** lo suelto se junta a mano; la madera grande sale de talar y hay recursos que piden su herramienta (3.2). Las improvisadas se hacen sin mesa (2.2).
+- **Cortar un árbol:** por pasos: ramas, corteza, secciones y tablas o leña, con especies distintas y madera que se arruina (4).
+- **Gráficos:** no cambian (1).
+
+## Contradicciones y dudas
+
+| Tema | Qué pasa | Propuesta | Cuándo se decide |
+|---|---|---|---|
+| **Túneles y cuevas** (9 y 9.1) | Contradice "sin romper el terreno ni túneles", confirmado y avisado como límite | Que el terreno siga entero y haya laderas con veta donde se abre una galería por tramos, con sus puntales. Romper cualquier parte obligaría a rehacer el mundo, y desde arriba no se vería adentro | Al empezar la S5b |
+| **Todo a mano** (5.2, 25.2) | En una pantalla chica y muchas veces, puede cansar | Gestos grandes y pocos por pieza, y que con la práctica salga más rápido, siempre participando | Se prueba en la S3b |
+| **Física de todo a la vez** | Un iPhone no puede con todo en movimiento | Solo se calcula lo que se mueve y está cerca; lo quieto queda dormido. Lo que pasa lejos se calcula al volver | Decidido por cómo está hecho el juego |
+| **El agua** (16) | Simular cada gota no es posible | Corriente por tramos, que empuja y hace flotar. Sin líquido que se derrame libremente | En la S3m |
+| **Pasajeros y personas** (17.1, 19.2) | Hay un solo personaje | La capacidad se cuenta en peso: el personaje, la carga y los animales | Ya decidido: no hay otras personas |
+| **Mochila de 7 lugares** | Hay muchos materiales nuevos, y un tronco no entra | Lo grande va al hombro, arrastrado o en carretilla. Las bolsas y mochilas suman lugar | En la S3d |
+| **Vidrio** (11) | Está en el título, pero no dice qué se fabrica | Preguntar qué quiere | Al empezar la S5c |
+| **Ruido del calzado** (14.1) | El juego es mudo y nadie escucha | Se anota cuánto ruido hace; sirve con el sonido y con los animales | S7 |
+| **Prendas sin patrón** (14.2) | Dibujar cualquier forma que quede bien en un cuerpo que cambia es de lo más caro | Elegir largo, mangas, capas y tela por partes del cuerpo | Al empezar la S3j |
+| **Sierras antes del metal** (4.3) | Una sierra que corte tablas necesita metal | Hasta la S5c, tablas partidas con cuñas | Decidido por lo que es real |
+| **Enfermedades de las plantas** (7.3) | Solo se dejaron afuera las contagiosas entre personas | Se hacen | S8a |
+
+## Cómo se arma por dentro
+
+Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `cosas.ts`) y las construcciones son recetas fijas (`construcciones.json`). No hay objetos con medidas ni choques entre objetos. El documento pide lo contrario, así que la S3a pone la base que usan todas las demás.
+
+1. **Material y pieza.** El *material* va en datos: densidad, dureza, resistencia, fricción, cuánto arde, cuánta agua toma y cómo se trabaja. La *pieza* es un objeto del mundo: material, forma (cilindro, tabla, bloque, tira), medidas, humedad, temperatura, desgaste, lugar y giro. **El peso sale siempre de medidas por densidad; nunca se escribe a mano** (25.1).
+2. **Lo chico sigue en cantidades.** Ramas finas, fibras y bayas se cuentan como hoy, con lo que pesa cada una. Pasa a pieza lo que importa por su forma.
+3. **Un solo motor de movimiento** (`src/sim/`): paso fijo, sin `Math.random`, y las cuentas con `seno` de `azar.ts`, para que dé lo mismo en todos los teléfonos. Choca con el suelo, las piedras, los árboles y las obras que ya existen. Lo que queda quieto se duerme. Lo usan troncos, carretillas, cosas que flotan y muebles.
+4. **Unir piezas.** Atar, encajar o clavar: cada unión aguanta hasta cierta carga. De ahí salen herramientas, muebles, puentes, vehículos y casas, con las mismas reglas.
+5. **Trabajos.** Cada proceso va en datos: qué entra, qué herramienta, qué gesto, cuánto avanza y qué sale. El avance queda en la pieza, así se deja a medias y se sigue.
+6. **El ambiente.** Humedad, calor, viento y luz de un lugar se preguntan en un solo sitio, que hoy es `frio.ts`. Lo usan el cuerpo, el fuego, la madera, la comida y después los cultivos.
+7. **Lo lejano** se calcula al volver, como ya hacen los arbustos.
+8. **Guardado.** Lleva migración. Hoy se usa `localStorage`, que en Safari admite unos 5 MB: medir cuánto ocupa una partida con muchas piezas y, si hace falta, cambiar de lugar.
+9. **En pantalla.** Se empieza desde el menú de tocar. El trabajo de cerca acerca la vista sin girarla.
+
+**Se conserva:** el mundo por zonas, el metabolismo, la piel, los gestos, los pies, las huellas, los senderos, la fogata, el refugio, el lugar para guardar y el menú de tocar.
+
+**Vale para todas las partes** (1, 25 y 26 del documento): los sistemas comparten materiales y física; se participa con las manos; nada se simula solo con un dibujo; lo que queda a medias sigue ahí; se arregla sin destruir; lo que propone quien programa se dice como propuesta. Y se mide en el iPhone en cada parte.
