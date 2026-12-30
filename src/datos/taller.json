@@ -1,7 +1,8 @@
 {
-  "nota": "La hoja de hacer cosas. 'clases': los grupos, en orden; cada receta y cada construcción dice en cuál va ('clase').",
+  "nota": "La hoja de hacer cosas. 'clases': los grupos, en orden; cada receta y cada construcción dice en cuál va ('clase'). 'todo' y 'ahora' (lo que alcanza para hacer ya) se arman solos.",
   "clases": [
     { "clave": "todo", "nombre": "Todo", "icono": "martillo" },
+    { "clave": "ahora", "nombre": "Puedo ahora", "icono": "bien" },
     { "clave": "herramientas", "nombre": "Herramientas", "icono": "hachaLisa" },
     { "clave": "llevar", "nombre": "Para llevar", "icono": "mochila" },
     { "clave": "campamento", "nombre": "Campamento", "icono": "vivienda" }

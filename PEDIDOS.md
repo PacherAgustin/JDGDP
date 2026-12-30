@@ -692,6 +692,7 @@ Después agregó:
 
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
+- [ ] En la hoja "Hacer", las herramientas que hacen falta van aparte de lo que se gasta (como en SCUM: una marca para la herramienta y otra para lo que se consume), con cuánto les queda de vida.
 - [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
 - [ ] **Pesca** con caña.
@@ -808,6 +809,44 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > Usa ejemplos de juegos realistas, como es el sistema de crafteo dentro del inventario, como se ven las pestañas de crafteo y demás, también las habilidades y la cantidad de trabajo necesaria para subir un nivel tiene que ser mucho trabajo, no tala un árbol y que te suba la mitad de un nivel, tienen que ser muchos.
 > Busca en internet y muchos portales de juegos donde se muestran las diferentes formas de hacer una pestaña de crafteo, también en los juegos que usan el sistema tetrix del inventario, busca ejemplos de los tamaños para poder hacer lo más parecido a los objetos que tenemos y no tenemos todavía.
+
+  **Medidas de los objetos, comparadas con DayZ (30/12/2026).** Medidas de DayZ leídas de [su base de objetos](https://db.mydayz.eu/database/gear/). Allá un cuadrito son unos 11 cm y acá 5 (`casilla` en `src/datos/bolsas.json`), así que lo mismo ocupa el doble de cuadritos, y la mochila también tiene más. Lo que ya está coincide, salvo lo muy largo: allá una lanza de metro y medio entra en 8 cuadritos y en una mochila; acá va en la mano, como en la vida real. Lo que falta, al llegar a su etapa, se anota con estas medidas (largo × ancho en `materiales.json`; los cuadritos salen solos):
+
+| Objeto | DayZ | De verdad | Acá |
+|---|---|---|---|
+| Ramita corta (ya está) | 5 × 1 | 20 × 1 cm | 4 × 1 |
+| Vara o palo largo (ya está) | 8 × 1 | 110 × 2 cm | 22 × 1 |
+| Hacha simple (ya está) | 4 × 2 | 45 × 15 cm | 9 × 3 |
+| Piedra (ya está) | grande 3 × 3, chica 1 × 1 | 12,3 × 9 cm | 3 × 2 |
+| Cuchillo de piedra | 2 × 1 | 18 × 5 cm | 4 × 1 |
+| Cuchillo de hueso | 2 × 1 | 20 × 4 cm | 4 × 1 |
+| Cuchillo de caza | 3 × 1 | 28 × 4 cm | 6 × 1 |
+| Pico | 6 × 3 | 80 × 40 cm | 16 × 8 |
+| Pala | 8 × 2 | 110 × 20 cm | 22 × 4 |
+| Hoz | 3 × 2 | 35 × 20 cm | 7 × 4 |
+| Azada | 7 × 2 | 120 × 18 cm | 24 × 4 |
+| Hacha grande | 7 × 2 | 80 × 20 cm | 16 × 4 |
+| Soga (rollo) | 3 × 1 | 25 × 20 cm | 5 × 4 |
+| Tira de tela o venda | 3 × 1 | 12 × 8 cm | 3 × 2 |
+| Corteza | 3 × 1 | 25 × 10 cm | 5 × 2 |
+| Antorcha | 5 × 1 | 50 × 6 cm | 10 × 2 |
+| Lanza | 8 × 1 | 170 × 3 cm | 34 × 1 |
+| Caña de pescar | 9 × 1 | 180 × 3 cm | 36 × 1 |
+| Olla | 4 × 3 | 28 × 22 cm | 6 × 5 |
+| Cantimplora | 2 × 2 | 20 × 15 cm | 4 × 3 |
+| Bota de cuero para agua | 4 × 2 | 35 × 18 cm | 7 × 4 |
+| Huesos | 2 × 2 | 30 × 8 cm | 6 × 2 |
+| Carne (un trozo) | 2 × 1 | 20 × 10 cm | 4 × 2 |
+| Pescado | 3 × 2 | 35 × 12 cm | 7 × 3 |
+| Liebre entera | 4 × 3 | 45 × 18 cm | 9 × 4 |
+| Cuero de liebre | 3 × 2 | 30 × 20 cm | 6 × 4 |
+| Cuero de ciervo (doblado) | 6 × 3 | 60 × 40 cm | 12 × 8 |
+| Cuero de lobo (doblado) | 5 × 3 | 50 × 35 cm | 10 × 7 |
+| Cuero curtido (doblado) | 4 × 3 | 40 × 30 cm | 8 × 6 |
+| Leña partida | 5 × 2 | 40 × 12 cm | 8 × 3 |
+| Tabla | 8 × 2 | 120 × 15 cm | 24 × 3 |
+| Tronco | 11 × 3 | 200 × 25 cm | 40 × 5 |
+| Cajón de madera | 10 × 5 | 100 × 50 cm | 20 × 10 |
 
 > "525 de 600" esos que no están arreglados, déjalos bien hechos
 
@@ -1154,6 +1193,7 @@ El panel ya está, en la pestaña Heridas, entre Personaje y Mochila (`src/vista
 ## Etapa S7: animales
 
 - [ ] Habilidades de tala, picar, construcción, pesca, cultivar, puntería y curación, cada una por separado, y el arco: se apunta con el joystick de mirar, se dispara al soltarlo y se cancela con una X arriba del joystick izquierdo (textual en la S3, inventario, segunda tanda). La pestaña ya está, apagada (`habilidades` en `src/datos/ficha.json`). **Hay que decidir** si las que no son de caza se adelantan.
+  - Subir de nivel tiene que ser **mucho trabajo**, pedido el 30/12/2026 (textual en la S3, inventario: "no tala un árbol y que te suba la mitad de un nivel, tienen que ser muchos"). Propuesta, con la forma de la curva de [Project Zomboid](https://pindrop.gg/project-zomboid/skills/axe), donde el último nivel solo cuesta más de la cuarta parte de todo: 10 niveles. En tala, árboles para pasar cada uno: 15, 30, 55, 90, 140, 200, 270, 350, 440 y 550 (2.140 en total). Cada nivel ayuda poco (menos golpes, menos cansancio, menos desgaste del hacha) y se nota recién cada dos o tres. Lo que se hizo desde el principio cuenta: el juego ya lo anota (`cuenta`). En SCUM cada nivel cuesta [diez veces el anterior](https://scum.wiki.gg/wiki/Skills): para acá, demasiado.
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
 - [ ] Idea, sin aprobar todavía: que agachado y despacio lo oigan y lo vean menos. El botón de agacharse ya está (S2).
