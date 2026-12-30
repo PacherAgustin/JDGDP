@@ -717,6 +717,23 @@ Después agregó:
 
 **Ya contestado por la especificación** (3.2 y 2.4): lo suelto se junta a mano, lo grande pide su herramienta, y las herramientas se gastan, se afilan, se reparan y se rompen.
 
+### Inventario, bolsillos y mochilas (pedido el 30/12/2026)
+
+Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera. Pidió hacerla directamente. Decidido al empezarla:
+- **Pantalón corto con 4 bolsillos** para empezar, en lugar de la ropa interior sola.
+- **La barra de 9 lugares guarda de verdad,** en contra de lo que dice el documento:
+
+> El acceso rápido de 9 slots no tienen tamaño de tetrix, es como llevar en la mano pero sin que se vean. Las cosas muy grandes se llevan en los slots de acceso rápido
+
+- **Ramas y troncos de distintos tamaños:**
+
+> Las ramas tienen que tener 5 tamaños de grosor y 5 de largos y 6 de grosor y largor, se encuentran en el suelo y cuando los árboles se caen por ser talados; a parte también 5 tamaños de troncos dependiendo siempre del árbol que se tala, si es un árbol pequeño, troncos pequeños, y así con todos.
+
+  Eligió 6 tipos que combinan 5 grosores y 5 largos: ramita corta, ramita larga, vara fina, palo corto y grueso, rama larga, y rama gruesa y larga.
+- [ ] Barra de 9, botón de mochila, bolsillos, cuadrícula, bolsas y los 6 tipos de rama (S3a0).
+- [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
+- [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
+
 ### La suciedad por capas (pedido el 29/12/2026, mientras se rehacían los personajes)
 
 > Sistema dinámico y realista de suciedad acumulativa condicionado por capas de vestimenta (barro, polvo, tierra, sangre, ceniza y resina) para personajes jugables, integrado con el shader PBR, la física del terreno y el ciclo climático del juego:
