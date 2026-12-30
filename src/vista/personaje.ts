@@ -173,6 +173,9 @@ export class Personaje {
     const hundido = (i: 0 | 1, x: number, y: number, z: number) => { // ni la punta ni el talón se meten en el suelo, por empinado que sea
       if (!pisa) return 0; let falta = 0; for (const l of [K.m.pierna.bola, K.m.pierna.talon]) { V.set(0, -K.m.pierna.tobillo, l).applyQuaternion(P.pies[i].q); const w = en.afuera(V2.set(0, 0, 0)), v = en.afuera(V); const px = x + v.x - w.x, pz = z + v.z - w.z, H = f.pasos.pies[i].huella; falta = Math.max(falta, Math.max(this.piso.altura(px, pz), (H.roca || H.lado === 0) && Math.hypot(px - H.punto.x, pz - H.punto.z) < 0.25 ? H.punto.y : -9) - (y + v.y - w.y) - 0.015); } return falta < 0.35 ? falta : 0;
     }, pisan = f.pasos.pies.map((q) => q.apoyado); this.inercia.pasar('cuerpo', P, K, en, dt, pisa && !this.echado, pisan, hundido);
+    if (pisa && !this.echado && !p.sobre && !p.prepara) { // corriendo hay un instante en el aire, pero nunca con los dos pies recogidos a la vez
+      const alto = Math.min(...P.pies.map((q) => { const r = en.afuera(V.copy(q.p)); return r.y - K.m.pierna.tobillo - this.piso.altura(r.x, r.z); })), sobra = alto - 0.2; if (sobra > 0) { const baja = sobra - 0.08 * (1 - Math.exp(-sobra / 0.08)); for (const q of P.pies) q.p.y -= baja; }
+    }
     if (pisa) P.pies.forEach((q, i) => { for (let v = 0; v < 4; v++) { const r = en.afuera(K.rodilla(P, i as 0 | 1, V)), falta = this.piso.altura(r.x, r.z) + 0.03 - r.y; if (falta <= 0) break; q.rodilla.normalize(); q.rodilla.y += 0.05 + falta * 4; } }); // ni la rodilla
     if (this.nado > 0.5 || cae) this.rodillasDe.length = 0; else K.suavizarRodillas(P, this.rodillasDe, dt);
     this.inercia.pasar('manos', P, K, en, dt, false, pisan, hundido);

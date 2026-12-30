@@ -692,6 +692,7 @@ Después agregó:
 
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
 - [ ] **Puestos de trabajo:** cada uno empieza provisorio, sin paredes ni techo, solo con los materiales que lo distinguen de otro. Después se mejora con cimientos, paredes, techo y cosas que aceleran el trabajo.
+- [ ] Picar y las otras herramientas, copiadas de gente de verdad, como se hizo con el hacha (textual en la S3, inventario: "Calcanposturas para talar árboles y usar otras herramientas"): el pico sube por arriba del hombro, la mano de arriba se desliza por el mango al bajar, y el golpe lo da la cadera.
 - [ ] En la hoja "Hacer", las herramientas que hacen falta van aparte de lo que se gasta (como en SCUM: una marca para la herramienta y otra para lo que se consume), con cuánto les queda de vida.
 - [ ] En cada puesto se fabrican sus herramientas (hachas, picos, cañas de pescar) y se ven herramientas, mejoras y destruir.
 - [ ] **Guardar:** en el suelo, la madera junta musgo, se humedece y ya no sirve; la piedra no se arruina. La comida va bajo techo para durar un poco más.
@@ -792,13 +793,13 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
   **Hecho el 30/12/2026.** Las heridas se dibujan sobre la piel del personaje (`src/vista/heridas.ts`), así que salen en la hoja y en el mundo a la vez, y se mueven con el cuerpo: arañazo, corte, golpe y mordida, en cualquiera de las 22 partes. La ropa las tapa, y donde la herida la atravesó queda abierta y deshilachada. La quemadura enrojece y saca ampollas. Lo de todo el cuerpo sale solo en la lista, y el veneno en verde. Falta que algo lastime, que es de la S6: hasta entonces solo aparecen las quemaduras del sol. La rotura se va con la herida: que quede en la prenda, se remiende y dependa del material es de la S3j.
 
-- [ ] Errores de la mochila y movimientos raros, pedido el 30/12/2026 con tres videos (tocar el cuerpo de la figura agarraba la mochila; mientras se arrastraba algo quedaba marcada otra bolsa; las correas se metían en el pecho):
+- [x] Errores de la mochila y movimientos raros, pedido el 30/12/2026 con tres videos (tocar el cuerpo de la figura agarraba la mochila; mientras se arrastraba algo quedaba marcada otra bolsa; las correas se metían en el pecho):
 
 > Hay errores dentro de la mochila, arréglalos y haz cientos y cientos de pruebas para encontrar errores o movimientos del personaje raros que no sean naturales, por el movimiento más mínimo raro quiero que arregles y lo dejes súper bien pulido y arreglado, cuando termines de hacer las pruebas, vuelve a hacer otras tantas pruebas con movimientos nuevos y combinaciones de movimientos aleatorios para encontrar errores o bugs o movimientos no naturales y poco realistas.
 
 > Las cientas de pruebas no tiene por qué ser solamente de la mochila, también movimientos del jugador
 
-- [ ] Movimientos, pestañas y fabricación inspirados en videos y en otros juegos, pedido el 30/12/2026:
+- [x] Movimientos, pestañas y fabricación inspirados en videos y en otros juegos, pedido el 30/12/2026:
 
 > Busca en internet videos o movimientos de personajes para inspirarte en esos movimientos, por ejemplo los de talar árboles, posición de crafteo y nuchas posiciones distintas e interacciones para dejar el juego súper bien hecho.
 > También busca en todos los juegos del estilo de supervivencia ejemplos de cómo pueden ser las pestañas de salud, heridas, habilidades y la mochila. Lo único que no quiero es que cambies el sistema tetrix del inventario, el resto podes cambiar todo. Cómo están hechos los inventarios de otros juegos parecidos, cómo están hecho el crafteo, etc. busca si tiene buenas reseñas o malas y según qué le guste más a la gente, implementalos y déjalo súper bien hecho, con lujo de detalles y sin que se te escape nada.

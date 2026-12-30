@@ -334,6 +334,15 @@ Pendiente, viene de antes: trabajando sobre el techo hay brazos que no llegan y 
 
 No se pudo comprobar en el iPhone: si girar con el segundo dedo resulta cómodo, y si abrir la hoja da un tirón al dibujar la figura.
 
+### Tercera tanda: errores, movimientos y la hoja "Hacer" (30/12/2026)
+- **Mochila:** tocar el cuerpo de la figura no agarra la mochila; lo elegido no se cruza; las correas van apoyadas en el cuerpo. 2.500 gestos al azar con el dedo (`mochila-al-azar.cjs`) sin una falla.
+- **Hacer** (`taller.ts`, `taller.json`), quinta pestaña, según lo que más se elogia y se critica en otros juegos: grupos, "Puedo ahora", franja de color, lo que lleva y lo que hay, dónde se consigue, cuánto ocupa y dónde queda, y anotar una cosa para verla mientras se junta. Lo guardado en un depósito al lado cuenta.
+- **Talar** copiado de gente de verdad: siempre del mismo lado, con la cadera y la mano que se desliza. **Fabricar:** tres posturas (tallar con una rodilla en el piso, tejer sobre los talones, armar parado). **Echar leña:** el palo largo se empuja como una lanza; lo corto se deja con una mano.
+- **Movimientos:** frena antes de agacharse, se da vuelta antes de trabajar, se levanta subiendo primero la cadera, y ninguna parte del cuerpo cambia de velocidad de golpe (`inercia.ts`). La pierna no se traba derecha y las rodillas no se atraviesan.
+- **Casa redonda por piezas:** investigada y anotada en la S4 de `PEDIDOS.md`. **Habilidades con mucho trabajo por nivel** y **medidas de los objetos que vienen:** anotadas ahí mismo.
+
+Comprobado: 255 pruebas; las 16 partes de toques; partidas automáticas, sobreviven 8 de 8. Movimientos: 1.300 situaciones al azar, casi todas nuevas; en 1.194 no hubo nada para marcar (la segunda tanda, con todo cortado a la mitad, empezó en 525 de 600). Lo que marca el resto: el pie se corre unos centímetros o la rodilla se mueve de golpe en un cuadro, casi siempre en terreno muy desparejo o cuando se cambia de orden justo mientras se arrodilla. No se pudo comprobar en el iPhone cómo se sienten la hoja "Hacer" y los movimientos nuevos.
+
 ### Lo que se encontró probando y se arregló
 - Cambiar dos pilas que entraban a medias duplicaba cosas.
 - La mano atravesaba la bolsa al caminar: ahora el brazo pasa por afuera (`apartar` en `personaje.ts`). `revisar-movimientos.ts` ahora mide manos y codos contra las bolsas.

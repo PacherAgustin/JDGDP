@@ -159,11 +159,20 @@ function beber(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[
 }
 
 // ---------------------------------------------------------------- fuego, taller y obra
-/** Deja un palo en el fuego sin meter las manos. */
+/**
+ * Echa leña con una pierna adelante y la otra rodilla baja, sin meter las manos en las llamas. Un palo largo lo lleva como una lanza, al costado del cuerpo: la derecha atrás empuja y la izquierda adelante lo guía.
+ * Lo corto lo deja con la derecha, estirándose, y la izquierda se apoya en la rodilla. Al soltarlo retira las manos enseguida y echa la cabeza un poco para atrás, por el calor.
+ */
 function avivar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
-  const { k } = g; plantar(p, s, en, DER, -0.03, -0.18, 0.6, -0.1); plantar(p, s, en, IZQ, 0.03, 0.08, 0.1, 0.08); const punto = v3(0, g.punto.y + 0.24, Math.min(0.66, g.punto.z - 0.24)), S = buscar((x) => doblar(p, K, x), () => alcanza(K, DER, punto)), va = suave(k, 0.05, 0.5) * (1 - suave(k, 0.64, 1)); doblar(p, K, S * L(0.3, 1, va));
-  LADOS.forEach((l, n) => { const i = n as Lado, c = K.en('pecho', K.punto('pecho', i).add(v3(l * 0.12, -0.12, 0.3))); empunar(K, REPOSO, i, c, v3(-l, 0.1, 0), 0.8); empunar(K, MANO, i, punto.clone().add(v3(l * 0.13, 0, l * 0.03)), v3(-l, 0, 0), 0.8); acercarMano(p.manos[i], REPOSO, MANO, va); p.manos[i].codo.set(l, -0.35, -0.5); p.manos[i].cierra = L(0.8, 0.2, suave(k, 0.56, 0.64)); });
-  K.mirarA(p, g.punto, 0.9); return k < 0.6 && g.lleva[0] ? [{ que: g.lleva[0], mano: DER, p: v3(0, 0.13, 0) }] : [];
+  const { k } = g, e = K.alto / 0.96, que = g.lleva[0], medio = que ? material(que).largo / 200 : 0.2, largo = suave(medio, 0.24, 0.42), va = suave(k, 0.02, 0.36) * (1 - suave(k, 0.7, 1)), mete = suave(k, 0.34, 0.56), suelta = suave(k, 0.57, 0.63), saca = suave(k, 0.6, 0.74);
+  plantar(p, s, en, DER, -0.03, -0.2 * e, 0.62, -0.14); plantar(p, s, en, IZQ, 0.03, 0.1 * e, 0.06, 0.1);
+  const fuego = v3(0, g.punto.y + 0.2, g.punto.z), eje = v3(0.2, L(-0.75, -0.52, largo), 1).normalize(), der = fuego.clone().addScaledVector(eje, -(medio + 0.12)); der.z = Math.min(der.z, 0.66 * e); if (largo > 0) { der.y = L(der.y, Math.max(der.y, 0.42 * e), largo); der.x = L(der.x, Math.min(der.x, -0.24), largo); der.z = Math.max(der.z, L(der.z, 0.1, largo)); }
+  der.addScaledVector(eje, -0.16 * (1 - mete)).add(v3(-0.02, 0.1, -0.16).multiplyScalar(saca));
+  const S = buscar((x) => doblar(p, K, x), () => alcanza(K, DER, der)); doblar(p, K, Math.max(S, 0.66) * va, 0.6, 0.36, 0.5); p.espalda.y += (0.12 * mete - 0.1 * largo * (1 - mete)) * va; p.espalda.x -= 0.12 * saca * va; K.tronco(p);
+  const toma = (i: Lado, c: V3, cierra: number) => { empunar(K, MANO, i, c, eje, cierra); if (largo > 0) { const f = c.clone().sub(K.hombro(i, A)).normalize(); K.agarrar(MANO, i, c, f.addScaledVector(eje, -f.dot(eje) * largo).normalize(), eje, cierra); } }; toma(DER, der, 0.9); acercarMano(p.manos[DER], K.agarrar(REPOSO, DER, K.en('pecho', K.punto('pecho', DER).add(v3(-0.1, -0.34, 0.12))), v3(0.1, -1, 0.35), v3(0.3, 0, 1), 0.8), MANO, va); p.manos[DER].codo.set(-1, -0.2, L(-0.4, -0.9, largo)); p.manos[DER].cierra = L(0.88, 0.2, suelta);
+  if (largo > 0.5) { const izq = der.clone().addScaledVector(eje, Math.min(0.36, medio * 0.8)); izq.y = Math.max(izq.y, 0.16); toma(IZQ, izq.add(v3(0.02, 0, 0)), 0.75); } else enRodilla(p, K, IZQ, MANO);
+  acercarMano(p.manos[IZQ], K.agarrar(REPOSO, IZQ, K.en('pecho', K.punto('pecho', IZQ).add(v3(0.12, -0.36, 0.08))), v3(-0.1, -1, 0.3), v3(-0.3, 0, 1), 0.3), MANO, va); p.manos[IZQ].codo.set(1, -0.3, -0.4); /* va y vuelve sin pasar por el muslo: a la rodilla, por afuera; al palo, por arriba */ { const arco = Math.sin(Math.PI * va); if (largo > 0.5) p.manos[IZQ].p.add(v3(0, 0.15 * arco, 0.09 * arco)); else p.manos[IZQ].p.x += 0.1 * arco; } if (largo > 0.5) p.manos[IZQ].cierra = L(0.75, 0.2, suelta);
+  K.mirarA(p, g.punto, 0.9 - 0.35 * saca); return k < 0.6 && que ? [{ que, mano: DER, p: v3(0, 0.13, 0) }] : [];
 }
 // Fabricar: cada cosa con su postura, sacadas de fotos y videos de gente que trabaja en el suelo: el que talla apoya el trabajo en el muslo de la pierna levantada, el que teje se sienta sobre los talones con el tejido en la falda, y lo grande se arma parado adelante.
 /** Sentado sobre los talones, con las dos rodillas en el piso. */
