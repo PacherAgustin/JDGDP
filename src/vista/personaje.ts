@@ -169,12 +169,13 @@ export class Personaje {
       const era = P.cadera.y; let sube = 0; for (let v = 0; v < 3; v++) { let falta = 0; for (const i of [0, 1] as const) { const r = en.afuera(K.rodilla(P, i, V)); falta = Math.max(falta, this.piso.altura(r.x, r.z) + 0.04 - r.y); } if (falta < 0.002) break; sube = Math.min(0.2, sube + falta); P.cadera.y = era + sube; K.tronco(P); }
       this.alzada = Math.max(Math.min(sube, this.alzada + 1.2 * dt), this.alzada - 0.8 * dt, 0); P.cadera.y = era + this.alzada; K.tronco(P);
     } else this.alzada = 0;
-    if (!cae && !this.tumba && !this.nado) librarManos(P, K, this.manosDe, dt); else this.manosDe.fill(0);
     const pisa = !cae && !this.tumba && !cama && !this.nado && !p.vuela && !trepando;
-    this.inercia.pasar(P, K, en, dt, pisa && !this.echado, f.pasos.pies.map((q) => q.apoyado), (i, x, y, z) => { // ni la punta ni el talón se meten en el suelo, por empinado que sea
+    const hundido = (i: 0 | 1, x: number, y: number, z: number) => { // ni la punta ni el talón se meten en el suelo, por empinado que sea
       if (!pisa) return 0; let falta = 0; for (const l of [K.m.pierna.bola, K.m.pierna.talon]) { V.set(0, -K.m.pierna.tobillo, l).applyQuaternion(P.pies[i].q); const w = en.afuera(V2.set(0, 0, 0)), v = en.afuera(V); falta = Math.max(falta, this.piso.altura(x + v.x - w.x, z + v.z - w.z) - (y + v.y - w.y) - 0.015); } return falta < 0.35 ? falta : 0;
-    });
+    }, pisan = f.pasos.pies.map((q) => q.apoyado); this.inercia.pasar('cuerpo', P, K, en, dt, pisa && !this.echado, pisan, hundido);
     if (this.nado > 0.5 || cae) this.rodillasDe.length = 0; else K.suavizarRodillas(P, this.rodillasDe, dt);
+    this.inercia.pasar('manos', P, K, en, dt, false, pisan, hundido);
+    if (!cae && !this.tumba && !this.nado) librarManos(P, K, this.manosDe, dt); else this.manosDe.fill(0);
     this.respirar(dt, j, ve, vs, reloj); f.lleva(j.inv.puestas.map((b) => b.clave)); f.armar(dt, this.aire, this.tumba, (x, z) => { const v = en.afuera(new THREE.Vector3(x, 0, z)); return this.piso.altura(v.x, v.z) - en.o.y; }); this.ademanes.gotear(K, en, dt); if (this.salpica && p.chorrea) this.salpicar(ve, vs, this.salpica, 1 - p.chorrea.hace / (VIDA.sacudirse.vence * TICKS)); this.salpica = 0; this.ademanes.juntar(K, en); if (p.vuela) P.pies.forEach((q, i) => en.afuera(this.cayendo[i].copy(q.p))); if (!trepando) { const y1 = P.cadera.y + en.o.y; this.sentado.v = dt > 0 ? THREE.MathUtils.clamp((y1 - this.sentado.y) / dt, -3, 3) : 0; this.sentado.y = y1; }
     this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel, j.cuerpo.heridas); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
     for (const m of this.enLaMano.values()) m.visible = false; if (this.lleva) this.ponerEnMano({ que: this.lleva, mano: 0 }, f); for (const m of this.manos) this.ponerEnMano(m, f);
