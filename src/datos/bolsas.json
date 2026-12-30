@@ -1,8 +1,8 @@
 {
-  "nota": "Dónde se lleva lo que se junta. 'casilla': centímetros de cada cuadrito. Las medidas de cada parte van en casillas ('ancho' y 'alto') y el 'fondo' en centímetros; 'kilos' es lo más que aguanta. 'barra': lo que se lleva en las manos, sin casillas; cuánto entra en cada lugar sale de los litros y los kilos, siempre al menos una cosa y nunca más de 'tope'. 'pesoMaximo': kilos que puede cargar en total.",
+  "nota": "Dónde se lleva lo que se junta. 'casilla': centímetros de cada cuadrito. Las medidas de cada parte van en casillas ('ancho' y 'alto') y el 'fondo' en centímetros; 'kilos' es lo más que aguanta. 'barra': lo que se lleva en las manos, sin casillas. De sus litros y sus kilos sale cuántas van en un montón, siempre al menos una y nunca más de 'tope': es el mismo montón en la barra, en los bolsillos y en las bolsas. 'pesoMaximo': kilos que puede cargar en total.",
   "casilla": 5, "pesoMaximo": 40, "tope": 20,
   "barra": { "lugares": 9, "litros": 8, "kilos": 8 },
-  "notaGasto": "Cada 'metros' que anda se revisa todo: las bolsas se gastan ('vida', en kilómetros con todo el peso; vacía, 'vacia' de eso) y en cada parte donde haya algo frágil junto con algo duro se aplasta uno. Desde 'avisa' se avisa que está gastada; en 1 se rompe y se cae lo que tenía.",
+  "notaGasto": "Cada 'metros' que anda se revisa todo: las bolsas se gastan ('vida', en kilómetros con todo el peso; vacía, 'vacia' de eso). Desde 'avisa' se avisa que está gastada; en 1 se rompe y se cae lo que tenía.",
   "gasto": { "metros": 100, "vacia": 0.35, "avisa": 0.7 },
   "tipos": [
     { "clave": "pantalon", "nombre": "Pantalón corto", "lugar": "piernas", "fijo": true, "peso": 0.3, "partes": [

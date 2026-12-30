@@ -47,7 +47,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
 - [C] Lleva las cosas en una barra de 9 lugares, que es lo que tiene en las manos, y en los bolsillos y las bolsas, que son cuadrículas. En la barra van las cosas grandes, con límite por lugar según el tamaño. Con mucho peso camina más lento.
 - [C] Empieza con un pantalón corto con 4 bolsillos. La bolsa y la mochila se fabrican, se ven puestas, se gastan y se remiendan.
-- [C] Cada cosa tiene largo, ancho, alto, forma y peso de verdad. Peso, volumen y lugar son tres límites distintos. [H] Casillas de 5 centímetros, 40 kilos en total, y lo frágil se aplasta si va con algo duro.
+- [C] Cada cosa tiene largo, ancho, alto, forma y peso de verdad. Peso, volumen y lugar son tres límites distintos. [H] Casillas de 5 centímetros, 40 kilos en total. [C] Las cosas iguales se apilan, con el mismo montón en la barra, los bolsillos y las bolsas. [C] Nada se aplasta: en la mochila todo está a salvo. [C] La mochila se abre en pantalla completa y el juego espera.
 - [C] Hay 6 tipos de rama, que mezclan 5 grosores y 5 largos. [H] Cada receta pide las que sirven por su medida, y gasta primero la más liviana.
 - [C] Cuerpo de proporciones reales (1,78 y 1,70 metros), cara simple y ropa hecha de piezas sueltas que se ven puestas. Siempre tiene algo puesto: empieza solo con una prenda mínima y se viste con lo que fabrica, desde la S3.
 - [C] Ella, pelo largo y suelto; él, corto. El pelo se mueve con el paso, el viento y el agua; el de él, menos.

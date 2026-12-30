@@ -121,9 +121,9 @@ Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `co
 - **Un solo archivo sin gráficos** (`src/sim/inventario.ts`) valida todo: se prueba el movimiento sobre una copia y recién después se aplica, así nada se pierde ni se duplica. Órdenes: mover, girar, dividir, juntar pilas, intercambiar, ordenar, dejar, ponerse, sacarse y remendar.
 - **Al juntar:** primero las pilas empezadas, después los bolsillos y al final la barra.
 - **Fabricables ahora:** bolsa de fibras y mochila de varas y fibras, que se ven puestas, se gastan y se remiendan. Las de tela y cuero, en sus etapas.
-- **Frágil:** las bayas se aplastan de a poco si van con piedras.
+- **Frágil:** se hizo y después pidió sacarlo. En la mochila todo está a salvo.
 - **Qué tipo es cada rama del suelo** sale de su lugar con azar propio (`azarEn`): no cambia dónde está nada, así que `GENERADOR` no sube. La rama se dibuja con su tamaño.
 - **Partidas guardadas:** migración 9 a 10. Lo que no entre queda en el suelo, al lado del personaje.
-- **Pantalla:** botón de mochila a la izquierda de la barra. La hoja muestra las cuadrículas, el peso total y los datos de lo elegido, con botones para girar, dividir, ordenar y dejar. El juego sigue corriendo con la hoja abierta. Sumar el botón a `acomodar`. Teclas 1 a 9 y rueda del ratón además del dedo.
+- **Pantalla:** botón de mochila a la izquierda de la barra. La hoja muestra las cuadrículas, el peso total y los datos de lo elegido, con botones para girar, dividir, ordenar y dejar. Después pidió pantalla completa y que el juego espere. Sumar el botón a `acomodar`. Teclas 1 a 9 y rueda del ratón además del dedo.
 
 **Cuidar:** que entren los 9 lugares en el iPhone 14 Plus sin tapar los joysticks, y que el refugio (10 ramas y 16 fibras) se pueda hacer el primer día: correr `npm run balance`. No hay manzanas en el juego: probar los tamaños con lo que existe.

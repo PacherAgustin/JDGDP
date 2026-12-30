@@ -5,7 +5,7 @@ import datosMundo from '../datos/mundo.json';
 import { seno } from './azar';
 import { alToque, altoDe, hastaElBorde, pisable, type Puesta, toqueDe } from './bordes';
 import { type Cantidades, construccion, costoDe, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, loQueDa, loQueTala, material, punado, receta, type Talable, TALAR, tipoBolsa, COLOCAR, unidadesDe, VIDA } from './cosas';
-import { type A as Destino, alcanza, type Bolsa, cualUsa, cuantos, type De, gastar, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, pesoDeBolsa, type Pila, pilaEn, pilas, ponerse, sacar, sacarse, soltar, trajinar } from './inventario';
+import { type A as Destino, alcanza, type Bolsa, cualUsa, cuantos, type De, dividir, gastar, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, pesoDeBolsa, type Pila, pilaEn, pilas, ponerse, sacar, sacarse, soltar, trajinar } from './inventario';
 import { CAUSAS, type Causa, type Cuerpo, cuerpoAlMorir, cuerpoNuevo, pierdeCalor, siente, tomarSucia, vivir } from './cuerpo';
 import { entreEstaciones, frioDe } from './frio';
 import { ASIENTO_TOCON, copaDe, claveDe, type Cosa, GENERADOR, Mundo, type Piedra, zonaDe } from './mundo';
@@ -49,7 +49,7 @@ export interface Bocado { que: 'comer' | 'beber'; de: 'mano' | 'agua' | 'bultos'
 export interface Todos { este: number; sur: number; no: string[] }
 export type Orden = Mover | Mirar | Usar | Saltar | Agachar | Mano | Hacer | Consumir | Elegir
   | { tipo: 'comer'; lugar: De } | /** Sin "n", la pila entera. */ { tipo: 'dejar'; lugar: De; n?: number } | { tipo: 'cambiar'; de: De; a: Destino; n?: number }
-  | { tipo: 'rotar'; lugar: De } | { tipo: 'ordenar' } | { tipo: 'ponerse'; lugar: De } | /** Van con el número de la bolsa puesta. */ { tipo: 'sacarse'; bolsa: number } | { tipo: 'remendar'; bolsa: number }
+  | { tipo: 'rotar'; lugar: De } | /** Parte un montón en dos. */ { tipo: 'dividir'; lugar: De } | { tipo: 'ordenar' } | { tipo: 'ponerse'; lugar: De } | /** Van con el número de la bolsa puesta. */ { tipo: 'sacarse'; bolsa: number } | { tipo: 'remendar'; bolsa: number }
   | { tipo: 'fabricar'; clave: string } | { tipo: 'colocar'; clave: string; orientacion: Orientacion } | { tipo: 'desarmar'; obra: number }
   | { tipo: 'guardar'; obra: number; lugar: De } | { tipo: 'sacar'; obra: number; que: string } | { tipo: 'dormir' } | { tipo: 'gesto'; cual: Gesto } | /** Vuelve a empezar después de morir. */ { tipo: 'reaparecer' };
 /** Lo que hace con el cuerpo sin tocar nada del mundo: lo del círculo de gestos. La lista está en `gestos.json`. */
@@ -171,9 +171,11 @@ export class Juego {
       // Lo de la mano sigue en la mano si se cambió de lugar en la barra.
       if (o.de === desde && typeof o.a === 'number' && !m[desde]) this.mano = o.a; else if (typeof o.a === 'number' && typeof o.de === 'number' && inv.barra[o.a]?.que === q && inv.barra[desde]?.que !== q) this.mano = o.a; else if (o.a === desde && typeof o.de === 'number' && inv.barra[o.de]?.que === q && inv.barra[desde]?.que !== q) this.mano = o.de; return this.soltarSiVacio();
     }
-    if (o.tipo === 'rotar' || o.tipo === 'ordenar' || o.tipo === 'ponerse' || o.tipo === 'sacarse') { if (this.accion?.remienda !== undefined) return; const no = o.tipo === 'rotar' ? girar(inv, o.lugar) : o.tipo === 'ordenar' ? ordenar(inv) : o.tipo === 'ponerse' ? ponerse(inv, o.lugar) : sacarse(inv, o.bolsa); if (no) this.avisar(no); this.soltarSiVacio(); return; }
+    // Con la mochila abierta el juego espera: soltar algo vale también con otra cosa a medio hacer.
+    if (o.tipo === 'dejar') { if (this.accion?.remienda !== undefined) return; const p = soltar(inv, o.lugar, o.n); if (p) { this.soltarSiVacio(); this.tirarPilas([p]); } return; }
+    if (o.tipo === 'rotar' || o.tipo === 'dividir' || o.tipo === 'ordenar' || o.tipo === 'ponerse' || o.tipo === 'sacarse') { if (this.accion?.remienda !== undefined) return; const no = o.tipo === 'rotar' ? girar(inv, o.lugar) : o.tipo === 'dividir' ? dividir(inv, o.lugar) : o.tipo === 'ordenar' ? ordenar(inv) : o.tipo === 'ponerse' ? ponerse(inv, o.lugar) : sacarse(inv, o.bolsa); if (no) this.avisar(no); this.soltarSiVacio(); return; }
     if (o.tipo === 'consumir') return this.alimentarse(o); if (o.tipo === 'gesto') return this.gesticular(o);
-    if (this.echado) { if (o.tipo === 'hacer') return this.elegida(o); if (o.tipo === 'dormir') return this.gesticular({ tipo: 'gesto', cual: 'dormir' }); if (o.tipo !== 'dejar' && o.tipo !== 'guardar' && o.tipo !== 'sacar') return this.despertar(o.tipo === 'mano' || o.tipo === 'saltar' ? undefined : o); }
+    if (this.echado) { if (o.tipo === 'hacer') return this.elegida(o); if (o.tipo === 'dormir') return this.gesticular({ tipo: 'gesto', cual: 'dormir' }); if (o.tipo !== 'guardar' && o.tipo !== 'sacar') return this.despertar(o.tipo === 'mano' || o.tipo === 'saltar' ? undefined : o); }
     else if (this.duerme) { if (o.tipo === 'mano' && this.dormido) this.despertar(); return; }
     if (o.tipo === 'saltar') return this.saltar(); if (this.persona.vuela || this.persona.prepara) return; if (o.tipo === 'agachar') return this.agacharse(o);
     // Con algo a medio hacer no se empieza otra cosa, pero dejar el hacha para juntar algo es enseguida.
@@ -181,7 +183,6 @@ export class Juego {
     if (this.accion && this.accion.que !== 'golpe') return; if (this.persona.sentado && (['mano', 'fabricar', 'remendar', 'colocar', 'desarmar'].includes(o.tipo) || (o.tipo === 'dormir' && this.persona.sentado.de !== 'suelo'))) return this.pararse(o); // sentado se puede comer y ordenar la mochila
     if (o.tipo === 'mano') { const q = this.opcion(); if (q) this.hacer(q); }
     else if (o.tipo === 'comer') { const p = pilaEn(inv, o.lugar); if (p) this.comer(p.que); }
-    else if (o.tipo === 'dejar') { const p = soltar(inv, o.lugar, o.n); if (p) { this.soltarSiVacio(); this.tirarPilas([p]); } }
     else if (o.tipo === 'fabricar') { const r = receta(o.clave); if (alcanza(inv, r.costo)) this.empezar('fabricar', segundos(r.segundos), this.delante(0.6), { cosa: r.clave }); else this.avisar('faltan materiales'); }
     else if (o.tipo === 'remendar') { const b = inv.puestas.find((x) => x.id === o.bolsa), r = b && tipoBolsa(b.clave).remienda; if (!r || !b.uso) return; if (!alcanza(inv, r.costo)) return this.avisar('faltan materiales'); this.empezar('fabricar', segundos(r.segundos), this.delante(0.6), { cosa: b.clave, remienda: b.id }); }
     else if (o.tipo === 'colocar') this.colocar(o.clave, o.orientacion);
@@ -470,7 +471,7 @@ export class Juego {
   private irASentarse(q: Opcion, a: Tocado, l: Asiento) { const p = this.persona, llega = (justo: boolean) => (e: number, s: number) => raiz(l.este - e, l.sur - s) < 0.45 && (!justo || derecho((x, y) => this.libre(x, y) || raiz(x - l.este, y - l.sur) < 0.2, [e, s], [l.este, l.sur])); if (llega(true)(p.este, p.sur)) return this.hacer(q); this.caminarHasta(q, a, [l.este, l.sur], llega(true), llega(false)); }
   private caminarHasta(q: Opcion, a: Tocado, hacia: Punto, bien: (e: number, s: number) => boolean, masOMenos: (e: number, s: number) => boolean, mas: Partial<Accion> = {}) {
     const p = this.persona, cuesta = (e: number, s: number) => { if (!this.libre(e, s)) return Infinity; const h = this.mundo.altura(e, s); return h < -V.tocar.hondo ? Infinity : 1 + (h < -0.2 ? 2 : 0) + this.mundo.maleza(e, s) * 0.8 + this.mundo.barro(e, s) * 0.3; }, de: Punto = [p.este, p.sur], tope = V.tocar.alcance + V.tocar.vuelta;
-    const ruta = buscarRuta(cuesta, de, hacia, bien, tope) ?? buscarRuta(cuesta, de, hacia, masOMenos, tope); if (!ruta) return mas.todos ? undefined : this.avisar('sin camino'); if (!ruta.length) return this.hacer(q, mas);
+    const ruta = buscarRuta(cuesta, de, hacia, bien, tope) ?? buscarRuta(cuesta, de, hacia, masOMenos, tope); if (!ruta) return mas.todos ? undefined : this.avisar('sin camino'); if (!ruta.length) return q.que === 'dormir' ? this.acostarse(this.obra(q.id)!) /* ya está al lado: volver a pedirlo buscaría el camino otra vez, sin fin */ : this.hacer(q, mas);
     let largo = 0, u = de; for (const r of ruta) { largo += raiz(r[0] - u[0], r[1] - u[1]); u = r; } this.empezar('ir', 1, q, { ruta, luego: { que: q.que, a }, id: q.id, zona: q.zona, ...(q.asiento ? { asiento: q.asiento } : {}), ...mas }); this.accion!.va = segundos(3 + (largo / P.caminar[0]) * 2.5);
   }
   /** Un paso más del camino que buscó. Al llegar a una esquina, pasa a la que sigue. */

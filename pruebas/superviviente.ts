@@ -1,5 +1,5 @@
 import { FUENTES, type Juntable, material, sirven } from '../src/sim/cosas';
-import { cuantos, pilas } from '../src/sim/inventario';
+import { cuantos, pesoDe, pilas } from '../src/sim/inventario';
 import { FUERZAS, Juego, type Opcion, RUMBOS } from '../src/sim/juego';
 import { claveDe, zonaDe } from '../src/sim/mundo';
 import { terminada } from '../src/sim/obras';
@@ -25,8 +25,8 @@ export class Superviviente {
   private agua(): Meta | null { const c = this.j.cuerpo; if (c.agua > 12 && c.veneno < 90) { const m = this.agua1(true, c.veneno > 40 ? 280 : c.veneno > 15 ? 170 : 90); if (m) return m; } return c.veneno > 85 && c.agua > 8 ? null : this.agua1(false, 260); }
   private agua1(limpia: boolean, lejos: number): Meta | null { const p = this.j.persona; for (let r = 1; r < lejos; r += r < 30 ? 1.5 : 4) for (let i = 0; i < 24; i++) { const g = i * 0.2618, e = p.este + Math.cos(g) * r, s = p.sur + Math.sin(g) * r; if (this.j.mundo.altura(e, s) < -0.04 && (!limpia || this.j.mundo.aguaLimpia(e, s))) return { este: e, sur: s, clave: 'agua', hace: (o) => o.que === 'beber' && (!limpia || o.icono === 'beber') }; } return null; }
   private junto(clave: string, que: Opcion['que']): Meta | null { const o = this.obra(clave); return o ? { este: o.este, sur: o.sur, clave, hace: (x) => x.que === que } : null; }
-  /** Con la mochila llena, deja lo que menos falta hace. */
-  private haceLugar() { const m = this.j.inv.barra; if (m.some((x) => !x)) return; const i = m.findIndex((x) => x && (x.que === 'fibras' ? this.obra('refugio') : x.que === 'gruesa' || x.que === 'palo' || x.que.startsWith('ramita'))); if (i >= 0) this.j.ordenar({ tipo: 'dejar', lugar: i }); }
+  /** Con la barra llena, o muy cargado, deja lo que menos falta hace: con mucho peso nada tan lento que no llega. */
+  private haceLugar() { const m = this.j.inv.barra; if (m.some((x) => !x) && pesoDe(this.j.inv) < 20) return; const i = m.findIndex((x) => x && (x.que === 'fibras' ? this.obra('refugio') : x.que === 'gruesa' || x.que === 'palo' || x.que.startsWith('ramita'))); if (i >= 0) this.j.ordenar({ tipo: 'dejar', lugar: i }); }
   private decide(): Meta | 'quieto' | null {
     const { j } = this, c = j.cuerpo, h = j.hora, refugio = this.obra('refugio'), fogata = this.obra('fogata'), bulto = j.bultos.find((b) => !b.muerte && b.desde <= j.tick && Object.keys(b.cosas).some((q) => this.tiene(q) < 12 && ['vara', 'ramas', 'piedra', 'bayas'].includes(q)) && Math.hypot(b.este - j.persona.este, b.sur - j.persona.sur) < 25);
     if (this.cuidado) {

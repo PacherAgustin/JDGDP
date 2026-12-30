@@ -13,7 +13,7 @@ export type Cantidades = Record<string, number>;
 interface Medido {
   clave: string; nombre: string; /** Dicho como una sola: "una vara fina". */ una: string; icono: string; detalle: string; /** Las de un mismo tipo en distintos tamaños. */ familia?: string;
   /** Centímetros. "alto" es lo más fino que queda acostado. */ largo: number; ancho: number; alto: number; forma: 'cilindro' | 'elipsoide' | 'caja'; /** Kilos por litro. */ densidad?: number; /** Lo compuesto pesa lo que pesan sus partes. */ partes?: Cantidades;
-  /** No se apila. */ solo?: boolean; /** Se acomoda a donde lo metan. */ blando?: boolean; /** Se aplasta si va junto con algo duro. */ fragil?: boolean; duro?: boolean; arde?: boolean;
+  /** No se apila. */ solo?: boolean; /** Se acomoda a donde lo metan. */ blando?: boolean; arde?: boolean;
   /** Cuánta hambre y cuánta sed saca cada una. */ alimento?: number; bebida?: number; /** Qué clase de herramienta es. */ herramienta?: string;
 }
 export interface Material extends Medido { /** Kilos de cada unidad. */ peso: number; /** Litros que ocupa. */ litros: number; /** Horas de fuego que da cada una, con poco gasto. */ lena?: number }

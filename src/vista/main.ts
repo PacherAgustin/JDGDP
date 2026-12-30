@@ -199,6 +199,8 @@ async function empezar() {
   const dibujar = (ahora: number) => {
     requestAnimationFrame(dibujar);
     const ms = ahora - previo, dt = Math.min(0.1, ms / 1000); previo = ahora; cuadro++;
+    // La mochila tapa toda la pantalla: el juego espera y no hace falta dibujar el mundo.
+    if (elegida && hud.llevo.abierta) { radial.cerrar(); if (toque.abierto) toque.cerrar(); controles.actualizar(ms); hud.actualizar(ms); return; }
     const inicio = performance.now(); gl.info.reset();
     // El tiempo entre cuadros corresponde al trabajo del cuadro anterior.
     registro.cuadro({ ms, cpu: antesCpu, dibujo: antesDibujo, sombras: previoSombras, reflejo: previoReflejo, zona: antesZona, ticks: previoTicks, movio: previoMovio, zoom: cam.distancia, triangulos: antesTri });

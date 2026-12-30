@@ -41,6 +41,10 @@ describe('la muerte', () => {
   it('se guarda y se abre estando muerto, y repetir las órdenes da lo mismo', () => {
     const j = nuevo(), a = refugio(j, 6); dormir(j, a); j.ordenar({ tipo: 'mover', rumbo: 9, paso: 2, fuerza: 4 }); pasa(j, 1); matar(j); pasa(j, 1); const k = abrir(guardar(j), new Mundo(7)); expect(k.muerto?.causa).toBe('agua'); for (const x of [j, k]) { pasa(x, 4); x.ordenar({ tipo: 'reaparecer' }); pasa(x, 9); } expect(guardar(k)).toBe(guardar(j)); expect(k.cama).toBe(a.id);
   });
+  it('si está al lado de la puerta y no hay cómo pisarla justo, se acuesta igual, sin trabarse', () => {
+    const j = nuevo(), o = refugio(j, 6), x = j as unknown as { puerta(o: unknown): { este: number; sur: number }; libre(e: number, s: number): boolean }, l = x.puerta(o), libre = j.libre.bind(j); x.puerta = () => l; x.libre = (e, s) => libre(e, s) && Math.hypot(e - l.este, s - l.sur) > 0.3;
+    j.tick += 13 * TICKS_HORA; j.cuerpo.energia = 30; Object.assign(j.persona, { este: l.este, sur: l.sur + 0.6, antesEste: l.este, antesSur: l.sur + 0.6 }); j.ordenar({ tipo: 'mano' }); pasa(j, 12); expect(j.dormido).toBe(true);
+  });
   it('una partida de antes reaparece en su refugio si alguna vez durmió', () => { const j = nuevo(), a = refugio(j, 6); dormir(j, a); const f = JSON.parse(guardar(j)); delete f.cama; expect(abrir(JSON.stringify(f), new Mundo(7)).cama).toBe(a.id); f.cuenta = {}; expect(abrir(JSON.stringify(f), new Mundo(7)).cama).toBeNull(); });
   it('con una sola vida cae igual, y no se puede reaparecer', () => { const j = nuevo('permanente'); matar(j); expect(j.fin).not.toBeNull(); expect(j.yace).toBe(false); pasa(j, 4); expect(j.yace).toBe(true); j.ordenar({ tipo: 'reaparecer' }); expect(j.fin).not.toBeNull(); expect(j.muerto).not.toBeNull(); });
 });
