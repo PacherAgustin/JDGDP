@@ -614,6 +614,14 @@ Hecho el 30/12/2026, falta que lo pruebe en el iPhone.
 
 **Hecho el 30/12/2026:** se sacó el botón "Girar cámara" de las opciones, que era para probar, y todo lo que giraba la vista. La vista se sigue pudiendo acercar y arrastrar. Las cosas se siguen haciendo en 3D y enteras, con todos sus lados.
 
+### El brazo al comer y las manchas del agua (pedido el 30/12/2026, con un video y dos fotos)
+
+> Al mantener apretado para comer, pone su brazo con el que come al frente en un bocado, atrás al otro bocado y a su lado en otro bocado.
+> Encontré un bug visual en el agua, creo que son de los reflejos del agua.
+> Termina de corregir esto y ya cerramos esta etapa
+
+**Hecho el 30/12/2026.** Entre bocado y bocado la mano espera adelante del pecho (`sostener` en `gestos.ts`). Las manchas negras no eran de los reflejos: salían del sombreado de contacto de los gráficos altos (`pixeles.ts`), donde el fondo del río es parejo.
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.

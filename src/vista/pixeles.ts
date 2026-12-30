@@ -69,7 +69,7 @@ export class Pixeles {
             // Se promedian los vecinos que están a la misma profundidad. Oscurece menos donde ya da el sol, y deja la sombra un poco fría.
             vec2 q = (vec2(p) + 0.5)*0.5 - 0.5; ivec2 b = ivec2(floor(q + 0.5)), tope = textureSize(tOclusion, 0) - 1; float z = texelFetch(tFondo, p, 0).r, suma = 0.0, peso = 0.0;
             for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) { vec3 t = texelFetch(tOclusion, clamp(b + ivec2(i, j) - ivec2(q.x < float(b.x), q.y < float(b.y)), ivec2(0), tope), 0).rgb; float w = 1.0/(0.06 + abs(t.g + t.b/255.0 - z)*uRango); suma += t.r*w; peso += w; }
-            float tapa = pow(1.0 - suma/peso, 1.15)*uOclusion*mix(1.0, 0.55, smoothstep(0.10, 0.55, dot(c, vec3(0.3,0.59,0.11)))); c *= 1.0 - tapa*vec3(0.98,0.93,0.80);
+            float tapa = pow(max(1.0 - suma/peso, 0.0), 1.15) /* sin el tope, donde nada tapa el redondeo puede dar un pelo menos que cero: esa potencia no existe, y en el iPhone sale una mancha negra */*uOclusion*mix(1.0, 0.55, smoothstep(0.10, 0.55, dot(c, vec3(0.3,0.59,0.11)))); c *= 1.0 - tapa*vec3(0.98,0.93,0.80);
           }
           if (uAire.a > 0.0) c = mix(c, uAire.rgb, uAire.a*(0.35 + 0.65*vUv.y)); // bruma: más espesa a lo lejos
           if (uBajo.z > 0.005 && suyo < 0.5) { // en lo bajo se junta bruma; al personaje no lo toca

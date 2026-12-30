@@ -40,6 +40,10 @@ describe.each(SEXOS)('el cuerpo: %s', (sexo) => {
   it('beber junta las dos manos en el agua y las sube a la boca', () => {
     const a = alguien(sexo), punto = v3(0, -0.05, 0.6); a.pone({ que: 'beber', k: 0.33, punto }); for (const i of [0, 1] as const) expect(a.mano(i).y).toBeLessThan(0.05); a.pone({ que: 'beber', k: 0.75, punto }); for (const i of [0, 1] as const) expect(a.mano(i).distanceTo(a.K.boca())).toBeLessThan(0.16);
   });
+  it('comiendo de corrido al trote, la mano va y viene siempre por el mismo lugar', () => {
+    const a = alguien(sexo), l: { k: number; d: number; z: number }[] = []; for (let i = 0; i < 240; i++) { const t = i / 60; a.s.actualizar(1 / 60, 0, t * 2.6, 0, 2.6, 0); a.en.poner(a.s.cadera.x, 0, a.s.cadera.z, 0); const k = (t / 0.9) % 1; a.pone({ que: 'comer', k, dura: 0.9, lleva: ['bayas'], sostiene: 1 }); if (i > 60) { const b = a.K.boca(), m = a.mano(0); l.push({ k, d: m.distanceTo(b), z: m.z - b.z }); } }
+    for (const x of l) { expect(x.d, `lejos en ${x.k}`).toBeLessThan(0.42); expect(x.z, `atrás en ${x.k}`).toBeGreaterThan(-0.05); if (x.k > 0.35 && x.k < 0.75) expect(x.d).toBeLessThan(0.14); }
+  });
   it('construye con las dos manos puestas en la pieza', () => {
     const a = alguien(sexo), caja = new THREE.Box3(v3(-0.9, -0.05, -0.05), v3(0.9, 0.05, 0.05)); for (const alto of [0.1, 0.5, 1.1]) { const fin = new THREE.Matrix4().makeTranslation(0, alto, 0.55); a.pone({ que: 'construir', cosa: 'apoyar', k: 0.6, dura: 3, punto: v3(0, 0, 0.55), pieza: { m: fin.clone(), fin, caja, clase: 'palo' } }); for (const i of [0, 1] as const) { const m = a.mano(i); expect(Math.hypot(m.y - alto, m.z - 0.55), `a ${alto} m`).toBeLessThan(0.09); } sano(a.K); }
   });

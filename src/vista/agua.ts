@@ -32,7 +32,7 @@ export class Agua {
           float hondo = smoothstep(0.0, 1.15, vProf);
           vec3 n = normalize(vec3(a.x*0.6+b.x*0.5 + ondas.x*40.0, 5.2, a.y*0.6+b.y*0.5 + ondas.y*40.0));
           vec3 ojo = uOjo;
-          float fr = 0.035 + 0.965*pow(1.0 - max(dot(ojo, n), 0.0), 5.0); fr = clamp(fr*2.4 + 0.34*smoothstep(0.02, 0.5, vProf), 0.0, 0.85);
+          float fr = 0.035 + 0.965*pow(1.0 - clamp(dot(ojo, n), 0.0, 1.0), 5.0); fr = clamp(fr*2.4 + 0.34*smoothstep(0.02, 0.5, vProf), 0.0, 0.85);
           vec2 uvR = vR.xy/vR.w + n.xz*uOnda;
           vec4 re = texture2D(tReflejo, uvR, 1.6);
           vec3 cielo = mix(uBruma, uCielo*0.75, 0.6)*(0.42 + 0.085*a.x + 0.06*b.y)*vec3(0.42,0.80,1.0);
@@ -96,7 +96,7 @@ export class Agua {
           float calma = mix(0.35, 1.0, smoothstep(0.0, 0.45, prof)), lejos = smoothstep(24.0, 70.0, uZoom);
           vec2 grandes = olas(p, t)*calma, chicas = rizos(p, t)*calma, micro = (capa(p, 2.2, 2.9, vec2(-t*0.21, -t*0.27)) + capa(p, -1.4, 4.3, vec2(t*0.33, -t*0.24)))*0.035*calma*(1.0 - lejos);
           vec3 ondas = estela(p); vec2 inclina = grandes + chicas*(1.0 - lejos*0.45) + micro + ondas.xy/(0.055 + length(ondas.xy)*1.9); vec3 n = normalDe(inclina), ojo = uOjo;
-          float mira = max(dot(n, ojo), 0.0), fresnel = 0.02 + 0.98*pow(1.0 - mira, 5.0), fr = clamp(0.10 + fresnel*2.5, 0.0, 0.85)*smoothstep(0.0, 0.16, prof);
+          float mira = clamp(dot(n, ojo), 0.0, 1.0), fresnel = 0.02 + 0.98*pow(1.0 - mira, 5.0), fr = clamp(0.10 + fresnel*2.5, 0.0, 0.85)*smoothstep(0.0, 0.16, prof);
           // Reflejo: árboles, piedras y edificios con borde nítido; donde no hay nada, el cielo.
           vec3 rebote = reflect(-ojo, n); vec4 re = texture2D(tReflejo, vR.xy/vR.w + (grandes + chicas*0.6 + micro*0.4 + ondas.xy*1.4)*uOnda*3.1, 0.2);
           vec3 reflejo = cieloEn(vec3(rebote.x, abs(rebote.y), rebote.z), p, t)*1.12*(1.0 - re.a) + re.rgb*1.7;

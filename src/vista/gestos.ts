@@ -16,7 +16,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = THREE.MathUt
 export interface Pieza { /** Dónde está ahora y dónde va a quedar. */ m: THREE.Matrix4; fin: THREE.Matrix4; /** Su tamaño, sin girar ni estirar. */ caja: THREE.Box3; clase: 'palo' | 'piedra' | 'hoja' }
 export interface Gesto {
   que: Accion['que']; cosa?: string; k: number; /** Cuánto dura, en segundos. */ dura: number; /** Lo que tiene adelante, y qué tan alto y ancho es. */ punto: V3; alto: number; ancho: number;
-  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Cuántas veces ya lo repitió: los golpes al aire van una vez para cada lado. */ tanda?: number; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
+  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Comiendo, cuánto tiene la mano adelante del pecho. */ sostiene?: number; /** Cuántas veces ya lo repitió: los golpes al aire van una vez para cada lado. */ tanda?: number; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
 }
 /** Algo en una mano. "q" y "p": cómo está puesto respecto de esa mano; sin eso, con el largo hacia el pulgar. */
 export interface EnMano { que: string; mano: Lado; q?: Q4; p?: V3; k?: number }
@@ -108,9 +108,13 @@ function talar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[
 }
 
 // ---------------------------------------------------------------- comer y beber
+/** Mientras come, la mano no vuelve a balancearse: espera adelante del pecho el bocado que sigue. "cuanto": de 0, donde la lleva el cuerpo, a 1. */
+export function sostener(p: Postura, K: Esqueleto, cuanto: number): void {
+  K.agarrar(MANO, DER, K.boca().add(v3(-0.055, -0.27, 0.11)), v3(0.75, 0.3, 0.35), v3(0.15, 1, 0.3), 0.7); MANO.codo.set(-0.7, -1, -0.1); mezclarMano(p.manos[DER], MANO, cuanto); p.manos[DER].cierra = L(p.manos[DER].cierra, 0.75, cuanto);
+}
 function comer(p: Postura, K: Esqueleto, g: Gesto): EnMano[] {
   const { k } = g, sube = suave(k, 0, 0.32) * (1 - suave(k, 0.78, 1)), muerde = Math.sin(k * g.dura * 17) * suave(k, 0.3, 0.4) * (1 - suave(k, 0.7, 0.8)); p.cabeza.x += 0.1 * sube + 0.035 * muerde; K.tronco(p);
-  const m = p.manos[DER], c = K.boca().add(v3(-0.015, -0.03, 0.045)); K.agarrar(MANO, DER, c, v3(0.8, 0.35, -0.12), v3(0.1, 1, 0.25), 0.7); MANO.codo.set(-0.7, -1, 0.15); mezclarMano(m, MANO, sube); m.cierra = 0.75; return g.lleva[0] && k < 0.72 ? [{ que: g.lleva[0], mano: DER, k: 1 - 0.65 * suave(k, 0.35, 0.72) }] : [];
+  sostener(p, K, g.sostiene ?? 0); const m = p.manos[DER], c = K.boca().add(v3(-0.015, -0.03, 0.045)); K.agarrar(MANO, DER, c, v3(0.8, 0.35, -0.12), v3(0.1, 1, 0.25), 0.7); MANO.codo.set(-0.7, -1, 0.15); mezclarMano(m, MANO, sube); m.cierra = 0.75; return g.lleva[0] && k < 0.72 ? [{ que: g.lleva[0], mano: DER, k: 1 - 0.65 * suave(k, 0.35, 0.72) }] : [];
 }
 /** De rodillas: la derecha en el piso y el pie izquierdo adelante. Con "dos", las dos. "t" es cuánto se inclina. */
 function arrodillar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar) {

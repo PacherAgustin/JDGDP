@@ -11,6 +11,7 @@
 
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
 - **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint, elegir dónde queda el joystick fijo, tocar las cosas para elegir qué hacer, arrastrar la vista y el HUD con el estilo de Anno 1800. **Hecho y publicado el 29/12/2026.** Lo probó: no le gustaron las tres velocidades del botón y el aire duraba poco. **Parte 2, con eso arreglado, saltar, treparse, subirse a poner el techo, huellas, senderos y una revisión grande de los movimientos: publicada el 29/12/2026 con su aprobación. Falta que la pruebe.** Preguntó qué más podría entrar en esta parte y eligió **sentarse a descansar y los gestos según lo que pasa: publicado el 29/12/2026 con su aprobación, sin la sacudida de las manos, que no le gustó.** La ropa que se mueve pasó a la S3, con su aprobación.
+- **S2 cerrada el 30/12/2026: "Termina de corregir esto y ya cerramos esta etapa". Lo que sigue es la S3.** Si vuelve a ver manchas negras en el agua, mirar eso primero.
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -23,7 +24,7 @@
 | S1a | **Caminar por un mundo sin fin.** Un personaje con joystick y botones, y el mundo que se genera por zonas a medida que camina, igual cada vez que se vuelve. Medir en el iPhone que no se trabe | **Hecha** |
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
-| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados y probados. **Los arreglos que pidió después (trepar con el salto, botón de la herramienta, acostarse por partes, movimientos al azar) las pisadas mojadas, el botón de agacharse y acomodar los botones se publicaron el 29/12/2026 con su aprobación: falta que los pruebe** |
+| S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados y probados. **Cerrada por la persona dueña el 30/12/2026,** con lo último que pidió: relieve, un solo ángulo, muerte, piedras, comer de corrido y manchas del agua |
 | S3 | Fabricar: herramientas, ropa y puestos de trabajo que empiezan provisorios y se mejoran. Guardar en el suelo o bajo techo, con madera que se humedece y comida que se pudre. Pesca con caña. Peso, musculatura y carga. Árboles que caen y se cortan en el suelo | Pendiente |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
@@ -296,6 +297,13 @@ Publicado el 30/12/2026 con su aprobación; falta que lo pruebe. Textual en `PED
 Comprobado: 204 pruebas; toques simulados de todas las partes; capturas antes y después en bajo, medio y alto, en las cuatro estaciones, al mediodía, al atardecer y de noche. En medio, acá cada cuadro tarda 1 % más; en alto no se pudo medir.
 
 No se pudo comprobar: en el iPhone, la fluidez y si las lomas se distinguen con poco brillo.
+
+### Agregado a la parte 2: comer de corrido y manchas del agua (30/12/2026)
+
+- La mano ya no vuelve al balanceo entre bocados: `sostener` (`gestos.ts`) la deja adelante del pecho, y `sostiene` (`personaje.ts`) la baja al soltar o cuando se acaba la comida.
+- Manchas negras en el río, en alto y ultra: `pow` de un número apenas menor que cero en `pixeles.ts`. **En el iPhone eso da negro y acá no se ve:** toda potencia en un sombreador lleva tope en cero. Acá solo se comprobó que los puntos en ese límite caen nada más que en el agua, en manchitas como las de las fotos.
+
+Comprobado: 206 pruebas, una nueva para el brazo al trote; toques simulados de comer, la muerte y lo básico. No se pudo comprobar en el iPhone que las manchas no vuelvan.
 
 ## Puertas
 
