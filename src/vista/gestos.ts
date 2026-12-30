@@ -17,7 +17,7 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = THREE.MathUt
 export interface Pieza { /** Dónde está ahora y dónde va a quedar. */ m: THREE.Matrix4; fin: THREE.Matrix4; /** Su tamaño, sin girar ni estirar. */ caja: THREE.Box3; clase: 'palo' | 'piedra' | 'hoja' }
 export interface Gesto {
   que: Accion['que']; cosa?: string; k: number; /** Cuánto dura, en segundos. */ dura: number; /** Lo que tiene adelante, y qué tan alto y ancho es. */ punto: V3; alto: number; ancho: number;
-  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Comiendo, cuánto tiene la mano adelante del pecho. */ sostiene?: number; /** Cuántas veces ya lo repitió: los golpes al aire van una vez para cada lado. */ tanda?: number; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
+  /** Tiene una herramienta en la mano derecha. */ ocupa: boolean; /** Está quieto: puede plantar los pies. */ quieto: boolean; /** Comiendo, cuánto tiene la mano adelante del pecho. */ sostiene?: number; /** Está trepado: no se estira en puntas de pie. */ arriba?: boolean; /** Lo que junta, come o usa. */ lleva: string[]; pieza: Pieza | null; reloj: number; /** Acompaña de a poco lo que cambia de golpe de un cuadro al otro, como cuánto se agacha. */ sigue?: (x: number) => number;
 }
 /** Algo en una mano. "q" y "p": cómo está puesto respecto de esa mano; sin eso, con el largo hacia el pulgar. */
 export interface EnMano { que: string; mano: Lado; q?: Q4; p?: V3; k?: number }
@@ -31,6 +31,8 @@ function doblar(p: Postura, K: Esqueleto, s: number, baja = 0.6, giro = 0.42, es
 /** Lo mínimo que hay que doblarse para que lleguen las manos. */
 export function buscar(pone: (s: number) => void, llega: () => boolean): number { pone(0); if (llega()) return 0; let a = 0, b = 1; for (let i = 0; i < 9; i++) { const c = (a + b) / 2; pone(c); if (llega()) b = c; else a = c; } pone(b); return b; }
 export const alcanza = (K: Esqueleto, i: Lado, punto: V3, k = 0.93) => K.hombro(i, A).distanceTo(punto) <= (K.alcance + K.hueco) * k;
+/** El mayor de los dos, sin quiebre al pasar de uno al otro. */
+const suaveMas = (a: number, b: number, r: number) => { const h = Math.max(0, r - Math.abs(a - b)) / r; return Math.max(a, b) + h * h * r * 0.25; };
 const A = v3(), F = v3(), T = v3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), REPOSO = manoNueva(), MANO = manoNueva();
 
 /** Planta un pie corrido de donde está parado. */
@@ -80,31 +82,46 @@ function juntar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano
 }
 
 // ---------------------------------------------------------------- talar
-/** El golpe, por momentos: dónde está la punta de abajo del mango, hacia dónde va el mango y hacia dónde mira el filo; y cómo acompaña el cuerpo. */
-interface Momento { g: V3; q: Q4; /** Cadera: costado y adelante. */ x: number; z: number; /** Cuánto gira y se inclina el torso. */ gira: number; lidera: number; cae: number; /** Dónde agarra la mano de arriba. */ corre: number }
+/**
+ * El golpe, por momentos: dónde está la punta de abajo del mango, hacia dónde va el mango y hacia dónde mira el filo; y cómo acompaña el cuerpo.
+ * Las posturas y los tiempos están calcados, cuadro por cuadro, de hacheros de verdad (video "An Ax to Grind", del Servicio Forestal de Estados Unidos, de dominio público):
+ * el hacha descansa abajo, con una mano junto a la cabeza y la otra en la punta; sube por el costado; al bajar arrancan la cadera y las rodillas, el tronco las sigue y el hacha llega última, mientras la mano de arriba corre por el mango hasta la otra.
+ */
+interface Momento { /** Cuándo, y si ahí se frena de golpe. */ t: number; seco?: boolean; g: V3; q: Q4; /** Cadera: costado, alto y adelante. */ x: number; y: number; z: number; /** Cuánto gira y se inclina el torso, y cuánto se adelanta la cadera a los hombros. */ gira: number; lidera: number; cae: number; /** Dónde agarra la mano de arriba. */ corre: number }
 const ejes = (d: V3, b: V3) => deEjes(d.normalize(), b.addScaledVector(d, -b.dot(d)).normalize(), new THREE.Quaternion());
-const momento = (g: number[], d: number[], b: number[], x: number, z: number, gira: number, lidera: number, cae: number, corre: number): Momento => ({ g: v3(...g), q: ejes(v3(...d), v3(...b)), x, z, gira, lidera, cae, corre });
-const LISTO = momento([-0.04, 0.93, 0.3], [-0.42, 0.62, 0.5], [0.45, -0.35, 0.8], -0.01, 0, -0.18, 0, 0.1, 0.04), ATRAS = momento([-0.2, 1.24, 0.2], [-0.62, 0.42, -0.42], [-0.35, 0.2, 0.75], -0.055, -0.05, -0.72, -0.1, 0.0, 0.05), MEDIO = momento([-0.22, 1.06, 0.36], [-0.86, 0.2, 0.36], [0.35, -0.3, 0.85], 0.0, 0.02, -0.28, 0.25, 0.14, -0.02), PEGA = momento([0, 0, 0], [-0.33, -0.12, 0.93], [0.88, -0.32, 0.3], 0.05, 0.075, 0.24, 0.08, 0.27, -0.13);
-/** El golpe al aire, sin nada que cortar: una pasada a la altura del pecho, de derecha a izquierda o al revés, con el filo por delante. */
-const AIRE = ([1, -1] as const).map((s) => [momento([-0.2, 1, 0.2], [-0.92, 0.2, -0.12], [0.1 * s, 0, s], -0.05, -0.02, -0.72, -0.08 * s, 0.05, 0), momento([-0.02, 0.96, 0.36], [-0.12, 0.06, 1], [s, 0, 0], 0, 0.05, 0, 0.12 * s, 0.14, -0.05), momento([0.2, 1, 0.22], [0.9, 0.16, 0.12], [0.1 * s, 0, -s], 0.05, -0.01, 0.72, 0.06 * s, 0.07, 0)]).map((l, i) => (i ? l.reverse() : l));
+const momento = (t: number, g: number[], d: number[], b: number[], [x, y, z]: number[], gira: number, lidera: number, cae: number, corre: number, seco = false): Momento => ({ t, seco, g: v3(...g), q: ejes(v3(...d), v3(...b)), x, y, z, gira, lidera, cae, corre });
 /** Largo del hacha en la mano, de su punta de abajo a la cabeza, del mango al filo, y a qué altura del mango va cada mano. */
 export const ESCALA_HACHA = 1.15; const MANGO = 0.33 * ESCALA_HACHA, CABEZA = 0.25 * ESCALA_HACHA, FILO = 0.235 * ESCALA_HACHA, ABAJO = 0.075;
-const mezclarMomento = (a: Momento, b: Momento, k: number): Momento => ({ g: a.g.clone().lerp(b.g, k), q: a.q.clone().slerp(b.q, k), x: L(a.x, b.x, k), z: L(a.z, b.z, k), gira: L(a.gira, b.gira, k), lidera: L(a.lidera, b.lidera, k), cae: L(a.cae, b.cae, k), corre: L(a.corre, b.corre, k) });
 /** Cuándo toca el tronco: tiene que ser el "pega" de `supervivencia.json`, que es cuando la simulación lo cuenta. */
 export const GOLPE = 0.55;
+const DESCANSO = (t: number) => momento(t, [0.06, 0.84, 0.3], [-0.72, -0.12, 0.62], [0.3, -0.85, 0.4], [-0.005, -0.045, 0.01], -0.1, 0, 0.2, 0.06);
+/** El hachazo: siempre del mismo lado, de la derecha y de arriba, como corta quien ya eligió por dónde. */
+const HACHAZO = [DESCANSO(0), momento(0.15, [0, 0.96, 0.27], [-0.95, 0.22, 0.05], [0.15, -0.2, 0.95], [-0.045, -0.02, -0.02], -0.46, -0.08, 0.06, 0.055), momento(0.34, [-0.26, 1.4, 0.14], [-0.42, 0.72, -0.55], [-0.1, 0.55, 0.8], [-0.075, 0.02, -0.06], -0.92, -0.14, -0.08, -0.02), momento(0.455, [-0.2, 1.13, 0.33], [-0.8, 0.55, 0.05], [0.4, 0.2, 0.85], [-0.005, -0.06, 0.015], -0.42, 0.34, 0.13, -0.09), momento(GOLPE, [0, 0, 0], [-0.33, -0.12, 0.93], [0.88, -0.32, 0.3], [0.06, -0.115, 0.08], 0.28, 0.06, 0.28, -0.17, true)];
+/** Después de pegar: queda clavada un instante, hace palanca para sacarla y vuelve al descanso con la mano otra vez arriba. */
+const SACA: ((pega: Momento) => Momento)[] = [(m) => ({ ...m, t: 0.66, seco: false }), (m) => ({ ...m, t: 0.75, seco: false, g: m.g.clone().add(v3(-0.015, 0.05, -0.035)), q: m.q.clone().multiply(Q.setFromAxisAngle(F.set(1, 0, 0), 0.16)), y: m.y + 0.025, z: m.z - 0.03, gira: m.gira - 0.14, cae: m.cae - 0.04, corre: -0.1 }), () => DESCANSO(1)];
+/** El golpe al aire, sin nada que cortar: la misma pasada, del mismo lado, que sigue de largo a la altura del pecho. */
+const AIRE = [DESCANSO(0), momento(0.15, [0, 0.96, 0.27], [-0.95, 0.22, 0.05], [0.15, -0.2, 0.95], [-0.045, -0.02, -0.02], -0.46, -0.08, 0.06, 0.055), momento(0.34, [-0.2, 1.2, 0.18], [-0.72, 0.45, -0.52], [-0.2, 0.3, 0.92], [-0.065, 0, -0.04], -0.82, -0.12, -0.02, -0.01), momento(0.5, [-0.03, 0.98, 0.37], [-0.14, 0.02, 1], [1, -0.15, 0], [0.005, -0.07, 0.05], 0, 0.2, 0.18, -0.12), momento(0.66, [0.17, 0.98, 0.25], [0.9, 0.1, 0.25], [0.3, -0.1, -0.95], [0.055, -0.035, 0], 0.78, 0.06, 0.1, -0.09), DESCANSO(1)];
+/** Pasa por los momentos sin frenar en cada uno, como un movimiento seguido: solo se frena de golpe en el que es "seco". */
+function recorrer(l: Momento[], t: number): Momento {
+  let i = 0; while (i < l.length - 2 && t >= l[i + 1].t) i++; const a = l[i], b = l[i + 1], h = b.t - a.t, u = entre((t - a.t) / h, 0, 1), u2 = u * u, u3 = u2 * u, A0 = 2 * u3 - 3 * u2 + 1, A1 = u3 - 2 * u2 + u, B0 = 1 - A0, B1 = u3 - u2, z = l[i - 1], y = l[i + 2];
+  const de = (f: (m: Momento) => number) => { const va = f(a), vb = f(b), d = (vb - va) / h, sale = !z || a.seco ? 0 : frenada((va - f(z)) / (a.t - z.t), d), entra = b.seco ? d * 1.75 : !y ? 0 : frenada(d, (f(y) - vb) / (y.t - b.t)); return A0 * va + A1 * h * sale + B0 * vb + B1 * h * entra; };
+  const s = (m: Momento) => (m.q.dot(a.q) < 0 ? -1 : 1), q = new THREE.Quaternion(de((m) => m.q.x * s(m)), de((m) => m.q.y * s(m)), de((m) => m.q.z * s(m)), de((m) => m.q.w * s(m))).normalize();
+  return { t, g: v3(de((m) => m.g.x), de((m) => m.g.y), de((m) => m.g.z)), q, x: de((m) => m.x), y: de((m) => m.y), z: de((m) => m.z), gira: de((m) => m.gira), lidera: de((m) => m.lidera), cae: de((m) => m.cae), corre: de((m) => m.corre) };
+}
+/** A qué velocidad pasa por un momento: si ahí cambia de sentido, se frena; si no, el medio de las dos, sin pasarse. */
+const frenada = (a: number, b: number) => (a * b <= 0 ? 0 : (2 * a * b) / (a + b));
 function talar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
-  const { k } = g, e = K.alto / 0.96, hay = g.ancho > 0, blanco = hay ? g.punto : v3(0, 0.8, 0.95), C = blanco.clone().add(v3(-0.82 * g.ancho, 0, -0.57 * g.ancho)), pega: Momento = { ...PEGA, g: C.clone().sub(v3(0, MANGO + CABEZA, FILO - 0.035).applyQuaternion(PEGA.q)) }, G = (m: Momento) => (m === pega ? m : { ...m, g: m.g.clone().multiplyScalar(e) });
-  // Levanta el hacha tranquilo, la baja cada vez más rápido y la frena el tronco: queda clavada, tiembla y la saca de un tirón.
-  let m: Momento; if (!hay) { const [de, medio, a] = AIRE[(g.tanda ?? 0) % 2], w = ((k - 0.32) / 0.32) * 2; m = k < 0.32 ? mezclarMomento(G(LISTO), G(de), suave(k, 0, 0.32)) : w < 1 ? mezclarMomento(G(de), G(medio), w ** 1.6) : w < 2 ? mezclarMomento(G(medio), G(a), 1 - (2 - w) ** 1.6) : mezclarMomento(G(a), G(LISTO), suave(k, 0.68, 1)); }
-  else if (k < 0.34) m = mezclarMomento(G(LISTO), G(ATRAS), suave(k, 0, 0.34)); else if (k < GOLPE) { const w = ((k - 0.34) / (GOLPE - 0.34)) ** 1.9; m = w < 0.45 ? mezclarMomento(G(ATRAS), G(MEDIO), w / 0.45) : mezclarMomento(G(MEDIO), pega, (w - 0.45) / 0.55); } else m = mezclarMomento(pega, G(LISTO), suave(k, 0.66, 1));
-  if (hay && k > GOLPE && k < 0.7) m.q.multiply(Q.setFromAxisAngle(F.set(1, 0, 0), 0.05 * Math.sin((k - GOLPE) * g.dura * 95) * Math.exp(-(k - GOLPE) * g.dura * 16)));
-  const carga = suave(k, 0.3, GOLPE) * (1 - suave(k, 0.68, 1)), atras = suave(k, 0, 0.34) * (1 - suave(k, 0.38, GOLPE)); if (g.quieto) { plantar(p, s, en, IZQ, 0.05, 0.17 * e, 0.16 * atras, 0.12); plantar(p, s, en, DER, 0, -0.33 * e, 0.10 + 0.34 * carga, -0.35); }
+  const { k } = g, e = K.alto / 0.96, hay = g.ancho > 0, C = hay ? g.punto.clone().add(v3(-0.82 * g.ancho, 0, -0.57 * g.ancho)) : v3(), l = hay ? HACHAZO : AIRE, medir = (m: Momento): Momento => ({ ...m, g: m.g.clone().multiplyScalar(e) });
+  let todo: Momento[], pega: Momento | null = null; if (hay) { const u = l[l.length - 1]; pega = { ...u, g: C.clone().sub(v3(0, MANGO + CABEZA, FILO - 0.035).applyQuaternion(u.q)) }; const x = pega, fin = SACA.map((f) => f(x)); fin[2] = medir(fin[2]); todo = [...l.slice(0, -1).map(medir), pega, ...fin]; } else todo = l.map(medir);
+  const m = recorrer(todo, k); if (hay && k > GOLPE && k < 0.72) m.q.multiply(Q.setFromAxisAngle(F.set(1, 0, 0), 0.05 * Math.sin((k - GOLPE) * g.dura * 95) * Math.exp(-(k - GOLPE) * g.dura * 16)));
+  // El peso va del pie de atrás, al levantarla, al de adelante, al pegar.
+  const carga = suave(k, 0.36, GOLPE) * (1 - suave(k, 0.72, 1)), atras = suave(k, 0.08, 0.34) * (1 - suave(k, 0.36, 0.5)); if (g.quieto) { plantar(p, s, en, IZQ, 0.05, 0.18 * e, 0.14 * atras, 0.14); plantar(p, s, en, DER, -0.03, -0.3 * e, 0.08 + 0.42 * carga, -0.38); }
   const eje = v3(0, 1, 0).applyQuaternion(m.q), arriba = m.g.clone().addScaledVector(eje, MANGO + m.corre), abajo = m.g.clone().addScaledVector(eje, ABAJO);
-  const poner = (x: number) => { doblar(p, K, x, 0.5, 0.62, 0.7, 0.2); p.cadera.x += m.x * e; p.cadera.z += m.z * e; p.cadera.y -= 0.045 * e; p.giro.x += m.cae * 0.45; p.espalda.x += m.cae * 0.55; p.giro.y += m.gira * 0.42 + m.lidera; p.espalda.y = m.gira * 0.58 - m.lidera; p.giro.z -= 0.035 * (m.x / 0.05); K.tronco(p); };
-  const bajo = hay ? 1 - suave(g.punto.y, 0.45, 0.7) : 0; if (bajo > 0) { const w = suave(k, 0.1, GOLPE) * (1 - 0.75 * suave(k, 0.66, 1)), a = m; m = pega; const S = buscar(poner, () => alcanza(K, DER, C, 1.55)); m = a; poner(S * bajo * L(0.25, 1, w)); } else poner(0);
+  const poner = (x: number, y = m) => { doblar(p, K, x, 0.5, 0.62, 0.7, 0.2); p.cadera.x += y.x * e; p.cadera.z += y.z * e; p.cadera.y += (y.y - 0.035) * e; p.giro.x += y.cae * 0.45; p.espalda.x += y.cae * 0.6; p.giro.y += y.gira * 0.42 + y.lidera; p.espalda.y = y.gira * 0.58 - y.lidera; p.giro.z -= 0.6 * y.x; K.tronco(p); };
+  const bajo = pega ? 1 - suave(g.punto.y, 0.45, 0.7) : 0; if (bajo > 0) { const w = suave(k, 0.1, GOLPE) * (1 - 0.75 * suave(k, 0.66, 1)), S = buscar((x) => poner(x, pega!), () => alcanza(K, DER, C, 1.55)); poner(S * bajo * L(0.25, 1, w)); } else poner(0);
   // Si el mango quedó más lejos que los brazos, viene hacia el cuerpo: las dos manos no lo sueltan nunca.
   for (let v = 0; v < 2; v++) for (const [i, q] of [[DER, arriba], [IZQ, abajo]] as [Lado, V3][]) { const h = K.hombro(i, A), d = h.distanceTo(q), sobra = d - (K.brazo + K.antebrazo + K.hueco * 0.6); if (sobra > 0) { F.copy(h).sub(q).multiplyScalar(sobra / d); arriba.add(F); abajo.add(F); } }
-  empunar(K, p.manos[DER], DER, arriba, eje).codo.set(-0.75, -0.55, -0.45); empunar(K, p.manos[IZQ], IZQ, abajo, eje).codo.set(0.8, -0.7, -0.15); K.mirarA(p, hay ? C : v3(0.35 * m.gira, 0.95, 1.4), 0.9);
+  empunar(K, p.manos[DER], DER, arriba, eje).codo.set(-0.75, -0.55, -0.45); empunar(K, p.manos[IZQ], IZQ, abajo, eje).codo.set(0.8, -0.7, -0.15); K.mirarA(p, hay ? C : v3(0.35 * m.gira, 0.95, 1.4), 0.75);
   return [{ que: 'hacha', mano: DER, q: p.manos[DER].q.clone().invert().multiply(m.q), p: v3(0, -m.corre, 0), k: 1 }];
 }
 
@@ -156,8 +173,8 @@ function agarres(x: Pieza, m: THREE.Matrix4, i: Lado, punto: V3, pulgar: V3, cer
   const X = v3().setFromMatrixColumn(m, 0), ancho = X.length(), l = LADOS[i]; X.divideScalar(ancho); const s = Math.sign(v3().setFromMatrixColumn(x.fin, 0).x || 1), c = x.caja.getCenter(v3()).applyMatrix4(m);
   if (x.clase === 'piedra') { const r = (x.caja.max.x - x.caja.min.x) * ancho * 0.5; punto.copy(c).add(v3(l * (r - 0.02), 0, 0)); pulgar.set(0, 0.9, 0.35); return 'costado'; }
   const medio = ((x.caja.max.x - x.caja.min.x) * ancho) / 2, corre = entre(cerca.clone().sub(c).dot(X), -Math.max(0, medio - 0.32), Math.max(0, medio - 0.32)); punto.copy(c).addScaledVector(X, corre + l * s * Math.min(0.23, medio * 0.8)); pulgar.copy(X).multiplyScalar(-l * s);
-  if (x.clase === 'hoja') { // del borde que le queda más cerca
-    const Z = v3().setFromMatrixColumn(m, 2), Y = v3().setFromMatrixColumn(m, 1), hz = (x.caja.max.z - x.caja.min.z) / 2, hy = (x.caja.max.y - x.caja.min.y) / 2, W = hz * Z.length() > hy * Y.length() ? Z.multiplyScalar(hz * 0.85) : Y.multiplyScalar(hy * 0.85); if (W.dot(F.copy(cerca).sub(c)) < 0) W.negate(); punto.add(W);
+  if (x.clase === 'hoja') { // del borde que le va a quedar más cerca al ponerla: si lo eligiera en cada momento, las manos saltarían de un borde al otro
+    const Z = v3().setFromMatrixColumn(m, 2), Y = v3().setFromMatrixColumn(m, 1), hz = (x.caja.max.z - x.caja.min.z) / 2, hy = (x.caja.max.y - x.caja.min.y) / 2, W = hz * Z.length() > hy * Y.length() ? Z.multiplyScalar(hz * 0.85) : Y.multiplyScalar(hy * 0.85); const porZ = W === Z, wf = v3().setFromMatrixColumn(x.fin, porZ ? 2 : 1); if (wf.dot(F.copy(cerca).sub(x.caja.getCenter(v3()).applyMatrix4(x.fin))) < 0) W.negate(); punto.add(W);
   }
   return 'mango';
 }
@@ -174,10 +191,11 @@ function construir(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnM
     LADOS.forEach((l, n) => { const i = n as Lado, f = (w + i * 0.5) * 6.283; K.agarrar(p.manos[i], i, v3(l * (0.1 + 0.05 * Math.sin(f)), 0.045 + 0.07 * Math.max(0, Math.sin(f)), c.z + 0.04 + 0.13 * Math.cos(f)), v3(-l * 0.1, -0.8, 0.45), v3(-l, 0, 0.3), 0.5); p.manos[i].codo.set(l, 0.3, -0.5); }); K.mirarA(p, c, 0.95); return r;
   }
   agarres(x, x.fin, DER, final, dedo, cerca); const bajo = final.y < 0.62 && !g.arriba, puesta = que === 'apoyar' ? 0.64 : 0.56, suelta = suave(k, que === 'apoyar' ? 0.74 : puesta, que === 'apoyar' ? 0.92 : puesta + 0.08); const cerca2 = g.arriba ? 0.4 : 1; /* sobre la pendiente del techo no separa los pies: el de atrás no llegaría */ if (bajo) arrodillar(p, K, s, en); else if (g.quieto) { plantar(p, s, en, IZQ, 0.04, 0.12 * cerca2, 0, 0.1); plantar(p, s, en, DER, -0.04, -0.12 * cerca2, 0.12 * cerca2, -0.2); }
-  const P: [V3, V3] = [v3(), v3()], U: [V3, V3] = [v3(), v3()], clase = agarres(x, x.m, DER, P[0], U[0], cerca); agarres(x, x.m, IZQ, P[1], U[1], cerca); const medio = P[0].clone().add(P[1]).multiplyScalar(0.5), arriba = suave(medio.y, 0.8, 1.25), pone = (t: number) => (bajo ? inclinar(p, K, t) : doblar(p, K, t, 0.42 * (1 - arriba), L(0.62, 0.42, arriba), L(0.62, 0.26, arriba)));
+  const P: [V3, V3] = [v3(), v3()], U: [V3, V3] = [v3(), v3()], clase = agarres(x, x.m, DER, P[0], U[0], cerca); agarres(x, x.m, IZQ, P[1], U[1], cerca); /* lo que recién saca lo tiene adelante, nunca metido en la panza */ for (const q of P) if (Math.abs(q.x) < 0.34) q.z = suaveMas(q.z, 0.2, 0.08); const medio = P[0].clone().add(P[1]).multiplyScalar(0.5), arriba = suave(medio.y, 0.8, 1.25), pone = (t: number) => (bajo ? inclinar(p, K, t) : doblar(p, K, t, 0.42 * (1 - arriba), L(0.62, 0.42, arriba), L(0.62, 0.26, arriba)));
   // A lo que está alto se estira sin agacharse. Si ni así llega, lo empuja desde lo más cerca que puede.
   const llega = () => alcanza(K, DER, P[0], 0.9) && alcanza(K, IZQ, P[1], 0.9), lejos = () => K.hombro(DER, A).distanceTo(P[0]) + K.hombro(IZQ, A).distanceTo(P[1]); let dobla = buscar(pone, llega); if (!llega()) { let d = 1e9; for (let t = 0; t <= 10; t++) { pone(t / 10); const x = lejos(); if (x < d - 0.004) { d = x; dobla = t / 10; } } } pone(g.sigue ? g.sigue(dobla) : dobla);
   if (!bajo) { const falta = suave(medio.y, 1.5, 1.95) * 0.055; if (falta > 0 && g.quieto && !g.arriba) { p.cadera.y += falta; for (const i of [DER, IZQ]) plantar(p, s, en, i, LADOS[i] * 0.04, i ? 0.12 : -0.12, 0.42 * (falta / 0.055), LADOS[i] * 0.15); K.tronco(p); } }
+  for (const i of [DER, IZQ]) { const h = K.hombro(i, A), d = h.distanceTo(P[i]), tope = K.alcance + K.hueco * 0.6; if (d > tope) P[i].sub(h).multiplyScalar(tope / d).add(h); } // lo que queda más lejos que el brazo lo empuja desde donde llega
   LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i]; if (clase === 'costado') K.agarrar(m, i, P[i], v3(-l * 0.15, -0.4, 0.9), U[i], 0.3); else empunar(K, m, i, P[i], U[i], x.clase === 'hoja' ? 0.72 : 0.88); m.codo.set(l, bajo ? -0.15 : -0.6, -0.45); });
   if (que === 'martillar' || que === 'atar') {
     // Una mano la sostiene; la otra le pega con una piedra o le da vueltas a la atadura.

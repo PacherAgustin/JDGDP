@@ -144,7 +144,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 
 - [C] Joystick izquierdo para moverse: aparece donde se apoya el dedo, en la parte izquierda, y su base queda fija ahí, sin seguir al dedo. Inclinarlo poco es ir despacio.
 - [C] Joystick derecho, siempre en el mismo lugar, que se puede cambiar: solo hace mirar hacia ese lado. Pegar y atacar, en la S7, se decide entonces.
-- [C] Botón de la herramienta, arriba del joystick derecho: es un joystick escondido, que se muestra al apretarlo. Con el hacha y un árbol de frente, tala; sin árbol, golpea al aire para un lado y para el otro. Con el pico, en la S3, igual.
+- [C] Botón de la herramienta, arriba del joystick derecho: es un joystick escondido, que se muestra al apretarlo. Con el hacha y un árbol de frente, tala; sin árbol, golpea al aire. El hacha pega siempre del mismo lado: no alterna. Con el pico, en la S3, igual.
 - [C] Mientras construye aparece un botón para acelerar el tiempo.
 - [C] Al recoger algo que hay repetido cerca se elige "Recoger 1" o "Recoger todos": va caminando de uno en uno.
 - [C] Un solo botón para lo que tiene en la mano: con una herramienta la usa y con un alimento lo come. Sin nada de eso, ofrece comer o tomar lo que haya al lado, sea sano o no; si no hay nada, no aparece. Un toque es un bocado o un trago; apretado, sigue hasta quedar satisfecho o que se acabe.

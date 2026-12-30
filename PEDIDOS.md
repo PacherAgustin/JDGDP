@@ -511,7 +511,7 @@ Después de publicarlo, el 29/12/2026:
 - [x] A las piedras grandes se sube solo con el botón de saltar, de frente. Esprintando la alcanza de más lejos y sube más rápido, y gasta más aire. Tocarlas ya no ofrece treparse.
 - [x] Las medianas se pasan de un salto, o caminando derecho contra ellas: sube una pierna, hace fuerza y sigue.
 - [x] Al trepar va con la espalda más derecha, y la cara mira hacia adelante y un poco hacia abajo.
-- [x] Botón de la herramienta, arriba del joystick de mirar. Aparece con el hacha en la mano. Un toque da un golpe; apretado muestra que es un joystick y sigue golpeando para donde se lo lleva. Sin nada adelante golpea al aire, una vez para cada lado. Talar ya no sale al tocar el árbol.
+- [x] Botón de la herramienta, arriba del joystick de mirar. Aparece con el hacha en la mano. Un toque da un golpe; apretado muestra que es un joystick y sigue golpeando para donde se lo lleva. Sin nada adelante golpea al aire (siempre del mismo lado desde el 30/12/2026). Talar ya no sale al tocar el árbol.
 - [x] Se escurre el pelo caminando y trotando. Esprintando, en cada pisada saltan gotas para el lado que ondula.
 - [x] Piedras de la fogata de unos 20 centímetros. La fogata quedó más chica.
 - [x] Botón para acelerar el tiempo mientras construye, entre la estación y las opciones. Va cuatro veces más rápido y se apaga solo al terminar.
@@ -801,6 +801,12 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > Busca en internet videos o movimientos de personajes para inspirarte en esos movimientos, por ejemplo los de talar árboles, posición de crafteo y nuchas posiciones distintas e interacciones para dejar el juego súper bien hecho.
 > También busca en todos los juegos del estilo de supervivencia ejemplos de cómo pueden ser las pestañas de salud, heridas, habilidades y la mochila. Lo único que no quiero es que cambies el sistema tetrix del inventario, el resto podes cambiar todo. Cómo están hechos los inventarios de otros juegos parecidos, cómo están hecho el crafteo, etc. busca si tiene buenas reseñas o malas y según qué le guste más a la gente, implementalos y déjalo súper bien hecho, con lujo de detalles y sin que se te escape nada.
+
+> Calcanposturas para talar árboles y usar otras herramientas para que los movimientos queden lo más natural y realista posible
+
+> Ten en cuenta muchos juegos de supervivencia igual si no tienen el mismo sistema de cámara cenital en 3D, juegos AAA juegos AA etc
+
+> Al usar el hacha por un árbol, no tiene que ser primero derecha y luego izquierda y luego derecha y así sucesivamente, si empiezo a cortar de un lado, de ese lado se hace.
 
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).

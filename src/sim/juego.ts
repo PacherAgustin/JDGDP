@@ -209,7 +209,7 @@ export class Juego {
     if (rumbo !== null) { const g = (rumbo / RUMBOS) * 2 * Math.PI; const s0 = seno(g), s1 = -seno(g + Math.PI / 2), barro = p.nada || arriba ? 0 : this.mundo.barro(p.este, p.sur), de = this.apunta === null ? 1 : seno(((rumbo - this.apunta) / RUMBOS) * 2 * Math.PI + Math.PI / 2);
       // Lo que intenta: según el paso y cuánto se alejó el joystick. El esprint afloja cuando se acaba el aire. Todo lo demás se lo saca el camino.
       const van = p.nada ? A.nado : this.agachado ? AGACHADO : VELOCIDAD; let v = entreDos(van[paso - 1], o.fuerza); if (paso === 3 && !p.nada) v = van[1][1] + (v - van[1][1]) * Math.min(1, c.aliento / P.afloja); this.ritmo = v; this.torcido = de; this.embarrado = barro;
-      v *= p.nada ? 1 - A.carga * this.carga : (1 - (1 - A.lento) * hundido) * (1 - (1 - P.enBarro) * barro) * (p.sobre ? (p.sobre.de === 'obras' ? T.enTecho : T.despacio) : hundido > 0.3 || p.vuela ? 1 : enCuesta(this.mundo.altura(p.este + s0 * 0.5, p.sur + s1 * 0.5) - this.mundo.altura(p.este - s0 * 0.5, p.sur - s1 * 0.5)));
+      v *= p.nada ? 1 - A.carga * this.carga : (1 - (1 - A.lento) * hundido) * (1 - (1 - P.enBarro) * barro) * (p.sobre ? (p.sobre.de === 'obras' ? T.enTecho / (1 + T.empinado * Math.max(0, this.pendienteDelTecho(s0, s1) - 0.3)) : T.despacio) : hundido > 0.3 || p.vuela ? 1 : enCuesta(this.mundo.altura(p.este + s0 * 0.5, p.sur + s1 * 0.5) - this.mundo.altura(p.este - s0 * 0.5, p.sur - s1 * 0.5)));
       v *= this.empuje() * (a?.que === 'golpe' ? 0.35 : a ? 0.6 : 1) * (1 - (1 - P.enMaleza) * maleza); if (!p.nada && !arriba && this.mundo.sobreTronco(p.este, p.sur)) v *= P.sobreTronco; v *= p.nada ? deLado(de, A.deCostado, A.deEspaldas) : paso > 1 ? deLado(de, P.correrDeCostado, P.correrDeEspaldas) : deLado(de, P.deCostado, P.deEspaldas); qe = s0 * v; qs = s1 * v; }
     else if (pasos) {
       let v = P.caminar[0] + (P.esprintar[0] - P.caminar[0]) * (a?.prisa ?? 0); this.embarrado = 0; if (a?.que === 'ir') { const barro = this.mundo.barro(p.este, p.sur); this.embarrado = barro; v = P.caminar[1] * (1 - (1 - A.lento) * hundido) * (1 - (1 - P.enBarro) * barro) * (hundido > 0.3 ? 1 : enCuesta(this.mundo.altura(p.este + pasos.e * 0.5, p.sur + pasos.s * 0.5) - this.mundo.altura(p.este - pasos.e * 0.5, p.sur - pasos.s * 0.5))) * (this.mundo.sobreTronco(p.este, p.sur) ? P.sobreTronco : 1); }
@@ -230,6 +230,8 @@ export class Juego {
   }
 
   // --- El cuerpo ---
+  /** Cuánto sube o baja por metro el techo en el que está parado, para ese lado: cuanto más empinado, más despacio va. */
+  private pendienteDelTecho(e: number, s: number): number { const p = this.persona, x = this.pisoDe(p.sobre!), a = x?.apoyo(p.este + e * 0.15, p.sur + s * 0.15), b = x?.apoyo(p.este - e * 0.15, p.sur - s * 0.15); return a == null || b == null ? 1 : Math.abs(a - b) / 0.3; }
   /** Qué parte de su velocidad le queda por el peso y por cómo está. */
   empuje(): number {
     const c = this.cuerpo, f = V.freno, peor = Math.min(c.salud, c.comida, c.agua, c.calor, 100 - c.acalorado, 100 - c.veneno); let v = Math.max(V.peso.minimo, 1 - V.peso.porKilo * Math.max(0, pesoDe(this.inv) - V.peso.libre));
@@ -666,7 +668,7 @@ export class Juego {
   private ponerPieza(o: Obra) {
     const t = construccion(o.clave), q = gastaPieza(t, o.hechas); if (q && !cuantos(this.inv, q)) return this.avisar('faltan materiales');
     // Lo que queda alto no se pone en puntas de pie: se sube al armazón, y se baja cuando la pieza que sigue va en otro lado.
-    const p = this.persona, alla = subidaDeTrabajo(o), ya = alla && this.esta('obras', o.id) && raiz(alla.este - p.este, alla.sur - p.sur) < 0.3, luego = { que: 'construir' as const, a: { de: 'obras' as const, id: o.id, este: o.este, sur: o.sur } }; if (p.alto && !ya) return this.bajarse(luego); if (alla && !ya) return this.empezar('trepar', this.tardaEn(alla.alto, T.tarda), { este: 2 * o.este - alla.este, sur: 2 * o.sur - alla.sur }, { id: o.id, cosa: 'techo', cerca: V.acercarse.obra, luego });
+    const p = this.persona, alla = subidaDeTrabajo(o), ya = alla && this.esta('obras', o.id) && raiz(alla.este - p.este, alla.sur - p.sur) < 0.3, luego = { que: 'construir' as const, a: { de: 'obras' as const, id: o.id, este: o.este, sur: o.sur } }; if (p.alto && !ya) return this.bajarse(luego); if (alla && !ya) return this.empezar('trepar', this.tardaEn(alla.alto, T.tardaTecho), { este: 2 * o.este - alla.este, sur: 2 * o.sur - alla.sur }, { id: o.id, cosa: 'techo', cerca: V.acercarse.obra, luego });
     const e = t.etapas[etapaDe(t, o.hechas).etapa]; const l = puestoDeTrabajo(o, this.persona.este, this.persona.sur); this.empezar('construir', segundos(e.segundos), { este: l.paraEste, sur: l.paraSur }, { id: o.id, cosa: e.gesto, cerca: V.acercarse.obra, ...(q ? { con: cualUsa(this.inv, q, this.mano)! } : {}) });
   }
   private piezaPuesta(o: Obra | undefined, seVa: boolean) {
@@ -821,7 +823,7 @@ export class Juego {
   /** Se sube al techo que se eligió, apoyando las manos. Primero se arrima. */
   private treparse(o: Opcion) {
     const y = this.lodeArriba({ de: 'obras', id: o.id! }); if (!y) return; const p = this.persona, alto = y.cima - this.mundo.altura(p.este, p.sur); if (alto > T.maximo) return this.avisar('muy alto');
-    const l = puestoDeTrepar(this.obra(o.id)!, p.este, p.sur); this.empezar('trepar', this.tardaEn(alto, T.tarda), { este: 2 * l.paraEste - l.este, sur: 2 * l.paraSur - l.sur }, { id: o.id, cerca: V.acercarse.obra });
+    const l = puestoDeTrepar(this.obra(o.id)!, p.este, p.sur); this.empezar('trepar', this.tardaEn(alto, T.tardaTecho), { este: 2 * l.paraEste - l.este, sur: 2 * l.paraSur - l.sur }, { id: o.id, cerca: V.acercarse.obra });
   }
   /** Adónde llega al treparse: el primer lugar firme, un paso más adentro. */
   private llegaArriba(a: Accion): [number, number, number] | null {
@@ -836,7 +838,7 @@ export class Juego {
     if (o) { const [x, z] = enLaObra(o, p.este, p.sur), t = construccion(o.clave); for (const l of [1, -1]) for (const q of [0, 0.4, -0.4, 0.8, -0.8]) { const [e, n] = enElMundo(o, l * (t.ancho / 2 + t.junto), entre(-t.alto / 2, z + q, t.alto / 2)); prueba(e, n, raiz(e - p.este, n - p.sur) + Math.abs(q) + (Math.abs(x) < 0.3 && luego ? raiz(e - luego.a.este, n - luego.a.sur) * 0.5 : 0)); } }
     else if (roca) for (let i = 0; i < 24; i++) { const g = g0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.262; for (const d of [0.03, 0.15, 0.3]) { const r = hastaElBorde(roca, roca.este + seno(g), roca.sur + seno(g + Math.PI / 2)) + P.radio + d; prueba(roca.este + seno(g) * r, roca.sur + seno(g + Math.PI / 2) * r, Math.ceil(i / 2) * 0.25 + d + raiz(roca.este + seno(g) * r - p.este, roca.sur + seno(g + Math.PI / 2) * r - p.sur) * 0.6); } }
     if (!mejor) { const q = this.lugarLibre(p.este, p.sur); mejor = [q.este, q.sur]; } const [e, z] = mejor as [number, number], x = p.este - e, n = p.sur - z;
-    this.empezar('bajar', this.tardaEn(p.alto, T.baja), { este: p.este + x * 2, sur: p.sur + n * 2 }, { id: s.id, zona: s.zona, ...(o && !terminada(o) ? { cosa: 'techo' } : {}), desde: [p.este, p.sur, this.mundo.altura(p.este, p.sur) + p.alto], hasta: [e, z, this.mundo.altura(e, z)], ...(luego ? { luego } : {}) });
+    this.empezar('bajar', this.tardaEn(p.alto, s.zona === undefined ? T.bajaTecho : T.baja), { este: p.este + x * 2, sur: p.sur + n * 2 }, { id: s.id, zona: s.zona, ...(o && !terminada(o) ? { cosa: 'techo' } : {}), desde: [p.este, p.sur, this.mundo.altura(p.este, p.sur) + p.alto], hasta: [e, z, this.mundo.altura(e, z)], ...(luego ? { luego } : {}) });
   }
   /** Antes de bajar de una piedra grande camina hasta el borde. Devuelve si todavía está en eso. */
   private arrimado(a: Accion): boolean {

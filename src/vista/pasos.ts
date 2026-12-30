@@ -57,7 +57,8 @@ export class Pasos {
     this.antes.set(e, s); this.mira = mira;
   }
   /** Dónde quedaría un pie plantado para trabajar: corrido hacia la izquierda y hacia adelante de donde está parado, abierto y con el talón levantado. Mover el talón no mueve la punta. */
-  plantar(p: Pie, x: number, z: number, mira: number, abre: number, talon: number, tobillo: THREE.Vector3, giro: THREE.Quaternion) { const h = p.huella.punto, c = Math.cos(mira), s = Math.sin(mira); this.pisar(this.prueba, h.x + c * x + s * z, h.z - s * x + c * z, p.huella.rumbo + abre); apoyar(this.m, this.prueba, talon, tobillo, giro); }
+/** Para dónde miraba al plantar los pies: aunque el cuerpo siga girando un poco, los pies no giran por el suelo. */ fija: number | null = null;
+  plantar(p: Pie, x: number, z: number, mira: number, abre: number, talon: number, tobillo: THREE.Vector3, giro: THREE.Quaternion) { const h = p.huella.punto, g = this.fija ?? mira, c = Math.cos(g), s = Math.sin(g); this.pisar(this.prueba, h.x + c * x + s * z, h.z - s * x + c * z, p.huella.rumbo + abre); apoyar(this.m, this.prueba, talon, tobillo, giro); }
   /** Se lo pierde de vista: estaba en el aire, trepando o cambió de piso. La próxima vez aparece parado donde esté. */
   soltar() { this.listo = false; }
   /** Vuelve a tocar el suelo. Si venía rápido, cae sobre un pie y sigue de largo, sin frenar para acomodarse. */
@@ -110,6 +111,7 @@ export class Pasos {
   /** Cuántos metros quedó corrido un pie hacia el lado del otro. */
   private cruzado(p: Pie, mira: number, donde = p.huella.punto) { const l = this.debajo(p, this.aqui.e, this.aqui.s, mira); return ((l.x - donde.x) * Math.cos(mira) - (l.y - donde.z) * Math.sin(mira)) * p.lado; }
   /** Cuánto va agachado, de 0 a 1: pasos más cortos y pegados al piso, y siempre con un pie apoyado. */ bajo = 0;
+  /** El ritmo del cuerpo: la velocidad, pero sin sacudones. Al rozar algo o cambiar de rumbo, los brazos y el tronco no cambian de golpe. */ brio = 0;
   /** Está trabajando con los dos pies puestos: no los corre por poco. */ firmes = false; /** Todavía le falta acomodar algún pie. */ acomoda = false;
   private aqui = { e: 0, s: 0, mira: 0 };
   /** Cuánto del apoyo ya hizo: sale de cuánto le pasó el cuerpo por encima, no del reloj. */
@@ -118,6 +120,7 @@ export class Pasos {
   private parte(dt: number, e: number, s: number, ve: number, vs: number, mira: number, agua: number) {
     const va = (de: number, a: number, cuanto: number) => de + (a - de) * (1 - Math.exp(-dt * cuanto)); Object.assign(this.aqui, { e, s, mira });
     this.vel.set(va(this.vel.x, ve, 20), va(this.vel.y, vs, 20)); const v = (this.rapidez = this.vel.length()); if (v > 0.15) this.dir.copy(this.vel).divideScalar(v);
+    this.brio = va(this.brio, v, 9);
     // Al arrancar, el peso tarda un instante en ponerse en marcha: primero sale una pierna y la otra empuja. Si el cuerpo saliera de golpe, los dos pies quedarían atrás.
     this.lenta = Math.min(va(this.lenta, v, 7), v + 0.4); const atras0 = Math.min(0.24, 0.085 * Math.max(0, v - this.lenta)); const cede = atras0 > this.demora.length() ? 40 : 16; this.demora.set(va(this.demora.x, -this.dir.x * atras0, cede), va(this.demora.y, -this.dir.y * atras0, cede)); e += this.demora.x; s += this.demora.y; Object.assign(this.aqui, { e, s });
     const anda = (this.anda = Math.min(1, v / 1.3)), corre = (this.corre = suave(v, 2.1, 4.9)), giro = v > 0.15 ? Math.atan2(this.dir.x, this.dir.y) - mira : 0;
@@ -197,7 +200,7 @@ export class Pasos {
     if (w >= 1) t.copy(this.fin.tobillo);
     // Bajando de un salto, el pie cuelga de la pierna: toca el piso recién cuando el cuerpo llegó.
     let demora = false; p.cuelga = false; if (w > 0.3) { const cuelga = this.cadera.y - (this.salta ? 0.02 : 0.06) - this.llega(t, this.cadera.x, this.cadera.z, p, mira); if (cuelga > 0) { t.y += cuelga; demora = true; } }
-    const d = de.distanceTo(t), tope = Math.min(16, 4.5 + 3.5 * v) * dt; if (d > tope) { V.subVectors(t, de); t.copy(de).addScaledVector(V, tope / d); demora = true; } if (w >= 1 && demora) {
+    const d = de.distanceTo(t), tope = Math.min(16, 4 + 2.1 * v) * dt; if (d > tope) { V.subVectors(t, de); t.copy(de).addScaledVector(V, tope / d); demora = true; } if (w >= 1 && demora) {
       p.vuelo = 0.97; p.cuelga = true;
       // Si el cuerpo ya lo dejó atrás sin que llegara a apoyar, no se queda esperando: sigue de largo y da el paso siguiente.
       const at = this.debajo(p, e, s, mira); if (v > 0.35 && (at.x - t.x) * this.dir.x + (at.y - t.z) * this.dir.y > 0.14) { copiar(p.sale, h); p.sale.punto.set(t.x, t.y - this.m.tobillo, t.z); p.sale.tobillo.copy(t); p.sale.cabeceo = p.cabeceo; p.vuelo = 0.05; p.arranca = 1; p.cuelga = false; }

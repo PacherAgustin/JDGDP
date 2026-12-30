@@ -38,7 +38,7 @@
   "muerte": { "cae": 1.9, "cartel": 2.9, "frena": 5 },
   "notaMuerte": "En segundos: cuánto tarda en caer y cuándo sale el cartel. frena: qué tan rápido se detiene si venía andando",
   "alMorir": { "salud": 60, "comida": 55, "agua": 55, "energia": 60, "calor": 80 },
-  "hacha": { "segundos": 1.1, "pega": 0.55, "alcance": 1.15, "abre": 0.9, "sinAire": 1.5, "lejos": 0.78, "acomoda": 1.3 },
+  "hacha": { "segundos": 1.1, "pega": 0.55, "alcance": 1.35, "abre": 0.9, "sinAire": 1.5, "lejos": 0.78, "acomoda": 1.3 },
   "modos": [
     { "clave": "normal", "nombre": "Normal", "detalle": "Si morís, reaparecés en el último refugio donde dormiste. Lo que llevabas queda donde caíste." },
     { "clave": "permanente", "nombre": "Muerte permanente", "detalle": "Una sola vida. Al morir, la partida se termina." }
