@@ -154,11 +154,12 @@ export class Esqueleto {
     return a.copy(H).addScaledVector(d, w).addScaledVector(z, Math.sqrt(Math.max(0, P.muslo ** 2 - w * w)));
   }
   /** Las rodillas nunca cambian de lado en un instante: giran alrededor de la pierna a lo que da una cadera. "antes" guarda dónde estaban, desde la cadera, y hacia dónde apuntaban. */
-  suavizarRodillas(p: Postura, antes: { d: V3; z: V3 }[], dt: number) {
+  suavizarRodillas(p: Postura, antes: { d: V3; z: V3; v: V3 }[], dt: number) {
     this.tronco(p); p.pies.forEach((F, i) => {
-      const d = F.p.clone().sub(this.en('pelvis', this.punto('cadera', i as 0 | 1))).normalize(), z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)), a = antes[i]; if (z.lengthSq() < 1e-8) return; z.normalize();
-      if (a && dt > 0 && dt < 0.2) { const v = a.d.clone(); v.addScaledVector(d, -v.dot(d)); if (v.length() < 0.12) v.copy(a.z).addScaledVector(d, -a.z.dot(d)); v.normalize(); /* lo más cerca de donde estaba la rodilla */ const giro = Math.atan2(v.clone().cross(z).dot(d), v.dot(z)), tope = 9 * dt; if (Math.abs(giro) > tope) { z.copy(v).applyAxisAngle(d, Math.sign(giro) * tope); F.rodilla.copy(z); } }
-      antes[i] = { d: this.rodilla(p, i as 0 | 1).sub(this.en('pelvis', this.punto('cadera', i as 0 | 1))), z };
+      const H = this.en('pelvis', this.punto('cadera', i as 0 | 1)), d = F.p.clone().sub(H).normalize(), z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)), a = antes[i]; if (z.lengthSq() < 1e-8) return; z.normalize();
+      const gira = (de: V3, tope: number) => { /* de esa dirección hacia la que pide la pose, sin pasarse del tope */ const g = Math.atan2(de.clone().cross(z).dot(d), de.dot(z)); if (Math.abs(g) > tope) { z.copy(de).applyAxisAngle(d, Math.sign(g) * tope); F.rodilla.copy(z); } }, plano = (v: V3) => { v.addScaledVector(d, -v.dot(d)); return v.length() < 0.12 ? v.copy(a.z).addScaledVector(d, -a.z.dot(d)).normalize() : v.normalize(); };
+      if (a && dt > 0 && dt < 0.2) { gira(plano(a.d.clone()), 9 * dt); /* cuánto puede girar */ const R = this.rodilla(p, i as 0 | 1).sub(H).cross(d).length(); if (R > 0.12) gira(plano(a.d.clone().addScaledVector(a.v, dt)), (5 * Math.max(dt, 1 / 60)) / R); /* y cuánto puede cambiar ese giro de golpe */ }
+      const k = this.rodilla(p, i as 0 | 1).sub(H); antes[i] = { z, v: a && dt > 0 && dt < 0.2 ? k.clone().sub(a.d).divideScalar(dt) : v3(), d: k };
     });
   }
   /** Da vuelta la cara hacia un punto, sin pasarse de lo que da el cuello. */
