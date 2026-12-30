@@ -670,7 +670,7 @@ Después agregó:
 
 > Al principio se puede hacer una mesa de trabajo donde se puedan afilar piedras, de ahora en más tiene que haber 5 tipos de tamaño de piedras, entonces las más chicas se pueden afilar y hacer una sierra con un palo de madera y muchas piedras pequeñas afiladas y encastradas por la madera.
 
-**Cómo entenderlo:** la mesa es de lo primero que se hace, con materiales del suelo. Los cinco tamaños valen para todo el mundo. La medida y el uso de cada uno los propuso quien programa, a confirmar:
+**Cómo entenderlo:** la mesa es de lo primero que se hace, con materiales del suelo. Los cinco tamaños valen para todo el mundo. La medida y el uso de cada uno los aprobó el 30/12/2026, y eligió que cada tamaño se parta en el siguiente, hasta llegar a piedritas:
 
 | Tamaño | Ancho | Para qué |
 |---|---|---|
@@ -687,6 +687,7 @@ Después agregó:
 
 - [ ] Los cinco tamaños (S3a1).
 - [ ] La mesa provisoria, afilar piedritas y armar la sierra (S3a2).
+- [ ] Cada tamaño se parte en el siguiente: roca, grande, mediana, de mano y piedrita (S3b, con el pico y el martillo).
 - [ ] Cortar un tronco y armar el hacha así.
 
 - [ ] **Pico** (textual en la S2, "Arreglos después de probar", punto 4): con el mismo botón de la herramienta. De frente a una piedra grande lo levanta arriba de la cabeza y lo estampa con fuerza, con ritmo realista; sin piedra adelante, lo mueve de izquierda a derecha o al revés.
