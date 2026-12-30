@@ -13,7 +13,7 @@ import { type Muneco, NUDOS } from './muneco';
 export interface Aire { /** Velocidad del viento, en metros por segundo. */ e: number; s: number; /** Cuánto está mojado, de 0 a 1. */ mojado: number; /** Si hay agua a la altura cero del mundo. */ agua: boolean; reloj: number; /** Las manos lo juntan: entre qué dos puntos del mundo, y cuánto. */ junta: { a: THREE.Vector3; b: THREE.Vector3; k: number } | null }
 /** Lo que necesita cualquier material para dibujar el pelo en su lugar. */
 export interface Peinado { uniforms: Record<string, { value: unknown }>; declara: string; pone: string }
-export interface Pelo { readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; /** Si la malla va pegada a la cabeza (y se mueve con ella) o ya viene ubicada en el cuerpo. */ readonly pegado: boolean; actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire): void; /** Una punta al azar: dónde está y a qué velocidad va, en el mundo. */ punta(p: V3, v: V3): void }
+export interface Pelo { readonly geo: THREE.BufferGeometry; readonly peinado: Peinado; /** Si la malla va pegada a la cabeza (y se mueve con ella) o ya viene ubicada en el cuerpo. */ readonly pegado: boolean; /** Si tiene la mochila puesta. */ mochila?: boolean; actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire): void; /** Una punta al azar: dónde está y a qué velocidad va, en el mundo. */ punta(p: V3, v: V3): void }
 
 const PASO = 1 / 60, G = 9.8;
 type V3 = THREE.Vector3; const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -41,7 +41,9 @@ export class PeloLargo implements Pelo {
     const en = (i: number, v: V3) => v.set(h.x[i * 3], h.x[i * 3 + 1], h.x[i * 3 + 2]); for (let i = 0; i < n; i++) if (i % NUDOS) this.largo[i] = en(i, A).distanceTo(en(i - 1, B));
     const g = this.geo.getAttribute('_guias'), ya = new Set<number>(); for (let i = 0; i < g.count; i++) { const a = Math.min(g.getX(i), g.getY(i)), b = Math.max(g.getX(i), g.getY(i)); if (a === b || ya.has(a * 256 + b)) continue; ya.add(a * 256 + b); for (let k = 1; k < NUDOS; k++) this.pares.push({ a: a * NUDOS + k, b: b * NUDOS + k, d: en(a * NUDOS + k, A).distanceTo(en(b * NUDOS + k, B)) }); }
     // Cada nudo respeta la distancia que ya tiene al cuerpo en el peinado: así nada lo empuja cuando está quieto.
-    this.tramos = tramosDe(K); this.radio = new Float32Array(n * this.tramos.length); this.tramos.forEach((t, j) => { for (let i = 0; i < n; i++) this.radio[i * this.tramos.length + j] = Math.min(t.r + 0.012, en(i, A).distanceTo(cercano(A, t.a, t.b, B)) - 0.002); });
+    this.tramos = tramosDe(K);
+    // La mochila, si la tiene puesta: el pelo cae por afuera.
+    const c = m0.cuelga.mochila.p; for (const s of [1, -1]) this.tramos.push({ hueso: 'pecho', hasta: 'pecho', a: v3(s * 0.075, c.y + 0.31, c.z), b: v3(s * 0.075, c.y + 0.1, c.z), r: 0.112, pa: v3(), pb: v3() }); this.radio = new Float32Array(n * this.tramos.length); const T0 = this.tramos.length - 2; this.tramos.forEach((t, j) => { for (let i = 0; i < n; i++) this.radio[i * this.tramos.length + j] = j >= T0 ? 0 : Math.min(t.r + 0.012, en(i, A).distanceTo(cercano(A, t.a, t.b, B)) - 0.002); });
     this.datos = new Float32Array(n * 4); this.tex = new THREE.DataTexture(this.datos, NUDOS, this.guias, THREE.RGBAFormat, THREE.FloatType); for (let i = 0; i < n; i++) this.datos.set([h.x[i * 3], h.x[i * 3 + 1], h.x[i * 3 + 2], 1], i * 4); this.tex.needsUpdate = true;
     this.peinado = { uniforms: { tGuias: { value: this.tex } }, pone: 'transformed = peinar(); peloN = peloE*normalize(_normal.xyz); peloT = peloE[2];', declara: /* glsl */ `
       attribute vec4 _guias; attribute vec2 _lugar; attribute vec4 _resto; attribute vec4 _normal; uniform highp sampler2D tGuias; vec3 peloN, peloT; mat3 peloE;
@@ -56,6 +58,8 @@ export class PeloLargo implements Pelo {
         vec3 T = normalize(mix(da, db, l.x)), X = pb - pa; X = normalize(X - T*dot(X, T)); peloE = mat3(X, cross(T, X), T); return mix(pa, pb, l.x) + peloE*_resto.xyz;
       }` };
   }
+  /** Se puso o se sacó la mochila. */
+  set mochila(si: boolean) { if (si === this.conMochila) return; this.conMochila = si; const m = this.tramos.length; for (let i = 0; i < this.radio.length; i += m) for (const j of [m - 2, m - 1]) this.radio[i + j] = si ? this.tramos[j].r : 0; } private conMochila = false;
   actualizar(dt: number, K: Esqueleto, en: Lugar, a: Aire) {
     const { x, antes, quiere, previo, h } = this, q = enLaCabeza(K, en, h.x, quiere).clone();
     // Si apareció en otro lado, empieza peinada.

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { material } from '../sim/cosas';
 import type { Accion } from '../sim/juego';
 import { deEjes, type Esqueleto, LADOS, type Mano, manoNueva, mezclarMano, type Postura } from './cuerpo';
 import type { Pasos } from './pasos';
@@ -137,11 +138,12 @@ function avivar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano
   LADOS.forEach((l, n) => { const i = n as Lado, c = K.en('pecho', K.punto('pecho', i).add(v3(l * 0.12, -0.12, 0.3))); empunar(K, REPOSO, i, c, v3(-l, 0.1, 0), 0.8); empunar(K, MANO, i, punto.clone().add(v3(l * 0.13, 0, l * 0.03)), v3(-l, 0, 0), 0.8); acercarMano(p.manos[i], REPOSO, MANO, va); p.manos[i].codo.set(l, -0.35, -0.5); p.manos[i].cierra = L(0.8, 0.2, suave(k, 0.56, 0.64)); });
   K.mirarA(p, g.punto, 0.9); return k < 0.6 && g.lleva[0] ? [{ que: g.lleva[0], mano: DER, p: v3(0, 0.13, 0) }] : [];
 }
-/** De rodillas, una mano sostiene y la otra pega y ata. */
+/** De rodillas: una mano sostiene y la otra pega y ata. Lo que es solo de fibras, o de varas y fibras, se teje: la derecha pasa por arriba y por abajo, y cada tanto tira para apretar. */
 function fabricar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
-  arrodillar(p, K, s, en); const t = g.k * g.dura, ata = suave((t % 2.4) / 2.4, 0.5, 0.56) * (1 - suave((t % 2.4) / 2.4, 0.94, 1)), pega = Math.abs(Math.sin(t * 7.8)) * (1 - ata), vuelta = t * 8.5; inclinar(p, K, 0.36 + 0.03 * Math.sin(t * 2)); const c = v3(0.04, 0.5, 0.42);
-  empunar(K, p.manos[IZQ], IZQ, c.clone().add(v3(0.1, 0, 0)), v3(-1, 0.25, 0.1), 0.9).codo.set(1, -0.4, -0.4); const d = c.clone().add(v3(-0.13 + 0.05 * ata * Math.cos(vuelta), L(0.05 + 0.13 * pega, 0.07 * Math.sin(vuelta), ata), 0.0 + 0.06 * ata * Math.cos(vuelta))); empunar(K, p.manos[DER], DER, d, v3(0.5, 0.2, 0.9), 0.8).codo.set(-1, 0.1, -0.4); K.mirarA(p, c, 0.9);
-  const r: EnMano[] = [{ que: 'ramas', mano: IZQ, k: 0.62 }]; if (ata < 0.5) r.push({ que: 'piedra', mano: DER, k: 0.45 }); return r;
+  const teje = !g.lleva.includes('piedra'), palo = g.lleva.find((q) => material(q).familia === 'rama'), otra = g.lleva.find((q) => q !== palo) ?? 'fibras', largo = palo ? material(palo).largo / 100 : 0;
+  arrodillar(p, K, s, en); const t = g.k * g.dura, w = (t % 2.4) / 2.4, ata = teje ? 1 : suave(w, 0.5, 0.56) * (1 - suave(w, 0.94, 1)), pega = Math.abs(Math.sin(t * 7.8)) * (1 - ata), vuelta = t * (teje ? 5.2 : 8.5), tira = teje ? suave(w, 0.7, 0.82) * (1 - suave(w, 0.86, 1)) : 0; inclinar(p, K, 0.36 + 0.03 * Math.sin(t * 2)); const c = v3(0.04, 0.5, 0.42);
+  empunar(K, p.manos[IZQ], IZQ, c.clone().add(v3(0.1 + 0.03 * tira, 0, 0)), v3(-1, 0.25, 0.1), 0.9).codo.set(1, -0.4, -0.4); const d = c.clone().add(v3(-0.13 - 0.06 * tira + 0.05 * ata * Math.cos(vuelta) * (1 - tira), L(0.05 + 0.13 * pega, 0.07 * Math.sin(vuelta) * (1 - tira) + 0.03 * tira, ata), 0.0 + 0.06 * ata * Math.cos(vuelta) * (1 - tira))); empunar(K, p.manos[DER], DER, d, v3(0.5, 0.2, 0.9), 0.8).codo.set(-1, 0.1, -0.4); K.mirarA(p, c, 0.9);
+  const r: EnMano[] = [palo ? { que: palo, mano: IZQ, k: Math.min(1, 1.15 / largo) } : { que: otra, mano: IZQ, k: 0.8 }]; if (teje) r.push({ que: otra, mano: DER, k: 0.55 }); else if (ata < 0.5) r.push({ que: 'piedra', mano: DER }); return r;
 }
 /** Tironea con las dos manos para sacar las piezas. */
 function tirar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
@@ -166,7 +168,7 @@ function construir(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnM
     arrodillar(p, K, s, en);
     if (que === 'encender') {
       const t = k * g.dura, sopla = suave(k, 0.68, 0.78), c = v3(0, L(0.36, 0.17, (t * 0.9) % 1), Math.min(0.82, g.punto.z)); inclinar(p, K, L(0.72, 1, sopla)); LADOS.forEach((l, n) => { const i = n as Lado, m = p.manos[i], f = Math.sin(t * 24) * 0.055 * l; K.agarrar(MANO, i, v3(l * 0.012, c.y + 0.1, c.z + f), v3(0, -0.15, 1), v3(0, 1, 0.1), 0.06); MANO.codo.set(l, -0.3, -0.3); K.agarrar(REPOSO, i, v3(l * 0.15, 0.12, c.z - 0.06), v3(-l * 0.4, -0.2, 0.9), v3(0, 1, 0), 0.3); REPOSO.codo.set(l, 0.2, -0.3); acercarMano(m, MANO, REPOSO, sopla); });
-      K.mirarA(p, v3(0, 0.08, c.z), 0.95); return sopla < 0.5 ? [{ que: 'ramas', mano: DER, q: Q2.copy(p.manos[DER].q).invert().clone(), p: v3(0, -0.06, 0), k: 0.42 }] : [];
+      K.mirarA(p, v3(0, 0.08, c.z), 0.95); return sopla < 0.5 ? [{ que: 'ramita-larga', mano: DER, q: Q2.copy(p.manos[DER].q).invert().clone(), p: v3(0, -0.06, 0), k: 0.55 }] : [];
     }
     const w = g.reloj * 1.5, c = v3(0, 0.04, Math.min(0.62, g.punto.z)), S = buscar((t) => inclinar(p, K, t), () => alcanza(K, DER, c)); inclinar(p, K, S * (0.92 + 0.08 * Math.sin(w * 6.283)));
     LADOS.forEach((l, n) => { const i = n as Lado, f = (w + i * 0.5) * 6.283; K.agarrar(p.manos[i], i, v3(l * (0.1 + 0.05 * Math.sin(f)), 0.045 + 0.07 * Math.max(0, Math.sin(f)), c.z + 0.04 + 0.13 * Math.cos(f)), v3(-l * 0.1, -0.8, 0.45), v3(-l, 0, 0.3), 0.5); p.manos[i].codo.set(l, 0.3, -0.5); }); K.mirarA(p, c, 0.95); return r;

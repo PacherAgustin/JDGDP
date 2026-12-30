@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { type Accion, type Asiento, avance, type Juego, type Persona, type Sexo } from '../sim/juego';
-import { material, receta } from '../sim/cosas';
+import { material, MATERIALES, receta, sirven, tipoBolsa } from '../sim/cosas';
+import { cualUsa } from '../sim/inventario';
 import { seNota, type SeNota } from '../sim/cuerpo';
 import { hastaElBorde } from '../sim/bordes';
 import type { Cosa, Piedra } from '../sim/mundo';
@@ -16,7 +17,7 @@ import { desplomar } from './caida';
 import { Ademanes, sentar } from './descanso';
 import type { EnAgua } from './estela';
 import { type EnMano, ESCALA_HACHA, type Gesto, GOLPE, type Pieza, sostener, trabajar } from './gestos';
-import { formaDe, HACHA } from './piezas';
+import { type Forma, formaDe, HACHA } from './piezas';
 import { Pasos, type Pie, type Terreno } from './pasos';
 import { muneco } from './muneco';
 import { type Aire, conPeinado, materialPelo, type Pelo, PeloCorto, PeloLargo } from './pelo';
@@ -33,6 +34,7 @@ import { materialPiezas } from './telas';
 /** Color de quien queda detrás de un árbol: clara de costumbre y oscura sobre la nieve. */
 const CLARA = new THREE.Color('#fff0b8'), OSCURA = new THREE.Color('#6b2a12');
 const va = (de: number, a: number, dt: number, cuanto: number) => de + (a - de) * (1 - Math.exp(-dt * cuanto));
+type Colgado = 'bolsa' | 'mochila';
 /** Uno de los dos cuerpos: sus mallas, sus huesos, su pelo y sus pies. */
 class Figura {
   readonly grupo = new THREE.Group(); readonly silueta = new THREE.Group(); /** Lo mismo, para dibujar su sombra. */ readonly bulto = new THREE.Group();
@@ -40,26 +42,49 @@ class Figura {
   /** Dónde pisa cada pie en el mundo: el medio de la planta. Los otros dos son de trabajo. */ readonly pisa = [0, 1, 2, 3].map(() => new THREE.Vector3());
   constructor(readonly sexo: Sexo, suelo: Terreno, r: Recursos, tapado: THREE.MeshBasicMaterial, oscuro: THREE.MeshBasicMaterial) {
     this.K = new Esqueleto(sexo); this.pasos = new Pasos(suelo, MEDIDAS[sexo].pierna);
-    const M0 = muneco(sexo); this.vestir(M0.piel, materialPiel(sexo), tapado, oscuro); this.vestir(M0.ropa, materialTela(r), tapado, oscuro); this.vestir(M0.gorro, materialPelo(null, 'firme', this.estadoPelo), tapado, oscuro);
+    const M0 = muneco(sexo); this.vestir(M0.piel, materialPiel(sexo), tapado, oscuro); this.vestir(M0.ropa, materialTela(r), tapado, oscuro); for (const k of ['bolsa', 'mochila'] as const) this.puestas[k] = { mallas: [...this.vestir(M0.correas[k], materialTela(r), tapado, oscuro), ...([[this.grupo, materialPiezas(r), 2], [this.silueta, tapado, 1], [this.bulto, oscuro, 0]] as [THREE.Group, THREE.Material, number][]).map(([a, m, orden]) => { const x = new THREE.Mesh(formaDe(k).forma, m); x.frustumCulled = false; x.matrixAutoUpdate = false; x.renderOrder = orden; x.receiveShadow = orden === 2; a.add(x); return x; })], ...M0.cuelga[k] }; this.vestir(M0.gorro, materialPelo(null, 'firme', this.estadoPelo), tapado, oscuro);
     this.pelo = sexo === 'mujer' ? new PeloLargo(M0, this.K) : new PeloCorto(M0); const mat = materialPelo(this.pelo.peinado, sexo, this.estadoPelo);
     const forma = (m: THREE.MeshBasicMaterial) => { const c = m.clone(), antes = m.onBeforeCompile; c.color = m.color; conPeinado(c, this.pelo.peinado, `${m.name}${sexo}`, (s) => antes.call(m, s, null as unknown as THREE.WebGLRenderer)); return c; };
     for (const [g, m, orden] of [[this.grupo, mat, 2], [this.silueta, forma(tapado), 1], [this.bulto, forma(oscuro), 0]] as [THREE.Group, THREE.Material, number][]) { const x = new THREE.Mesh(this.pelo.geo, m); x.frustumCulled = false; x.matrixAutoUpdate = !this.pelo.pegado; x.renderOrder = orden; x.receiveShadow = orden === 2; g.add(x); this.peinados.push(x); }
   }
   /** Suma una malla que se mueve con los huesos: la piel, o cualquier prenda. */
-  private vestir(g: THREE.BufferGeometry, piel: THREE.Material, tapado: THREE.Material, oscuro: THREE.Material) {
-    for (const [a, m, orden] of [[this.grupo, piel, 2], [this.silueta, tapado, 1], [this.bulto, oscuro, 0]] as [THREE.Group, THREE.Material, number][]) { const x = new THREE.SkinnedMesh(g, m); x.bindMode = THREE.DetachedBindMode; x.bind(this.K.huesos, new THREE.Matrix4()); x.frustumCulled = false; x.renderOrder = orden; x.receiveShadow = orden === 2; a.add(x); }
+  private vestir(g: THREE.BufferGeometry, piel: THREE.Material, tapado: THREE.Material, oscuro: THREE.Material): THREE.Mesh[] {
+    const l: THREE.Mesh[] = [];
+    for (const [a, m, orden] of [[this.grupo, piel, 2], [this.silueta, tapado, 1], [this.bulto, oscuro, 0]] as [THREE.Group, THREE.Material, number][]) { const x = new THREE.SkinnedMesh(g, m); x.bindMode = THREE.DetachedBindMode; x.bind(this.K.huesos, new THREE.Matrix4()); x.frustumCulled = false; x.renderOrder = orden; x.receiveShadow = orden === 2; a.add(x); l.push(x); } return l;
+  }
+  /** Lo que lleva colgado: sus correas, que se mueven con el cuerpo, y la bolsa, que cuelga. */ private puestas = {} as Record<Colgado, { mallas: THREE.Mesh[]; p: THREE.Vector3; gira: number }>; private vaiven = { x: 0, z: 0, vx: 0, vz: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), listo: false };
+  /** Qué tiene puesto. */ lleva(l: string[]) { for (const k of ['bolsa', 'mochila'] as const) for (const m of this.puestas[k].mallas) m.visible = l.includes(k); } tiene(k: Colgado): boolean { return this.puestas[k].mallas[0].visible; }
+  /** Pone lo colgado en su lugar. "tumba": acostado, lo deja al lado, en el suelo. "piso": la altura del suelo en ese punto, desde el cuerpo. */
+  private colgar(dt: number, tumba: number, piso: (x: number, z: number) => number) {
+    const { nudos: N, restos: R } = this.K, p = new THREE.Vector3(), q = new THREE.Quaternion(), al = new THREE.Vector3(), poner = (k: Colgado) => { if (tumba > 0) { const w = suave(tumba), c = N.pecho.p, x = c.x + (k === 'bolsa' ? 0.5 : 0.62), z = c.z + (k === 'bolsa' ? -0.32 : 0.08); al.set(x, piso(x, z) + 0.01, z); p.lerp(al, w); p.y += Math.sin(w * Math.PI) * 0.22; q.slerp(Q2.setFromAxisAngle(ARRIBA, k === 'bolsa' ? 0.7 : -0.4), w); } M.compose(p, q, UNO); this.puestas[k].mallas.forEach((m, i) => { if (i > 2) { m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; } else m.visible = tumba < 0.25; }); };
+    if (this.tiene('mochila') || this.puestas.mochila.mallas[3].visible) { const n = N.pecho, r = R.pecho; q.copy(n.q).multiply(Q2.copy(r.q).invert()); p.copy(this.puestas.mochila.p).sub(r.p).applyQuaternion(q).add(n.p); q.multiply(Q2.setFromAxisAngle(ARRIBA, Math.PI)); poner('mochila'); }
+    if (this.tiene('bolsa') || this.puestas.bolsa.mallas[3].visible) {
+      // Cuelga de la correa: queda derecha aunque se incline el cuerpo, y se hamaca con el paso sin meterse en la pierna.
+      const n = N.pelvis, r = R.pelvis, B = this.puestas.bolsa, S = this.vaiven, h = 0.265; q.copy(n.q).multiply(Q2.copy(r.q).invert()); p.copy(B.p).setY(B.p.y + h).sub(r.p).applyQuaternion(q).add(n.p); const gira = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)) + B.gira, w = this.en.afuera(al.copy(p)), v = V.copy(w).sub(S.p); if (!S.listo || dt <= 0 || v.length() > 2) { S.listo = true; Object.assign(S, { x: 0, z: 0, vx: 0, vz: 0 }); S.v.set(0, 0, 0); } else { v.divideScalar(dt); const ax = (v.x - S.v.x) / dt, az = (v.z - S.v.z) / dt, lim = (a: number) => THREE.MathUtils.clamp(a, -14, 14); for (let k = Math.min(dt, 0.1); k > 0; k -= 0.01) { const d = Math.min(k, 0.01); S.vx += (-38 * S.x - 6 * S.vx - 1.6 * lim(ax)) * d; S.vz += (-38 * S.z - 6 * S.vz - 1.6 * lim(az)) * d; S.x = THREE.MathUtils.clamp(S.x + S.vx * d, -0.3, 0.3); S.z = THREE.MathUtils.clamp(S.z + S.vz * d, -0.3, 0.3); } S.v.copy(v); } S.p.copy(w);
+      const o = V2.set(S.x, 0, S.z).applyQuaternion(this.en.inv), sale = o.x * Math.sin(gira) + o.z * Math.cos(gira), mete = Math.min(0, sale + 0.02); o.x -= Math.sin(gira) * mete; o.z -= Math.cos(gira) * mete; q.setFromUnitVectors(ARRIBA, al.set(-o.x, 1, -o.z).normalize()).multiply(Q2.setFromAxisAngle(ARRIBA, gira)); const baja = piso(p.x, p.z) + 0.015 - (p.y - h); if (baja > 0) p.y += baja; p.add(al.set(0, -h, 0).applyQuaternion(q)); poner('bolsa');
+    }
+  }
+  /** Cuánto corre cada mano para no meterse en la bolsa. */ private corre = [new THREE.Vector3(), new THREE.Vector3()];
+  /** Con la bolsa al costado, el brazo de ese lado pasa por afuera, como cuando uno la lleva de verdad. Avisa si movió algo. */
+  private apartar(dt: number, tumba: number): boolean {
+    let movio = false; const x = this.puestas.bolsa.mallas[3], hay = x.visible && tumba < 0.02, inv = M2.copy(x.matrix).invert(), c = x.geometry.boundingBox ?? (x.geometry.computeBoundingBox(), x.geometry.boundingBox!), a = c.max.x + 0.035, b = c.max.z + 0.035;
+    this.postura.manos.forEach((h, i) => {
+      let empuja = 0; if (hay) for (const d of [0.02, -0.07, -0.16]) { V.set(0, d, 0).applyQuaternion(h.q).add(h.p).applyMatrix4(inv); const u = V.x / a; if (Math.abs(u) >= 1) continue; const alto = suave(THREE.MathUtils.clamp((c.max.y + 0.05 - V.y) / 0.05, 0, 1)) * suave(THREE.MathUtils.clamp((V.y + 0.05) / 0.05, 0, 1)), cerca = suave(THREE.MathUtils.clamp((V.z + b + 0.24) / 0.16, 0, 1)); empuja = Math.max(empuja, (b * Math.sqrt(1 - u * u) - V.z) * alto * cerca); }
+      const e = this.corre[i]; V.set(0, 0, empuja).transformDirection(x.matrix).multiplyScalar(empuja); if (dt > 0) e.lerp(V, 1 - Math.exp(-dt / 0.045)); else e.copy(V); if (e.lengthSq() < 1e-8) return; h.p.add(e); movio = true;
+    }); return movio;
   }
   set visible(si: boolean) { this.grupo.visible = this.silueta.visible = this.bulto.visible = si; }
   /** Calcula los huesos y el pelo de la postura que tiene, y pone todo en su lugar del mundo. */
-  armar(dt: number, a: Aire) {
+  armar(dt: number, a: Aire, tumba = 0, piso: (x: number, z: number) => number = () => 0) {
     const P = this.postura, N0 = this.K.nudos; this.K.resolver(P); const junta = 0.125 - N0.canillaD.p.distanceTo(N0.canillaI.p); if (junta > 0) { for (const i of [0, 1]) P.pies[i].rodilla.x += LADOS[i] * junta * 9; this.K.resolver(P); } // las rodillas no se atraviesan
-    this.pelo.actualizar(dt, this.K, this.en, a); this.estadoPelo.x = a.mojado;
+    this.colgar(dt, tumba, piso); if (this.apartar(dt, tumba)) this.K.resolver(P);
+    this.pelo.mochila = this.tiene('mochila') && !tumba; this.pelo.actualizar(dt, this.K, this.en, a); this.estadoPelo.x = a.mojado;
     for (const g of [this.grupo, this.silueta, this.bulto]) { g.position.copy(this.en.o); g.quaternion.copy(this.en.giro); }
     const { nudos: N, restos: R } = this.K; (['puntaD', 'puntaI', 'pieD', 'pieI'] as const).forEach((h, i) => { const v = this.en.afuera(this.pisa[i].copy(N[h].p)); if (i < 2) v.y -= R[h].p.y; else this.pisa[i - 2].lerp(V.set(v.x, this.pisa[i - 2].y, v.z), 0.4); });
     if (this.pelo.pegado) { const n = this.K.nudos.cabeza, r = this.K.restos.cabeza; for (const m of this.peinados) { m.matrix.compose(n.p, Q.copy(n.q).multiply(Q2.copy(r.q).invert()), UNO).multiply(M.makeTranslation(-r.p.x, -r.p.y, -r.p.z)); m.matrixWorldNeedsUpdate = true; } }
   }
 }
-const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1), ESCALA = new THREE.Vector3(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+const ARRIBA = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1), ESCALA = new THREE.Vector3(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
 /** Cómo queda un mango en la mano: a lo largo del pulgar. */
 const CRUZADO = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
 
@@ -85,7 +110,7 @@ export class Personaje {
   /** Cuánto está agachado, y cuánto de eso es quieto. */ private abajo = 0; private sosiego = 0; private aparta = [0, 0, 0, 0, 0, 0];
   /** Los gestos que salen solos. */ readonly ademanes = new Ademanes(); /** Cuánto está sentado, y dónde: sigue a la partida apenas suavizado, para que arrepentirse a mitad de camino no sea un tirón. */ private echado = 0; private silla: Asiento | null = null;
   constructor(private suelo: Terreno, r: Recursos) {
-    this.altura = suelo.altura; const S = suelo; this.piso = { altura: (e, s) => { const a = this.arriba; return a ? a.apoyo(e, s) ?? a.apoyo(...a.firme(e, s)) ?? S.altura(e, s) : S.altura(e, s); }, firme: (e, s) => this.arriba?.firme(e, s) ?? null, duros: (e, s, d, f) => { if (!this.arriba) S.duros?.(e, s, d, f); }, troncos: (e, s, m, f) => { if (!this.arriba) S.troncos?.(e, s, m, f); }, piedras: (e, s, m, f) => { if (!this.arriba) S.piedras?.(e, s, m, f); } }; this.matMano = materialPiezas(r); for (const m of ['hacha', 'ramas', 'piedra', 'fibras', 'bayas']) this.llevar(m);
+    this.altura = suelo.altura; const S = suelo; this.piso = { altura: (e, s) => { const a = this.arriba; return a ? a.apoyo(e, s) ?? a.apoyo(...a.firme(e, s)) ?? S.altura(e, s) : S.altura(e, s); }, firme: (e, s) => this.arriba?.firme(e, s) ?? null, duros: (e, s, d, f) => { if (!this.arriba) S.duros?.(e, s, d, f); }, troncos: (e, s, m, f) => { if (!this.arriba) S.troncos?.(e, s, m, f); }, piedras: (e, s, m, f) => { if (!this.arriba) S.piedras?.(e, s, m, f); } }; this.matMano = materialPiezas(r); for (const m of MATERIALES) this.llevar(m.clave);
     // Detrás de un árbol se ve un tramado con su forma, para no perderlo de vista. Solo si lo que tapa está a más de un metro.
     this.tapado = new THREE.MeshBasicMaterial({ name: 'tapado', color: CLARA.clone(), depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 });
     this.tapado.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() { if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;'); };
@@ -127,7 +152,7 @@ export class Personaje {
     if (g) { const J = K.m.pierna, largo = (J.muslo + J.canilla) * 0.995; let baja = 0; P.pies.forEach((q, i) => { const H = K.en('pelvis', K.punto('cadera', i as 0 | 1)), l = Math.min(largo, Math.hypot(q.p.x - H.x, q.p.z - H.z)); baja = Math.max(baja, H.y - q.p.y - Math.sqrt(largo * largo - l * l)); }); if (baja > 0) { P.cadera.y -= Math.min(0.2, baja); K.tronco(P); } } // trabajando, nunca queda más alto de lo que dan las dos piernas
     f.enlace.pasar(P, clave, dt, clave === 'sentado' ? 0.55 : clave.startsWith('construir') || clave.startsWith('fabricar') || clave.startsWith('beber') ? 0.42 : p.vuela ? 0.2 : B.hace < 0.05 ? 0.24 : this.nado > 0.9 ? 0.5 : 0.32, en, B.hace < 0.05); if (p.vuela) { const cae = p.salva ? j.lodeArriba({ de: 'piedras', zona: p.salva.zona, id: p.salva.id }) : null; let toca = false; for (const q of P.pies) { /* al despegar cuesta arriba, el pie que empuja no se mete en el suelo */ const w = en.afuera(V.copy(q.p)), abajo = V2.set(0, -K.m.pierna.tobillo, K.m.pierna.bola).applyQuaternion(q.q).y, falta = Math.max(this.piso.altura(w.x, w.z), cae?.apoyo(w.x, w.z) ?? -9) - (w.y + Math.min(abajo, -K.m.pierna.tobillo * 0.6)); if (falta > 0 && falta < 0.4) { q.p.y += falta; toca = true; } } if (toca) f.enlace.corregida(P); }
     if (!cae && !this.tumba && !cama && !this.nado && !p.vuela && !trepando && !this.echado) { const piso = Math.max(-9, ...f.pasos.pies.filter((q) => q.apoyado).map((q) => q.tobillo.y - en.o.y)) + 0.3 * K.alto; if (P.cadera.y < piso) { P.cadera.y = piso; f.enlace.corregida(P); } } // nunca se sienta más abajo que los pies que apoya
-    this.respirar(dt, j, ve, vs, reloj); f.armar(dt, this.aire); this.ademanes.gotear(K, en, dt); if (this.salpica && p.chorrea) this.salpicar(ve, vs, this.salpica, 1 - p.chorrea.hace / (VIDA.sacudirse.vence * TICKS)); this.salpica = 0; this.ademanes.juntar(K, en); if (p.vuela) P.pies.forEach((q, i) => en.afuera(this.cayendo[i].copy(q.p))); if (!trepando) { const y1 = P.cadera.y + en.o.y; this.sentado.v = dt > 0 ? THREE.MathUtils.clamp((y1 - this.sentado.y) / dt, -3, 3) : 0; this.sentado.y = y1; }
+    this.respirar(dt, j, ve, vs, reloj); f.lleva(j.inv.puestas.map((b) => b.clave)); f.armar(dt, this.aire, this.tumba, (x, z) => { const v = en.afuera(new THREE.Vector3(x, 0, z)); return this.piso.altura(v.x, v.z) - en.o.y; }); this.ademanes.gotear(K, en, dt); if (this.salpica && p.chorrea) this.salpicar(ve, vs, this.salpica, 1 - p.chorrea.hace / (VIDA.sacudirse.vence * TICKS)); this.salpica = 0; this.ademanes.juntar(K, en); if (p.vuela) P.pies.forEach((q, i) => en.afuera(this.cayendo[i].copy(q.p))); if (!trepando) { const y1 = P.cadera.y + en.o.y; this.sentado.v = dt > 0 ? THREE.MathUtils.clamp((y1 - this.sentado.y) / dt, -3, 3) : 0; this.sentado.y = y1; }
     this.lugar.set(e, THREE.MathUtils.lerp(y, -0.9, this.nado), s); en.afuera(K.boca(this.boca)); this.mojar(dt, hondo, j.cuerpo.mojado, j.cuerpo.piel); this.tapado.color.lerpColors(CLARA, OSCURA, U.uNieve.value);
     for (const m of this.enLaMano.values()) m.visible = false; if (this.lleva) this.ponerEnMano({ que: this.lleva, mano: 0 }, f); for (const m of this.manos) this.ponerEnMano(m, f);
   }
@@ -173,9 +198,13 @@ export class Personaje {
   private tieneEnMano(j: Juego, a: Accion | null): string | null { const q = j.enMano; return q && !this.tumba && this.nado < 0.3 && (!a || (['juntar', 'agarrar'].includes(a.que) && !!material(q).herramienta)) ? q : null; }
   /** Lo que lleva va en el hueco de la mano, con el mango cruzado como se agarra de verdad. */
   private ponerEnMano(x: EnMano, f: Figura) {
-    const m = this.llevar(x.que), n = f.K.nudos[x.mano ? 'manoI' : 'manoD'], c = f.K.dentro({ p: n.p, q: n.q, codo: V, cierra: 1 }, x.mano, new THREE.Vector3()), hacha = m.geometry === HACHA, k = x.k ?? 1, tam = hacha ? ESCALA_HACHA * k : (x.que === 'ramas' ? 0.75 : 0.6) * k, p = x.p ?? V.set(0, hacha ? -0.11 : 0, 0);
+    const m = this.llevar(x.que), n = f.K.nudos[x.mano ? 'manoI' : 'manoD'], c = f.K.dentro({ p: n.p, q: n.q, codo: V, cierra: 1 }, x.mano, new THREE.Vector3()), F = formaDe(x.que), hacha = m.geometry === HACHA, k = x.k ?? 1, tam = hacha ? ESCALA_HACHA * k : F.tam * k; if (F.cuelga) { this.colgar(m, F, f, c, x.mano); return; } const p = x.p ?? V.set(0, hacha ? -0.11 : 0, 0);
     m.matrix.makeRotationFromQuaternion(x.q ?? CRUZADO).multiply(M.makeTranslation(p.x, p.y, p.z)); if (!hacha) m.matrix.multiply(M.makeRotationZ(Math.PI / 2)); m.matrix.scale(ESCALA.setScalar(tam)); M.makeRotationFromQuaternion(n.q).setPosition(c); m.matrix.premultiply(M).premultiply(M.compose(f.en.o, f.en.giro, UNO)); m.visible = true;
+    // Lo largo se agarra más arriba o más abajo, para que la punta no se clave en el suelo.
+    if (F.largo && !x.p) { const e = m.matrix.elements, medio = (material(x.que).largo / 200) * k, baja = Math.sign(e[1]) || 1, s = -baja * medio, falta = this.piso.altura(e[12] + e[0] * s, e[14] + e[2] * s) + 0.04 - (e[13] + e[1] * s); if (falta > 0) { const d = Math.min(medio * 0.8, falta / Math.max(0.2, Math.abs(e[1]))) * baja; e[12] += e[0] * d; e[13] += e[1] * d; e[14] += e[2] * d; } }
   }
+  /** Una bolsa agarrada de la boca: cuelga derecha al lado de la pierna, sin tocar el suelo ni atravesarla. */
+  private colgar(m: THREE.Mesh, F: Forma, f: Figura, c: THREE.Vector3, mano: 0 | 1) { const b = (F.forma.boundingBox ?? (F.forma.computeBoundingBox(), F.forma.boundingBox))!, l = LADOS[mano]; M.makeRotationY((l * Math.PI) / 2).setPosition(c.x + l * (b.max.z + 0.015), Math.max(0.02, c.y - b.max.y - 0.02), c.z); m.matrix.compose(f.en.o, f.en.giro, UNO).multiply(M); m.visible = true; }
   /** Lo que hay que saber del trabajo para ponerle las manos: dónde queda lo que toca, y qué tamaño tiene. */
   private gesto(j: Juego, a: Accion, k: number, en: Lugar, reloj: number): Gesto {
     const p = en.adentro(new THREE.Vector3(a.este, this.altura(a.este, a.sur), a.sur)), g: Gesto = { que: a.que, cosa: a.cosa, k, dura: a.total / TICKS, punto: p, alto: 0, ancho: 0, ocupa: !!this.lleva, quieto: this.plantado, tanda: this.tanda, arriba: !!this.arriba, lleva: a.lleva ? [a.lleva] : [], pieza: null, reloj, sigue: (x) => { const D = this.doblado; if (D.tanda !== this.tanda) Object.assign(D, { tanda: this.tanda, x, v: 0 }); else for (let q = Math.min(this.paso, 0.2); q > 0; q -= 0.01) { const h = Math.min(q, 0.01); D.v += ((x - D.x) * 100 - 20 * D.v) * h; D.x += D.v * h; } return D.x; } };
@@ -185,10 +214,12 @@ export class Personaje {
       const clave = `${a.cosa}:${a.zona}:${a.id}`; if (clave !== this.buscada.clave) { const [x, y] = a.zona!.split(',').map(Number); this.buscada = { clave, cosa: j.mundo.zona(x, y)[a.cosa as 'arboles'].find((q) => q.id === a.id) }; } const c = this.buscada.cosa, t = c?.escala ?? 1;
       if (a.que === 'golpe') { const arbol = a.cosa === 'arboles'; g.ancho = arbol ? (c?.radio ?? 0.2) * 0.92 : 0.07; p.y += arbol ? 0.72 : 0.24; }
       else if (a.cosa === 'arbustos') { acercar(mundo.arbusto.copa * t * 0.62); p.y += 0.44 * t; g.ancho = 0.3; } else if (a.cosa === 'juncos') { acercar(0.08); p.y += 0.42; g.ancho = 0.2; } else if (a.cosa === 'piedras') { { const b = c && hastaElBorde(c as Piedra, en.o.x, en.o.z); acercar(b ? Math.max(0, Math.hypot(p.x, p.z) - b - 0.04) : 0); } p.y += Math.min(0.3, 0.16 * t); } else p.y += 0.06;
-    } else if (a.que === 'agarrar') p.y += 0.12; else if (a.que === 'comer') g.lleva = [a.cosa!]; else if (a.que === 'lena') g.lleva = [a.cosa!]; else if (a.que === 'fabricar') g.lleva = Object.keys(receta(a.cosa!).costo);
+    } else if (a.que === 'agarrar') p.y += 0.12; else if (a.que === 'comer') g.lleva = [a.cosa!]; else if (a.que === 'lena') g.lleva = [a.cosa!]; else if (a.que === 'fabricar') g.lleva = this.usaria(j, a);
     else if (a.que === 'beber') { const x = a.este - en.o.x, z = a.sur - en.o.z, l = Math.hypot(x, z) || 1; let d = 0.38; while (d < Math.min(1.1, l) && this.altura(en.o.x + (x / l) * d, en.o.z + (z / l) * d) > -0.05) d += 0.04; en.adentro(p.set(en.o.x + (x / l) * d, 0, en.o.z + (z / l) * d)); p.x = 0; }
     return g;
   }
+  /** Con qué está trabajando: de cada cosa que pide la receta, lo que gastaría de lo que lleva. */
+  private usaria(j: Juego, a: Accion): string[] { const costo = a.remienda !== undefined ? tipoBolsa(a.cosa!).remienda!.costo : receta(a.cosa!).costo; return Object.keys(costo).map((q) => cualUsa(j.inv, q, j.mano) ?? sirven(q)[0]); }
   /** El instante en que el filo toca, y ahí saltan las astillas; o en que las manos entran al agua. */
   private avisarGolpe(j: Juego, a: Accion | null, k: number, g: Gesto | null, en: Lugar) {
     this.hachazo = null; if (g && a!.que === 'beber' && ((this.antesK < 0.3 && k >= 0.3) || (this.antesK < 0.44 && k >= 0.44 && k < 0.6))) { const q = en.afuera(V.copy(g.punto)); this.enAgua.golpes.push({ x: q.x, z: q.z, fuerza: 0.1 }); } const pega = g && a!.que === 'golpe' && g.ancho > 0 && this.antesK < GOLPE && k >= GOLPE && k < GOLPE + 0.2; this.antesK = g ? k : 0; if (!pega) return;
@@ -241,6 +272,6 @@ export class Personaje {
   }
   /** Los dos cuerpos, uno al lado del otro, para elegir. */
   mostrar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt = 0.016) {
-    cuerpos.forEach((c, i) => { const f = this.figuras[c.sexo], y = this.altura(c.este, c.sur); f.visible = true; f.pasos.actualizar(dt, c.este, c.sur, 0, 0, mira); f.en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira); andar(f.postura, f.K, f.pasos, f.en, { reloj: reloj + i * 7.3, pulmon: reloj * 1.7 + i, agitado: 0, tiembla: 0, encorva: 0, mareo: 0, rodillas: 0, ladea: 0, traba: 0, hondo: 0, lleva: false, ocupado: 0 }); this.lugar.set(c.este, y, c.sur); Object.assign(this.aire, { e: 0.9, s: 0.5, mojado: 0, agua: false, reloj, junta: null }); f.armar(dt, this.aire); });
+    cuerpos.forEach((c, i) => { const f = this.figuras[c.sexo], y = this.altura(c.este, c.sur); f.visible = true; f.lleva([]); f.pasos.actualizar(dt, c.este, c.sur, 0, 0, mira); f.en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira); andar(f.postura, f.K, f.pasos, f.en, { reloj: reloj + i * 7.3, pulmon: reloj * 1.7 + i, agitado: 0, tiembla: 0, encorva: 0, mareo: 0, rodillas: 0, ladea: 0, traba: 0, hondo: 0, lleva: false, ocupado: 0 }); this.lugar.set(c.este, y, c.sur); Object.assign(this.aire, { e: 0.9, s: 0.5, mojado: 0, agua: false, reloj, junta: null }); f.armar(dt, this.aire); });
   }
 }

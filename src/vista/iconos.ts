@@ -1,3 +1,6 @@
+import { material } from '../sim/cosas';
+import { casillas } from '../sim/inventario';
+
 /** Dibujos propios de los botones, en 32 × 32. Los de un solo color toman el de la letra. */
 const tronco = (x: number, y: number) => `<g transform="translate(${x} ${y}) rotate(-30)"><rect width="22" height="7" rx="3.4" fill="#7d4a20"/><rect x="2" y=".6" width="19" height="2.6" rx="1.3" fill="#c28a4c"/><ellipse cx="2.6" cy="3.5" rx="2.6" ry="3.5" fill="#f0cf95"/><ellipse cx="2.6" cy="3.5" rx="1.2" ry="1.7" fill="#b98447"/></g>`;
 const roca = (x: number, y: number, k: number) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 14 3 5l7-5 9 3 5 8-2 6-9 2-9-1z" fill="#6f7880"/><path d="M3 5l7-5 9 3-5 5-8 1z" fill="#c9d1d6"/><path d="M14 8l5-5 5 8-2 6-6-1z" fill="#929ca3"/><path d="M0 14 3 5l3 4 8-1 2 8-3 3-9-1z" fill="#a9b2b8"/></g>`;
@@ -8,6 +11,14 @@ const linea = (d: string, ancho = 3) => `<path d="${d}" fill="none" stroke="curr
 const mazo = '<path d="M7 27 20 13" stroke="#8a5a2c" stroke-width="3.4" stroke-linecap="round"/><path d="M14 7l4-3 9 8-3 5z" fill="#8b959c"/><path d="M14 7l4-3 9 8-2 1z" fill="#d5dce0"/>';
 const I: Record<string, string> = {
   madera: tronco(3, 16) + tronco(9, 21) + tronco(6, 11.5),
+  'ramita-corta': '<g stroke-linecap="round" fill="none"><path d="M9 22l9-7M14 26l9-8M8 14l8-5" stroke="#6b4527" stroke-width="3.200"/><path d="M9 21.500l9-7M14 25.500l9-8M8 13.500l8-5" stroke="#b9854a" stroke-width="1.200"/></g>',
+  'ramita-larga': '<g stroke-linecap="round" fill="none"><path d="M3 26 27 8M5 29 29 13M3 20 23 4" stroke="#6b4527" stroke-width="2.600"/><path d="M3 25.500 27 7.500M5 28.500 29 12.500M3 19.500 23 3.500" stroke="#b9854a" stroke-width="1"/></g>',
+  vara: '<g stroke-linecap="round" fill="none"><path d="M3 29C10 24 22 16 29 3" stroke="#7d4a20" stroke-width="3.600"/><path d="M3.500 28C11 23 21 15 28 3.500" stroke="#c28a4c" stroke-width="1.300"/><path d="M16 19l1.500-7M22 12l5 1" stroke="#7d4a20" stroke-width="1.800"/></g>',
+  palo: '<g transform="translate(4 14) rotate(-28)"><rect width="25" height="11" rx="4.500" fill="#7d4a20"/><rect x="3" y="1" width="20" height="4" rx="2" fill="#c28a4c"/><ellipse cx="3.600" cy="5.500" rx="3.600" ry="5.500" fill="#f0cf95"/><ellipse cx="3.600" cy="5.500" rx="1.700" ry="2.700" fill="#b98447"/></g>',
+  gruesa: '<g transform="translate(-1 21) rotate(-37)"><rect width="36" height="10" rx="3" fill="#6b3f1c"/><rect x="3" y="1" width="31" height="3.600" rx="1.800" fill="#b07a40"/><path d="M20 1l5-6 3 1-4 6z" fill="#7d4a20"/><ellipse cx="3.200" cy="5" rx="3.200" ry="5" fill="#f0cf95"/><ellipse cx="3.200" cy="5" rx="1.500" ry="2.400" fill="#b98447"/></g>',
+  bolsa: `<path d="M8 13C8 4 24 4 24 13" fill="none" stroke="#ac8b50" stroke-width="2.200"/><path d="M4 12h24l-2 15q-10 4-20 0z" fill="#ac8b50"/><path d="M4 12h24l-.500 3.500h-23zM5.200 19h21.600l-.500 3.500H5.700zM6.200 26q9.800 3 19.600 0l-.300 2q-9.500 2.500-19 0z" fill="#d6bb82"/><path d="M4 12h24" stroke="#6e5427" stroke-width="1.600"/>`,
+  mochila: `<path d="M8 3v27M24 3v27" stroke="#7d4a20" stroke-width="2.200" stroke-linecap="round"/><path d="M6 9h20l-1 19q-9 3-18 0z" fill="#ac8b50"/><path d="M6 9h20l-.200 3.600H6.200zM6.400 16.200h19.200l-.200 3.600H6.600zM6.800 23.400h18.400l-.200 3.600H7z" fill="#d6bb82"/><path d="M4.500 8.500h23" stroke="#7d4a20" stroke-width="2.200" stroke-linecap="round"/><path d="M12 9v11M20 9v11" stroke="#6e5427" stroke-width="2"/>`,
+  pantalon: '<path d="M6 5h20l3 21H18l-2-11-2 11H3z" fill="#58697f"/><path d="M6 5h20l.500 3.500h-21z" fill="#c9a45c"/><path d="M7.500 11h5l-.800 7H6.500zM19.500 11h5l1 7h-5.200z" fill="#6f8199" stroke="#3f4d60" stroke-width="1.200"/>',
   piedra: roca(4, 8, 1),
   fibras: '<g fill="none" stroke-linecap="round"><path d="M16 29C14 18 9 9 5 5M16 29c-1-12-3-18-5-26M16 29c0-12 1-18 1-27M16 29c2-12 5-19 8-24M16 29c3-10 8-16 12-19" stroke="#5f8a35" stroke-width="3"/><path d="M15.500 28C13.500 17 9 9 5.500 5.500M16 20c-.5-7-2-13-4-17M16.500 20c0-7 1-13 1-17M17 21c2-8 5-13 7-15.500" stroke="#a9cc5f" stroke-width="1.200"/></g><path d="M11.500 21.500q4.500 2 9 0l-.6 3.500q-4 1.500-7.800 0z" fill="#d6a75c"/>',
   bayas: `<path d="M17 11C17 6 20 3 26 3c0 6-3 9-9 8z" fill="#4f8f3c"/><path d="M16 11C14 6 10 5 6 6c1 5 5 7 10 5z" fill="#76b14e"/>${baya(10, 16)}${baya(22, 16)}${baya(16, 15, 4.5)}${baya(12, 23)}${baya(20, 23)}${baya(16, 28, 3.5)}`,
@@ -69,5 +80,10 @@ const I: Record<string, string> = {
   arbol3: '<g stroke="#8a6a4e" fill="none" stroke-linecap="round"><path d="M16 29V14" stroke-width="4"/><path d="M16 19 8 11M16 16l8-8M16 15 14 5M9 12H4M22 10l5 2" stroke-width="2.200"/></g><path d="M5 29q11-5 22 0z" fill="#f4f8fb"/><path d="M4 10.500h5M12 4h4M22 6.500h5" stroke="#f4f8fb" stroke-width="2.400" stroke-linecap="round"/>',
 };
 I.refugio = I.vivienda; I.almacen = I.acopio = I.guardar; I.fogata = I.fuego; I.comer = I.bayas;
+/** Cómo se ve algo en las casillas que ocupa: las ramas, a lo largo; lo demás, su dibujo, girado si hace falta. */
+export function cosaEnCasillas(que: string, gira: boolean): string {
+  const m = material(que), { ancho, alto } = casillas(que, gira); if (m.familia !== 'rama') return `<span class="dibujo ${gira ? 'gira' : ''}" style="--lado:${Math.min(ancho, alto) + (ancho === alto ? 0 : 0.25)}">${ico(m.icono, 24)}</span>`;
+  const l = Math.max(ancho, alto) * 32, a = Math.min(ancho, alto) * 32, g = Math.min(a * 0.8, Math.max(9, m.ancho * 6.4)), y = (a - g) / 2, r = g / 2; return `<svg class="rama" viewBox="0 0 ${ancho * 32} ${alto * 32}" preserveAspectRatio="none" aria-hidden="true"><g ${gira ? `transform="translate(${a} 0) rotate(90)"` : ''}><rect x="3" y="${y}" width="${l - 6}" height="${g}" rx="${r}" fill="#7d4a20"/><rect x="${r + 3}" y="${y + g * 0.12}" width="${l - 6 - r * 2}" height="${g * 0.32}" rx="${g * 0.16}" fill="#c28a4c"/><ellipse cx="${3 + r * 0.6}" cy="${a / 2}" rx="${r * 0.6}" ry="${r}" fill="#f0cf95"/></g></svg>`;
+}
 /** El dibujo, listo para poner en la página. Lo que no tiene uno propio sale como una bolsa. */
 export const ico = (nombre: string, tamano = 24): string => `<svg class="ico" viewBox="0 0 32 32" width="${tamano}" height="${tamano}" aria-hidden="true">${I[nombre] ?? I.otro}</svg>`;

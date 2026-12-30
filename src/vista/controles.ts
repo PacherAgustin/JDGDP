@@ -26,10 +26,11 @@ export class Controles {
   /** Mientras se elige el personaje no se mueve nada. */ activo = false; /** Estación que se muestra a la fuerza, para probar. */ mirando: () => number | null = () => null; alCambiarGraficos: () => void = () => {};
   /** Avisa que se tocó el mundo: se cierran los paneles. */ alTocar: () => void = () => {}; /** Un toque corto en el mundo, y dónde. */ alElegir: (x: number, y: number) => void = () => {};
   private reloj = 0; private anda: Dedo | null = null; private sueltos = new Map<number, Dedo>(); private mira: Dedo | null = null; /** El botón de la herramienta: es un joystick escondido. */ private usando: (Dedo & { frente: number }) | null = null; private teclas = new Set<string>(); private esprinta = false; private trotando = false; private puesto: Record<string, string> = {}; private espera = 0; private flecha = false; private fijo = false; private cartel = 0;
+  /** La rueda del mouse con Mayúsculas: cambia lo que tiene en la mano. Sola, acerca. */ alGirarRueda: (d: number) => void = () => {};
   constructor(private juego: () => Juego, private cam: Camara, private grafs: Graficos, lienzo: HTMLElement, private acomodo: Acomodo) {
     const dedo = (e: PointerEvent): Dedo => ({ id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, xa: e.clientX, ya: e.clientY, movio: false }), mueve = (d: Dedo, e: PointerEvent) => { d.x = e.clientX; d.y = e.clientY; if (Math.hypot(d.x - d.xa, d.y - d.ya) > datos.quieto) d.movio = true; };
     lienzo.addEventListener('pointerdown', (e) => {
-      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); const d = dedo(e), a = this.anda; d.movio = ['opciones', 'fabricar', 'guardado', 'radial'].some((id) => !$(id).hidden); /* cerrar un panel no elige nada */ this.panel(false); this.alTocar(); if (this.sueltos.size) { d.movio = true; for (const x of this.sueltos.values()) x.movio = true; }
+      if (!this.activo) return; e.preventDefault(); lienzo.setPointerCapture(e.pointerId); const d = dedo(e), a = this.anda; d.movio = ['opciones', 'fabricar', 'guardado', 'llevo', 'radial'].some((id) => !$(id).hidden); /* cerrar un panel no elige nada */ this.panel(false); this.alTocar(); if (this.sueltos.size) { d.movio = true; for (const x of this.sueltos.values()) x.movio = true; }
       // Un segundo dedo enseguida del primero, sin haber movido todavía, es para acercar o alejar.
       if (a && !this.sueltos.size && e.timeStamp - a.t < 350 && Math.hypot(a.x - a.x0, a.y - a.y0) < MUERTO) { this.anda = null; a.movio = d.movio = true; this.sueltos.set(a.id, a).set(d.id, d); }
       else if (!a && !this.sueltos.size && (this.fijo || e.clientX < innerWidth / 2) && this.agarra(d)) this.anda = d; else this.sueltos.set(d.id, d);
@@ -56,7 +57,7 @@ export class Controles {
     for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.soltarTodo(); }); addEventListener('blur', () => this.soltarTodo());
     // Para probar desde una computadora.
-    lienzo.addEventListener('wheel', (e) => { e.preventDefault(); this.cam.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+    lienzo.addEventListener('wheel', (e) => { e.preventDefault(); if (e.shiftKey) { this.alGirarRueda(Math.sign(e.deltaY || e.deltaX)); return; } this.cam.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     addEventListener('keydown', (e) => { if (e.key === 'Shift') { if (!e.repeat) this.esprintar(!this.esprinta); } else if (e.key === ' ') { if (!e.repeat && this.activo) this.saltar(); } else if (e.key.toLowerCase() === 'x') { if (!e.repeat && this.activo) this.juego().ordenar({ tipo: 'agachar' }); } else this.teclas.add(e.key.toLowerCase()); }); addEventListener('keyup', (e) => this.teclas.delete(e.key.toLowerCase()));
 
     this.esprintar(false); $('correr').addEventListener('pointerdown', (e) => { e.preventDefault(); if (this.activo) this.esprintar(!this.esprinta); });

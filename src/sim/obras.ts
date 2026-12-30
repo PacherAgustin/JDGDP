@@ -1,13 +1,14 @@
 import datosMundo from '../datos/mundo.json';
 import { seno } from './azar';
-import { COLOCAR, construccion, type Cantidades, type Construccion, type Etapa } from './cosas';
+import { COLOCAR, construccion, sirven, type Cantidades, type Construccion, type Etapa } from './cosas';
+import type { Bolsa } from './inventario';
 import type { Mundo } from './mundo';
 
 /** Lo construido. Se puede poner en cualquier punto, sin cuadros: "este" y "sur" son su centro. Tiene frente, y gira de a cuartos de vuelta. */
 export type Orientacion = 'norte' | 'sur' | 'este' | 'oeste';
 export interface Obra {
   id: number; clave: string; este: number; sur: number; orientacion: Orientacion; /** Piezas ya puestas: van siempre en orden. */ hechas: number;
-  /** Horas de fuego que le quedan. */ lena?: number; guarda?: Cantidades;
+  /** Horas de fuego que le quedan. */ lena?: number; guarda?: Cantidades; /** Bolsas y mochilas guardadas, con lo que tengan. */ bolsas?: Bolsa[]; /** Qué materiales se usaron de verdad: las recetas piden grupos, y al desarmar vuelve lo que se puso. */ uso?: Cantidades;
 }
 export const ORIENTACIONES: Orientacion[] = ['sur', 'este', 'norte', 'oeste'];
 export const FRENTE: Record<Orientacion, [number, number]> = { norte: [0, -1], sur: [0, 1], este: [1, 0], oeste: [-1, 0] };
@@ -17,12 +18,12 @@ export const totalPiezas = (t: Construccion): number => t.etapas.reduce((n, e) =
 export const terminada = (o: Obra): boolean => o.hechas >= totalPiezas(construccion(o.clave));
 /** Etapa a la que pertenece una pieza, y qué número es dentro de ella. */
 export function etapaDe(t: Construccion, pieza: number): { etapa: number; k: number } { let k = pieza, etapa = 0; while (k >= t.etapas[etapa].piezas) k -= t.etapas[etapa++].piezas; return { etapa, k }; }
-/** Qué se gasta al poner una pieza, si gasta algo: cada paso pone una sola. */
+/** Qué se gasta al poner una pieza, si gasta algo: un material o un grupo. Cada paso pone una sola. */
 export function gastaPieza(t: Construccion, pieza: number): string | null {
   const { etapa, k } = etapaDe(t, pieza); let n = 0; for (const [m, c] of Object.entries(t.etapas[etapa].costo)) { n += c; if (k < n) return m; } return null;
 }
 /** Lo que ya se gastó en una obra. */
-export function gastado(o: Obra): Cantidades { const t = construccion(o.clave), r: Cantidades = {}; for (let p = 0; p < o.hechas; p++) { const m = gastaPieza(t, p); if (m) r[m] = (r[m] ?? 0) + 1; } return r; }
+export function gastado(o: Obra): Cantidades { if (o.uso) return o.uso; const t = construccion(o.clave), r: Cantidades = {}; for (let p = 0; p < o.hechas; p++) { const g = gastaPieza(t, p); if (g) { const l = sirven(g), m = l.includes('ramas') ? 'ramas' : l[0]; r[m] = (r[m] ?? 0) + 1; } } return r; }
 /** Las piezas de una etapa, agrupadas por la parte de la obra donde van. */
 export function zonasDe(e: Etapa): number[][] { let k = 0; return (e.zonas ?? [[0, 0, 0, 0, e.piezas]]).map((z) => Array.from({ length: z[4] }, () => k++)); }
 /** Dónde va una pieza, mirando al sur: x hacia el este y z hacia el frente, de -1 a 1. */

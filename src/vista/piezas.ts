@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Azar } from '../sim/azar';
+import { FUENTES, material, MATERIALES } from '../sim/cosas';
 import { telaDe } from './telas';
 
 type Pieza = [forma: THREE.BufferGeometry, color: string, x: number, y: number, z: number];
@@ -66,19 +67,55 @@ export const FONDO_REFUGIO = [0, 1, 2].map((n) => {
 export const MATERIAL_DE = new Map<THREE.BufferGeometry, string>([...[PALO, PALO_ARCO, PALO_S, POSTE, TABLA].map((g) => [g, 'ramas'] as const), [CANTO, 'piedra'], ...[HOJAS_TECHO, HOJAS_CUMBRERA, PAJA_TECHO, ...FONDO_REFUGIO].map((g) => [g, 'fibras'] as const)]);
 /** Una piedra atada a un palo. El mango corre sobre y, y el filo mira a z positivo. */
 export const HACHA = armar([[new THREE.CylinderGeometry(0.024, 0.03, 0.66, 6), '#8d5f38', 0, 0, 0], [new THREE.OctahedronGeometry(1, 0).scale(0.045, 0.1, 0.17), '#a7a59c', 0, 0.25, 0.07], [new THREE.CylinderGeometry(0.05, 0.05, 0.1, 6), '#c9ab74', 0, 0.25, 0]]);
-/** Ramas como caen del árbol, acostadas: un palo torcido con dos o tres ramitas. */
-export const RAMAS_SUELTAS = [0, 1, 2].map((n) => {
-  const vara = (x: number, z: number, largo: number, g: number, r: number): Pieza => [new THREE.CylinderGeometry(r * 0.6, r, largo, 5).rotateZ(-Math.PI / 2).rotateY(g).translate(Math.cos(g) * largo * 0.5, 0, -Math.sin(g) * largo * 0.5), '#8d5f38', x, 0.05, z], l = 0.5 + n * 0.03;
-  return armar([vara(-0.62, 0, l, 0.12, 0.052), vara(-0.62 + Math.cos(0.12) * l, -Math.sin(0.12) * l, 0.62, -0.16 - n * 0.06, 0.042), vara(-0.2, -0.05, 0.34, 0.85 - n * 0.2, 0.026), vara(0.1, -0.02, 0.36, -0.8 + n * 0.15, 0.024), ...(n ? [vara(0.3, 0.03, 0.2, 0.7, 0.018)] : []), [new THREE.CylinderGeometry(0.055, 0.055, 0.03, 6).rotateZ(Math.PI / 2), '#dcb27a', -0.625, 0.05, 0]]);
+/** Lo que mide de grueso cada rama a la vista: la de verdad y, las muy finas, apenas más, para que se vean de lejos. */
+const seVe = (cm: number) => Math.max(cm, cm * 0.8 + 1.2) / 100;
+/** Una rama de su largo y su grosor de verdad, acostada sobre x: "cual" es cómo se tuerce. Termina en punta de un lado, como crecen. */
+/** Tirada en el suelo va más gruesa todavía: con su grosor real se pierde entre la hojarasca y nadie la encuentra. El largo no cambia. */ const tirada = (cm: number, largo: number) => Math.min(cm * 1.5 + 3.3, largo * 0.2) / 100;
+const rama = (clave: string, cual: number, corteza = '#8d5f38', r = seVe(material(clave).ancho) / 2): THREE.BufferGeometry => {
+  const m = material(clave), l = m.largo / 100, g = armar([[new THREE.CylinderGeometry(r * 0.82, r * 1.12, 1, 6, 5).rotateZ(Math.PI / 2), corteza, 0, 0, 0], ...[[0.5, 0.84], [-0.5, 1.14]].map(([x, k]): Pieza => [new THREE.CylinderGeometry(r * k, r * k, Math.min(0.012, r * 0.4), 6).rotateZ(Math.PI / 2).scale(1 / l, 1, 1), '#dcb27a', x, 0, 0])]), p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setXYZ(i, x * l, p.getY(i) + TUERCE[cual] * l * 0.45 * (cual === 1 ? Math.cos(x * Math.PI) - 0.6 : Math.sin(x * Math.PI * 2)), p.getZ(i) + (cual ? 0.018 * l * Math.sin(x * 5) : 0)); } g.computeVertexNormals(); return g;
+};
+/** Un puñado de ramitas atravesado en la mano. */
+const punado = (clave: string, n: number): THREE.BufferGeometry => { const v = new Azar(clave.length * 3 + n); return mergeGeometries(Array.from({ length: n }, (_, i) => rama(clave, i % 3, i % 2 ? '#8d5f38' : '#6b4527').rotateY(v.entre(-0.09, 0.09)).rotateZ(v.entre(-0.06, 0.06)).translate(v.entre(-0.03, 0.03), v.entre(-0.011, 0.011), v.entre(-0.011, 0.011))))!; };
+/** Las ramas como caen del árbol, un dibujo por cada tipo de los datos, en su orden: del tamaño que tienen, y tantas como se juntan de ahí. Las largas todavía tienen ramitas. */
+export const RAMAS_SUELTAS = FUENTES.ramas.tipos!.map(([que, , n]) => {
+  const v = new Azar(que.length * 11 + 5), m = material(que), l = m.largo / 100, r = tirada(m.ancho, m.largo) / 2, partes: THREE.BufferGeometry[] = [];
+  const brote = (x: number, largo: number, g: number, k: number) => partes.push(armar([[new THREE.CylinderGeometry(r * k * 0.6, r * k, largo, 5).rotateZ(-Math.PI / 2).translate(largo / 2, 0, 0).rotateZ(0.12).rotateY(g), '#8d5f38', x, r, 0]]));
+  for (let i = 0; i < n; i++) { const lejos = n > 1 ? l * 0.42 : 0, g = i * 2.4; partes.push(rama(que, n > 1 ? i % 3 : 1 + (que.length % 2), '#8d5f38', r).rotateY(n > 1 ? v.entre(0, 6.283) : 0).translate(Math.cos(g) * lejos * v.entre(0.4, 1), r + (i % 2) * r, Math.sin(g) * lejos * v.entre(0.4, 1))); }
+  if (n === 1 && l > 0.6) { brote(-l * 0.12, l * 0.24, 0.75, 0.55); brote(l * 0.1, l * 0.27, -0.7, 0.5); brote(l * 0.27, l * 0.17, 0.6, 0.45); } return mergeGeometries(partes)!;
 });
+/** Lo tejido con fibras: vueltas una arriba de la otra, tantas como atados pide la receta. "medio" y "fondo": la mitad del ancho y del fondo en cada altura, de 0 a 1. Abierto arriba. */
+function tejido(vueltas: number, alto: number, medio: (k: number) => number, fondo: (k: number) => number): THREE.BufferGeometry {
+  const N = 18, l: THREE.BufferGeometry[] = [], TONOS = ['#c6a85c', '#a3823f'], r = alto / vueltas / 2, ovalo = (k: number, e: number) => Array.from({ length: N + 1 }, (_, i) => { const g = (i / N) * 2 * Math.PI, c = Math.cos(g), s = Math.sin(g), p = 0.62; return new THREE.Vector3(Math.sign(c) * Math.abs(c) ** p * (medio(k) + e), 0, Math.sign(s) * Math.abs(s) ** p * (fondo(k) + e)); });
+  for (let v = 0; v < vueltas; v++) {
+    const k = (v + 0.5) / vueltas, y = k * alto, P: number[] = [], C: number[] = [], col = new THREE.Color(), aros = [[-r * 1.05, -0.006], [-r * 0.5, 0.004], [r * 0.5, 0.004], [r * 1.05, -0.006]].map(([h, e]) => ({ h, p: ovalo(k + (h / alto), e) }));
+    for (let a = 0; a + 1 < aros.length; a++) for (let i = 0; i < N; i++) { const A = aros[a], B = aros[a + 1], sube = ((i + v) % 2 ? 1 : 0) * 0.004, q = [A.p[i], A.p[i + 1], B.p[i + 1], B.p[i]].map((x, n) => { const largo = Math.hypot(x.x, x.z) || 1, w = 1 + sube / largo; return [x.x * w, y + (n < 2 ? A.h : B.h), x.z * w]; }); for (const n of [0, 2, 1, 0, 3, 2]) { P.push(...q[n]); col.set(TONOS[(i + v) % 2]); C.push(col.r, col.g, col.b); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('tela', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3).fill(telaDe('#c9ab74')), 1)); g.computeVertexNormals(); l.push(g);
+  }
+  // El fondo, y adentro lo oscuro: por la boca no se ve a través.
+  for (const [k, color, arriba] of [[0, '#86693c', false], [0.86, '#5a3a22', true]] as const) { const p = ovalo(k, -0.004), f = new THREE.Shape(p.slice(0, N).map((q) => new THREE.Vector2(q.x, arriba ? -q.z : q.z))), g = new THREE.ShapeGeometry(f).rotateX(arriba ? -Math.PI / 2 : Math.PI / 2); l.push(armar([[g, color, 0, k * alto, 0]])); } return mergeGeometries(l)!;
+}
+const barra = (a: [number, number, number], b: [number, number, number], r: number, color: string): THREE.BufferGeometry => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), g = new THREE.CylinderGeometry(r * 0.9, r, d.length(), 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); return armar([[g, color, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]]); };
+/** La bolsa de fibras, parada y apoyada en y = 0, con la boca hacia arriba: ocho vueltas de tejido, una por atado. El lado plano, z negativo, va contra el cuerpo. */
+export const BOLSA_FIBRAS = tejido(Math.max(1, material('bolsa').partes!.fibras), 0.27, (k) => 0.135 - 0.028 * Math.max(0, 1 - k * 4) - 0.02 * k, (k) => 0.05 - 0.018 * Math.max(0, 1 - k * 4) - 0.008 * k);
+/** La mochila: un armazón de cuatro varas (dos paradas y dos cruzadas) y doce vueltas de fibras. El armazón, en z negativo, va contra la espalda. */
+export const MOCHILA = (() => { const h = 0.45, z = -0.1, r = 0.011, v = '#8d5f38'; return mergeGeometries([tejido(material('mochila').partes!.fibras, 0.41, (k) => 0.165 - 0.03 * Math.max(0, 1 - k * 4) - 0.012 * k, (k) => 0.093 - 0.022 * Math.max(0, 1 - k * 4) - 0.012 * k), barra([-0.15, -0.015, z], [-0.135, h + 0.02, z], r, v), barra([0.15, -0.015, z], [0.135, h + 0.02, z], r, v), barra([-0.18, 0.09, z - 0.012], [0.18, 0.085, z - 0.012], r, v), barra([-0.17, 0.39, z - 0.012], [0.17, 0.395, z - 0.012], r, v), ...[[-0.147, 0.09], [0.147, 0.09], [-0.137, 0.39], [0.137, 0.39]].map(([x, y]) => armar([[new THREE.IcosahedronGeometry(0.021, 0), '#c9ab74', x, y, z - 0.006]]))])!; })();
 /** Una mata de juncos con sus flores marrones. */
 export const JUNCO = (() => {
   const l: Pieza[] = [];
   for (let i = 0; i < 13; i++) { const g = az.entre(0, 6.28), r = az.entre(0.03, 0.34), h = az.entre(0.75, 1.35); l.push([tallo(0.022, h).rotateZ(az.entre(-0.16, 0.16)).rotateX(az.entre(-0.16, 0.16)), ['#6f8f3c', '#8aa54a', '#5b7a34'][i % 3], Math.cos(g) * r, h / 2, Math.sin(g) * r]); if (i % 4 === 0) l.push([new THREE.CylinderGeometry(0.045, 0.045, 0.2, 5), '#6e3f22', Math.cos(g) * r, h + 0.02, Math.sin(g) * r]); }
   return armar(l);
 })();
-/** Cómo se ve cada material: suelto, y cuántas unidades representa. Uno nuevo sale como bolsa. */
-export const FORMAS: Record<string, { forma: THREE.BufferGeometry; unidades: number; carga: THREE.BufferGeometry }> = {
-  hacha: { forma: HACHA, unidades: 1, carga: HACHA }, ramas: { forma: PALO, unidades: 1, carga: PALO }, piedra: { forma: CANTO, unidades: 1, carga: CANTO }, fibras: { forma: ATADO, unidades: 2, carga: ATADO }, bayas: { forma: CANASTO, unidades: 6, carga: BAYAS }, pescado: { forma: PEZ, unidades: 1, carga: PEZ },
+/** Cómo se ve cada material: apilado ("forma", y cuántas unidades representa cada una), y en la mano ("carga", agrandada "tam" veces). "pila": lo que ocupa cada una a lo ancho, al fondo y a lo alto, cuántas capas se apilan y su tamaño. "cuelga": se lleva colgando de la mano. */
+export interface Forma { forma: THREE.BufferGeometry; unidades: number; carga: THREE.BufferGeometry; tam: number; pila: [dx: number, dz: number, dy: number, capas: number, k: number]; largo?: boolean; cuelga?: boolean }
+/** Una rama, para apilar y para llevar. */
+const FORMA_RAMA = (clave: string, enPuno = 1): Forma => { const m = material(clave), g = seVe(m.ancho), k = Math.max(1, Math.ceil(0.045 / g)); return { forma: k > 1 ? mergeGeometries(Array.from({ length: k }, (_, i) => rama(clave, i % 3, i % 2 ? '#8d5f38' : '#6b4527').translate(0, 0, (i - (k - 1) / 2) * g * 1.05)))! : rama(clave, 0), unidades: k, carga: enPuno > 1 ? punado(clave, enPuno) : rama(clave, 0), tam: 1, pila: [m.largo / 100 + 0.05, g * k * 1.1, g * 0.92, Math.min(8, Math.ceil(0.4 / g)), 1], largo: true }; };
+/** Uno nuevo sale como bulto. */
+export const FORMAS: Record<string, Forma> = {
+  ...Object.fromEntries(MATERIALES.filter((m) => m.familia === 'rama').map((m) => [m.clave, FORMA_RAMA(m.clave, m.ancho <= 1 ? 4 : 1)])),
+  hacha: { forma: HACHA, unidades: 1, carga: HACHA, tam: 1, pila: [0.3, 0.7, 0.12, 1, 1] }, piedra: { forma: CANTO, unidades: 1, carga: CANTO, tam: 0.42, pila: [0.19, 0.17, 0.11, 4, 0.55] }, fibras: { forma: ATADO, unidades: 2, carga: ATADO, tam: 0.6, pila: [0.74, 0.21, 0.17, 5, 1], largo: true },
+  bayas: { forma: CANASTO, unidades: 6, carga: BAYAS, tam: 0.6, pila: [0.44, 0.44, 0.23, 2, 1] }, pescado: { forma: PEZ, unidades: 1, carga: PEZ, tam: 0.6, pila: [0.34, 0.32, 0.24, 3, 1] },
+  bolsa: { forma: BOLSA_FIBRAS, unidades: 1, carga: BOLSA_FIBRAS, tam: 1, pila: [0.36, 0.2, 0.3, 1, 1], cuelga: true }, mochila: { forma: MOCHILA, unidades: 1, carga: MOCHILA, tam: 1, pila: [0.42, 0.3, 0.5, 1, 1], cuelga: true },
 };
-export const formaDe = (m: string) => FORMAS[m] ?? { forma: BOLSA, unidades: 4, carga: BOLSA };
+const OTRA: Forma = { forma: BOLSA, unidades: 4, carga: BOLSA, tam: 0.6, pila: [0.34, 0.32, 0.24, 3, 1] };
+export const formaDe = (m: string): Forma => FORMAS[m] ?? OTRA;

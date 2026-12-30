@@ -1,3 +1,5 @@
 [
-  { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "da": { "hacha": 1 }, "costo": { "ramas": 1, "piedra": 1, "fibras": 3 }, "segundos": 5, "detalle": "Una piedra atada a un palo. Tala árboles." }
+  { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "da": { "hacha": 1 }, "costo": { "mango": 1, "piedra": 1, "fibras": 3 }, "segundos": 5, "detalle": "Una piedra atada a un palo. Tala árboles." },
+  { "clave": "bolsa", "nombre": "Bolsa de fibras", "icono": "bolsa", "da": { "bolsa": 1 }, "costo": { "fibras": 8 }, "segundos": 7, "detalle": "Colgada del hombro. Lleva hasta 8 kilos." },
+  { "clave": "mochila", "nombre": "Mochila de varas", "icono": "mochila", "da": { "mochila": 1 }, "costo": { "varas": 4, "fibras": 12 }, "segundos": 10, "detalle": "En la espalda. Lleva hasta 18 kilos." }
 ]

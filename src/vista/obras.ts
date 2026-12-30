@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { Azar } from '../sim/azar';
 import { type Cantidades, type Construccion, construccion, costoDe, MATERIALES } from '../sim/cosas';
+import type { Bolsa } from '../sim/inventario';
 import type { Bulto, Juego } from '../sim/juego';
 import { etapaDe, lugarEnElPiso, type Obra, type Orientacion, terminada, zonasDe } from '../sim/obras';
 import { formaDelRefugio, repartida, varianteDe } from '../sim/relieve';
 import { recortar } from './despeje';
 import { claseDe, type Pieza } from './gestos';
-import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HACHA, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PALO, PALO_ARCO, PALO_S, SOGA, TABLA } from './piezas';
+import { ATADO, ATADURA, BOLSA, BOLSA_FIBRAS, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HACHA, HOJAS_CUMBRERA, HOJAS_TECHO, MOCHILA, MONTON, PALO, PALO_ARCO, PALO_S, SOGA, TABLA } from './piezas';
 import { materialFino, piezasFinas } from './piezas-finas';
 import { soloSombra } from './plantas';
 import type { Recursos } from './recursos';
@@ -14,6 +15,8 @@ import { materialPiezas } from './telas';
 
 export const GIRO: Record<Orientacion, number> = { sur: 0, este: Math.PI / 2, norte: Math.PI, oeste: -Math.PI / 2 };
 const ARRIBA = new THREE.Vector3(0, 1, 0);
+/** Qué hay en un montón, en el orden de los datos, con las bolsas al final. */
+const todoLoDe = (c: Cantidades, bolsas: Bolsa[] = []): [string, number][] => MATERIALES.map((m): [string, number] => [m.clave, (c[m.clave] ?? 0) + bolsas.filter((b) => b.clave === m.clave).length]).filter(([, n]) => n > 0);
 type Suelo = (este: number, sur: number) => number;
 /** Una forma puesta en su lugar definitivo. */
 interface Parte { g: THREE.BufferGeometry; m: THREE.Matrix4 }
@@ -67,37 +70,36 @@ class Armador {
    * Crece hacia el fondo antes que hacia arriba. "z" es el medio del rectángulo.
    */
   pila(m: string, n: number, x: number, z: number, ancho: number, fondo: number) {
-    const { forma, unidades } = formaDe(m), az = new Azar(m.length * 7 + 3), largo = forma === PALO || forma === ATADO, [dx, dz, dy, capas] = forma === PALO ? [1.1, 0.125, 0.105, 6] : forma === ATADO ? [0.74, 0.21, 0.17, 5] : forma === CANASTO ? [0.44, 0.44, 0.23, 2] : forma === CANTO ? [0.29, 0.25, 0.17, 3] : forma === HACHA ? [0.3, 0.7, 0.12, 1] : [0.34, 0.32, 0.24, 3];
-    const cx = Math.max(1, Math.floor((ancho + 0.06) / dx)), tope = Math.max(1, Math.floor((fondo + 0.06) / dz)), enCapa = (cz: number, c: number) => Math.max(0, cx - (largo || forma === CANASTO ? 0 : c)) * Math.max(0, cz - c);
+    const { forma, unidades, largo, pila: [dx, dz, dy, capas, k] } = formaDe(m), az = new Azar(m.length * 7 + 3), parejo = largo || forma === CANASTO, gira = (forma === CANTO || forma === BOLSA) ? 6 : forma === BOLSA_FIBRAS || forma === MOCHILA ? 0.3 : 0.03;
+    const cx = Math.max(1, Math.floor((ancho + 0.06) / dx)), tope = Math.max(1, Math.floor((fondo + 0.06) / dz)), enCapa = (cz: number, c: number) => Math.max(0, cx - (parejo ? 0 : c)) * Math.max(0, cz - c);
     const entran = (cz: number) => { let s = 0; for (let c = 0; c < capas; c++) s += enCapa(cz, c); return s; };
     let cz = 1; const pide = Math.ceil(n / unidades); while (cz < tope && entran(cz) < pide) cz++;
     let quedan = Math.min(pide, entran(cz));
     for (let c = 0; quedan > 0 && c < capas; c++) {
-      const fx = largo || forma === CANASTO ? cx : cx - c, fz = cz - c;
+      const fx = parejo ? cx : cx - c, fz = cz - c;
       // De adelante hacia atrás, para que lo poco que haya quede a la vista.
       for (let j = fz - 1; j >= 0; j--) for (let i = 0; i < fx && quedan > 0; i++, quedan--)
-        this.poner(forma, x + (i - (fx - 1) / 2) * dx + az.entre(-0.015, 0.015), (forma === CANASTO ? 0 : forma === ATADO ? 0.1 : 0.06) + c * dy, z + (j - (fz - 1) / 2) * dz, forma === HACHA ? [Math.PI / 2, az.entre(-0.3, 0.3), 0] : [0, forma === CANTO || forma === BOLSA ? az.entre(0, 6) : az.entre(-0.03, 0.03), 0], forma === PALO ? [Math.min(1.05, ancho), 1, 1] : forma === ATADO ? [Math.min(1, ancho / 0.78), 1, 1] : 1, true);
+        this.poner(forma, x + (i - (fx - 1) / 2) * dx + az.entre(-0.015, 0.015), (forma === CANASTO || forma === BOLSA_FIBRAS || forma === MOCHILA ? 0 : forma === ATADO ? 0.1 : dy * 0.55) + c * dy, z + (j - (fz - 1) / 2) * dz, forma === HACHA ? [Math.PI / 2, az.entre(-0.3, 0.3), 0] : [0, (forma === CANTO || forma === BOLSA ? 0 : -gira) + az.entre(0, 1) * gira * (forma === CANTO || forma === BOLSA ? 1 : 2), 0], forma === ATADO ? [Math.min(1, ancho / 0.78), 1, 1] : k, true);
     }
+  }
+  /** Varias pilas en un rectángulo: lo largo va en su propia fila, de lado a lado, y lo chico comparte. */
+  private pilas(l: [string, number][], ancho: number, fondo: number) {
+    const filas: [string, number][][] = [], mide = (m: string) => formaDe(m).pila[0], largas = l.filter(([m]) => mide(m) > ancho * 0.52).sort((a, b) => mide(b[0]) - mide(a[0])), chicas = l.filter(([m]) => mide(m) <= ancho * 0.52), porFila = Math.max(2, Math.floor(ancho / 0.45)); for (const x of largas) filas.push([x]); for (let i = 0; i < chicas.length; i += porFila) filas.push(chicas.slice(i, i + porFila));
+    filas.forEach((f, k) => f.forEach(([m, n], i) => this.pila(m, n, ((i + 0.5) / f.length - 0.5) * ancho, ((k + 0.5) / filas.length - 0.5) * fondo, ancho / f.length - 0.06, fondo / filas.length - 0.03)));
   }
   /** Lo que ya está puesto de una construcción. */
   obra(o: Obra, partes: Parte[][]) {
     const t = construccion(o.clave), lista = terminada(o); this.ubicar(o); partes.forEach((l, p) => { if (p < o.hechas) for (const x of l) this.agregar(x.g, x.m); });
-    if (lista) { if (t.capacidad) this.guardado(t, o.guarda ?? {}); if (t.fuego) { if (o.lena) this.fuegos.push(new THREE.Vector3(o.este, this.e.piso, o.sur)); this.lena(o.lena ?? 0); } return; }
+    if (lista) { if (t.capacidad) this.guardado(t, o); if (t.fuego) { if (o.lena) this.fuegos.push(new THREE.Vector3(o.este, this.e.piso, o.sur)); this.lena(o.lena ?? 0); } return; }
     // Estacas y soga marcan el lugar hasta que sube la estructura, y queda la tierra removida donde se cavó.
     const x = t.ancho / 2, z = t.alto / 2, puntos: [number, number][] = [[-x, -z], [x, -z], [x, z], [-x, z]], { etapa } = etapaDe(t, o.hechas); if (t.etapas.length < 2) return;
     if (etapa < 2) for (const [i, [px, pz]] of puntos.entries()) { this.poner(ESTACA, px, 0, pz, [0, i, 0], 1, true); const [qx, qz] = puntos[(i + 1) % 4], largo = Math.hypot(qx - px, qz - pz); this.poner(SOGA, (px + qx) / 2, 0.36, (pz + qz) / 2, [0, pz === qz ? 0 : Math.PI / 2, 0], [largo, 1, 1], true); }
     if (etapa < 2 && t.etapas[0].gesto === 'cavar') for (let k = 0; k < Math.min(o.hechas, t.etapas[0].piezas); k++) { const [u, v] = lugarEnElPiso(t.etapas[0], k); this.poner(MONTON, u * (x - 0.1), 0, v * (z - 0.1), [0, k, 0], 1, true); }
   }
   /** Lo guardado, cada material en su lugar y en la cantidad real. */
-  private guardado(t: Construccion, guarda: Cantidades) {
-    const l = MATERIALES.filter((m) => guarda[m.clave]), filas = l.length > 2 ? 2 : 1, porFila = Math.max(1, Math.ceil(l.length / filas)), ancho = t.ancho - 0.35, fondo = t.alto - 0.3, lado = ancho / porFila;
-    l.forEach((m, i) => { const fila = Math.floor(i / porFila); this.pila(m.clave, guarda[m.clave], ((i % porFila) - (porFila - 1) / 2) * lado, (fila - (filas - 1) / 2) * (fondo / filas), lado - 0.08, fondo / filas - 0.04); });
-  }
-  /** Cosas en el suelo. Lo que se llevaba al morir queda en una bolsa. */
-  bulto(b: Bulto) {
-    this.e = { este: b.este, sur: b.sur, giro: (b.id * 2.7) % 3, piso: this.suelo(b.este, b.sur) }; if (b.muerte) { this.poner(BOLSA, 0, 0.16, 0, [0, 0, 0.35], [1.7, 1.5, 1.7], true); this.poner(ATADO, 0.02, 0.44, -0.04, [0, 0.4, 0.1], 0.75, true); return; }
-    const l = Object.entries(b.cosas); l.forEach(([m, n], i) => { const g = (i / l.length) * 6.283, r = l.length > 1 ? 0.42 : 0; this.pila(m, n, Math.cos(g) * r, Math.sin(g) * r, l.length > 1 ? 0.6 : 0.9, l.length > 1 ? 0.6 : 0.9); });
-  }
+  private guardado(t: Construccion, o: Obra) { const l = todoLoDe(o.guarda ?? {}, o.bolsas); this.pilas(l, t.ancho - 0.3, t.alto - 0.3); }
+  /** Cosas en el suelo, y las bolsas que se dejaron. */
+  bulto(b: Bulto) { this.e = { este: b.este, sur: b.sur, giro: (b.id * 2.7) % 3, piso: this.suelo(b.este, b.sur) }; const l = todoLoDe(b.cosas, b.bolsas), lado = Math.min(1.5, 0.5 + l.length * 0.22); this.pilas(l, lado, l.length > 1 ? lado * 0.9 : 0.6); }
   /** La leña que le queda al fuego, a un costado: un palo por cada hora. */
   private lena(horas: number) { const n = Math.ceil(horas - 1e-6); for (let i = 0; i < n; i++) { const lado = i % 2 ? 1 : -1, j = i >> 1, capa = j >= 7 ? 1 : 0, k = j - capa * 7; this.poner(PALO, lado * (0.6 + (k % 7) * 0.075 + capa * 0.04), 0.05 + capa * 0.09, -0.05 - k * 0.012, [0, Math.PI / 2 + ((i * 7) % 5) * 0.02, 0], [0.55, 0.72, 0.72], true); } }
   /** Con "fino", cada pieza que tenga versión detallada la usa. */
@@ -112,7 +114,7 @@ type Dibujo = (a: Armador, t: Construccion) => ((() => void)[] | (() => void)[][
 
 const fogata: Dibujo = (a, t) => {
   // Una piedra por cada una que se lleva, del tamaño que entra en una mano: unos veinte centímetros. El aro sale de cuántas pide la obra, y empieza girado para que ninguna quede justo detrás del fuego.
-  const v = a.azar(5), total = costoDe(t).piedra, palos = costoDe(t).ramas, aro = Math.max(0.27, (total * 0.235) / 6.283) * v.entre(0.97, 1.05), oval = v.entre(0.94, 1.06), tam = 0.52, armado = a.variante % 3, piedras = Array.from({ length: total }, () => [v.entre(0.9, 1.12), v.entre(-0.015, 0.015), v.entre(0, 6)]), leños = Array.from({ length: palos }, () => [a.vara(v), v.entre(0.46, 0.56), v.entre(-0.12, 0.12)] as const);
+  const v = a.azar(5), total = costoDe(t).piedra, palos = costoDe(t)['cualquier-rama'], aro = Math.max(0.27, (total * 0.235) / 6.283) * v.entre(0.97, 1.05), oval = v.entre(0.94, 1.06), tam = 0.52, armado = a.variante % 3, piedras = Array.from({ length: total }, () => [v.entre(0.9, 1.12), v.entre(-0.015, 0.015), v.entre(0, 6)]), leños = Array.from({ length: palos }, () => [a.vara(v), v.entre(0.46, 0.56), v.entre(-0.12, 0.12)] as const);
   return [[], Array.from({ length: total }, (_, i) => () => { const g = ((i + Math.round(total * 0.375) + 0.5) / total) * 6.283 + 3.927, [k, r, q] = piedras[i]; a.poner(CANTO, Math.cos(g) * (aro + r) * oval, 0.045, (Math.sin(g) * (aro + r)) / oval, [q, i * 2, 0], tam * k, true); }),
     Array.from({ length: palos }, (_, i) => () => {
       const [g0, largo, corre] = leños[i], g = (i / palos) * 6.283 + corre;

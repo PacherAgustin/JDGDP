@@ -28,7 +28,7 @@ const hacer = (que: string, a: object): Orden => ({ tipo: 'hacer', que, a }) as 
 describe('saltar', () => {
   it('sube lo que salta una persona, y vuelve al suelo', () => { const j = nuevo(), { alto, aire } = salto(j); expect(alto).toBeGreaterThan(0.2); expect(alto).toBeLessThan(0.45); expect(aire).toBeGreaterThan(0.35); expect(aire).toBeLessThan(0.75); expect(j.persona.vuela).toBe(false); expect(j.persona.alto).toBe(0); });
   it('nunca salta sin que se lo pidan', () => { const j = nuevo(); for (let i = 0; i < 60; i++) { ir(j, (i * 23) % RUMBOS, 3, 1); for (let k = 0; k < 20; k++) { j.avanzar(); expect(j.persona.vuela).toBe(false); } } });
-  it('cargado salta menos', () => { const j = nuevo(); j.mochila = j.mochila.map(() => ({ que: 'piedra', n: 10 })); expect(salto(j).alto).toBeLessThan(salto(nuevo()).alto * 0.9); });
+  it('cargado salta menos', () => { const j = nuevo(); j.inv.barra = j.inv.barra.map(() => ({ que: 'piedra', n: 10 })); expect(salto(j).alto).toBeLessThan(salto(nuevo()).alto * 0.9); });
   it('sin aire también salta menos, y saltar gasta aire', () => { const j = nuevo('normal'), a = j.cuerpo.aliento, lleno = salto(j).alto; expect(j.cuerpo.aliento).toBeLessThanOrEqual(a); const k = nuevo('normal'); k.cuerpo.aliento = 1; k.cuerpo.jadea = true; expect(salto(k).alto).toBeLessThan(lleno); });
   it('en el aire no salta otra vez', () => { const j = nuevo(); saltar(j); while (!j.persona.vuela) j.avanzar(); const v = j.persona.sube; saltar(j); j.avanzar(); expect(j.persona.sube).toBeLessThan(v); });
 });
@@ -77,7 +77,7 @@ describe('construir', () => {
   it('termina el refugio subiéndose al techo, sin aparecer de golpe en otro lado', () => {
     const j = nuevo(), p = j.persona; let l: ReturnType<Juego['probarLugar']> | null = null; for (let i = 0; i < 80 && !l; i++) { ir(j, (i * 11) % RUMBOS, 1, TICKS); ir(j, null, 1, 15); const q = j.probarLugar('refugio', 'sur'); if (!q.motivo) l = q; } expect(l).not.toBe(null);
     j.obras.push({ id: 3, clave: 'refugio', este: l!.este, sur: l!.sur, orientacion: 'sur', hechas: 0 }); j.siguiente = 9; let arriba = false; const total = totalPiezas(construccion('refugio'));
-    for (let i = 0; i < 400 && j.obras[0].hechas < total; i++) { j.mochila = j.mochila.map((_, k) => ({ que: k % 2 ? 'fibras' : 'ramas', n: 10 })); if (!j.accion) j.ordenar(hacer('construir', { de: 'obras', id: 3, este: l!.este, sur: l!.sur })); for (let t = 0; t < TICKS; t++) { j.avanzar(); arriba ||= p.alto > 0.4; expect(Math.hypot(p.este - p.antesEste, p.sur - p.antesSur)).toBeLessThan(0.21); } }
+    for (let i = 0; i < 400 && j.obras[0].hechas < total; i++) { j.inv.barra = j.inv.barra.map((_, k) => ({ que: k % 2 ? 'fibras' : 'ramas', n: 10 })); if (!j.accion) j.ordenar(hacer('construir', { de: 'obras', id: 3, este: l!.este, sur: l!.sur })); for (let t = 0; t < TICKS; t++) { j.avanzar(); arriba ||= p.alto > 0.4; expect(Math.hypot(p.este - p.antesEste, p.sur - p.antesSur)).toBeLessThan(0.21); } }
     expect(j.obras[0].hechas).toBe(total); expect(arriba).toBe(true); for (let t = 0; t < TICKS * 6; t++) j.avanzar(); if (!p.alto) expect(j.libre(p.este, p.sur)).toBe(true);
   }, 20000);
 });

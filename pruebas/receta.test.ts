@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONSTRUCCIONES } from '../src/sim/cosas';
+import { CONSTRUCCIONES, sirven } from '../src/sim/cosas';
 import { etapaDe, gastaPieza } from '../src/sim/obras';
 import { piezasALaVista, varianteDe } from '../src/vista/obras';
 import { MATERIAL_DE } from '../src/vista/piezas';
@@ -13,7 +13,7 @@ describe('las piezas a la vista son las de la receta', () => {
       pasos.forEach((l, p) => {
         const { etapa } = etapaDe(t, p), pide = gastaPieza(t, p);
         expect(l.length, `${t.clave} ${id}, paso ${p}`).toBe(pide ? 1 : 0); // cada paso que gasta material pone una pieza
-        for (const g of l) { const m = MATERIAL_DE.get(g); expect(m, `${t.clave} ${id}, paso ${p}`).toBe(pide); porEtapa[etapa][m!] = (porEtapa[etapa][m!] ?? 0) + 1; }
+        for (const g of l) { const m = MATERIAL_DE.get(g); expect(sirven(pide!), `${t.clave} ${id}, paso ${p}`).toContain(m); porEtapa[etapa][pide!] = (porEtapa[etapa][pide!] ?? 0) + 1; }
       });
       expect(porEtapa).toEqual(t.etapas.map((e) => e.costo));
     }

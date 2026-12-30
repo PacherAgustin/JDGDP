@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { construccion, VIDA } from '../src/sim/cosas';
+import { construccion, LLEVAR, VIDA } from '../src/sim/cosas';
 import { Juego, type Modo, type Orden } from '../src/sim/juego';
 import { Mundo } from '../src/sim/mundo';
 import { hastaObra, terminada, totalPiezas } from '../src/sim/obras';
@@ -11,7 +11,7 @@ const matar = (j: Juego) => { j.cuerpo.agua = 0; j.cuerpo.salud = 0.001; pasa(j,
 /** Un refugio terminado, a unos metros al este de donde empieza. */
 const refugio = (j: Juego, lejos: number) => {
   const p = j.persona, va = (e: number, s: number) => Object.assign(p, { este: e, sur: s, antesEste: e, antesSur: s }); for (let i = 0; i < 400; i++) {
-    va(j.inicio.este + lejos + Math.sin(i * 2.4) * 0.4 * Math.sqrt(i), j.inicio.sur + Math.cos(i * 2.4) * 0.4 * Math.sqrt(i)); if (!j.libre(p.este, p.sur) || j.probarLugar('refugio', 'sur').motivo) continue; j.mochila = Array.from({ length: VIDA.mochila }, (_, k) => ({ que: k % 2 ? 'fibras' : 'ramas', n: 10 })); j.ordenar({ tipo: 'colocar', clave: 'refugio', orientacion: 'sur' }); pasa(j, 0.2);
+    va(j.inicio.este + lejos + Math.sin(i * 2.4) * 0.4 * Math.sqrt(i), j.inicio.sur + Math.cos(i * 2.4) * 0.4 * Math.sqrt(i)); if (!j.libre(p.este, p.sur) || j.probarLugar('refugio', 'sur').motivo) continue; j.inv.barra = Array.from({ length: LLEVAR.barra.lugares }, (_, k) => ({ que: k % 2 ? 'fibras' : 'ramas', n: 10 })); j.ordenar({ tipo: 'colocar', clave: 'refugio', orientacion: 'sur' }); pasa(j, 0.2);
     const o = j.obras[j.obras.length - 1]; j.accion = null; o.hechas = totalPiezas(construccion(o.clave)); expect(terminada(o)).toBe(true); va(j.inicio.este, j.inicio.sur); return o;
   } throw new Error('no hay lugar');
 };

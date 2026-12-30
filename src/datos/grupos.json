@@ -1,0 +1,6 @@
+[
+  { "clave": "cualquier-rama", "nombre": "Cualquier rama", "icono": "madera", "familia": "rama", "detalle": "Sirve de cualquier tamaño." },
+  { "clave": "ramas-largas", "nombre": "Ramas de un metro o más", "icono": "madera", "familia": "rama", "largo": [100, 999], "detalle": "Vara fina, rama larga o rama gruesa." },
+  { "clave": "varas", "nombre": "Varas que se doblan", "icono": "vara", "familia": "rama", "largo": [100, 999], "grosor": [1.5, 3], "detalle": "Vara fina o rama larga." },
+  { "clave": "mango", "nombre": "Un mango", "icono": "palo", "familia": "rama", "largo": [35, 999], "grosor": [3, 6], "detalle": "Palo corto y grueso, o una rama larga." }
+]

@@ -7,7 +7,7 @@ import { abrir, guardar } from '../src/sim/partida';
 const mundo = new Mundo(7), nuevo = (modo: 'normal' | 'paseo' = 'normal') => new Juego(7, 'mujer', mundo, modo), G = datos.agachado, P = datos.persona;
 /** Anda en círculos para no salir al agua ni chocar siempre lo mismo. Devuelve la mejor velocidad y los segundos hasta quedarse sin aire. */
 function andar(paso: 1 | 2 | 3, bajo: boolean, segundos: number, fuerza = FUERZAS, preparar?: (j: Juego) => void) {
-  const j = nuevo(), p = j.persona; j.mochila.fill(null); preparar?.(j); if (bajo) j.ordenar({ tipo: 'agachar' }); let v = 0, aire = -1; const e = p.este, s = p.sur;
+  const j = nuevo(), p = j.persona; j.inv.barra.fill(null); preparar?.(j); if (bajo) j.ordenar({ tipo: 'agachar' }); let v = 0, aire = -1; const e = p.este, s = p.sur;
   for (let i = 0; i < segundos * 30; i++) { if (i % 6 === 0) j.ordenar({ tipo: 'mover', rumbo: Math.floor(i / 6) % 128, paso, fuerza }); if (i % 90 === 0) Object.assign(p, { este: e, sur: s, antesEste: e, antesSur: s }); j.avanzar(); v = Math.max(v, Math.hypot(p.ve, p.vs)); if (j.cuerpo.jadea && aire < 0) aire = i / 30; } return { v, aire, energia: j.cuerpo.energia, aliento: j.cuerpo.aliento };
 }
 describe('agacharse', () => {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import datos from '../datos/controles.json';
 import datosMundo from '../datos/mundo.json';
-import { FUENTES, material } from '../sim/cosas';
+import { cosaPedida, FUENTES, material } from '../sim/cosas';
 import type { Juego, Posible, Tocado } from '../sim/juego';
 import { claveDe, zonaDe } from '../sim/mundo';
 import { hastaObra } from '../sim/obras';
@@ -57,7 +57,7 @@ export function opcionesDe(j: Juego, tocadas: Tocada[]): Renglon[] {
   return r.slice(0, datos.opciones);
 }
 const NOMBRES: Record<Posible['que'], string> = { juntar: 'Recoger', agarrar: 'Agarrar lo del suelo', beber: 'Tomar agua', comer: 'Comer', construir: 'Seguir construyendo', lena: 'Echar leña', dormir: 'Dormir', abrir: 'Abrir', desarmar: 'Desarmar', trepar: 'Treparse', bajar: 'Bajar', sentarse: 'Sentarse', pararse: 'Pararse' };
-export const nombreDe = (o: Posible): string => (o.que === 'juntar' ? `Recoger ${FUENTES[o.cosa as 'ramas'].nombre}` : NOMBRES[o.que]);
+export const nombreDe = (o: Posible): string => (o.que === 'juntar' ? `Recoger ${o.da ? material(o.da).una : FUENTES[o.cosa as 'ramas'].nombre}` : NOMBRES[o.que]);
 
 /** El menú que sale al tocar algo del mundo. Queda pegado a eso mientras la vista se mueve; se cierra al elegir o al tocar otro lado. */
 export class Toque {
@@ -81,7 +81,7 @@ export class Toque {
     if (!this.abierto) return; const m = $('menu'), j = this.juego();
     if ((this.espera -= ms) <= 0) {
       this.espera = 150; this.renglones = opcionesDe(j, this.tocadas); if (!this.renglones.length) return this.cerrar();
-      const html = this.renglones.map(({ o, a }, n) => o.que === 'juntar' && o.cerca && j.hayMas(a) ? `<div aria-label="${nombreDe(o)}">${ico(o.icono, 26)}<button data-n="${n}">Recoger 1</button><button data-n="${n}" data-todos="1">Recoger todos</button></div>` : `<button data-n="${n}" class="${!o.cerca || o.porque ? 'no' : ''}">${ico(o.icono, 26)}<span>${nombreDe(o)}</span>${o.falta ? `<i>${ico(material(o.falta).icono, 18)}</i>` : ''}</button>`).join(''); if (html !== this.puesto) m.innerHTML = this.puesto = html;
+      const html = this.renglones.map(({ o, a }, n) => o.que === 'juntar' && o.cerca && j.hayMas(a) ? `<div aria-label="${nombreDe(o)}">${ico(o.icono, 26)}${o.da && o.cosa === 'ramas' ? `<span>${material(o.da).nombre}</span>` : ''}<button data-n="${n}">Recoger 1</button><button data-n="${n}" data-todos="1">Recoger todos</button></div>` : `<button data-n="${n}" class="${!o.cerca || o.porque ? 'no' : ''}">${ico(o.icono, 26)}<span>${nombreDe(o)}</span>${o.falta ? `<i>${ico(cosaPedida(o.falta).icono, 18)}</i>` : ''}</button>`).join(''); if (html !== this.puesto) m.innerHTML = this.puesto = html;
     }
     const v = V.copy(this.ancla).project(this.cam.cam), x = ((v.x + 1) / 2) * innerWidth, y = ((1 - v.y) / 2) * innerHeight; if (x < -30 || y < -30 || x > innerWidth + 30 || y > innerHeight + 30) return this.cerrar();
     const w = m.offsetWidth, h = m.offsetHeight, borde = 8, izq = $('abrir').getBoundingClientRect().height ? 50 : borde, tx = this.lado > 0 ? x + 30 : x - 30 - w; $('marca').style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

@@ -39,7 +39,7 @@ describe('sentarse', () => {
     const si = prueba(true), no = prueba(false); expect(si.aire).toBeGreaterThan(no.aire * 1.25); expect(si.energia).toBeGreaterThan(50); expect(no.energia).toBeLessThan(50); expect(si.energia - 50).toBeLessThan(VIDA.energia.enElSuelo);
   });
   it('lo que se pide sentado lo hace después de pararse, y comer lo hace sentado', () => {
-    const j = nuevo('normal'); j.cuerpo.comida = 40; j.cuerpo.energia = 20; j.mochila[0] = { que: 'bayas', n: 5 }; j.ordenar(gesto('sentarse')); pasa(j, 3); j.ordenar({ tipo: 'comer', lugar: 0 }); pasa(j, 1.5); expect(j.cuerpo.comida).toBeGreaterThan(40); expect(j.persona.sentado).toBeTruthy();
+    const j = nuevo('normal'); j.cuerpo.comida = 40; j.cuerpo.energia = 20; j.inv.barra[0] = { que: 'bayas', n: 5 }; j.ordenar(gesto('sentarse')); pasa(j, 3); j.ordenar({ tipo: 'comer', lugar: 0 }); pasa(j, 1.5); expect(j.cuerpo.comida).toBeGreaterThan(40); expect(j.persona.sentado).toBeTruthy();
     j.ordenar({ tipo: 'dormir' }); expect(j.accion?.que).toBe('acostarse'); /* desde el piso se acuesta sin pararse */ pasa(j, 5); expect(j.persona.sentado).toBeUndefined(); expect(j.dormido).toBe(true);
   });
   it('si se arrepiente a mitad de camino, vuelve a pararse desde ahí', () => {

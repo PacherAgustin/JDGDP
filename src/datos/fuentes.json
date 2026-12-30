@@ -1,11 +1,11 @@
 {
-  "nota": "De dónde sale cada material. 'unidades': cuántas da, más 'porEscala' por cada unidad de tamaño desde 'desde'. 'repone': en cuántos días vuelve a dar. 'estaciones': cuánto da en primavera, verano, otoño e invierno. 'golpes': hachazos.",
-  "ramas": { "nombre": "una rama", "da": "ramas", "unidades": 1, "segundos": 0.9, "repone": 6 },
+  "nota": "De dónde sale cada material. 'unidades': cuántas da, más 'porEscala' por cada unidad de tamaño desde 'desde'. 'repone': en cuántos días vuelve a dar. 'estaciones': cuánto da en primavera, verano, otoño e invierno. 'golpes': hachazos. 'tipos': qué puede ser, qué tan seguido y de a cuántas viene; cuál es cada una sale de su lugar. Lo que da un árbol, 'da' más 'porEscala' por su tamaño: con un número negativo, los chicos no dan.",
+  "ramas": { "nombre": "una rama", "da": "ramas", "unidades": 1, "segundos": 0.9, "repone": 6, "tipos": [["ramita-corta", 12, 4], ["ramita-larga", 14, 3], ["vara", 24, 1], ["palo", 14, 1], ["ramas", 26, 1], ["gruesa", 10, 1]] },
   "piedras": { "nombre": "una piedra", "da": "piedra", "unidades": 1, "desde": 0.3, "porEscala": 4, "hastaEscala": 0.8, "segundos": 0.95 },
   "arbustos": { "nombre": "bayas", "da": "bayas", "unidades": 3, "desde": 0.6, "porEscala": 4, "segundos": 0.7, "repone": 3, "estaciones": [1, 1.25, 0.8, 0], "queda": true },
   "juncos": { "nombre": "juncos", "da": "fibras", "unidades": 2, "segundos": 0.8, "repone": 4 },
   "talar": {
-    "arboles": { "golpes": 3, "golpesPorEscala": 3, "da": { "ramas": 3 }, "porEscala": { "ramas": 6 } },
-    "arbustos": { "golpes": 1, "golpesPorEscala": 1, "da": { "ramas": 1 }, "porEscala": { "ramas": 1 } }
+    "arboles": { "golpes": 3, "golpesPorEscala": 3, "da": { "ramita-corta": 2, "ramita-larga": 2, "vara": 1, "palo": 0, "ramas": 1, "gruesa": -1 }, "porEscala": { "ramita-corta": 3, "ramita-larga": 2, "vara": 2, "palo": 1.5, "ramas": 3, "gruesa": 2 } },
+    "arbustos": { "golpes": 1, "golpesPorEscala": 1, "da": { "ramita-corta": 2, "ramita-larga": 1, "vara": 0 }, "porEscala": { "ramita-corta": 2, "ramita-larga": 1, "vara": 1 } }
   }
 }

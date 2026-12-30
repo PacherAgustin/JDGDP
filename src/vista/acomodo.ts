@@ -49,7 +49,7 @@ export class Acomodo {
   private medir(id: Pieza): [number, number] { const e = $(id === 'centro' ? 'arco' : id); return e.offsetWidth ? [e.offsetWidth, e.offsetHeight] : this.cambios[id]?.mide ?? [60, 60]; }
   private caja(id: Pieza): Caja { const r = $(id === 'centro' ? 'arco' : id).getBoundingClientRect(); return { id, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
   /** Los que se ven ahora: al elegir dónde va una obra, sus tres botones ocupan el lugar de la mochila. */
-  private get aca(): Pieza[] { return PIEZAS.filter((id) => id !== (this.obra ? 'mochila' : 'colocar')); }
+  private get aca(): Pieza[] { return PIEZAS.filter((id) => (this.obra ? id !== 'mochila' && id !== 'inventario' : id !== 'colocar')); }
   /** Lo deja con el centro en ese punto de la pantalla. */
   private mover(id: Pieza, x: number, y: number) { const c = (this.cambios[id] ??= {}); if (!c.lugar) $(id).classList.add('suelto'); const m = (c.mide = this.medir(id)), k = c.k ?? 1; c.lugar = anclar(...desanclar({ h: 'izq', v: 'arriba', x, y }, innerWidth, innerHeight, m[0] * k, m[1] * k), innerWidth, innerHeight); this.poner(id); if (id === 'andar') this.movido = true; }
   private cambiar(que: 'k' | 'o', v: number) {
@@ -69,7 +69,7 @@ export class Acomodo {
     $('marcos').innerHTML = l.map((q) => `<i class="${q.id === e ? 'va' : ''} ${tapan.has(q.id) ? 'choca' : ''}" style="left:${(q.x - q.w / 2 - 4).toFixed(1)}px;top:${(q.y - q.h / 2 - 4).toFixed(1)}px;width:${(q.w + 8).toFixed(1)}px;height:${(q.h + 8).toFixed(1)}px;border-radius:${REDONDOS.includes(q.id) ? '50%' : '8px'}"></i>`).join('');
     $('cual').textContent = e ? D.piezas[e].nombre : 'Todos los botones'; $('ayuda').textContent = e && tapan.has(e) ? 'Se tapa con otro botón' : e === 'andar' && !this.fijoAntes && !this.movido ? 'Aparece donde apoyás el dedo. Si lo movés, queda fijo ahí' : e ? 'Arrastralo adonde quieras' : 'Tocá uno para cambiarlo solo. Esta hoja también se arrastra';
     for (const que of ['k', 'o'] as const) { const t = document.querySelector<HTMLElement>(`#ajuste [data-tira="${que}"]`)!, [a, b] = que === 'k' ? D.tamano : D.opacidad, v = e ? this.cambios[e]?.[que] ?? (que === 'k' ? 1 : D.piezas[e].opacidad) : this.todos[que]; t.style.setProperty('--va', String(v === null ? 0.5 : entre((v - a) / (b - a), 0, 1))); t.classList.toggle('sin', v === null); t.parentElement!.querySelector('b')!.textContent = v === null ? '' : `${Math.round(v * 100)} %`; }
-    $('uno-antes').toggleAttribute('disabled', !e || !this.cambios[e]); $('todos-antes').textContent = this.seguro ? '¿Seguro? Tocá otra vez' : 'Todos como antes'; $('otra-tanda').textContent = this.obra ? 'Ver la mochila' : 'Ver los de ubicar'; this.correrHoja();
+    $('uno-antes').toggleAttribute('disabled', !e || !this.cambios[e]); $('todos-antes').textContent = this.seguro ? '¿Seguro? Tocá otra vez' : 'Todos como antes'; $('otra-tanda').textContent = this.obra ? 'Ver la barra' : 'Ver los de ubicar'; this.correrHoja();
   }
   /** Cómo estaba el joystick al abrir. */ fijoAntes = false;
   /** Dónde se dejó la hoja, si se la arrastró de su cabecera. */ private hoja: [number, number] | null = null;

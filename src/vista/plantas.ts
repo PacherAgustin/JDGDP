@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import datosMundo from '../datos/mundo.json';
 import { Azar } from '../sim/azar';
-import { FUENTES, unidadesDe } from '../sim/cosas';
+import { FUENTES, loQueDa, unidadesDe } from '../sim/cosas';
 import { claveDe, type Cosa, type Mundo, type Planta, type Zona, ZONA } from '../sim/mundo';
 import fondo from '../recursos/hojas-fondo.json';
 import type { Recursos } from './recursos';
@@ -503,6 +503,7 @@ export class Brotes {
   tenir() { (this.mallas[1].material as THREE.MeshLambertMaterial).color.set('#ffffff').lerp(this.seco, Math.max(U.uSeco.value - 0.35, 0) * 1.6 * (U.uFlores.value > 0.2 ? 0.3 : 1)); }
 }
 
+const TIPOS = FUENTES.ramas.tipos!.map((t) => t[0]);
 /** Piedras, troncos caídos, tocones y ramas sueltas de las zonas cercanas. La misma malla se ve y hace sombra, así que se eligen por cercanía y no por lo que entra en la pantalla. */
 export class Piedras {
   readonly grupo = new THREE.Group(); preparando = false; private mallas: THREE.InstancedMesh[]; private zonas = new Map<string, Float32Array[]>();
@@ -518,7 +519,7 @@ export class Piedras {
       const d = 0.5 * p.escala, h = (a: number, b: number) => m.altura(p.este + a, p.sur + b); n.set(h(-d, 0) - h(d, 0), 2 * d, h(0, -d) - h(0, d)).normalize();
       o.position.set(p.este, h(0, 0) - hundir * p.escala, p.sur); o.quaternion.setFromUnitVectors(arriba, n).multiply(q.setFromAxisAngle(arriba, p.giro)); o.scale.set(p.escala, p.escala * achatar, p.escala); o.updateMatrix(); l[k].push(...o.matrix.elements);
     };
-    for (const p of z.piedras) { poner(p.modelo, p, 0.12, 1); if (++hechas % 6 === 0) yield; } for (const p of z.caidos) poner(7, p, 0.04, 1.15); for (const p of z.tocones) poner(8, p, p.radio ? 0.05 : 0.16, 1); for (const p of z.ramas) poner(9 + p.modelo, p, 0, 1);
+    for (const p of z.piedras) { poner(p.modelo, p, 0.12, 1); if (++hechas % 6 === 0) yield; } for (const p of z.caidos) poner(7, p, 0.04, 1.15); for (const p of z.tocones) poner(8, p, p.radio ? 0.05 : 0.16, 1); for (const p of z.ramas) poner(9 + TIPOS.indexOf(loQueDa(m.semilla, 'ramas', p).que), p, 0, 1);
     this.zonas.set(claveDe(z.zx, z.zy), l.map((x) => Float32Array.from(x)));
   }
   sacar(clave: string) { this.zonas.delete(clave); }

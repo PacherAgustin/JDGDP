@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { Azar } from '../src/sim/azar';
-import { cuantos } from '../src/sim/cosas';
+import { cuantos, pilas } from '../src/sim/inventario';
 import { Juego, type Tocado } from '../src/sim/juego';
 import { claveDe, type Cosa, Mundo, zonaDe } from '../src/sim/mundo';
 import { terminada } from '../src/sim/obras';
@@ -12,7 +12,7 @@ import { bajoElDedo, nombreDe, opcionesDe } from '../src/vista/toque';
 const LISTAS = ['arboles', 'arbustos', 'piedras', 'ramas', 'juncos'] as const;
 const cosas = (m: Mundo, e: number, s: number, r: number) => { const l: { a: Tocado; c: Cosa }[] = []; for (let zy = zonaDe(s - r); zy <= zonaDe(s + r); zy++) for (let zx = zonaDe(e - r); zx <= zonaDe(e + r); zx++) for (const de of LISTAS) for (const c of m.zona(zx, zy)[de]) if (Math.hypot(c.este - e, c.sur - s) < r) l.push({ a: { de, zona: claveDe(zx, zy), id: c.id, este: c.este, sur: c.sur }, c }); return l; };
 const poner = (j: Juego, e: number, s: number) => { const p = j.persona; p.este = p.antesEste = e; p.sur = p.antesSur = s; p.ve = p.vs = 0; p.nada = false; };
-const lleno = (j: Juego, ...l: [string, number][]) => { j.mochila = Array.from({ length: 7 }, (_, i) => (l[i] ? { que: l[i][0], n: l[i][1] } : null)); };
+const lleno = (j: Juego, ...l: [string, number][]) => { j.inv.barra = Array.from({ length: 9 }, (_, i) => (l[i] ? { que: l[i][0], n: l[i][1] } : null)); };
 
 describe('tocar algo y elegir qué hacer', () => {
   it('desde un radio medio camina solo, rodeando lo que haya, y lo hace', () => {
@@ -20,7 +20,7 @@ describe('tocar algo y elegir qué hacer', () => {
     for (let i = 0; i < 260; i++) {
       const e = (az.sig() - 0.5) * 300, s = (az.sig() - 0.5) * 300, j = new Juego(7, 'mujer', m); if (!j.libre(e, s) || m.altura(e, s) < 0.1) continue; poner(j, e, s); lleno(j, ['hacha', 1]);
       const l = cosas(m, e, s, 7.5).filter((x) => j.posibles(x.a).length); if (!l.length) continue; const { a } = l[az.entero(l.length)], o = j.posibles(a).filter((x) => x.que === 'juntar').pop(); if (!o) continue; expect(o.cerca).toBe(true);
-      const t0 = performance.now(); j.ordenar({ tipo: 'hacer', que: o.que, a }); peor = Math.max(peor, performance.now() - t0); let logro = false; const antes = () => j.mochila.some((x) => x && x.que !== 'hacha'); for (let t = 0; t < TICKS * 22 && !logro; t++) { j.avanzar(); logro = antes(); if (!j.accion) break; }
+      const t0 = performance.now(); j.ordenar({ tipo: 'hacer', que: o.que, a }); peor = Math.max(peor, performance.now() - t0); let logro = false; const antes = () => pilas(j.inv).some((x) => x.p.que !== 'hacha'); for (let t = 0; t < TICKS * 22 && !logro; t++) { j.avanzar(); logro = antes(); if (!j.accion) break; }
       if (logro) { bien++; metros += j.persona.andado; } else if (j.nota?.que === 'sin camino') { sin++; fallas.push(`sin camino ${a.de} ${Math.hypot(a.este - e, a.sur - s).toFixed(1)} m (${e.toFixed(1)}, ${s.toFixed(1)}) id ${a.zona}/${a.id}`); } else { mal++; fallas.push(`mal ${o.que} ${a.de} (${e.toFixed(1)}, ${s.toFixed(1)}) ${JSON.stringify(j.accion)}`); }
     }
     if (process.env.VER) console.log('elegir', { bien, sin, mal, metros: metros / bien, peor }, fallas.join('\n')); expect(bien).toBeGreaterThan(150); expect(mal).toBe(0); expect(sin / bien).toBeLessThan(0.03);
@@ -39,7 +39,7 @@ describe('tocar algo y elegir qué hacer', () => {
     for (let k = 0; k < 60 && !o; k++) { j.persona.mira = k * 0.4; if (!j.probarLugar('fogata', 'sur').motivo) { j.ordenar({ tipo: 'colocar', clave: 'fogata', orientacion: 'sur' }); o = j.obras[0]; } } const a: Tocado = { de: 'obras', id: o.id, este: o.este, sur: o.sur }; j.accion = null;
     expect(j.posibles(a).map((x) => x.que)).toEqual(['construir', 'desarmar']); for (const [x, y] of [[3, 0], [0, 3], [-3, 0], [0, -3], [4, 4]]) if (j.libre(o.este + x, o.sur + y)) { poner(j, o.este + x, o.sur + y); break; } j.ordenar({ tipo: 'hacer', que: 'construir', a }); libre(); expect(terminada(o)).toBe(true);
     const antes = o.lena!; j.ordenar({ tipo: 'hacer', que: 'lena', a }); libre(); expect(o.lena!).toBeGreaterThan(antes); expect(j.posibles(a).map(nombreDe)).toEqual(['Echar leña', 'Sentarse', 'Desarmar']); j.ordenar({ tipo: 'hacer', que: 'desarmar', a }); libre(); expect(j.obras.length).toBe(0); expect(j.bultos.length).toBeGreaterThan(0);
-    const b = j.bultos[0], n = cuantos(j.mochila, 'piedra'); j.ordenar({ tipo: 'hacer', que: 'agarrar', a: { de: 'bultos', id: b.id, este: b.este, sur: b.sur } }); libre(); expect(cuantos(j.mochila, 'piedra')).toBeGreaterThan(n);
+    const b = j.bultos[0], n = cuantos(j.inv, 'piedra'); j.ordenar({ tipo: 'hacer', que: 'agarrar', a: { de: 'bultos', id: b.id, este: b.este, sur: b.sur } }); libre(); expect(cuantos(j.inv, 'piedra')).toBeGreaterThan(n);
     // El río, tocado desde unos metros: camina hasta la orilla y toma.
     const m = j.mundo; let hecho = 0; for (let i = 0; i < 4000 && hecho < 6; i++) { const e = (i % 80) * 3 - 120, s = Math.floor(i / 80) * 3 - 75, h = m.altura(e, s); if (h < 0.1 || !j.libre(e, s)) continue; for (let g = 0; g < 6.28; g += 0.785) { const x = e + Math.sin(g) * 6, y = s + Math.cos(g) * 6; if (m.altura(x, y) > -0.3) continue; poner(j, e, s); j.accion = null; j.cuerpo.agua = 40; const t: Tocado = { de: 'agua', este: x, sur: y }; expect(j.posibles(t)[0].cerca).toBe(true); j.ordenar({ tipo: 'hacer', que: 'beber', a: t }); for (let q = 0; q < TICKS * 20 && j.cuerpo.agua < 50 && j.accion; q++) j.avanzar(); expect(j.cuerpo.agua, `${e} ${s} ${g}`).toBeGreaterThan(50); hecho++; break; } } expect(hecho).toBe(6);
   });
