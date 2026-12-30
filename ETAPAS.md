@@ -286,6 +286,17 @@ Lo que queda del revisor: a veces, al caer corriendo después de pasar una piedr
 
 No se pudo comprobar: en el iPhone, si el salto sobre las medianas sale cómodo y si la caída se ve bien de lejos.
 
+### Agregado a la parte 2: el relieve se nota, y un solo ángulo (30/12/2026)
+
+En la rama, sin publicar. Textual en `PEDIDOS.md`.
+- `Cuestas` (`cuestas.ts`) hace un mapa con la pendiente y los pliegues cada vez que llega una zona. Lo leen el suelo y el pasto (`RELIEVE`): luz según hacia dónde cae la ladera, más claro arriba y más oscuro abajo, sombra en los pliegues, filo claro, tierra y roca en lo empinado, y un escaloncito por metro de altura.
+- `Desnivel`: bruma suave en lo bajo (`pixeles.ts`) y la vista un 14 % más lejos donde hay mucho desnivel, sin tocar el acercamiento elegido. `Cota`: el cartelito con la altura y la flecha hacia donde sube; en lo llano se va. En una ladera, el bosque se abre antes (`despeje.ts`).
+- La cámara no gira más, tampoco para probar: `Camara.giro` es fijo.
+
+Comprobado: 204 pruebas; toques simulados de todas las partes; capturas antes y después en bajo, medio y alto, en las cuatro estaciones, al mediodía, al atardecer y de noche. En medio, acá cada cuadro tarda 1 % más; en alto no se pudo medir.
+
+No se pudo comprobar: en el iPhone, la fluidez y si las lomas se distinguen con poco brillo.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.

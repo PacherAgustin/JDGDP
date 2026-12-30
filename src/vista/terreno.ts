@@ -7,6 +7,7 @@ import { DECLARA_ROCE, ROCE } from './roce';
 import { type Campo, PASO, POR_ZONA, PUNTOS } from './campo';
 import type { Recursos } from './recursos';
 import { RUIDO, U, ruidoEn } from './ambiente';
+import { FUERZA_CURVAS as CURVAS, RELIEVE } from './cuestas';
 import { OLAS } from './olas';
 import { SOMBRA_EN_PUNTAS } from './sombras';
 
@@ -36,14 +37,14 @@ export class Terreno {
 function materialSuelo(r: Recursos): THREE.Material {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, normalMap: r.tex.suelo_n, normalScale: new THREE.Vector2(0.9, 0.9) });
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, { tPasto: { value: r.tex.pasto }, tBosque: { value: r.tex.bosque }, tGuijarros: { value: r.tex.guijarros }, tGuijarrosN: { value: r.tex.guijarros_n }, tOndas: { value: r.tex.ondas_n } });
+    Object.assign(s.uniforms, U, { tPasto: { value: r.tex.pasto }, tBosque: { value: r.tex.bosque }, tGuijarros: { value: r.tex.guijarros }, tGuijarrosN: { value: r.tex.guijarros_n }, tRoca: { value: r.tex.roca }, tOndas: { value: r.tex.ondas_n } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suelo; varying vec3 vSuelo; varying vec3 vMundo;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuelo = suelo; vMundo = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSuelo; varying vec3 vMundo;
-      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca, uReal; 
+      uniform sampler2D tPasto, tBosque, tGuijarros, tGuijarrosN, tRoca; uniform vec4 uCampoCaja; uniform float uPunto; uniform vec3 uPasto, uPastoSeco; uniform float uSeco, uNieve, uHojarasca, uReal; 
       uniform sampler2D uPies; uniform vec4 uPiesCaja; uniform float uRio, uTiempo, uZoom; uniform vec3 uOjo, uDirSol; uniform vec4 uCorte; uniform vec2 uClaroBosque;
-      float gTerron = 0.5, gBarro, gMoja, gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${OLAS} ${ESTELA} ${SENDEROS}`)
+      float gTerron = 0.5, gBarro, gMoja, gGuijarro, gNieve, gHondo, gVista, gSol; vec2 gP; ${RUIDO} ${RELIEVE} ${OLAS} ${ESTELA} ${SENDEROS}`)
       .replace('#include <map_fragment>', `
       // Bajo el agua no se ve el punto que está justo detrás, sino el que alcanza la luz doblada por las olas.
       gP = vMundo.xz; gHondo = uRio*max(-vMundo.y, 0.0); gVista = gSol = 0.0;
@@ -70,6 +71,9 @@ function materialSuelo(r: Recursos): THREE.Material {
       col = mix(col, piso*vec3(1.05,0.95,0.8), tierra*0.5);
       // El sendero: cada cuadradito del tamaño de un pie va pasando de pasto a tierra según cuántas veces se pisó.
       vec2 pisado = cuadrito(p); col = mix(col, piso*vec3(1.12,0.98,0.80)*(0.86 + 0.28*f), pisado.x*0.82);
+      // En lo empinado asoma la tierra, y después la roca, en vetas que siguen la ladera.
+      vec4 kc = cuesta(p); float seco0 = smoothstep(0.4, 2.2, orilla), pend = length(kc.xy)*seco0; vec2 pela = pelada(pend, n, f); vec3 tr = mix(texture2D(tRoca, p*0.30).rgb, texture2D(tRoca, vec2(p.x + p.y, vMundo.y*2.2)*0.24).rgb, 0.5);
+      col = mix(col, piso*vec3(1.10,0.94,0.76), pela.x*0.55); tr = mix(tr, vec3(0.165,0.152,0.135), 0.42)*1.1; col = mix(col, tr*vec3(1.02,0.99,0.93)*(0.72 + 0.4*f), pela.y*0.92); // sin negros: si no, al atardecer queda un agujero
       vec3 tg = texture2D(tGuijarros, p*0.42).rgb;
       vec3 barro = piso*vec3(0.95,0.84,0.7);
       gGuijarro = smoothstep(2.1, 0.7, orilla + (n-0.5)*2.6 + (f-0.5)*0.8);
@@ -95,6 +99,7 @@ function materialSuelo(r: Recursos): THREE.Material {
       }
       gNieve = uNieve * smoothstep(0.5, 1.5, orilla + (n-0.5)*0.8) * smoothstep(0.08, 0.42, 0.62 - mb*0.2 + (n-0.5)*0.75 + (f-0.5)*0.35);
       col = mix(col, vec3(0.80,0.84,0.90)*(0.93+0.1*f), gNieve*0.95);
+      col *= mix(vec3(1.0), relieve(vMundo.y, kc, uOjo, uDirSol), seco0*(1.0 - 0.45*gNieve)); col *= 1.0 - (1.0 - 0.4*gNieve)*curvas(p, vMundo.y, pend, uPunto)*${CURVAS};
       // Donde se borraron las copas para ver al personaje (despeje.ts), el suelo se aclara: la sombra queda, pero se distingue lo que hay.
       float abierto = uCorte.y*(1.0 - smoothstep(uCorte.z*0.6, uCorte.z, length(p - uClaroBosque)));
       diffuseColor.rgb = col * (1.0 + 0.9*abierto*(1.0 - vSuelo.z)) * mix(vec3(0.42,0.45,0.5), vec3(1.0), mix(vSuelo.z, 1.0, abierto*0.8)) * (1.0 - 0.50*junto*junto);`)
@@ -156,13 +161,14 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
       Object.assign(s.uniforms, U, { uLado: { value: lado }, uAlto: { value: alto } });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute vec4 mata; attribute float punta; uniform sampler2D uCampo; uniform vec4 uCampoCaja; uniform vec2 uCentro; uniform float uLado, uAlto, uZoom, uTiempo, uNieve, uFlores, uSeco, uHojarasca, uReal;
-        uniform vec3 uPasto, uPastoSeco; varying vec3 vCol; ${DECLARA_ROCE} ${ROCE} ${RUIDO} ${SENDEROS} ${SOMBRA_EN_PUNTAS.declara} ${SOMBRA_EN_PUNTAS.mapa}`)
+        uniform float uPunto; uniform vec3 uPasto, uPastoSeco, uOjo, uDirSol; varying vec3 vCol; ${DECLARA_ROCE} ${ROCE} ${RUIDO} ${RELIEVE} ${SENDEROS} ${SOMBRA_EN_PUNTAS.declara} ${SOMBRA_EN_PUNTAS.mapa}`)
         .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
         .replace('#include <begin_vertex>', `
         vec2 lugar = mata.xy;
         vec4 campo = texture2D(uCampo, (lugar - uCampoCaja.xy)/uCampoCaja.zw);
         float gr = ruido2(lugar*0.09), nn = ruido2(lugar*0.55+9.0), hierba = ruido2(lugar*0.23+31.0);
         float hay = smoothstep(1.3, 3.2, campo.g + (nn-0.5)*2.0) * (1.0 - 0.85*smoothstep(0.25, 0.75, max(campo.b, 0.0))) * (1.0 - smoothstep(0.12, 0.42, -campo.b + (nn-0.5)*0.3)) * (1.0 - 0.75*smoothstep(0.60, 0.80, ruido2(lugar*0.17+50.0)*0.72 + nn*0.26));
+        vec4 kc = cuesta(lugar); float pend = length(kc.xy); vec2 pela = pelada(pend, nn, 0.5); hay *= 1.0 - 0.55*pela.x - 0.42*pela.y;
         float medio = length(lugar - uCentro)/(uLado*0.5);
         float tam = step(mata.w, hay*mix(0.45+hierba, 0.72+0.55*hierba, uReal)) * smoothstep(1.0, 0.8, medio) * (0.55 + 0.75*hierba*hierba + 0.35*fract(mata.w*7.3));
         ${detalle ? 'tam *= smoothstep(41.0, 28.0, uZoom);' : 'tam *= 0.85 + uZoom*0.007;'}
@@ -183,7 +189,7 @@ export function crearPasto(c: Campo, lista: (e0: number, s0: number, e1: number,
         float flor = step(0.972, fract(mata.w*91.7)) * step(0.45, hierba) * uFlores;
         vCol = mix(vCol, fract(mata.w*37.0) < 0.5 ? vec3(0.9,0.86,0.72) : (fract(mata.w*37.0) < 0.8 ? vec3(0.85,0.62,0.08) : vec3(0.42,0.25,0.55)), flor*step(0.9, punta)*mix(0.9, 0.5, uReal));
         vCol = mix(vCol, vec3(0.8,0.84,0.9), uNieve*smoothstep(0.35, 1.0, punta)*0.55);
-        vCol *= mix(0.5, 1.0, campo.a);`)
+        vCol *= mix(0.5, 1.0, campo.a)*relieve(campo.r, kc, uOjo, uDirSol)*(1.0 - 0.7*${CURVAS}*curvas(lugar, campo.r, pend, uPunto));`)
         .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix*vec4(transformed, 1.0); gl_Position = projectionMatrix*mvPosition;')
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);')
         .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>\n${SOMBRA_EN_PUNTAS.busca('quieta', 'fract(mata.w*51.3)', 'tam > 0.02')}`);

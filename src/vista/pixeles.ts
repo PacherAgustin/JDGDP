@@ -31,7 +31,7 @@ export class Pixeles {
   readonly destino = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   private oclusion = new Oclusion(); private fina = false;
   private u = { tOclusion: { value: this.oclusion.destino.texture }, uOclusion: { value: 0 }, tColor: { value: this.destino.texture }, tFondo: { value: this.destino.depthTexture }, tTabla: { value: tabla(Object.values(paleta).flat()) }, tCuerpo: { value: tabla([...propia.piel, ...propia.ojos], [...propia.tela, ...propia.barro], [...propia.pelo, ...propia.barro], [...propia.piel, ...propia.quemada], [...propia.piel, ...propia.barro, ...propia.polvo]) }, uCaja: { value: new THREE.Vector4(0, 0, 0, 0) }, uLinea: { value: 1 }, uCuantoPixel: { value: 0.6 }, uTam: { value: new THREE.Vector2() }, uCorre: { value: new THREE.Vector2() }, uRango: { value: 1 }, uContorno: { value: 0.4 }, uPaleta: { value: 1 }, uSat: { value: 1.12 }, uTinte: { value: new THREE.Color(1.05, 1.08, 1.12) }, uSombra: { value: new THREE.Color(0.004, 0.006, 0.01) },
-    uAire: { value: new THREE.Vector4() }, uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uMal: { value: new THREE.Vector3() }, uReal: U.uReal, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
+    uAire: { value: new THREE.Vector4() }, /** La bruma de lo bajo: desde qué altura, hasta cuál y cuánta. */ uBajo: { value: new THREE.Vector3() }, uBruma: U.uBruma, uHora: { value: new THREE.Color(1, 1, 1) }, uNoche: { value: 0 }, uMal: { value: new THREE.Vector3() }, uReal: U.uReal, uInversa: { value: new THREE.Matrix4() }, uFuegos: { value: Array.from({ length: FUEGOS }, () => new THREE.Vector4(0, 0, 0, 0)) } };
   /** En 0 muestra los colores sin pasar por la paleta; sirve para armarla (herramientas/preparar-paleta.py). */
   set conPaleta(v: boolean) { this.u.uPaleta.value = v ? 1 : 0; }
   private escena = new THREE.Scene(); private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -39,7 +39,7 @@ export class Pixeles {
     const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u,
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: /* glsl */ `varying vec2 vUv; precision highp sampler3D;
-        uniform sampler2D tColor, tFondo, tOclusion; uniform float uOclusion; uniform sampler3D tTabla, tCuerpo; uniform vec4 uCaja; uniform float uLinea, uCuantoPixel; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche, uReal; uniform vec3 uMal; uniform vec4 uAire; uniform mat4 uInversa; uniform vec4 uFuegos[4];
+        uniform sampler2D tColor, tFondo, tOclusion; uniform float uOclusion; uniform sampler3D tTabla, tCuerpo; uniform vec4 uCaja; uniform float uLinea, uCuantoPixel; uniform vec2 uTam, uCorre; uniform float uRango, uContorno, uPaleta, uSat; uniform vec3 uTinte, uSombra, uHora; uniform float uNoche, uReal; uniform vec3 uMal; uniform vec4 uAire; uniform vec3 uBajo, uBruma; uniform mat4 uInversa; uniform vec4 uFuegos[4];
         float fondo(ivec2 p){ return texelFetch(tFondo, clamp(p, ivec2(0), ivec2(uTam)-1), 0).r*uRango; }
         float es(float a){ return clamp((1.0 - a)/0.8, 0.0, 1.0); }
         vec3 suColor(vec3 c, float a){ ivec3 k = ivec3(c*39.0 + 0.5); k.z += 40*int(clamp(a*16.0 + 0.5, 0.0, 4.9)); return texelFetch(tCuerpo, k, 0).rgb; }
@@ -72,6 +72,10 @@ export class Pixeles {
             float tapa = pow(1.0 - suma/peso, 1.15)*uOclusion*mix(1.0, 0.55, smoothstep(0.10, 0.55, dot(c, vec3(0.3,0.59,0.11)))); c *= 1.0 - tapa*vec3(0.98,0.93,0.80);
           }
           if (uAire.a > 0.0) c = mix(c, uAire.rgb, uAire.a*(0.35 + 0.65*vUv.y)); // bruma: más espesa a lo lejos
+          if (uBajo.z > 0.005 && suyo < 0.5) { // en lo bajo se junta bruma; al personaje no lo toca
+            vec3 w = vec3((vec2(p) + 0.5)/uTam*2.0 - 1.0, texelFetch(tFondo, p, 0).r*2.0 - 1.0); float alto = uInversa[0].y*w.x + uInversa[1].y*w.y + uInversa[2].y*w.z + uInversa[3].y;
+            c = mix(c, mix(uBruma, vec3(dot(uBruma, vec3(0.33))), 0.3)*0.62, uBajo.z*(uReal > 0.5 ? 1.0 : 0.3)*(1.0 - smoothstep(uBajo.x, uBajo.y, alto)));
+          }
           c = c*(uReal > 0.5 ? vec3(1.06, 1.0, 0.97) : uTinte) + uSombra;
           c = clamp((c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14), 0.0, 1.0);
           c = mix(c*12.92, 1.055*pow(c, vec3(1.0/2.4))-0.055, step(0.0031308, c));
@@ -108,6 +112,7 @@ export class Pixeles {
   /** Dónde está el personaje en la pantalla, de 0 a 1 (izquierda, abajo, derecha, arriba): solo ahí se busca su contorno. "linea": cuántos puntos del dibujo mide. */
   enfocar(caja: THREE.Vector4, linea: number) { this.u.uCaja.value.copy(caja); this.u.uLinea.value = linea; }
   /** Cuánto se le nubla la vista, de 0 a 1. */ nublar(cuanto: number, reloj: number) { this.u.uMal.value.set(cuanto, Math.sin(reloj * 0.9), 0.4 * Math.sin(reloj * 0.63)); }
+  /** La bruma de lo bajo: ver `Desnivel` en `cuestas.ts`. */ get bajo(): THREE.Vector3 { return this.u.uBajo.value; }
   /** Se apaga un momento al medir. */ set contacto(si: boolean) { this.apagada = !si; this.u.uOclusion.value = this.fina && si ? 1 : 0; }
   private apagada = false;
   dibujar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, corre: THREE.Vector2) {

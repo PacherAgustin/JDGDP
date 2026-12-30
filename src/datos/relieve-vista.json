@@ -1,0 +1,18 @@
+{
+  "nota": "Cómo se nota el relieve en el dibujo: no cambia el mundo ni la simulación. Todo se mide en metros, y las pendientes en metros que sube por metro que avanza.",
+  "cota": { "de": 1, "a": 11, "bajo": [0.89, 0.91, 0.84], "alto": [1.07, 1.07, 1.03] },
+  "notaCota": "El suelo se oscurece en lo bajo, y se aclara en lo alto",
+  "ladera": { "sol": 0.55, "vista": 0.42, "claro": 0.20, "oscuro": 0.27 },
+  "notaLadera": "Cuánto se exagera la luz del sol en una pendiente, cuánto pesa si mira hacia la cámara (sube hacia el fondo) o le da la espalda (baja hacia el fondo), y hasta dónde puede aclarar y oscurecer",
+  "curvas": { "cada": 1, "desde": 0.10, "pleno": 0.24, "ancho": 0.12, "fuerza": 0.17 },
+  "notaCurvas": "Escaloncitos en la ladera, uno por cada metro de altura: siguen la curva de nivel, cortados y apenas torcidos",
+  "tierra": [0.33, 0.54], "roca": [0.46, 0.66],
+  "notaRoca": "Desde qué pendiente asoma la tierra y desde cuál la roca; ahí ralea el pasto",
+  "pliegue": { "cerca": 0.30, "lejos": 0.055, "cresta": 0.20 },
+  "notaPliegue": "Cuánto se oscurecen los pliegues y el pie de las lomas, y cuánto se aclara el filo",
+  "niebla": { "desnivel": [3, 9], "fuerza": 0.05, "manana": 0.30, "sube": 0.34 },
+  "notaNiebla": "La bruma de lo bajo: con cuánto desnivel alrededor aparece, cuánta hay, cuánta más con el sol bajo, y hasta qué parte del desnivel llega",
+  "camara": { "aleja": 1.14, "desnivel": [6, 4.5], "radio": 26 },
+  "notaCamara": "Con mucho desnivel alrededor la vista se aleja un poco. Los dos números son para alejarse y para volver, así no va y viene",
+  "cartel": { "desde": 0.09, "hasta": 0.05 }
+}

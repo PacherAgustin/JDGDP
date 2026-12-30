@@ -12,13 +12,11 @@ export class Camara {
   /** Resto que queda al ajustar la cámara a la grilla, en píxeles: así el paisaje se desliza sin temblar. */
   readonly corre = new THREE.Vector2();
   /** Lo que queda en el medio de la pantalla. */ readonly centro = new THREE.Vector3();
-  distancia = 24; giro = Math.PI / 4;
+  distancia = 24; /** Desde dónde se mira. Es siempre el mismo ángulo: la cámara no gira. */ readonly giro = Math.PI / 4;
   /** Cuando es falso, no sigue a nadie (se usa al medir). */ activa = true;
   /** Hacia dónde se la arrastró, en metros. */ readonly asoma = new THREE.Vector2(); private agarrada = false; private corrida = new THREE.Vector2(); private adelanto = new THREE.Vector2(); private sigue = new THREE.Vector2();
-  private filas = 321; private aspecto = 2; private giroPedido = Math.PI / 4; private zoomPedido = 24;
+  /** Cuánto se aleja sola por el terreno: ver `cuestas.ts`. */ aleja = 1; private alejada = 1; private filas = 321; private aspecto = 2; private zoomPedido = 24;
   constructor(private altura: (e: number, s: number) => number) {}
-  /** Solo para probar: el juego no gira la vista. */
-  girar() { this.giroPedido += Math.PI / 2; }
   tamano(w: number, h: number) { this.aspecto = w / h; this.filas = h; }
   zoom(f: number) { if (this.activa) this.zoomPedido = THREE.MathUtils.clamp(this.zoomPedido * f, CERCA, LEJOS); }
   /** Pone la distancia sin esperar. */
@@ -52,9 +50,8 @@ export class Camara {
   /** Sigue a alguien que está en (este, sur) y va a cierta velocidad. */
   actualizar(dt: number, este: number, sur: number, ve: number, vs: number) {
     const k = (n: number) => 1 - Math.exp(-dt * n);
-    this.giro += (this.giroPedido - this.giro) * k(7); if (Math.abs(this.giroPedido - this.giro) < 1e-4) this.giro = this.giroPedido;
     if (this.activa) {
-      this.distancia += (this.zoomPedido - this.distancia) * k(12); if (Math.abs(this.zoomPedido - this.distancia) < 0.01) this.distancia = this.zoomPedido;
+      this.alejada += (this.aleja - this.alejada) * k(1.1); if (Math.abs(this.aleja - this.alejada) < 0.002) this.alejada = this.aleja; const quiere = Math.min(LEJOS, this.zoomPedido * this.alejada); this.distancia += (quiere - this.distancia) * k(12); if (Math.abs(quiere - this.distancia) < 0.01) this.distancia = quiere;
       // Pegada al personaje, apenas adelantada hacia donde va, para ver más de lo que viene. De cerca, menos: si no, queda contra el borde.
       const lleva = Math.min(0.55, this.distancia * 0.022);
       this.sigue.x += (este - this.sigue.x) * k(14); this.sigue.y += (sur - this.sigue.y) * k(14); this.adelanto.x += (ve * lleva - this.adelanto.x) * k(1.8); this.adelanto.y += (vs * lleva - this.adelanto.y) * k(1.8); this.corrida.lerp(this.asoma, k(this.agarrada ? 30 : 6)); if (this.corrida.lengthSq() < 1e-6) this.corrida.set(0, 0);

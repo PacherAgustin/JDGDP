@@ -78,8 +78,8 @@ const { chromium } = require('playwright');
   }
   if (parte(6)) {
     await abrir('/?pixel=4&sexo=mujer&graficos=muy-bajo'); await p.tap('#abrir'); await cuadros(3);
-    await p.tap('#girar'); await p.waitForTimeout(1500); await cuadros(6); await dedos('touchStart', [0, ...L]); ver('tocar el mundo cierra las opciones', await p.evaluate(() => !!document.getElementById('opciones').hidden));
-    const a = await estado(); await dedos('touchMove', [0, L[0] + 60, L[1]]); await cuadros(12); await dedos('touchEnd'); const b = await estado(), g = await p.evaluate(() => window.prueba.cam.giro), x = b.e - a.e, y = b.s - a.s; ver('con la cámara girada, derecha sigue siendo derecha', x * Math.cos(g) - y * Math.sin(g) > 0.6 && Math.abs(x * Math.sin(g) + y * Math.cos(g)) < 0.5, [x, y, g]);
+    ver('no hay botón para girar la cámara', await p.evaluate(() => !document.getElementById('girar') && !window.prueba.cam.girar)); await dedos('touchStart', [0, ...L]); ver('tocar el mundo cierra las opciones', await p.evaluate(() => !!document.getElementById('opciones').hidden));
+    const a = await estado(); await dedos('touchMove', [0, L[0] + 60, L[1]]); await cuadros(12); await dedos('touchEnd'); const b = await estado(), g = await p.evaluate(() => window.prueba.cam.giro), x = b.e - a.e, y = b.s - a.s; ver('derecha en el joystick es derecha en la pantalla', x * Math.cos(g) - y * Math.sin(g) > 0.6 && Math.abs(x * Math.sin(g) + y * Math.cos(g)) < 0.5, [x, y, g]);
     const s0 = (await estado()).semilla; await p.tap('#abrir'); await p.tap('#de-nuevo'); await cuadros(2); ver('empezar de nuevo pide confirmar', (await p.textContent('#de-nuevo')).startsWith('¿Seguro?')); await Promise.all([p.waitForNavigation(), p.tap('#de-nuevo')]); await p.waitForSelector('.lista', { timeout: 60000 }); ver('y arma otro mundo', (await estado()).semilla !== s0);
   }
   if (parte(3)) {

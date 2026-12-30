@@ -12,6 +12,7 @@ import { Ambiente, ESTACIONES, U } from './ambiente';
 import { Camara } from './camara';
 import { Cambios } from './cambios';
 import { Campo } from './campo';
+import { Cota, Cuestas, Desnivel } from './cuestas';
 import { Controles } from './controles';
 import { Alivio, Graficos } from './graficos';
 import { Guardado } from './guardado';
@@ -73,9 +74,10 @@ async function empezar() {
   if (lugar?.length === 2 && lugar.every(Number.isFinite)) { const p = j.persona; for (let i = 0; i < 4000; i++) { const e = lugar[0] + Math.sin(i * 2.4) * Math.sqrt(i), s = lugar[1] + Math.cos(i * 2.4) * Math.sqrt(i); if (!j.libre(e, s) || mundo.altura(e, s) < 0.2) continue; p.este = p.antesEste = e; p.sur = p.antesSur = s; break; } }
   juego = j;
   const escena = new THREE.Scene(), amb = new Ambiente(escena);
-  const campo = new Campo(), terreno = new Terreno(r), agua = new Agua(r), plantas = new Plantas(r), piedras = new Piedras(r), brotes = new Brotes(r), zonas = new Zonas(mundo, campo, terreno, agua, plantas, piedras, brotes, new Cambios(() => j)), pasto = crearPasto(campo, zonas.lista);
+  const campo = new Campo(), cuestas = new Cuestas(), terreno = new Terreno(r), agua = new Agua(r), plantas = new Plantas(r), piedras = new Piedras(r), brotes = new Brotes(r), zonas = new Zonas(mundo, campo, cuestas, terreno, agua, plantas, piedras, brotes, new Cambios(() => j)), pasto = crearPasto(campo, zonas.lista);
   /** La altura del suelo tal como se lo dibuja. */
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
+  const desnivel = new Desnivel(altura), cota = new Cota();
   const obras = new Obras(altura, r), fantasma = new Fantasma(altura);
   const vaho = new Vaho(), virutas = new Virutas(), sombra = new SombraPropia((e, s) => personaje.sombraEn(e, s)), escurre = new Escurre(), huellas = new Huellas(escurre), senderos = new SenderosVista(), polvo = new Polvo(), gotas = new Gotas((e, s) => personaje.sombraEn(e, s));
   const personaje = new Personaje(sueloDe(() => mundo, altura), r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
@@ -139,7 +141,7 @@ async function empezar() {
     pix.tamano(w, h); cam.tamano(w, h); antes = '';
   };
   /** Deja listo lo que rodea a un lugar y lleva la vista ahí. */
-  const saltarA = (e: number, s: number) => { for (const _ of zonas.asegurar(e, s)); cam.irA(e, s); ubicar(); pasto.vaciar(); while (pasto.trabajar(cam.distancia)); antes = ''; ultimo.x = 1e9; };
+  const saltarA = (e: number, s: number) => { for (const _ of zonas.asegurar(e, s)); cam.irA(e, s); desnivel.olvidar(); ubicar(); pasto.vaciar(); while (pasto.trabajar(cam.distancia)); antes = ''; ultimo.x = 1e9; };
   let base = { ...zonas.cuenta };
   const textoZonas = (de = { hechas: 0, ms: 0, peorZona: 0, peorParte: 0, tarde: 0 }) => { const c = zonas.cuenta, n = c.hechas - de.hechas; return `${n} nuevas, ${n ? ((c.ms - de.ms) / n).toFixed(1) : '-'} ms cada una (peor ${c.peorZona.toFixed(0)}, peor parte ${c.peorParte.toFixed(0)}), ${c.tarde - de.tarde} llegaron tarde, ${zonas.cuantas} en memoria`; };
   registro.zonasTexto = () => textoZonas();
@@ -165,7 +167,6 @@ async function empezar() {
   /** La estación sale de la fecha. El botón de prueba las muestra una por una y al final vuelve a la de verdad. */
   const ponerEstacion = (i: number | null) => { amb.forzada = i !== null && i < ESTACIONES.length ? i : null; const sigue = amb.forzada === null ? 0 : amb.forzada + 1; botonEstacion.textContent = `Ver: ${(ESTACIONES[sigue] ?? 'la de ahora').toLowerCase()}`; };
   botonEstacion.onclick = () => ponerEstacion(amb.forzada === null ? 0 : amb.forzada + 1); ponerEstacion(null); amb.actualizar(0, j.hora, 1, mezclaDe(j.tick));
-  pedir('girar').onclick = () => cam.girar();
   pedir('medir').onclick = () => { controles.panel(false); medidor.medir(j.persona.mira); };
   let seguro = 0;
   pedir('de-nuevo').onclick = (e) => {
@@ -189,9 +190,9 @@ async function empezar() {
   const cuantasBayas = () => { const m = epoca(); return (m.de === INVIERNO ? 0 : 1 - m.k) + (m.a === INVIERNO ? 0 : m.k); };
   /** Lo que tapa al personaje se borra. Al medir o al elegir personaje no hay nadie a quien destapar. */
   const despeje = new Despeje(), tapado: Tapado = { delante: 0, encima: 0, cerca: 0 }, nadaTapa: Tapado = { delante: 0, encima: 0, cerca: 0 };
-  const despejar = (dt: number) => { const si = elegida && cam.activa; if (si && cuadro % 3 === 0) { plantas.tapan(personaje.lugar, U.uOjo.value, tapado); if (!tapado.delante && obras.tapan(j, personaje.lugar, U.uOjo.value)) tapado.delante = 1; } despeje.actualizar(dt, si ? tapado : nadaTapa, cam.distancia); despeje.poner(personaje.lugar, cam.centro.x, cam.centro.z); };
+  const despejar = (dt: number) => { const si = elegida && cam.activa; if (si && cuadro % 3 === 0) { plantas.tapan(personaje.lugar, U.uOjo.value, tapado); tapado.ladera = desnivel.empinada > 0.2; if (!tapado.delante && obras.tapan(j, personaje.lugar, U.uOjo.value)) tapado.delante = 1; } despeje.actualizar(dt, si ? tapado : nadaTapa, cam.distancia); despeje.poner(personaje.lugar, cam.centro.x, cam.centro.z); };
   const elegir = (zonasNuevas: boolean) => { plantas.elegir(cam.cam, cam.distancia); brotes.elegir(cam.cam, cam.distancia, cuantasBayas(), daLaEpoca()); piedras.elegir(cam.centro, alcance() + cam.distancia * 0.3, zonasNuevas); obras.elegir(cam.cam, cam.distancia, grafs.trabajo.detalle[0] * 0.8); pasto.elegir(cam.cam, cam.distancia); };
-  const reflejo = () => { mostrar('reflejo'); Despeje.entero(() => agua.reflejar(gl, escena, cam.cam, cam.giro, (caja) => plantas.elegirReflejo(caja))); mostrar('todo'); };
+  const reflejo = () => { mostrar('reflejo'); Despeje.entero(() => agua.reflejar(gl, escena, cam.cam, (caja) => plantas.elegirReflejo(caja))); mostrar('todo'); };
   /** Cuánta luz hay, para que de noche no brille lo que no tiene luz propia. */ const claridad = () => { const l = amb.sol; return Math.min(1, 0.12 + (l.intensity * (l.color.r + l.color.g + l.color.b)) / 9); };
   /** Los segundos que pasaron en el juego: durmiendo o acelerando, más. */ const segundosDe = (dt: number, ticks: number) => (j?.dormido ? ticks / TICKS : dt * apuro.veces); let chorreaba = false;
   /** Lo rápido que se seca una mancha a pleno sol, y donde está el personaje. */ const secando = (): [number, number] => { const p = j.persona, g = temperaturaDe(j.tick), sol = solDe(j.tick); return [secado(g, sol), secado(g, sol * (1 - j.cuerpo.sombra), j.alFuego(p.este, p.sur))]; };
@@ -223,20 +224,22 @@ async function empezar() {
     const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt); if (hud.hayPanel || hud.planta || j.muerto) radial.cerrar(); radial.actualizar(ms); if (toque.abierto) { if (hud.hayPanel || hud.planta || (j.duerme && !j.echado) || j.muerto) toque.cerrar(); else toque.actualizar(ms); }
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
     const tz = zonas.trabajar(cam.centro.x, cam.centro.z, dt ? (cam.centro.x - xx) / dt : 0, dt ? (cam.centro.z - zz) / dt : 0, alcance(), ms > 24), pastoNuevo = tz.ms < 1 && pasto.trabajar(cam.distancia); if (tz.cambio) sombraVieja = true;
-    const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.distancia.toFixed(2)},${cam.giro.toFixed(3)}`, movio = clave !== antes, b = Math.round(cuantasBayas() * 14) * 100 + Math.round(daLaEpoca() * 40); antes = clave;
+    const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.distancia.toFixed(2)}`, movio = clave !== antes, b = Math.round(cuantasBayas() * 14) * 100 + Math.round(daLaEpoca() * 40); antes = clave;
     if (cambioMundo) sombraVieja = true; if (movio || cambia || tz.cambio || pastoNuevo || cambioMundo || tiembla || b !== bayas) { bayas = b; elegir(tz.cambio || cambioMundo); }
     // Si llegó una zona, su sombra se agrega cuando toque rehacerlas: como mucho una vez cada medio segundo.
     const huboSombras = !sombrasQuietas && sombras(luz.sol || cambia || (sombraVieja && cuadro - ultimaSombra > (tumbando ? 3 : 30))); if (huboSombras) { sombraVieja = false; ultimaSombra = cuadro; }
     let huboReflejo = false;
-    if (cambia || tz.cambio || !agua.alcanza(cam.cam, cam.giro)) reflejoViejo = true;
+    if (cambia || tz.cambio || !agua.alcanza(cam.cam)) reflejoViejo = true;
     // Nunca en el mismo cuadro que las sombras, para no juntar dos trabajos pesados. Sin río a la vista no hace falta.
     if (reflejoViejo && !huboSombras && cuadro - ultimoReflejo >= 3 && agua.aLaVista(cam.cam)) { reflejoViejo = false; huboReflejo = true; ultimoReflejo = cuadro; reflejo(); }
+    desnivel.actualizar(dt, cam.centro.x, cam.centro.z); desnivel.niebla(amb.bruma, pix.bajo); cam.aleja = elegida ? desnivel.aleja : 1;
+    { const { x, z } = personaje.lugar, h = (e: number, s: number) => altura(x + e, z + s), este = (h(1.6, 0) - h(-1.6, 0)) / 3.2, sur = (h(0, 1.6) - h(0, -1.6)) / 3.2, c = Math.cos(cam.giro), s = Math.sin(cam.giro); desnivel.empinada = Math.hypot(este, sur); cota.actualizar(ms, elegida && !p.nada, h(0, 0), este * c - sur * s, -(este * s + sur * c)); }
     pix.iluminar(amb.tinte, amb.noche, amb.sol.color, amb.bruma, obras.encendidos, cam.centro, 1 + 0.07 * Math.sin(reloj * 9) + 0.05 * Math.sin(reloj * 5.3));
     // Lo que sobró al ajustar la cámara a la grilla: en los gráficos altos se corre la imagen ya hecha, así no pierde nitidez.
     if (grafs.mejorado) { const k = grosor / (devicePixelRatio || 1); lienzo.style.transform = `translate3d(${(-cam.corre.x * k).toFixed(3)}px, ${(cam.corre.y * k).toFixed(3)}px, 0)`; }
     if (elegida) pix.enfocar(personaje.caja(cam.cam), grafs.mejorado ? 1.1 / (grosor / (devicePixelRatio || 1)) : 1); else pix.enfocar(TODO, grafs.mejorado ? 1.1 / (grosor / (devicePixelRatio || 1)) : 1);
     sombra.actualizar(gl, personaje.bultos, elegida ? personaje.lugar : centroPareja.set(j.persona.este, altura(j.persona.este, j.persona.sur), j.persona.sur), amb, elegida ? 1.3 : 2.6, cam.distancia > 60 ? 0 : 1 - THREE.MathUtils.smoothstep(personaje.enAgua.hondo, 0.05, 0.4), personaje.pisan());
-    const pinta = performance.now(); pix.dibujar(gl, escena, cam.cam, grafs.mejorado ? QUIETA : cam.corre); antesDibujo = performance.now() - pinta;
+    cuestas.actualizar(gl); const pinta = performance.now(); pix.dibujar(gl, escena, cam.cam, grafs.mejorado ? QUIETA : cam.corre); antesDibujo = performance.now() - pinta;
     antesCpu = performance.now() - inicio; antesTri = gl.info.render.triangles; antesZona = tz.ms; previoSombras = huboSombras; previoReflejo = huboReflejo; previoTicks = ticks; previoMovio = movio; vistas++;
     medidor.trabajo(antesCpu);
   };
@@ -258,7 +261,7 @@ async function empezar() {
   // Lo que se dibuja por primera vez siempre tarda más: se hace una pasada por todo detrás de la pantalla de carga, una cosa de cada tipo aunque no haya cerca.
   const preparar = () => {
     const d = cam.distancia, zx = zonaDe(cam.centro.x), zy = zonaDe(cam.centro.z), secar = agua.muestra(zx, zy); preparando = plantas.preparando = piedras.preparando = brotes.preparando = true; personaje.mostrar(parejas(), cam.giro, 0); estela.calentar(gl); obras.rehacer(j); obras.muestra(true, cam.centro.x, cam.centro.z); personaje.muestra(true, cam.centro.x, cam.centro.z); fantasma.mostrar('refugio', cam.centro.x, cam.centro.z, 'sur', true); gl.compile(escena, cam.cam);
-    for (const x of [14, 30, 48]) { cam.distancia = x; ubicar(); while (pasto.trabajar(x)); elegir(true); sombras(true); reflejo(); pix.dibujar(gl, escena, cam.cam, cam.corre); }
+    for (const x of [14, 30, 48]) { cam.distancia = x; ubicar(); while (pasto.trabajar(x)); elegir(true); sombras(true); reflejo(); cuestas.actualizar(gl); pix.dibujar(gl, escena, cam.cam, cam.corre); }
     preparando = plantas.preparando = piedras.preparando = brotes.preparando = false; secar(); obras.muestra(false); personaje.muestra(false); fantasma.ocultar(); cam.distancia = d; ubicar(); elegir(true); reflejoViejo = true; antes = '';
   };
   /** Cambia de gráficos y prepara todo en el momento: si no, el juego se frena la primera vez que se acerca la cámara. */

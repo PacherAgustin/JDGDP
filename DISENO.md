@@ -159,7 +159,7 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Otras personas: habitantes, visitantes, hijos.
 - [C] Animales que atacan y pelea, hasta la S7.
 - [H] Jugar de a varios, enfermedades contagiosas, ánimo, moneda y comercio.
-- [H] Girar la cámara como función del jugador. Arrastrarla hacia un lado, sí.
+- [C] Girar la cámara: se ve siempre desde un solo ángulo. Arrastrarla hacia un lado y acercarla, sí. Todo se sigue haciendo en 3D.
 
 ## 13. Riesgos
 

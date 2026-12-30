@@ -55,13 +55,13 @@ export function recortar(mat: THREE.Material, que: 'hojas' | 'tronco'): void {
 }
 
 /** Qué hay entre el personaje y la cámara: ver `Plantas.tapan`. */
-export interface Tapado { /** Copas que cortan la línea hasta la cámara. */ delante: number; /** Copas que tiene encima. */ encima: number; /** Copas que tapan el suelo de alrededor. */ cerca: number }
+export interface Tapado { /** Copas que cortan la línea hasta la cámara. */ delante: number; /** Copas que tiene encima. */ encima: number; /** Copas que tapan el suelo de alrededor. */ cerca: number; /** Está en una ladera: ahí hace falta ver el terreno. */ ladera?: boolean }
 /** Decide cuánto se despeja. Entra rápido y sale despacio, y no parpadea al pasar por el borde de una copa. */
 export class Despeje {
   /** Cuánto se abre alrededor del cuerpo y en el bosque, de 0 a 1, y el radio del claro. */ cuerpo = 0; bosque = 0; radio = 5;
   private sigue = 0; private techo = 0; private quiere = 5;
   actualizar(dt: number, t: Tapado, distancia: number) {
-    this.sigue = t.delante ? 0.35 : Math.max(0, this.sigue - dt); const bajo = t.encima > 0 || t.delante > 1;
+    this.sigue = t.delante ? 0.35 : Math.max(0, this.sigue - dt); const bajo = t.encima > 0 || t.delante > 1 || (!!t.ladera && t.cerca > 1);
     // Cuantos más árboles, más grande el claro, sin pasarse de lo que entra en la pantalla.
     if (bajo) { this.techo = 0.7; this.quiere = Math.min(4.5 + t.cerca * 0.75, Math.max(7, distancia * 0.46)); } else this.techo = Math.max(0, this.techo - dt);
     const va = (de: number, a: number, sube: number, baja: number) => { const x = de + (a - de) * (1 - Math.exp(-dt * (a > de ? sube : baja))); return Math.abs(x - a) < 0.003 ? a : x; };

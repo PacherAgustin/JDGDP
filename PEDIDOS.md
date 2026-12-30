@@ -605,6 +605,15 @@ Hecho el 30/12/2026, falta que lo pruebe en el iPhone.
 >    - Opcional: un indicador discreto en el HUD o brújula que muestre el cambio de cota/pendiente del terreno bajo el área actual.
 >    - Evita que árboles o props tapen por completo las laderas (fade o recorte de oclusión cerca de la cámara).
 
+**Hecho el 30/12/2026** con la opción 1: el juego usa Three.js, en 3D de verdad. Está en `src/vista/cuestas.ts` y los números, en `src/datos/relieve-vista.json`. No cambia ni el mundo ni el personaje.
+**Falta:** que lo pruebe. Las montañas de verdad llegan en la S5: hoy lo más alto son lomas de unos 12 metros. Cuando lleguen, ajustar `cota`, `niebla` y `camara` a esas alturas.
+
+### Un solo ángulo (pedido el 30/12/2026)
+
+> Elimina el giro de la cámara, para que solo se vea desde un solo ángulo, igualmente seguimos haciendo todos los materiales en 3D
+
+**Hecho el 30/12/2026:** se sacó el botón "Girar cámara" de las opciones, que era para probar, y todo lo que giraba la vista. La vista se sigue pudiendo acercar y arrastrar. Las cosas se siguen haciendo en 3D y enteras, con todos sus lados.
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.

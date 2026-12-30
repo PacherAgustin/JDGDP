@@ -34,6 +34,7 @@ export const U = {
   uCielo: { value: new THREE.Color() }, uBruma: { value: new THREE.Color() }, uSol: { value: new THREE.Color() },
   uDirSol: { value: new THREE.Vector3(-0.95, 1.05, 0.18).normalize() },
   uPies: { value: null as THREE.Texture | null }, uPiesCaja: { value: new THREE.Vector4() }, uCentro: { value: new THREE.Vector2() }, uZoom: { value: 40 }, /** Cuántos metros mide cada punto del dibujo. */ uPunto: { value: 0.03 },
+  /** La forma del terreno: ver `cuestas.ts`. */ uCuestas: { value: null as THREE.Texture | null }, uLuzCuesta: { value: new THREE.Vector3(1, 0, 0) },
   uCampo: { value: null as THREE.Texture | null }, uCampoCaja: { value: new THREE.Vector4() },
 };
 type Especie = keyof (typeof datos)[0]['hojas'];
@@ -118,7 +119,7 @@ export class Ambiente {
     this.cielo.color.copy(this.base.cielo); if (U.uReal.value) this.cielo.color.multiply(FRIO).lerp(new THREE.Color(this.base.cielo.r * 0.66, this.base.cielo.g * 0.84, this.base.cielo.b * 1.22), bajo * 0.8);
     // Lo que se apaga de luz directa vuelve como luz pareja: sin sombras, pero no más oscuro.
     this.cielo.intensity = this.base.fuerzaCielo * num(a.cielo, b.cielo) + this.base.fuerzaSol * fuerza * (1 - this.directa) * luz.relevo.pareja; if (U.uReal.value) this.cielo.intensity *= 1.1 + 0.4 * bajo;
-    U.uSol.value.copy(color).multiplyScalar(Math.min(1, fuerza) * this.directa); U.uDirSol.value.copy(this.dir);
+    U.uLuzCuesta.value.x = Math.min(1, fuerza) * this.directa; U.uSol.value.copy(color).multiplyScalar(Math.min(1, fuerza) * this.directa); U.uDirSol.value.copy(this.dir);
     return nueva;
   }
   /** Deja cada valor entre la estación que se va y la que llega. */

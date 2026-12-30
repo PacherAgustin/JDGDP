@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { claveDe, copaDe, type Mundo, type Planta, type Zona, ZONA, zonaDe } from '../sim/mundo';
 import type { Agua } from './agua';
+import type { Cuestas } from './cuestas';
 import { Campo, PASO, PUNTOS, VUELTA } from './campo';
 import { Pies } from './pies';
 import type { Brotes, Piedras, Plantas } from './plantas';
@@ -25,7 +26,7 @@ export class Zonas {
   private g = new Float32Array(PUNTOS * PUNTOS * 4); private alturas = new Float32Array((PUNTOS + 2) ** 2);
   /** Lo que se anota en el registro. "tarde" son las que se empezaron a ver sin estar listas. */
   cuenta = { hechas: 0, ms: 0, peorZona: 0, peorParte: 0, tarde: 0 }; private tardias = new Set<string>();
-  constructor(private mundo: Mundo, readonly campo: Campo, private terreno: Terreno, private agua: Agua, private plantas: Plantas, private piedras: Piedras, private brotes: Brotes, private vista: Vista) {}
+  constructor(private mundo: Mundo, readonly campo: Campo, private cuestas: Cuestas, private terreno: Terreno, private agua: Agua, private plantas: Plantas, private piedras: Piedras, private brotes: Brotes, private vista: Vista) {}
 
   get cuantas(): number { return this.puestas.size; }
   private distancia(zx: number, zy: number, e: number, s: number): number { const x = Math.max(zx * ZONA - e, 0, e - (zx + 1) * ZONA), y = Math.max(zy * ZONA - s, 0, s - (zy + 1) * ZONA); return Math.hypot(x, y); }
@@ -89,7 +90,7 @@ export class Zonas {
       for (let j = Math.max(0, Math.ceil(cj - r)); j <= Math.min(PUNTOS - 1, cj + r); j++) for (let i = Math.max(0, Math.ceil(ci - r)); i <= Math.min(PUNTOS - 1, ci + r); i++) { const q = Math.hypot(i - ci, j - cj) / r; if (q < 1) g[(j * PUNTOS + i) * 4 + 3] *= 1 - fuerza * (1 - q * q); }
     };
     for (const z of vecinas) { for (const a of z.arboles) { oscurecer(a.este, a.sur, copaDe(a), 0.42); if (++n % 60 === 0) yield; } for (const a of z.arbustos) oscurecer(a.este, a.sur, 0.95 * a.escala + 0.3, 0.45); for (const a of z.piedras) oscurecer(a.este, a.sur, 0.75 * a.escala + 0.5, 0.5); }
-    yield; this.campo.poner(zx, zy, g); yield; p.terreno = this.terreno.poner(zx, zy, g, alturas); yield; p.agua = this.agua.poner(zx, zy, g); yield;
+    yield; this.campo.poner(zx, zy, g); this.cuestas.llego(zx, zy); yield; p.terreno = this.terreno.poner(zx, zy, g, alturas); yield; p.agua = this.agua.poner(zx, zy, g); yield;
     if (this.pies) { yield* this.pies.poner(zx, zy, vecinas); yield; }
     const v = this.vista.ver(propia), k = claveDe(zx, zy); yield* this.plantas.poner(v, m); yield; yield* this.piedras.poner(v, m); yield; this.brotes.poner(v, m, (x) => this.vista.bayas(k, x)); p.firmas = this.firmar(v, k); p.lista = true;
   }

@@ -16,7 +16,7 @@ export class Agua {
   private espejo = new THREE.OrthographicCamera();
   private matriz = { value: new THREE.Matrix4() }; private onda = { value: new THREE.Vector2() };
   /** Desde dónde se dibujó el último reflejo. */
-  private ultimo = { giro: 1e9, ancho: 0, alto: 0, lugar: new THREE.Vector3(), derecha: new THREE.Vector3(), arriba: new THREE.Vector3() };
+  private ultimo = { ancho: 0, alto: 0, lugar: new THREE.Vector3(), derecha: new THREE.Vector3(), arriba: new THREE.Vector3() };
   constructor(r: Recursos) {
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false,
@@ -126,25 +126,25 @@ export class Agua {
     });
   }
   /** Río detallado o el de siempre. */
-  detallar(si: boolean) { U.uRio.value = si ? 1 : 0; for (const m of this.grupo.children) (m as THREE.Mesh).material = this.material; this.ultimo.giro = 1e9; }
+  detallar(si: boolean) { U.uRio.value = si ? 1 : 0; for (const m of this.grupo.children) (m as THREE.Mesh).material = this.material; this.ultimo.ancho = 0; }
   /**
    * Si el último reflejo todavía alcanza. Con esta cámara el reflejo no cambia al desplazarse, solo se corre junto con el río:
-   * por eso se dibuja más grande que la pantalla y se renueva recién cuando la vista está por salirse, se gira o se acerca mucho.
+   * por eso se dibuja más grande que la pantalla y se renueva recién cuando la vista está por salirse o se acerca mucho.
    */
-  alcanza(cam: THREE.OrthographicCamera, giro: number): boolean {
-    const u = this.ultimo; this.onda.value.set(0.10 * cam.right / u.ancho, 0.16 * cam.top / u.alto);
-    if (Math.abs(giro - u.giro) > 1e-3 || cam.top < (u.alto / MARGEN) * 0.75) return false;
+  alcanza(cam: THREE.OrthographicCamera): boolean {
+    const u = this.ultimo; if (!u.ancho) return false; this.onda.value.set(0.10 * cam.right / u.ancho, 0.16 * cam.top / u.alto);
+    if (cam.top < (u.alto / MARGEN) * 0.75) return false;
     const d = cam.position.clone().sub(u.lugar);
     return Math.abs(d.dot(u.derecha)) + cam.right * 1.06 < u.ancho && Math.abs(d.dot(u.arriba)) + cam.top * 1.06 < u.alto;
   }
   private refleja = true;
   /** Finura del reflejo. En 0, el río refleja solo el cielo. */
-  calidad(k: number) { this.refleja = k > 0; const t = k || 0.1; this.destino.setSize(Math.round(512 * MARGEN * t), Math.round(236 * MARGEN * t)); this.ultimo.giro = 1e9; }
+  calidad(k: number) { this.refleja = k > 0; const t = k || 0.1; this.destino.setSize(Math.round(512 * MARGEN * t), Math.round(236 * MARGEN * t)); this.ultimo.ancho = 0; }
   /** Dibuja dado vuelta lo que haya visible en la escena, para el reflejo. */
-  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, giro: number, elegir: (caja: THREE.Matrix4) => void) {
+  reflejar(gl: THREE.WebGLRenderer, escena: THREE.Scene, cam: THREE.OrthographicCamera, elegir: (caja: THREE.Matrix4) => void) {
     const e = this.espejo, u = this.ultimo; e.copy(cam);
     e.left *= MARGEN; e.right *= MARGEN; e.top *= MARGEN; e.bottom *= MARGEN; e.updateProjectionMatrix();
-    Object.assign(u, { giro, ancho: e.right, alto: e.top }); u.lugar.copy(cam.position); u.derecha.setFromMatrixColumn(cam.matrixWorld, 0); u.arriba.setFromMatrixColumn(cam.matrixWorld, 1);
+    Object.assign(u, { ancho: e.right, alto: e.top }); u.lugar.copy(cam.position); u.derecha.setFromMatrixColumn(cam.matrixWorld, 0); u.arriba.setFromMatrixColumn(cam.matrixWorld, 1);
     const dir = new THREE.Vector3(); cam.getWorldDirection(dir);
     const ojo = cam.position.clone(), mira = ojo.clone().add(dir); ojo.y = 2 * NIVEL - ojo.y; mira.y = 2 * NIVEL - mira.y;
     e.position.copy(ojo); e.up.set(0, 1, 0); e.lookAt(mira); e.updateMatrixWorld();

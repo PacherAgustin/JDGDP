@@ -17,7 +17,6 @@ Nada de esta lista se programa sin aprobación. Los pedidos ya aprobados están 
 | Máquinas y electricidad | Después de la PUERTA B | Muy alto | Molinos y energía hechos por el personaje. Solo si el juego ya gusta |
 | Ruinas o campamentos abandonados para encontrar | S5 | Medio | Da sorpresas al explorar sin agregar personas |
 | Girar las construcciones en ángulos más finos | S4 | Bajo | Hoy giran de a cuartos de vuelta |
-| Girar la cámara 90° | Después de la S4 | Alto | Ayudaría a construir por el lado de atrás. Todo tiene que verse bien desde los cuatro lados |
 | Nieve sobre los techos | S6 | Bajo | En invierno el suelo y los árboles ya se cubren |
 | Fuego, humo y juncos más detallados para los gráficos altos | S2 en adelante | Bajo | Árboles, plantas y río ya están |
 | Mostrar para cuántos días alcanza la comida | S3 | Bajo | Importa antes del invierno |
