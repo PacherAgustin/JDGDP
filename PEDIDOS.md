@@ -725,6 +725,10 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > El acceso rápido de 9 slots no tienen tamaño de tetrix, es como llevar en la mano pero sin que se vean. Las cosas muy grandes se llevan en los slots de acceso rápido
 
+  Y después:
+
+> Tampoco se tienen que poder llevar cosas grandes en el acceso rápido de forma infinita, dependiendo del tamaño se lleva 1 solo ítem o más
+
 - **Ramas y troncos de distintos tamaños:**
 
 > Las ramas tienen que tener 5 tamaños de grosor y 5 de largos y 6 de grosor y largor, se encuentran en el suelo y cuando los árboles se caen por ser talados; a parte también 5 tamaños de troncos dependiendo siempre del árbol que se tala, si es un árbol pequeño, troncos pequeños, y así con todos.

@@ -12,6 +12,7 @@ Una por sesión. Cada una se prueba en el iPhone antes de seguir. Se ordenan por
 
 | Parte | Qué trae | Necesita | De los pedidos anteriores |
 |---|---|---|---|
+| **S3a0. Inventario** | Barra de 9, bolsillos y bolsas con cuadrícula, medidas y peso por medidas, 6 tipos de rama. Pedido el 30/12/2026, se hace antes que la madera. Diseño en "S3a0: el inventario" | Lo que hay | `ESPECIFICACION-INVENTARIO.md` |
 | **S3a1. La madera pesa** | Cada tronco y rama es una pieza de verdad, con medidas, peso y humedad. El árbol cae según el corte y la inclinación, rompe ramas y golpea lo que toca. El tronco queda en el suelo y rueda. Llevar al hombro o arrastrar. El hacha pierde filo y se rompe. Cinco tamaños de piedra en el mundo | Lo que hay | Árboles que caen, troncos al hombro |
 | **S3a2. Trabajar con las manos** | La vista en primera persona y su transición. Con el dedo: sacar ramas y corteza, cortar el tronco en trozos, partir leña y armar el hacha encajando la piedra y atándola. Mesa provisoria para afilar piedritas, y la sierra: un palo con piedritas afiladas encastradas. La madera del suelo se humedece y se pudre | S3a1 | Trabajos en primera persona, mesa para afilar y sierra, corteza y troncos, guardar en el suelo |
 | **S3b. Mesa de trabajo y piedra** | La mesa de la S3a2 se mejora y aparecen otros puestos. Se ponen las piezas encima y se trabajan en primera persona. Mango y cabeza por separado, con distintos diseños y calidad. Martillo, cuña, cuchillo, cincel y pico. Las piedras se agrietan y se parten, cada tamaño en el siguiente. Tablas partidas con cuñas. Afilar y reparar | S3a2 | Pico, puestos, secciones en el HUD |
@@ -43,7 +44,7 @@ Lo que depende de otra etapa se hace en ella. No se saca nada:
 | S8a Cultivos | Apartado 7, plantar y crecer los árboles, aceites y harina | Necesita lluvia y molinos |
 | S8b Granja | Caballos, bueyes, burros y mulas, carros, arneses y lana | Necesita animales mansos |
 
-Son 15 partes en la S3 y 25 en total contando las demás. Si una resulta grande, se parte en dos y se avisa.
+Son 16 partes en la S3 y 26 en total contando las demás. Si una resulta grande, se parte en dos y se avisa.
 
 **PUERTA A:** se iba a preguntar al terminar la S3. Con 15 partes sería muy tarde: se le propuso preguntarla al terminar la S3c. No contestó sobre eso: confirmarlo al llegar.
 
@@ -98,3 +99,31 @@ Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `co
 **Se conserva:** el mundo por zonas, el metabolismo, la piel, los gestos, los pies, las huellas, los senderos, la fogata, el refugio, el lugar para guardar y el menú de tocar.
 
 **Vale para todas las partes** (1, 25 y 26 del documento): los sistemas comparten materiales y física; se participa con las manos; nada se simula solo con un dibujo; lo que queda a medias sigue ahí; se arregla sin destruir; lo que propone quien programa se dice como propuesta. Y se mide en el iPhone en cada parte.
+
+## S3a0: el inventario
+
+Sin empezar en el código. Lo pedido está en `ESPECIFICACION-INVENTARIO.md`, y lo decidido con la persona dueña, textual en `PEDIDOS.md`, "Inventario, bolsillos y mochilas". Si se contradicen, vale lo de `PEDIDOS.md`.
+
+**Decidido por la persona dueña, no volver a preguntar:**
+- La barra de 9 guarda de verdad: es lo que lleva en las manos, sin casillas y sin que se vea. Las cosas grandes van ahí, con límite por lugar según el tamaño: una sola, o varias si son chicas.
+- Empieza con un pantalón corto con 4 bolsillos que se ven; el resto, como ahora.
+- 6 tipos de rama que mezclan 5 grosores y 5 largos. Salen en el suelo y de los árboles talados. Los 5 tamaños de tronco van en la S3a1.
+
+**Cómo está hoy** (`cosas.ts`, `juego.ts`, `hud.ts`): `mochila` son 7 lugares con pilas `{que, n}` y un `tope` fijo; cada material tiene solo `peso`. Usan el inventario: juntar, agarrar, comer, fabricar, leña, construir, desarmar, guardar y sacar del lugar para guardar, morir, la carga (`peso` en `supervivencia.json`) y las partidas automáticas (`superviviente.ts`).
+
+**Diseño propuesto por quien programa** (los números son para probar):
+- **Medidas en `materiales.json`:** largo, ancho y alto en centímetros, forma y densidad. El peso y las casillas se calculan; no se escriben. Lo compuesto (hacha, bolsas) pesa lo que pesan sus partes.
+- **Cada tamaño es un material con `familia`,** así las cantidades de siempre siguen sirviendo. Propuesta, largo por grosor en centímetros: ramita corta 20 x 1, ramita larga 70 x 1, vara fina 110 x 2, palo corto y grueso 40 x 5, rama larga 170 x 3, y gruesa y larga 170 x 8. La rama de hoy pasa a ser la rama larga.
+- **Las recetas piden un grupo** (cualquier rama, ramas firmes, ramas de 1 metro o más, un mango) definido por medidas en datos. Se gasta primero la más liviana que sirva. La obra anota qué se usó, para devolverlo al desarmar.
+- **Leña:** las horas salen del peso.
+- **Barra:** cuántas entran por lugar sale del volumen y el peso (unos 8 litros y 8 kilos, nunca menos de una, y no más de 20). Tope de peso total cerca de 40 kilos.
+- **Bolsillos y bolsas** en su propio archivo de datos: casillas de 5 centímetros, fondo y peso máximo. Pila según lo que entra de verdad.
+- **Un solo archivo sin gráficos** (`src/sim/inventario.ts`) valida todo: se prueba el movimiento sobre una copia y recién después se aplica, así nada se pierde ni se duplica. Órdenes: mover, girar, dividir, juntar pilas, intercambiar, ordenar, dejar, ponerse, sacarse y remendar.
+- **Al juntar:** primero las pilas empezadas, después los bolsillos y al final la barra.
+- **Fabricables ahora:** bolsa de fibras y mochila de varas y fibras, que se ven puestas, se gastan y se remiendan. Las de tela y cuero, en sus etapas.
+- **Frágil:** las bayas se aplastan de a poco si van con piedras.
+- **Qué tipo es cada rama del suelo** sale de su lugar con azar propio (`azarEn`): no cambia dónde está nada, así que `GENERADOR` no sube. La rama se dibuja con su tamaño.
+- **Partidas guardadas:** migración 9 a 10. Lo que no entre queda en el suelo, al lado del personaje.
+- **Pantalla:** botón de mochila a la izquierda de la barra. La hoja muestra las cuadrículas, el peso total y los datos de lo elegido, con botones para girar, dividir, ordenar y dejar. El juego sigue corriendo con la hoja abierta. Sumar el botón a `acomodar`. Teclas 1 a 9 y rueda del ratón además del dedo.
+
+**Cuidar:** que entren los 9 lugares en el iPhone 14 Plus sin tapar los joysticks, y que el refugio (10 ramas y 16 fibras) se pueda hacer el primer día: correr `npm run balance`. No hay manzanas en el juego: probar los tamaños con lo que existe.
