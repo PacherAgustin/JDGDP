@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Azar } from '../src/sim/azar';
-import { BOLSAS, CONSTRUCCIONES, costoDe, esBolsa, FUENTES, GRUPOS, LLEVAR, loQueDa, loQueTala, material, MATERIALES, RECETAS, sirven, tipoBolsa, VIDA } from '../src/sim/cosas';
+import { BOLSAS, CONSTRUCCIONES, costoDe, esBolsa, FUENTES, GRUPOS, loQueDa, loQueTala, material, MATERIALES, RECETAS, sirven, tipoBolsa, VIDA } from '../src/sim/cosas';
 import { alcanza, type Bolsa, casillas, cuantos, type De, dividir, gastar, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, pilas, ponerse, revisar, sacar, sacarse, soltar, montonDe, topeEnParte, trajinar } from '../src/sim/inventario';
 import { Juego, type Orden } from '../src/sim/juego';
 import { Mundo } from '../src/sim/mundo';
@@ -25,21 +25,19 @@ describe('medidas y peso', () => {
   it('hay 6 tipos de rama, con 5 largos y 5 grosores entre los de la barra y los bolsillos', () => { const l = MATERIALES.filter((x) => x.familia === 'rama'); expect(l.length).toBe(6); expect(new Set(l.map((x) => `${x.largo}x${x.ancho}`)).size).toBe(6); expect(new Set(l.map((x) => x.largo)).size).toBe(5); expect(new Set(l.map((x) => x.ancho)).size).toBe(5); });
   it('los tamaños distintos ocupan casillas distintas, y girado se dan vuelta', () => { expect(casillas('bayas')).toEqual({ ancho: 1, alto: 1 }); expect(casillas('ramita-corta')).toEqual({ ancho: 4, alto: 1 }); expect(casillas('ramita-corta', true)).toEqual({ ancho: 1, alto: 4 }); expect(casillas('piedra')).toEqual({ ancho: 3, alto: 2 }); expect(casillas('hacha')).toEqual({ ancho: 9, alto: 3 }); });
   it('todo lo que piden las recetas y las obras existe, y a cada grupo le sirve algo', () => { for (const l of [...RECETAS.map((r) => r.costo), ...CONSTRUCCIONES.map(costoDe), ...BOLSAS.map((b) => b.remienda?.costo ?? {})]) for (const q of Object.keys(l)) expect(sirven(q).length, q).toBeGreaterThan(0); for (const g of GRUPOS) { expect(sirven(g.clave).length, g.clave).toBeGreaterThan(1); expect(MATERIALES.some((x) => x.clave === g.clave)).toBe(false); } });
-  it('cada cosa entra en algún lado', () => { for (const x of MATERIALES) { expect(montonDe(x.clave)).toBeGreaterThanOrEqual(1); expect(x.peso).toBeLessThan(LLEVAR.pesoMaximo); } });
+  it('cada cosa entra en algún lado', () => { for (const x of MATERIALES) { expect(montonDe(x.clave)).toBeGreaterThanOrEqual(1); } });
 });
 
 describe('la barra y los bolsillos', () => {
   it('la barra tiene 9 lugares, y se empieza con los 4 bolsillos del pantalón y nada más', () => { const inv = inventarioNuevo(); expect(inv.barra.length).toBe(9); expect(inv.puestas.map((b) => b.clave)).toEqual(['pantalon']); expect(pantalon(inv).partes.length).toBe(4); expect(revisar(inv)).toEqual([]); });
   it('lo grande va de a uno por lugar, y lo chico de a varios', () => { expect(montonDe('gruesa')).toBe(1); expect(montonDe('hacha')).toBe(1); expect(montonDe('ramas')).toBe(5); expect(montonDe('piedra')).toBe(7); expect(montonDe('bayas')).toBe(20); });
-  it('en un bolsillo entra lo chico y no lo grande', () => { for (let i = 0; i < 4; i++) { const t = parte('pantalon', i); for (const q of ['bayas']) expect(topeEnParte(t, q)).toBeGreaterThan(0); for (const q of ['piedra', 'ramas', 'palo', 'hacha', 'vara', 'gruesa', 'ramita-larga', 'mochila']) expect(topeEnParte(t, q), q).toBe(0); } expect(topeEnParte(parte('pantalon'), 'ramita-corta')).toBeGreaterThan(5); });
-  it('el volumen y el peso limitan por separado', () => {
-    const inv = con('mochila'), l = inv.puestas[1].partes[0]; let n = 0; while (!mover(inv, (inv.barra[0] = { que: 'piedra', n: 1 }, 0), { bolsa: inv.puestas[1].id, parte: 0, x: (n % 2) * 3, y: Math.floor(n / 6) * 2 }) && n < 60) n++; inv.barra[0] = null;
-    expect(l.reduce((s, p) => s + p.n, 0) * material('piedra').peso).toBeLessThanOrEqual(parte('mochila').kilos); const p = con('mochila'); inv.barra.fill(null); for (let i = 0; i < 9; i++) p.barra[i] = { que: 'hacha', n: 1 }; expect(meter(p, 'fibras', 200)).toBeGreaterThan(0); expect(p.puestas[1].partes[0].reduce((s, x) => s + x.n, 0) * material('fibras').peso).toBeLessThan(parte('mochila').kilos); // de fibras se llena antes de pesar
+  it('en un bolsillo entra lo que cabe en los cuadros, y nada más', () => { for (let i = 0; i < 4; i++) { const t = parte('pantalon', i); for (const q of ['bayas', 'piedra']) expect(topeEnParte(t, q)).toBe(montonDe(q)); for (const q of ['ramas', 'palo', 'hacha', 'vara', 'gruesa', 'ramita-larga', 'mochila']) expect(topeEnParte(t, q), q).toBe(0); } expect(topeEnParte(parte('pantalon'), 'ramita-corta')).toBeGreaterThan(5); const inv = inventarioNuevo(); inv.barra[0] = { que: 'piedra', n: 7 }; expect(mover(inv, 0, { bolsa: pantalon(inv).id, parte: 0, x: 0, y: 0 })).toBeNull(); expect(revisar(inv)).toEqual([]); });
+  it('lo que entra en los cuadros entra, pese lo que pese', () => {
+    const inv = con('mochila'), l = inv.puestas[1].partes[0], quedan = meter(inv, 'piedra', 500); expect(revisar(inv)).toEqual([]); expect(quedan).toBeGreaterThan(0); expect(l.reduce((s, p) => s + p.n, 0)).toBeGreaterThanOrEqual(10 * montonDe('piedra')); expect(pesoDe(inv)).toBeGreaterThan(VIDA.peso.lastima * 2); expect(noEntra(inv, 'piedra')).toBe('mochila llena');
   });
-  it('no carga más del peso máximo', () => { const inv = inventarioNuevo(); expect(meter(inv, 'piedra', 100)).toBeGreaterThan(0); expect(pesoDe(inv)).toBeLessThanOrEqual(LLEVAR.pesoMaximo); expect(noEntra(inv, 'piedra')).toBe('muy pesado'); expect(revisar(inv)).toEqual([]); });
   it('al juntar: primero las pilas empezadas, después los bolsillos y al final la barra', () => {
     const inv = inventarioNuevo(); meter(inv, 'bayas', 3); expect(inv.barra.every((x) => !x)).toBe(true); expect(pantalon(inv).partes[0].reduce((s, p) => s + p.n, 0)).toBe(3); inv.barra[4] = { que: 'bayas', n: 5 }; meter(inv, 'bayas', 2); expect(inv.barra[4]!.n).toBe(7);
-    meter(inv, 'piedra', 1); expect(inv.barra[0]).toEqual({ que: 'piedra', n: 1 }); expect(revisar(inv)).toEqual([]);
+    meter(inv, 'ramas', 1); expect(inv.barra[0]).toEqual({ que: 'ramas', n: 1 }); expect(revisar(inv)).toEqual([]);
   });
   it('las bolsas suman lugar', () => { const cabe = (inv: Inventario) => 200 - meter(inv, 'fibras', 200), a = cabe(inventarioNuevo()), b = cabe(con('bolsa')), c = cabe(con('bolsa', 'mochila')); expect(b).toBeGreaterThan(a); expect(c).toBeGreaterThan(b); });
   it('se gasta primero lo más liviano que sirva, salvo que tenga otra cosa en la mano', () => {
@@ -69,6 +67,14 @@ describe('mover, girar, dividir y cambiar', () => {
     pide(j, { tipo: 'sacarse', bolsa: b.id }); expect(j.inv.puestas.length).toBe(1); expect(pesoDe(j.inv)).toBeCloseTo(p0, 6); expect(cuantos(j.inv, 'fibras')).toBe(0); pide(j, { tipo: 'dejar', lugar: 0 }); expect(j.bultos[0].bolsas!.length).toBe(1); expect(j.bultos[0].cosas).toEqual({});
     const k = abrir(guardar(j), m); expect(k.bultos).toEqual(j.bultos); const u = j.bultos[0]; pide(j, { tipo: 'hacer', que: 'agarrar', a: { de: 'bultos', id: u.id, este: u.este, sur: u.sur } }); libre(j); expect(j.bultos.length).toBe(0); expect(j.inv.barra[0]!.bolsa).toMatchObject({ uso: 0.3 }); expect(contar([j.inv.barra[0]!])).toEqual({ bolsa: 1, fibras: 3 }); expect(revisar(j.inv)).toEqual([]);
   });
+  it('la bolsa puesta se saca a donde se diga: a un lugar de la barra, a la mochila o al suelo', () => {
+    const inv = con('bolsa', 'mochila'), [, b, k] = inv.puestas, a = { bolsa: k.id, parte: 0, x: 0, y: 0 }; inv.barra[4] = { que: 'ramas', n: 1 }; const antes = JSON.stringify(inv); expect(sacarse(inv, b.id, 4)).toBe('ocupado'); expect(sacarse(inv, k.id, a)).toBe('es ahí'); expect(sacarse(inv, inv.puestas[0].id, 5)).toBe('no se saca'); expect(JSON.stringify(inv)).toBe(antes);
+    b.partes[0].push({ id: 90, que: 'fibras', n: 1, x: 0, y: 0 }); expect(sacarse(inv, b.id, a)).toBe('vaciala antes'); expect(sacarse(inv, b.id, 6)).toBeNull(); expect(inv.barra[6]!.bolsa!.id).toBe(b.id); expect(cuantos(inv, 'bolsa')).toBe(1); expect(ponerse(inv, 6)).toBeNull(); inv.puestas.find((x) => x.id === b.id)!.partes = [[]]; expect(sacarse(inv, b.id, a)).toBeNull(); expect(k.id).toBe(inv.puestas[1].id); expect(revisar(inv)).toEqual([]);
+    const j = nuevo(); meter(j.inv, 'mochila', 1); pide(j, { tipo: 'ponerse', lugar: 0 }); pide(j, { tipo: 'sacarse', bolsa: j.inv.puestas[1].id, a: 'suelo' }); expect(j.inv.puestas.length).toBe(1); expect(j.bultos[0].bolsas![0].clave).toBe('mochila'); pide(j, { tipo: 'sacarse', bolsa: j.inv.puestas[0].id, a: 'suelo' }); expect(j.inv.puestas.length).toBe(1); expect(j.nota?.que).toBe('no se saca');
+  });
+  it('el nombre se guarda con la partida, corto y sin espacios de más, y las de antes no tienen', () => {
+    const j = nuevo(); expect(j.nombre).toBe(''); j.ordenar({ tipo: 'nombrar', nombre: '  Ana   María de los Ríos y Montes ' }); expect(j.nombre).toBe('Ana María de los Río'); expect(abrir(guardar(j), m).nombre).toBe(j.nombre); const v = JSON.parse(guardar(j)); delete v.nombre; expect(abrir(JSON.stringify({ ...v, version: 10 }), m).nombre).toBe('');
+  });
   it('una bolsa con cosas no se mete adentro de otra; vacía, sí', () => { const inv = con('mochila', 'bolsa'), b = inv.puestas[2]; b.partes[0].push({ id: 70, que: 'fibras', n: 1, x: 0, y: 0 }); expect(sacarse(inv, b.id)).toBeNull(); const a = { bolsa: inv.puestas[1].id, parte: 0, x: 0, y: 0 }; expect(mover(inv, 0, a)).toBe('vaciala antes'); inv.barra[0]!.bolsa!.partes = [[]]; expect(mover(inv, 0, a)).toBeNull(); expect(revisar(inv)).toEqual([]); expect(cuantos(inv, 'bolsa')).toBe(1); });
   it('en un bolsillo y en las bolsas entra el mismo montón que en la barra', () => {
     for (const x of MATERIALES) for (const t of BOLSAS.flatMap((b) => b.partes)) expect([0, montonDe(x.clave)], x.clave).toContain(topeEnParte(t, x.clave)); expect(topeEnParte(parte('pantalon'), 'bayas')).toBe(20); expect(topeEnParte(parte('mochila'), 'piedra')).toBe(7); expect(topeEnParte(parte('bolsa'), 'fibras')).toBeGreaterThan(8);
@@ -83,7 +89,7 @@ describe('mover, girar, dividir y cambiar', () => {
     const j = nuevo(); meter(j.inv, 'fibras', 30); pide(j, { tipo: 'fabricar', clave: 'bolsa' }); expect(j.accion?.que).toBe('fabricar'); const t = j.tick, i = j.inv.barra.findIndex((x) => x), n = j.inv.barra[i]!.n; j.ordenar({ tipo: 'dividir', lugar: i }); expect(j.inv.barra[i]!.n).toBe(Math.ceil(n / 2)); j.ordenar({ tipo: 'dejar', lugar: i }); expect(j.inv.barra[i]).toBeNull(); expect(j.bultos[0].cosas.fibras).toBe(Math.ceil(n / 2)); expect(j.tick).toBe(t); expect(revisar(j.inv)).toEqual([]);
   });
   it('ordenar junta las pilas y no pierde nada', () => { const inv = con('mochila'), l = inv.puestas[1].partes[0]; l.push({ id: 71, que: 'fibras', n: 1, x: 0, y: 5 }, { id: 72, que: 'fibras', n: 1, x: 4, y: 3 }, { id: 73, que: 'piedra', n: 1, x: 0, y: 0 }, { id: 74, que: 'piedra', n: 1, x: 5, y: 7 }); const antes = todo(inv); expect(ordenar(inv)).toBeNull(); expect(todo(inv)).toEqual(antes); expect(inv.puestas[1].partes[0].length).toBe(2); expect(revisar(inv)).toEqual([]); });
-  it('en miles de órdenes al azar no se pierde ni se duplica nada, y nunca queda nada encimado ni pasado de peso', () => {
+  it('en miles de órdenes al azar no se pierde ni se duplica nada, y nunca queda nada encimado ni afuera', () => {
     const az = new Azar(3), QUE = MATERIALES.filter((x) => !esBolsa(x.clave)).map((x) => x.clave); let hechos = 0; for (let v = 0; v < 12; v++) {
       const inv = con(...(v % 3 === 0 ? [] : v % 3 === 1 ? ['bolsa'] : ['bolsa', 'mochila'])), suelo: Parameters<typeof contar>[0] = []; for (let i = 0; i < 25; i++) meter(inv, QUE[az.entero(QUE.length)], 1 + az.entero(6)); if (az.sig() < 0.5) meter(inv, 'bolsa', 1); const total = JSON.stringify(todo(inv));
       for (let k = 0; k < 700; k++) {
@@ -91,12 +97,19 @@ describe('mover, girar, dividir y cambiar', () => {
         if (que < 7 && x) no = mover(inv, x.de, az.sig() < 0.4 ? az.entero(9) : { bolsa: b.id, parte: i, x: az.entero(t.ancho), y: az.entero(t.alto), gira: az.sig() < 0.5 }, az.sig() < 0.3 ? 1 + az.entero(5) : undefined); else if (que === 7 && x) no = girar(inv, x.de); else if (que === 8 && k % 9 === 4 && x) no = dividir(inv, x.de); else if (que === 8 && k % 9 === 0) no = ordenar(inv); else if (que === 9 && k % 5 === 0) no = sacarse(inv, b.id); else if (que === 10 && x) no = ponerse(inv, x.de);
         else if (que === 11 && x && k % 4 === 0) { const p = soltar(inv, x.de, 1 + az.entero(4)); if (p) suelo.push(p); no = null; } if (!no) hechos++; if (suelo.length && k % 7 === 0) { const p = suelo.pop()!; if (p.bolsa) { if (!meterBolsa(inv, p.bolsa)) suelo.push(p); } else { const s = meter(inv, p.que, p.n); if (s) suelo.push({ que: p.que, n: s }); } }
         const mal = revisar(inv); expect(mal, `vuelta ${v}, orden ${k}: ${que}`).toEqual([]); const r = todo(inv); contar(suelo, r); if (JSON.stringify(Object.fromEntries(Object.entries(r).sort())) !== total) expect(r, `vuelta ${v}, orden ${k}: ${que} ${no}`).toEqual(JSON.parse(total));
-      } } expect(hechos).toBeGreaterThan(1200);
+      } } expect(hechos).toBeGreaterThan(1000);
   });
 });
 
 describe('llevar cosas tiene consecuencias', () => {
-  it('el peso frena de a poco', () => { const j = nuevo(), va = [0, 14, 21, 28, 35].map((n) => { j.inv.barra.fill(null); for (let i = 0; i < n / 7; i++) j.inv.barra[i] = { que: 'piedra', n: 7 }; return [j.carga, j.empuje()]; }); expect(va[1][0]).toBe(0); for (let i = 2; i < 5; i++) { expect(va[i][0]).toBeGreaterThan(va[i - 1][0]); expect(va[i][1]).toBeLessThan(va[i - 1][1]); } expect(va[4][1]).toBeGreaterThan(VIDA.peso.minimo - 0.01); });
+  /** Le pone tantos kilos encima, de piedras. */
+  const cargar = (j: Juego, kg: number) => { j.inv.barra.fill(null); j.inv.puestas = con('mochila').puestas; j.inv.siguiente = 50; const n = Math.round((kg - pesoDe(j.inv)) / material('piedra').peso); expect(meter(j.inv, 'piedra', n)).toBe(0); };
+  it('hasta 30 kilos no frena, y cada kilo de más saca un poco', () => { const j = nuevo(), va = [10, 29, 33, 40, 48, 120].map((kg) => { cargar(j, kg); return [j.carga, j.empuje()]; }); for (const i of [0, 1]) expect(va[i]).toEqual([0, 1]); for (let i = 2; i < 6; i++) { expect(va[i][0]).toBeGreaterThan(va[i - 1][0]); expect(va[i][1]).toBeLessThan(va[i - 1][1]); } expect(va[3][1]).toBeCloseTo(1 - 10 * VIDA.peso.porKilo, 1); expect(va[5][1]).toBe(VIDA.peso.minimo); });
+  it('con más de 50 kilos avisa y pierde vida, más cuanto más lleva; sentado no', () => {
+    const baja = (kg: number, sentado = false) => { const j = nuevo(); cargar(j, kg); if (sentado) { pide(j, { tipo: 'hacer', que: 'sentarse', a: { de: 'suelo', este: j.persona.este, sur: j.persona.sur } } as never); libre(j); if (!j.persona.sentado) throw new Error('no se sentó'); } const antes = j.cuerpo.salud; for (let i = 0; i < 30 * TICKS; i++) j.avanzar(); return { va: antes - j.cuerpo.salud, nota: j.nota?.que, j }; };
+    const a = baja(48), b = baja(54), c = baja(75); expect(a.va).toBe(0); expect(a.nota).not.toBe('peso lastima'); expect(b.va).toBeGreaterThan(1); expect(b.nota).toBe('peso lastima'); expect(c.va).toBeGreaterThan(b.va * 1.5);
+    c.j.cuerpo.salud = 0.01; for (let i = 0; i < TICKS && !c.j.muerto; i++) c.j.avanzar(); expect(c.j.muerto?.causa).toBe('carga');
+  });
   it('lo que va en la mochila está a salvo: nada se aplasta por ir con piedras', () => { const inv = con('mochila'), l = inv.puestas[1].partes[0]; l.push({ id: 80, que: 'bayas', n: 5, x: 0, y: 0 }, { id: 81, que: 'piedra', n: 5, x: 1, y: 0 }); for (let i = 0; i < 4000; i++) trajinar(inv, 1); expect(cuantos(inv, 'bayas')).toBe(5); expect(cuantos(inv, 'piedra')).toBe(5); });
   it('la bolsa se gasta más si va llena, avisa, se rompe y se cae todo; remendada vuelve a servir', () => {
     const j = nuevo(), b = (j.inv.puestas = con('bolsa').puestas)[1]; j.inv.siguiente = 50; const u = (n: number) => { const x = con('bolsa'); if (n) x.puestas[1].partes[0].push({ id: 60, que: 'piedra', n: 2, x: 0, y: 0 }); for (let i = 0; i < 1000; i++) trajinar(x, 1); return x.puestas[1].uso; }; expect(u(2)).toBeGreaterThan(u(0) * 1.2); expect(u(0)).toBeGreaterThan(0.01); expect(u(0)).toBeLessThan(0.05);
@@ -124,6 +137,6 @@ describe('partidas de antes', () => {
   it('la mochila de 7 lugares pasa a la barra y los bolsillos, y lo que no entra queda al lado', () => {
     const vieja = (l: ({ que: string; n: number } | null)[], mano: number | null) => { const v = JSON.parse(guardar(nuevo())); delete v.inv; return { ...v, version: 9, mochila: l, mano, obras: [{ id: 3, clave: 'refugio', este: 40, sur: 40, orientacion: 'sur', hechas: 13 }], siguiente: 4 }; };
     const a = abrir(JSON.stringify(vieja([{ que: 'ramas', n: 7 }, { que: 'hacha', n: 1 }, { que: 'bayas', n: 12 }, null, null, null, null], 1)), m); expect(a.enMano).toBe('hacha'); expect(todo(a.inv)).toEqual({ bayas: 12, hacha: 1, pantalon: 1, ramas: 7 }); expect(a.bultos).toEqual([]); expect(revisar(a.inv)).toEqual([]); expect(a.obras[0].uso).toEqual({ ramas: 10, fibras: 1 });
-    const b = abrir(JSON.stringify(vieja(Array.from({ length: 7 }, () => ({ que: 'piedra', n: 10 })), null)), m); expect(pesoDe(b.inv)).toBeLessThanOrEqual(40); expect(cuantos(b.inv, 'piedra') + b.bultos[0].cosas.piedra).toBe(70); expect(b.siguiente).toBe(5); expect(Math.hypot(b.bultos[0].este - b.persona.este, b.bultos[0].sur - b.persona.sur)).toBeLessThan(1); expect(guardar(abrir(guardar(b), m))).toBe(guardar(b));
+    const b = abrir(JSON.stringify(vieja(Array.from({ length: 7 }, () => ({ que: 'piedra', n: 10 })), null)), m); expect(cuantos(b.inv, 'piedra')).toBe(70); expect(revisar(b.inv)).toEqual([]); expect(guardar(abrir(guardar(b), m))).toBe(guardar(b));
   });
 });

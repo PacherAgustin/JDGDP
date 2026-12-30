@@ -745,6 +745,32 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > Cuando muevo objetos en el acceso rápido, tienen que tener el mismo tamaño del cuadrado del acceso rápido, no el tamaño real del objeto. Cuando mantanto un objeto en el acceso rápido y muevo por la mochila, tiene que mostrar el tamaño real dentro de la mochila solo cuando está dentro de los cuadros tipo tetrix, su muevo por otros lugares de la mochila no tiene que aparecer el tamaño real.
 
+- [x] Segunda tanda de cambios después de probarla, pedida y hecha el 30/12/2026. Lo que es de otras etapas está anotado en cada una:
+
+> Está bien como sale cuando todavía no lo pongo en la mochila, aparece sin el tamaño real, pero un poco antes de entrar a la zona de la mochila ya tiene que mostrar el tamaño real.
+> El tamaño real de las cosas grandes no aparece, aparece como 3x2 que no entra siendo que es de 34x2.
+> Tampoco me deja meter una piedra siendo que es 3x2.
+> Me tiene que dejar rotar cualquier ítem, entre o no, antes de colocar, lo roto mientras selecciono la zona donde quiero que vaya sin ningun botón de aceptar o cancelar colocación.
+> A la izquierda de la mochila tiene que haber un personaje en 2D donde elijo la ropa y la mochila, para poder sacármelo arrastrando desde la espalda hacia una barra de acceso rápido o bolsillos.
+> También agrega una pestaña que sea información del personaje, donde va a salir el nombre que el jugador le ponga a su personaje, y todas las características del personaje como vida, energía actual, sed, hambre, resistencia al frío/calor; todas las características que hay y todavía no hay pero que están en ideas y pueden tener características; mejor si me hacer preguntas y yo te digo todos los que tiene que tener para no meter cosas que son muy randoms o si no pones algo importante.
+
+  Contestó a las preguntas:
+  - Qué limita lo que se guarda:
+
+> Se puede llevar cualquier cantidad de peso, si se sobrepasa el peso va a tener debuffs como caminar un poco más lento por cada kilo que se sobrepasa, si se sobrepasa mucho la ida empieza a bajar
+
+  - Desde 30 kilos va más lento y desde 50 pierde vida.
+  - Personaje, además de lo que pidió: aire y velocidad, veneno y mojado, piel y suciedad, carga y días vividos, y lo que hizo. A futuro: peso y musculatura, abrigo de la ropa, fuerza y aguante. Lo que todavía no existe se ve apagado.
+  - El orden de las pestañas:
+
+> Las habilidades van a estar en otra pestaña a la derecha de la mochila, la información del personaje a la izquierda de la mochila
+
+> Lo de las heridas en otra pestaña a parte a la derecha de la información del personaje y a la izquierda de la mochila
+
+  - Las habilidades, para su etapa:
+
+> Habilidad de tala, habilidad de picar, habilidad de construcción, cada uno con su habilidad separada. Habilidad de pesca, cultivar, puntería (para cazar)(la forma de apuntar y disparar arcos va a ser con el joystick de mirar, al soltar el joystick se ejecuta el disparo, y para cancelar el disparo sale un botón de X a la izquierda, arriba del joystick izquierdo. Habilidad de curación para vendarse más rápido o usar cataplasmas más rápido.
+
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 
@@ -797,6 +823,8 @@ Eligió hacer la piel y la ropa de una vez, en la S3 ("Toda junta en la S3"). Ha
 - [ ] Del pedido de las heridas (textual en la S6): la ropa se arma con las partes del cuerpo de ese pedido, para que después proteja y se rasgue donde toca.
 
 ### El peso del cuerpo y lo que se carga (pedido el 29/12/2026, después de publicar el HUD nuevo)
+
+Decidido el 30/12/2026: no hay tope de carga; desde 30 kilos va más lento por cada kilo y desde 50 pierde vida. Peso y musculatura, fuerza, aguante y abrigo de la ropa ya tienen su lugar apagado en la pestaña Personaje (`futuras` en `src/datos/ficha.json`).
 
 > Sistema dinámico de peso corporal del personaje (sin microgestión calórica numérica) y capacidad de carga acarreable, totalmente correlacionado con los atributos físicos, la locomoción, el metabolismo y el apartado visual del personaje jugable (hombre y mujer):
 >
@@ -948,6 +976,8 @@ El sol y sus colores ya están. Falta el clima.
 
 ### Heridas por parte del cuerpo y panel de salud (pedido el 29/12/2026)
 
+El panel va en la pestaña Heridas, entre Personaje y Mochila. Ya está, apagada (`heridas` en `src/datos/ficha.json`).
+
 > Sistema avanzado y realista de daño anatómico localizado, lesiones visibles y panel interactivo de salud para personajes jugables (hombre y mujer, base semidesnuda modular), integrado con la ropa protectora, la suciedad, el metabolismo y la locomoción biomecánica ya definidas en el juego:
 >
 > - **Seccionamiento anatómico preciso del cuerpo:**
@@ -1032,6 +1062,7 @@ El sol y sus colores ya están. Falta el clima.
 
 ## Etapa S7: animales
 
+- [ ] Habilidades de tala, picar, construcción, pesca, cultivar, puntería y curación, cada una por separado, y el arco: se apunta con el joystick de mirar, se dispara al soltarlo y se cancela con una X arriba del joystick izquierdo (textual en la S3, inventario, segunda tanda). La pestaña ya está, apagada (`habilidades` en `src/datos/ficha.json`). **Hay que decidir** si las que no son de caza se adelantan.
 - [ ] Animales reales para cazar, con carne, cuero y hueso.
 - [ ] Algunos peligrosos, como lobos.
 - [ ] Idea, sin aprobar todavía: que agachado y despacio lo oigan y lo vean menos. El botón de agacharse ya está (S2).

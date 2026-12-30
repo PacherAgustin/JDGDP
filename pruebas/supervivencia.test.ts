@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTRUCCIONES, costoDe, esBolsa, LLEVAR, MATERIALES, RECETAS, sirven, VIDA } from '../src/sim/cosas';
-import { cuantos } from '../src/sim/inventario';
+import { cuantos, meter } from '../src/sim/inventario';
 import { Juego, type Modo, type Orden } from '../src/sim/juego';
 import { cuerpoNuevo, type Entorno, porVenir, vivir } from '../src/sim/cuerpo';
 import { claveDe, Mundo, zonaDe } from '../src/sim/mundo';
 import { type Obra, type Orientacion, puestoDeTrabajo, rodear, terminada, totalPiezas } from '../src/sim/obras';
 import { abrir, guardar } from '../src/sim/partida';
+import { buscarRuta, derecho } from '../src/sim/ruta';
 import { TICKS, TICKS_DIA, TICKS_HORA } from '../src/sim/reloj';
 import { escribirOrden, leerOrden } from '../src/vista/registro';
 import { Superviviente } from './superviviente';
@@ -39,8 +40,8 @@ describe('juntar y llevar', () => {
     expect(j.quedan('arbustos', zona, c)).toBe(0); j.tick += 6 * TICKS_DIA; expect(j.quedan('arbustos', zona, c)).toBeGreaterThan(0); j.tick = 24 * TICKS_DIA; expect(j.quedan('arbustos', zona, c)).toBe(0);
   });
   it('con la mochila llena no junta y lo dice; lo que se deja queda en el suelo y se vuelve a agarrar', () => {
-    const j = nuevo(); junto(j, 'juncos'); pon(j, ...Array.from({ length: LLEVAR.barra.lugares }, (): [string, number] => ['piedra', 4])); pide(j, { tipo: 'mano' }); expect(j.accion).toBeNull(); expect(j.nota?.que).toBe('muy pesado');
-    pide(j, { tipo: 'dejar', lugar: 0 }); expect(j.inv.barra[0]).toBeNull(); expect(j.bultos[0].cosas).toEqual({ piedra: 4 }); for (let i = 0; i < 10 && j.bultos.length; i++) { pide(j, { tipo: 'mano' }); libre(j); } expect(cuantos(j.inv, 'piedra')).toBe(36);
+    const j = nuevo(); junto(j, 'juncos'); meter(j.inv, 'ramita-corta', 900); const n = cuantos(j.inv, 'ramita-corta'), una = j.inv.barra[0]!.n; pide(j, { tipo: 'mano' }); expect(j.accion).toBeNull(); expect(j.nota?.que).toBe('mochila llena');
+    pide(j, { tipo: 'dejar', lugar: 0 }); expect(j.inv.barra[0]).toBeNull(); expect(j.bultos[0].cosas).toEqual({ 'ramita-corta': una }); for (let i = 0; i < 10 && j.bultos.length; i++) { pide(j, { tipo: 'mano' }); libre(j); } expect(cuantos(j.inv, 'ramita-corta')).toBe(n);
   });
   it('cada material sirve para al menos dos cosas', () => {
     for (const m of MATERIALES) { const usos = RECETAS.filter((r) => Object.keys(r.costo).some((q) => sirven(q).includes(m.clave))).length + CONSTRUCCIONES.filter((t) => Object.keys(costoDe(t)).some((q) => sirven(q).includes(m.clave))).length + 2 * Number(esBolsa(m.clave)) + Number(!!m.lena) + Number(!!m.alimento) + Number(!!m.bebida) + 2 * Number(!!m.herramienta); expect(usos, m.clave).toBeGreaterThanOrEqual(2); }
@@ -48,6 +49,11 @@ describe('juntar y llevar', () => {
 });
 
 describe('fabricar, talar y construir', () => {
+  it('el camino que rodea algo no pasa por un hueco demasiado angosto', () => {
+    // Una pared con un hueco finito justo entre dos lugares donde se podría estar parado.
+    const libre = (e: number, s: number) => !(e > 0.1 && e < 0.25 && s > -1), r = buscarRuta((e, s) => (libre(e, s) ? 1 : Infinity), [0, 0], [2, 0], (e, s) => Math.hypot(e - 2, s) < 0.4, 4)!;
+    expect(r.length).toBeGreaterThan(1); let a: [number, number] = [0, 0]; for (const p of r) { expect(derecho(libre, a, p), `${a} a ${p}`).toBe(true); a = p; }
+  });
   it('con el hacha y nada adelante, un toque corto da un golpe solo y al aire', () => { const j = nuevo(); j.inv.barra[0] = { que: 'hacha', n: 1 }; j.mano = 0; for (let g = 0; g < 4000; g++) { const e = Math.sin(g) * g * 0.05, s = Math.cos(g) * g * 0.05; if (j.libre(e, s) && !j.mundo.cercaDeAlgo(e, s, 3) && j.mundo.altura(e, s) > 0.2) { Object.assign(j.persona, { este: e, sur: s, antesEste: e, antesSur: s }); break; } } const antes = JSON.stringify(j.cambios); let golpes = 0; pide(j, { tipo: 'usar', rumbo: 20 }); avanza(j, 3); pide(j, { tipo: 'usar', rumbo: null }); let habia = false; for (let i = 0; i < 120; i++) { const hay = j.accion?.que === 'golpe'; if (hay && !habia) golpes++; habia = hay; j.avanzar(); } expect(golpes).toBe(1); expect(j.accion).toBeNull(); expect(JSON.stringify(j.cambios)).toBe(antes); });
   it('el hacha pide sus materiales, y con ella en la mano se tala', () => {
     const j = nuevo(); pide(j, { tipo: 'fabricar', clave: 'hacha' }); expect(j.accion).toBeNull(); pon(j, ['ramas', 1], ['piedra', 1], ['fibras', 3]); pide(j, { tipo: 'fabricar', clave: 'hacha' }); libre(j); expect(j.inv.barra.filter(Boolean)).toEqual([{ que: 'hacha', n: 1 }]);

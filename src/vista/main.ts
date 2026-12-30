@@ -38,6 +38,7 @@ import { Menu } from './menu';
 import { Brotes, detalleDeArboles, Piedras, Plantas } from './plantas';
 import { cargar, traerFinas } from './recursos';
 import { copiar, Registro } from './registro';
+import { Retrato } from './retrato';
 import { ALCANCE_SOMBRA, prepararSombras } from './sombras';
 import { crearPasto, Terreno } from './terreno';
 import { Zonas } from './zonas';
@@ -142,6 +143,7 @@ async function empezar() {
   };
   /** Deja listo lo que rodea a un lugar y lleva la vista ahí. */
   const saltarA = (e: number, s: number) => { for (const _ of zonas.asegurar(e, s)); cam.irA(e, s); desnivel.olvidar(); ubicar(); pasto.vaciar(); while (pasto.trabajar(cam.distancia)); antes = ''; ultimo.x = 1e9; };
+  const retrato = new Retrato(gl, escena, amb, personaje);
   let base = { ...zonas.cuenta };
   const textoZonas = (de = { hechas: 0, ms: 0, peorZona: 0, peorParte: 0, tarde: 0 }) => { const c = zonas.cuenta, n = c.hechas - de.hechas; return `${n} nuevas, ${n ? ((c.ms - de.ms) / n).toFixed(1) : '-'} ms cada una (peor ${c.peorZona.toFixed(0)}, peor parte ${c.peorParte.toFixed(0)}), ${c.tarde - de.tarde} llegaron tarde, ${zonas.cuantas} en memoria`; };
   registro.zonasTexto = () => textoZonas();
@@ -174,7 +176,7 @@ async function empezar() {
     guardado.empezarDeNuevo(); location.reload();
   };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  const acomodo = new Acomodo(), controles = new Controles(() => j, cam, grafs, lienzo, acomodo); controles.mirando = () => amb.forzada; const hud = new Hud(() => j, cam); controles.alGirarRueda = (d) => hud.llevo.rueda(d); hud.avisar = (t) => controles.avisar(t, 2200); hud.otraPartida = () => { guardado.empezarDeNuevo(); location.reload(); }; const menu = new Menu(() => j); hud.alMenu = () => { guardarYa(); controles.activo = false; menu.abrir(); }; menu.alSeguir = () => { controles.activo = true; }; menu.alEmpezar = hud.otraPartida; const toque = new Toque(() => j, cam, altura, (p) => plantas.hastaLasHojas(p)), radial = new Radial(() => j); controles.alTocar = () => { hud.panel(null); radial.cerrar(); }; radial.avisar = (t) => controles.avisar(t, 2600); const apuro = new Apuro(); radial.alAbrir = () => { hud.panel(null); toque.cerrar(); }; toque.alAbrir = (o) => hud.abrirObra(o); controles.alElegir = (x, y) => { if (elegida && !hud.planta && (!j.duerme || j.echado) && !j.muerto) toque.tocar(x, y); }; controles.alCambiarGraficos = () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); };
+  const acomodo = new Acomodo(), controles = new Controles(() => j, cam, grafs, lienzo, acomodo); controles.mirando = () => amb.forzada; const hud = new Hud(() => j, cam); controles.alGirarRueda = (d) => hud.llevo.rueda(d); hud.llevo.retratar = (c, l) => retrato.sacar(c, l); hud.avisar = (t) => controles.avisar(t, 2200); hud.otraPartida = () => { guardado.empezarDeNuevo(); location.reload(); }; const menu = new Menu(() => j); hud.alMenu = () => { guardarYa(); controles.activo = false; menu.abrir(); }; menu.alSeguir = () => { controles.activo = true; }; menu.alEmpezar = hud.otraPartida; const toque = new Toque(() => j, cam, altura, (p) => plantas.hastaLasHojas(p)), radial = new Radial(() => j); controles.alTocar = () => { hud.panel(null); radial.cerrar(); }; radial.avisar = (t) => controles.avisar(t, 2600); const apuro = new Apuro(); radial.alAbrir = () => { hud.panel(null); toque.cerrar(); }; toque.alAbrir = (o) => hud.abrirObra(o); controles.alElegir = (x, y) => { if (elegida && !hud.planta && (!j.duerme || j.echado) && !j.muerto) toque.tocar(x, y); }; controles.alCambiarGraficos = () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); };
   registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
   const guardarYa = () => { if (elegida) guardado.ya(j); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarYa(); }); addEventListener('pagehide', guardarYa);
@@ -278,7 +280,7 @@ async function empezar() {
   else { document.body.classList.add('eligiendo'); pedir('elegir').hidden = false; cam.distancia = 8.5; for (const b of document.querySelectorAll<HTMLElement>('[data-sexo]')) b.onclick = () => arrancar(b.dataset.sexo as Sexo); }
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); if (vuelve.aviso) controles.avisar(vuelve.aviso, 8000); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { hud, menu, acomodo, toque, radial, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, escurre, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
+  Object.assign(window, { prueba: { hud, menu, acomodo, toque, radial, obras, despeje, tapado, retrato, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, escurre, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });

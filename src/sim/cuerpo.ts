@@ -19,12 +19,12 @@ export interface Cuerpo {
 }
 export type Necesidad = 'comida' | 'agua' | 'calor' | 'energia';
 /** De qué se puede morir. */
-export type Causa = Necesidad | 'veneno' | 'acalorado';
-export const NECESIDADES: Necesidad[] = ['comida', 'agua', 'calor', 'energia'], CAUSAS: Causa[] = [...NECESIDADES, 'veneno', 'acalorado'];
+export type Causa = Necesidad | 'veneno' | 'acalorado' | 'carga';
+export const NECESIDADES: Necesidad[] = ['comida', 'agua', 'calor', 'energia'], CAUSAS: Causa[] = [...NECESIDADES, 'veneno', 'acalorado', 'carga'];
 /** Lo que le pasa alrededor en este momento. */
 export interface Entorno {
   tick: number; dormido: boolean; /** Cuánto se esfuerza con lo que hace. */ esfuerzo: number; /** Calor del fuego que le llega, de 0 a 1. */ fuego: number; /** Qué parte del frío de afuera pasa: 1 a la intemperie. */ pasa: number;
-  /** Cuánto descansa por hora; 0 si no está descansando. */ descansa: number; /** De 0 a 1: cuánto lo moja el agua donde está. */ moja: number; /** De 0 a 1: cuánto más de lo cómodo lleva encima. */ carga: number; /** Va caminando o corriendo por tierra, sin trabajar: ahí el aire rinde más. */ anda?: boolean; /** Va agachado: cansa antes. */ agachado?: boolean; /** Está sentado: el aire vuelve antes. */ sentado?: boolean;
+  /** Cuánto descansa por hora; 0 si no está descansando. */ descansa: number; /** De 0 a 1: cuánto lo moja el agua donde está. */ moja: number; /** De 0 a 1: cuánto más de lo cómodo lleva encima. */ carga: number; /** Los kilos que lo lastiman: los que se pasa de lo que aguanta. */ pesado?: number; /** Va caminando o corriendo por tierra, sin trabajar: ahí el aire rinde más. */ anda?: boolean; /** Va agachado: cansa antes. */ agachado?: boolean; /** Está sentado: el aire vuelve antes. */ sentado?: boolean;
 }
 export const cuerpoNuevo = (): Cuerpo => ({ salud: 100, comida: 80, agua: 75, calor: 100, energia: 100, mojado: 0, veneno: 0, incuba: [], acalorado: 0, aliento: 100, jadea: false, esfuerzo: 1, sombra: 0, piel: pielNueva() });
 export const cuerpoAlMorir = (): Cuerpo => ({ ...cuerpoNuevo(), ...VIDA.alMorir });
@@ -96,6 +96,7 @@ export function vivir(c: Cuerpo, en: Entorno, dano: (causa: Causa, cuanto: numbe
   let malo = false; const saca = (causa: Causa, porHora: number) => { malo = true; c.salud -= porHora * H; dano(causa, porHora * H); };
   for (const q of NECESIDADES) if (c[q] <= 0) saca(q, V[q].dano);
   if (c.veneno > N.desde) saca('veneno', (N.dano * (c.veneno - N.desde)) / (100 - N.desde)); if (c.acalorado > T.golpe) saca('acalorado', (T.danoCalor * (c.acalorado - T.golpe)) / (100 - T.golpe));
+  if (en.pesado) saca('carga', V.peso.dano + V.peso.danoPorKilo * en.pesado);
   if (quema.dano) c.salud -= quema.dano * H; // una quemadura fuerte debilita, pero sola no mata
   // Solo se cura quien está comido, sin sed, descansado y a buena temperatura.
   const S = V.salud; if (!malo && quema.cura && c.salud < 100 && Math.min(c.comida, c.agua, c.energia) >= S.vuelveDesde && c.calor >= S.calor && c.acalorado < S.acalorado && c.veneno < N.nausea) c.salud = Math.min(100, c.salud + S.vuelve * (d ? S.durmiendo : 1) * H);

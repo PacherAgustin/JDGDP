@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { Azar } from '../src/sim/azar';
 import { construccion, LLEVAR, VIDA } from '../src/sim/cosas';
-import { topeEnBarra } from '../src/sim/inventario';
+import { montonDe } from '../src/sim/inventario';
 import { Juego, type Orden } from '../src/sim/juego';
 import { pisable } from '../src/sim/bordes';
 import { claveDe, Mundo } from '../src/sim/mundo';
@@ -77,12 +77,12 @@ function armar(n: number) {
     const como = (['parado', 'piso', 'echado'] as const)[az.entero(3)], cuales = RATOS.filter((x) => x.como.includes(como)), q = cuales[az.entero(cuales.length)]; rato = { clave: q.clave, lado: az.sig() < 0.5 ? 0 : 1, az: az.sig() }; if (como === 'piso') en(1, { tipo: 'gesto', cual: 'sentarse' }); if (como === 'echado') en(1, { tipo: 'gesto', cual: 'acostarse' }); const t = como === 'parado' ? 2.6 : como === 'piso' ? 6 : 9; desdeCuando = t - 2; en(t + 1 + az.sig() * 4, az.sig() < 0.7 ? mover(R, paso, f) : { tipo: 'saltar' }); dura = t + 8;
   } else if (tipo === 'techo' || tipo === 'hace techo') {
     const o = { id: 3, clave: 'refugio', este: p.este, sur: p.sur, orientacion: (['sur', 'norte', 'este', 'oeste'] as const)[az.entero(4)], hechas: 0 } as never as Juego['obras'][number]; let bien = false; for (let i = 0; i < 300 && !bien; i++) { const [e, s] = lugar(az, j); bien = !motivo(mundo, [], 'refugio', o.orientacion, e, s, { este: e, sur: s + 9 }); /* la misma regla del juego */ for (let a = 0; a < 12; a++) if (!j.libre(e + Math.sin(a) * 2.6, s + Math.cos(a) * 2.6)) bien = false; o.este = e; o.sur = s; }
-    o.hechas = tipo === 'techo' ? totalPiezas(construccion('refugio')) : 14 + az.entero(13); j.obras.push(o); const g = az.sig() * 6.283; pon(o.este + Math.sin(g) * 2.5, o.sur + Math.cos(g) * 2.5); j.inv.barra = Array.from({ length: LLEVAR.barra.lugares }, (_, i) => ({ que: i % 2 ? 'fibras' : 'ramas', n: topeEnBarra(i % 2 ? 'fibras' : 'ramas') }));
+    o.hechas = tipo === 'techo' ? totalPiezas(construccion('refugio')) : 14 + az.entero(13); j.obras.push(o); const g = az.sig() * 6.283; pon(o.este + Math.sin(g) * 2.5, o.sur + Math.cos(g) * 2.5); j.inv.barra = Array.from({ length: LLEVAR.barra.lugares }, (_, i) => ({ que: i % 2 ? 'fibras' : 'ramas', n: montonDe(i % 2 ? 'fibras' : 'ramas') }));
     en(0.1, { tipo: 'hacer', que: tipo === 'techo' ? 'trepar' : 'construir', a: { de: 'obras', id: 3, este: o.este, sur: o.sur } } as unknown as Orden); dura = tipo === 'techo' ? 14 : 18; if (tipo === 'techo') { en(8.5, mover(R, 1, f)); if (az.sig() < 0.5) en(9.2, { tipo: 'saltar' }); }
   } else if (tipo === 'agua') { en(0.2, mover(R, paso, f)); en(2, { tipo: 'saltar' }); en(3, mover(R + 40, paso, f)); en(4.5, mover(null)); dura = 7; }
   else if (tipo === 'junta') { en(0.2, { tipo: 'mano' }); en(3, { tipo: 'mano' }); en(4.5, mover(R, 1, f)); }
   else if (tipo === 'golpea') { j.inv.barra[0] = { que: 'hacha', n: 1 }; j.mano = 0; en(0.3, { tipo: 'usar', rumbo: ((Math.round(R) % 128) + 128) % 128 } as Orden); en(2.5, mover(R + 30, 1, f)); en(4.5, { tipo: 'usar', rumbo: null } as Orden); }
-  else if (tipo === 'cargado') { j.inv.barra = Array.from({ length: LLEVAR.barra.lugares }, () => ({ que: 'piedra', n: topeEnBarra('piedra') })); en(0.2, mover(R, paso, f)); en(2, { tipo: 'saltar' }); en(4, mover(R + 50, paso, f)); }
+  else if (tipo === 'cargado') { j.inv.barra = Array.from({ length: LLEVAR.barra.lugares }, () => ({ que: 'piedra', n: montonDe('piedra') })); en(0.2, mover(R, paso, f)); en(2, { tipo: 'saltar' }); en(4, mover(R + 50, paso, f)); }
   else if (tipo === 'se sienta en el suelo' || tipo === 'se sienta en algo') {
     let a: Record<string, unknown> | null = null; if (tipo === 'se sienta en algo') { const que = (['caidos', 'tocones', 'piedras'] as const)[az.entero(3)], q: { a: Record<string, unknown>; r: number }[] = []; for (let zy = -4; zy < 4; zy++) for (let zx = -4; zx < 4; zx++) { const z = mundo.zona(zx, zy); for (const c of que === 'caidos' ? z.caidos : que === 'piedras' ? z.piedras : z.arboles) q.push({ a: { de: que, zona: claveDe(zx, zy), id: c.id, este: c.este, sur: c.sur }, r: c.radio }); }
       for (let i = 0; i < 400 && !a; i++) { const c = q[az.entero(q.length)], g = az.sig() * 6.283, d = c.r + 0.6 + az.sig() * 1.5, e = (c.a.este as number) + Math.sin(g) * d, s = (c.a.sur as number) + Math.cos(g) * d; if (!j.libre(e, s) || mundo.altura(e, s) < 0.1) continue; pon(e, s); if (j.posibles(c.a as never).some((x) => x.que === 'sentarse' && !x.falta)) a = c.a; } }

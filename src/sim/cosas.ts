@@ -13,16 +13,16 @@ export type Cantidades = Record<string, number>;
 interface Medido {
   clave: string; nombre: string; /** Dicho como una sola: "una vara fina". */ una: string; icono: string; detalle: string; /** Las de un mismo tipo en distintos tamaños. */ familia?: string;
   /** Centímetros. "alto" es lo más fino que queda acostado. */ largo: number; ancho: number; alto: number; forma: 'cilindro' | 'elipsoide' | 'caja'; /** Kilos por litro. */ densidad?: number; /** Lo compuesto pesa lo que pesan sus partes. */ partes?: Cantidades;
-  /** No se apila. */ solo?: boolean; /** Se acomoda a donde lo metan. */ blando?: boolean; arde?: boolean;
+  /** No se apila. */ solo?: boolean; arde?: boolean;
   /** Cuánta hambre y cuánta sed saca cada una. */ alimento?: number; bebida?: number; /** Qué clase de herramienta es. */ herramienta?: string;
 }
 export interface Material extends Medido { /** Kilos de cada unidad. */ peso: number; /** Litros que ocupa. */ litros: number; /** Horas de fuego que da cada una, con poco gasto. */ lena?: number }
 /** Varios materiales que sirven para lo mismo, elegidos por sus medidas. Las recetas piden un material o un grupo. */
 export interface Grupo { clave: string; nombre: string; icono: string; detalle: string; familia?: string; largo?: [number, number]; grosor?: [number, number] }
-/** Una parte de algo que se lleva puesto: casillas de ancho y de alto, centímetros de fondo y kilos que aguanta. */
-export interface Parte { nombre: string; ancho: number; alto: number; fondo: number; kilos: number }
-/** Algo que se lleva puesto y guarda cosas. "vida": kilómetros que aguanta cargado. */
-export interface TipoBolsa { clave: string; nombre: string; lugar: 'piernas' | 'hombro' | 'espalda'; fijo?: boolean; peso?: number; vida?: number; partes: Parte[]; remienda?: { costo: Cantidades; segundos: number; arregla: number } }
+/** Una parte de algo que se lleva puesto: casillas de ancho y de alto. */
+export interface Parte { nombre: string; ancho: number; alto: number }
+/** Algo que se lleva puesto y guarda cosas. "vida": kilómetros que aguanta cargado con "llena" kilos o más. */
+export interface TipoBolsa { clave: string; nombre: string; lugar: 'piernas' | 'hombro' | 'espalda'; fijo?: boolean; peso?: number; vida?: number; llena?: number; partes: Parte[]; remienda?: { costo: Cantidades; segundos: number; arregla: number } }
 export interface Receta { clave: string; nombre: string; icono: string; detalle: string; da: Cantidades; costo: Cantidades; segundos: number }
 /** Una parte de la obra: se hace entera antes de pasar a la que sigue. */
 export interface Etapa { nombre: string; gesto: string; costo: Cantidades; piezas: number; segundos: number; /** Partes de la obra: desde [x, z] hasta [x, z], y cuántas piezas. De -1 a 1, mirando al sur. */ zonas?: number[][]; /** A cuántos metros del piso hay que treparse para poner cada pieza; 0, desde el suelo. */ sube?: number[] }

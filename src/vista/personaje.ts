@@ -272,6 +272,14 @@ export class Personaje {
   }
   /** Los dos cuerpos, uno al lado del otro, para elegir. */
   mostrar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt = 0.016) {
+    this.parar(cuerpos, mira, reloj, dt);
+  }
+  /** Para sacarle el retrato: parado, tranquilo y con lo que lleva puesto, sin tocar por dónde venía pisando. El próximo cuadro lo vuelve a poner como estaba. */
+  posar(puesto: string[], mira: number) {
+    const f = this.figura, o = f.en.o, y = o.y, pasos = new Pasos({ altura: () => y } as Terreno, MEDIDAS[f.sexo].pierna); for (let i = 0; i < 30; i++) { pasos.actualizar(0.05, o.x, o.z, 0, 0, mira); f.lleva(puesto); f.en.poner(pasos.cadera.x, y, pasos.cadera.z, mira); andar(f.postura, f.K, pasos, f.en, { reloj: 1, pulmon: 1, agitado: 0, tiembla: 0, encorva: 0, mareo: 0, rodillas: 0, ladea: 0, traba: 0, hondo: 0, lleva: false, ocupado: 0 }); Object.assign(this.aire, { e: 0, s: 0, mojado: 0, agua: false, reloj: 1, junta: null }); f.armar(0.05, this.aire); }
+    for (const m of this.enLaMano.values()) m.visible = false; return f;
+  }
+  private parar(cuerpos: { sexo: Sexo; este: number; sur: number }[], mira: number, reloj: number, dt: number) {
     cuerpos.forEach((c, i) => { const f = this.figuras[c.sexo], y = this.altura(c.este, c.sur); f.visible = true; f.lleva([]); f.pasos.actualizar(dt, c.este, c.sur, 0, 0, mira); f.en.poner(f.pasos.cadera.x, y, f.pasos.cadera.z, mira); andar(f.postura, f.K, f.pasos, f.en, { reloj: reloj + i * 7.3, pulmon: reloj * 1.7 + i, agitado: 0, tiembla: 0, encorva: 0, mareo: 0, rodillas: 0, ladea: 0, traba: 0, hondo: 0, lleva: false, ocupado: 0 }); this.lugar.set(c.este, y, c.sur); Object.assign(this.aire, { e: 0.9, s: 0.5, mojado: 0, agua: false, reloj, junta: null }); f.armar(dt, this.aire); });
   }
 }

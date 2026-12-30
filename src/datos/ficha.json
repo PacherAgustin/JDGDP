@@ -1,0 +1,32 @@
+{
+  "nota": "Lo que muestran las hojas del personaje. 'ranuras': los lugares del cuerpo, de qué lado de la figura van y, si todavía no existen, qué va a ir ahí. 'heridas', 'habilidades' y 'futuras' son de etapas que faltan: se ven apagadas.",
+  "ranuras": [
+    { "lugar": "cabeza", "nombre": "Cabeza", "lado": "izq", "icono": "gorro", "falta": "Acá van a ir los gorros y sombreros." },
+    { "lugar": "torso", "nombre": "Torso", "lado": "izq", "icono": "remera", "falta": "Acá va a ir la ropa de arriba, por capas." },
+    { "lugar": "piernas", "nombre": "Piernas", "lado": "izq", "icono": "pantalon" },
+    { "lugar": "pies", "nombre": "Pies", "lado": "izq", "icono": "bota", "falta": "Acá va a ir el calzado." },
+    { "lugar": "espalda", "nombre": "Espalda", "lado": "der", "icono": "mochila", "vacia": "Traé una mochila hasta acá para ponértela." },
+    { "lugar": "hombro", "nombre": "Hombro", "lado": "der", "icono": "bolsa", "vacia": "Traé una bolsa hasta acá para ponértela." },
+    { "lugar": "manos", "nombre": "Manos", "lado": "izq", "icono": "guante", "falta": "Acá van a ir los guantes." }
+  ],
+  "futuras": [
+    { "nombre": "Peso y musculatura", "detalle": "Cambia con lo que comés y lo que te movés." },
+    { "nombre": "Fuerza", "detalle": "Cuánto cargás sin cansarte." },
+    { "nombre": "Aguante", "detalle": "Cuánto rato corrés y trabajás." },
+    { "nombre": "Abrigo de la ropa", "detalle": "Cuánto frío te saca lo que llevás puesto." }
+  ],
+  "heridas": [
+    { "nombre": "Cabeza", "icono": "cabeza" }, { "nombre": "Torso", "icono": "remera" }, { "nombre": "Brazo izquierdo", "icono": "brazo" }, { "nombre": "Brazo derecho", "icono": "brazo" },
+    { "nombre": "Mano izquierda", "icono": "guante" }, { "nombre": "Mano derecha", "icono": "guante" }, { "nombre": "Pierna izquierda", "icono": "pierna" }, { "nombre": "Pierna derecha", "icono": "pierna" },
+    { "nombre": "Pie izquierdo", "icono": "pie" }, { "nombre": "Pie derecho", "icono": "pie" }
+  ],
+  "habilidades": [
+    { "nombre": "Tala", "icono": "hachaLisa", "detalle": "Voltear árboles con menos golpes." },
+    { "nombre": "Picar", "icono": "pico", "detalle": "Sacar piedra más rápido." },
+    { "nombre": "Construcción", "icono": "martillo", "detalle": "Terminar antes cada obra." },
+    { "nombre": "Pesca", "icono": "pez", "detalle": "Sacar más peces, y más grandes." },
+    { "nombre": "Cultivar", "icono": "brote", "detalle": "Mejores cosechas." },
+    { "nombre": "Puntería", "icono": "arco", "detalle": "Cazar de más lejos, con mejor pulso." },
+    { "nombre": "Curación", "icono": "venda", "detalle": "Vendarte y ponerte cataplasmas más rápido." }
+  ]
+}

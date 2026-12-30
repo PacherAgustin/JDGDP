@@ -32,6 +32,12 @@ const I: Record<string, string> = {
   frio: '<path d="M16 3v26M4.700 9.500l22.600 13M27.300 9.500l-22.600 13M12.500 5l3.500 3.500L19.500 5M12.500 27l3.500-3.500 3.500 3.500M4 14l4.800-1.300L7.500 8M28 18l-4.800 1.300L24.500 24M28 14l-4.800-1.300L24.500 8M4 18l4.800 1.300L7.500 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/>',
   salud: '<path d="M16 28C6 20 3 15 4 10c1-6 9-7 12-1 3-6 11-5 12 1 1 5-2 10-12 18z" fill="currentColor"/><path d="M17 8l-3 6 5 3-4 7" fill="none" stroke="#5a1a14" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/>',
   // El cuerpo.
+  aire: `${linea('M3 11h16a4 4 0 1 0-4-4M3 17h22a4 4 0 1 1-4 4M3 23h11a3.500 3.500 0 1 1-3 4', 2.6)}`,
+  cabeza: '<path d="M16 3c6 0 10 4 10 10 0 5-2 8-5 10v6H11v-6c-3-2-5-5-5-10C6 7 10 3 16 3z" fill="currentColor"/>', hachaLisa: `${linea('M8 29 20 7', 3.2)}<path d="M13 6l6-3.500 10 7c1 4-.5 8-3 10-2-4-6-7-13-9z" fill="currentColor"/>`,
+  gorro: '<path d="M7 20c0-9 4-14 9-14s9 5 9 14z" fill="currentColor"/><path d="M4 21h24v5H4z" fill="currentColor"/>', remera: '<path d="M11 4c2 3 8 3 10 0l8 5-3 7-4-2v14H10V14l-4 2-3-7z" fill="currentColor"/>', bota: '<path d="M10 3h10v15l8 4c1 1 1 3 1 6H10z" fill="currentColor"/>', guante: '<path d="M9 29V17l-4-6 3-2 4 4V5h3v7l1-9h3v9l2-7 3 1-2 9 1 5-3 9z" fill="currentColor"/>',
+  brazo: '<path d="M9 3c5-1 9 2 9 7l-1 7 7 7-4 5-10-9-4-9c-1-4 0-7 3-8z" fill="currentColor"/>', pierna: '<path d="M10 2h11l-1 13-1 14h-6l-1-14z" fill="currentColor"/>', pie: '<path d="M11 3h8v12c1 5 7 6 9 10 1 2 0 4-2 4H12c-2-4-1-14-1-26z" fill="currentColor"/>',
+  pico: `${linea('M8 28 20 11', 3)}<path d="M6 8c9-5 18-1 22 11-6-7-13-10-22-11z" fill="currentColor"/>`, pez: '<path d="M2 9l8 5c6-7 14-6 20 2-6 8-14 9-20 2l-8 5 3-7z" fill="currentColor"/>', brote: `${linea('M16 29V14', 2.6)}<path d="M16 17C6 17 4 11 4 6c8 0 12 4 12 11zM16 14c0-6 4-10 12-10 0 6-4 10-12 10z" fill="currentColor"/>`,
+  arco: `${linea('M9 3c14 4 16 22 0 26M9 3v26M5 16h23', 2.4)}<path d="M31 16l-7-4v8z" fill="currentColor"/>`, venda: `<path d="M4 20 20 4c6-2 10 3 8 8L12 28c-6 2-10-3-8-8z" fill="none" stroke="currentColor" stroke-width="2.600"/>${linea('M11 13l8 8M13.500 19.500l5-5', 2.4)}`,
   vida: '<path d="M16 28C6 20 3 15 4 10c1-6 9-7 12-1 3-6 11-5 12 1 1 5-2 10-12 18z" fill="currentColor"/>',
   sed: '<path d="M16 2c5 8 9 12 9 18a9 9 0 0 1-18 0c0-6 4-10 9-18z" fill="currentColor"/>',
   rayo: '<path d="M19 2 6 18h8l-2 12 14-17h-8z" fill="currentColor"/>',
@@ -82,7 +88,7 @@ const I: Record<string, string> = {
 I.refugio = I.vivienda; I.almacen = I.acopio = I.guardar; I.fogata = I.fuego; I.comer = I.bayas;
 /** Cómo se ve algo en las casillas que ocupa: las ramas, a lo largo; lo demás, su dibujo, girado si hace falta. */
 export function cosaEnCasillas(que: string, gira: boolean): string {
-  const m = material(que), { ancho, alto } = casillas(que, gira); if (m.familia !== 'rama') return `<span class="dibujo ${gira ? 'gira' : ''}" style="--lado:${Math.min(ancho, alto) + (ancho === alto ? 0 : 0.25)}">${ico(m.icono, 24)}</span>`;
+  const m = material(que), { ancho, alto } = casillas(que, gira); if (m.familia !== 'rama') return `<span class="dibujo ${gira ? 'gira' : ''}" style="--n:${Math.min(ancho, alto) + (ancho === alto ? 0 : 0.25)}">${ico(m.icono, 24)}</span>`;
   const l = Math.max(ancho, alto) * 32, a = Math.min(ancho, alto) * 32, g = Math.min(a * 0.8, Math.max(9, m.ancho * 6.4)), y = (a - g) / 2, r = g / 2; return `<svg class="rama" viewBox="0 0 ${ancho * 32} ${alto * 32}" preserveAspectRatio="none" aria-hidden="true"><g ${gira ? `transform="translate(${a} 0) rotate(90)"` : ''}><rect x="3" y="${y}" width="${l - 6}" height="${g}" rx="${r}" fill="#7d4a20"/><rect x="${r + 3}" y="${y + g * 0.12}" width="${l - 6 - r * 2}" height="${g * 0.32}" rx="${g * 0.16}" fill="#c28a4c"/><ellipse cx="${3 + r * 0.6}" cy="${a / 2}" rx="${r * 0.6}" ry="${r}" fill="#f0cf95"/></g></svg>`;
 }
 /** El dibujo, listo para poner en la página. Lo que no tiene uno propio sale como una bolsa. */

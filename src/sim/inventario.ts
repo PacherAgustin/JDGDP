@@ -21,8 +21,8 @@ export function inventarioNuevo(): Inventario { const inv: Inventario = { barra:
 export function casillas(que: string, gira = false): { ancho: number; alto: number } { const m = material(que), a = Math.ceil(m.largo / C - 1e-6), b = Math.ceil(m.ancho / C - 1e-6); return gira ? { ancho: b, alto: a } : { ancho: a, alto: b }; }
 /** Cuántas van en un montón: las que se pueden abrazar, siempre al menos una. Es el mismo número en la barra, en un bolsillo y en una bolsa. */
 export function montonDe(que: string): number { const m = material(que); return m.solo ? 1 : Math.max(1, Math.min(LLEVAR.tope, piso(LLEVAR.barra.litros / m.litros), piso(LLEVAR.barra.kilos / m.peso))); }
-/** Cuántas se apilan en las casillas que ocupa una sola: el montón entero, o 0 si ahí no entra ni una. Lo blando se amolda al fondo. */
-export function topeEnParte(t: Parte, que: string): number { const m = material(que), { ancho, alto } = casillas(que); return ((ancho <= t.ancho && alto <= t.alto) || (alto <= t.ancho && ancho <= t.alto)) && (m.blando || m.alto <= t.fondo) ? montonDe(que) : 0; }
+/** Cuántas se apilan en las casillas que ocupa una sola: el montón entero, o 0 si no entra en los cuadros ni girada. */
+export function topeEnParte(t: Parte, que: string): number { const { ancho, alto } = casillas(que); return (ancho <= t.ancho && alto <= t.alto) || (alto <= t.ancho && ancho <= t.alto) ? montonDe(que) : 0; }
 const pesoDePila = (p: Pila): number => (p.bolsa ? pesoDeBolsa(p.bolsa) : material(p.que).peso * p.n);
 const pesoDeParte = (l: Puesto[]): number => l.reduce((s, p) => s + pesoDePila(p), 0);
 /** Lo que pesa vacía. */
@@ -61,26 +61,25 @@ const pisa = (p: Puesto, x: number, y: number, ancho: number, alto: number) => {
 export function debajo(t: Parte, l: Puesto[], que: string, x: number, y: number, gira = false): Puesto[] | null { const c = casillas(que, gira); return x < 0 || y < 0 || x + c.ancho > t.ancho || y + c.alto > t.alto ? null : l.filter((p) => pisa(p, x, y, c.ancho, c.alto)); }
 /** El primer lugar libre, de arriba a la izquierda. Si derecho no entra, prueba girado; con "girado", al revés. */
 function hueco(t: Parte, l: Puesto[], que: string, girado = false): { x: number; y: number; gira?: boolean } | null { for (const gira of [girado, !girado]) for (let y = 0; y < t.alto; y++) for (let x = 0; x < t.ancho; x++) if (debajo(t, l, que, x, y, gira)?.length === 0) return gira ? { x, y, gira } : { x, y }; return null; }
-const porPeso = (libre: number, que: string) => piso(libre / material(que).peso);
 /** Mete en una parte lo que entre. Con "solo", nada más en las pilas empezadas. Devuelve lo que no entró. */
 function meterEnParte(inv: Inventario, t: Parte, l: Puesto[], que: string, n: number, solo = false): number {
-  const tope = topeEnParte(t, que); if (!tope || esBolsa(que)) return n; let libre = Math.max(0, porPeso(t.kilos - pesoDeParte(l), que));
-  for (const p of l) if (p.que === que && p.n < tope) { const k = Math.min(n, tope - p.n, libre); p.n += k; n -= k; libre -= k; }
-  while (!solo && n > 0 && libre > 0) { const h = hueco(t, l, que); if (!h) break; const k = Math.min(n, tope, libre); l.push({ id: inv.siguiente++, que, n: k, ...h }); n -= k; libre -= k; } return n;
+  const tope = topeEnParte(t, que); if (!tope || esBolsa(que)) return n;
+  for (const p of l) if (p.que === que && p.n < tope) { const k = Math.min(n, tope - p.n); p.n += k; n -= k; }
+  while (!solo && n > 0) { const h = hueco(t, l, que); if (!h) break; const k = Math.min(n, tope); l.push({ id: inv.siguiente++, que, n: k, ...h }); n -= k; } return n;
 }
 /** Guarda lo que entra: en las pilas empezadas, en los bolsillos y las bolsas y, al final, en la barra. Devuelve lo que no entró. */
 export function meter(inv: Inventario, que: string, n: number): number {
-  const puede = Math.min(n, Math.max(0, porPeso(LLEVAR.pesoMaximo - pesoDe(inv), que))), sobra = n - puede; n = puede; const tope = montonDe(que);
-  if (esBolsa(que)) { for (; n > 0; n--) if (!meterBolsa(inv, bolsaNueva(inv, que))) break; return n + sobra; }
+  const tope = montonDe(que);
+  if (esBolsa(que)) { for (; n > 0; n--) if (!meterBolsa(inv, bolsaNueva(inv, que))) break; return n; }
   const partes = inv.puestas.filter((b) => !rota(b)).flatMap((b) => b.partes.map((l, i) => ({ l, t: tipoBolsa(b.clave).partes[i] })));
   for (const p of inv.barra) if (n > 0 && p?.que === que && p.n < tope) { const k = Math.min(n, tope - p.n); p.n += k; n -= k; }
   for (const solo of [true, false]) for (const { l, t } of partes) if (n > 0) n = meterEnParte(inv, t, l, que, n, solo);
-  for (let i = 0; i < inv.barra.length && n > 0; i++) if (!inv.barra[i]) { const k = Math.min(n, tope); inv.barra[i] = { que, n: k }; n -= k; } return n + sobra;
+  for (let i = 0; i < inv.barra.length && n > 0; i++) if (!inv.barra[i]) { const k = Math.min(n, tope); inv.barra[i] = { que, n: k }; n -= k; } return n;
 }
 /** Agarra una bolsa, con lo que tenga adentro. */
-export function meterBolsa(inv: Inventario, b: Bolsa): boolean { const i = inv.barra.indexOf(null); if (i < 0 || pesoDe(inv) + pesoDeBolsa(b) > LLEVAR.pesoMaximo + 1e-6) return false; inv.barra[i] = { que: b.clave, n: 1, bolsa: b }; return true; }
+export function meterBolsa(inv: Inventario, b: Bolsa): boolean { const i = inv.barra.indexOf(null); if (i < 0) return false; inv.barra[i] = { que: b.clave, n: 1, bolsa: b }; return true; }
 /** Por qué no puede agarrar ni una más, o null si puede. */
-export function noEntra(inv: Inventario, que: string, peso = material(que).peso): 'muy pesado' | 'mochila llena' | null { if (pesoDe(inv) + peso > LLEVAR.pesoMaximo + 1e-6) return 'muy pesado'; if (inv.barra.some((x) => !x)) return null; return esBolsa(que) || meter(copiar(inv), que, 1) ? 'mochila llena' : null; }
+export function noEntra(inv: Inventario, que: string): 'mochila llena' | null { if (inv.barra.some((x) => !x)) return null; return esBolsa(que) || meter(copiar(inv), que, 1) ? 'mochila llena' : null; }
 
 /** Prueba un cambio sobre una copia; si sale bien, lo aplica. Devuelve por qué no, o null. */
 function probando(inv: Inventario, hacer: (c: Inventario) => string | null): string | null { const c = copiar(inv), no = hacer(c); if (!no) Object.assign(inv, c); return no; }
@@ -88,9 +87,9 @@ function probando(inv: Inventario, hacer: (c: Inventario) => string | null): str
 function apoyar(inv: Inventario, p: Pila, a: A): number | string {
   if (typeof a === 'number') { const q = inv.barra[a], tope = montonDe(p.que); if (a < 0 || a >= inv.barra.length) return 'no entra'; if (!q) { const n = Math.min(tope, p.n); inv.barra[a] = { que: p.que, n, ...(p.bolsa ? { bolsa: p.bolsa } : {}) }; return p.n - n; } if (q.que !== p.que || p.bolsa) return 'ocupado'; const n = Math.min(p.n, tope - q.n); if (n <= 0) return 'pila llena'; q.n += n; return p.n - n; }
   const b = inv.puestas.find((x) => x.id === a.bolsa), l = b?.partes[a.parte]; if (!b || !l) return 'no entra'; if (rota(b)) return 'bolsa rota'; if (p.bolsa && !vacia(p.bolsa)) return 'vaciala antes'; const t = tipoBolsa(b.clave).partes[a.parte], tope = topeEnParte(t, p.que), hay = debajo(t, l, p.que, a.x, a.y, a.gira);
-  if (!tope || !hay) return 'no entra'; const libre = p.bolsa ? (pesoDeParte(l) + pesoDePila(p) <= t.kilos ? 1 : 0) : porPeso(t.kilos - pesoDeParte(l), p.que); if (libre <= 0) return 'mucho peso ahí';
-  const igual = hay.find((q) => q.que === p.que && !p.bolsa); if (igual) { const n = Math.min(p.n, tope - igual.n, libre); if (n <= 0) return 'pila llena'; igual.n += n; return p.n - n; } if (hay.length) return 'ocupado';
-  const n = Math.min(p.n, tope, libre); l.push({ id: inv.siguiente++, que: p.que, n, x: a.x, y: a.y, ...(a.gira ? { gira: true } : {}), ...(p.bolsa ? { bolsa: p.bolsa } : {}) }); return p.n - n;
+  if (!tope || !hay) return 'no entra';
+  const igual = hay.find((q) => q.que === p.que && !p.bolsa); if (igual) { const n = Math.min(p.n, tope - igual.n); if (n <= 0) return 'pila llena'; igual.n += n; return p.n - n; } if (hay.length) return 'ocupado';
+  const n = Math.min(p.n, tope); l.push({ id: inv.siguiente++, que: p.que, n, x: a.x, y: a.y, ...(a.gira ? { gira: true } : {}), ...(p.bolsa ? { bolsa: p.bolsa } : {}) }); return p.n - n;
 }
 /** Pone una pila entera, o nada. */
 function cabal(c: Inventario, p: Pila, a: A): boolean { const d = copiar(c); if (apoyar(d, p, a) !== 0) return false; Object.assign(c, d); return true; }
@@ -142,20 +141,27 @@ export function ponerse(inv: Inventario, de: De): string | null {
   return probando(inv, (c) => { const p = pilaEn(c, de); if (!p?.bolsa) return 'no se pone'; const t = tipoBolsa(p.bolsa.clave), i = c.puestas.findIndex((b) => tipoBolsa(b.clave).lugar === t.lugar); if (i >= 0 && typeof de !== 'number' && c.puestas[i].id === de.bolsa) return 'sacala antes'; quitarDe(c, de); if (i < 0) { c.puestas.push(p.bolsa); return null; }
     const otra = c.puestas[i]; c.puestas[i] = p.bolsa; if (typeof de === 'number') { c.barra[de] = { que: otra.clave, n: 1, bolsa: otra }; return null; } const libre = c.barra.indexOf(null); if (libre < 0) return 'mochila llena'; c.barra[libre] = { que: otra.clave, n: 1, bolsa: otra }; return null; });
 }
-/** Se saca una bolsa, con lo que tenga adentro: queda en la barra. */
-export function sacarse(inv: Inventario, id: number): string | null { return probando(inv, (c) => { const i = c.puestas.findIndex((b) => b.id === id); if (i < 0 || tipoBolsa(c.puestas[i].clave).fijo) return 'no se saca'; const libre = c.barra.indexOf(null); if (libre < 0) return 'mochila llena'; const [b] = c.puestas.splice(i, 1); c.barra[libre] = { que: b.clave, n: 1, bolsa: b }; return null; }); }
+/** Se saca una bolsa, con lo que tenga adentro: queda en la barra, o donde se diga. Sobre otra que va en el mismo lugar del cuerpo, se cambian. */
+export function sacarse(inv: Inventario, id: number, a?: A): string | null {
+  return probando(inv, (c) => {
+    const i = c.puestas.findIndex((b) => b.id === id); if (i < 0 || tipoBolsa(c.puestas[i].clave).fijo) return 'no se saca'; const va = a ?? c.barra.indexOf(null); if (va === -1) return 'mochila llena'; if (typeof va === 'object' && va.bolsa === id) return 'es ahí';
+    const [b] = c.puestas.splice(i, 1), p: Pila = { que: b.clave, n: 1, bolsa: b }, otra = typeof va === 'number' ? c.barra[va]?.bolsa : undefined; if (otra && tipoBolsa(otra.clave).lugar === tipoBolsa(b.clave).lugar) { c.puestas.push(otra); c.barra[va as number] = p; return null; } const r = apoyar(c, p, va); return typeof r === 'string' ? r : null;
+  });
+}
+/** Se saca una bolsa para tirarla al suelo. */
+export function quitarse(inv: Inventario, id: number): Pila | null { const i = inv.puestas.findIndex((b) => b.id === id); if (i < 0 || tipoBolsa(inv.puestas[i].clave).fijo) return null; const [b] = inv.puestas.splice(i, 1); return { que: b.clave, n: 1, bolsa: b }; }
 
 /** Anda con todo encima: las bolsas se gastan. Lo de adentro va a salvo. Devuelve lo que pasó y lo que se cayó de lo que se rompió. */
 export function trajinar(inv: Inventario, metros: number): { que: 'gastada' | 'rota'; cae?: Pila[] } | null {
   const G = LLEVAR.gasto; if (metros <= 0 || (inv.trajin += metros) < G.metros) return null; inv.trajin -= G.metros; let r: ReturnType<typeof trajinar> = null;
   for (const b of inv.puestas) {
-    const t = tipoBolsa(b.clave); if (!t.vida || rota(b)) continue; const lleno = b.partes.reduce((s, l) => s + pesoDeParte(l), 0) / t.partes.reduce((s, p) => s + p.kilos, 0), antes = b.uso; b.uso = Math.min(1, b.uso + (G.metros / 1000 / t.vida) * (G.vacia + (1 - G.vacia) * Math.min(1, lleno)));
+    const t = tipoBolsa(b.clave); if (!t.vida || rota(b)) continue; const lleno = b.partes.reduce((s, l) => s + pesoDeParte(l), 0) / (t.llena ?? 1), antes = b.uso; b.uso = Math.min(1, b.uso + (G.metros / 1000 / t.vida) * (G.vacia + (1 - G.vacia) * Math.min(1, lleno)));
     if (rota(b)) { const cae = b.partes.flat().map(({ que, n, bolsa }) => ({ que, n, ...(bolsa ? { bolsa } : {}) })); b.partes = b.partes.map(() => []); r = { que: 'rota', cae: [...((r as { cae?: Pila[] } | null)?.cae ?? []), ...cae] }; } else if (antes < G.avisa && b.uso >= G.avisa && r?.que !== 'rota') r = { que: 'gastada' };
   } return r;
 }
 /** Todo lo que está mal en un inventario: para las pruebas. */
 export function revisar(inv: Inventario): string[] {
   const mal: string[] = [], ids = new Set<number>(); if (inv.barra.length !== LLEVAR.barra.lugares) mal.push('la barra no tiene sus lugares'); inv.barra.forEach((p, i) => { if (p && (p.n < 1 || p.n > montonDe(p.que) || !!p.bolsa !== esBolsa(p.que))) mal.push(`barra ${i}: ${p.n} ${p.que}`); });
-  const ver = (b: Bolsa) => { if (ids.has(b.id)) mal.push(`bolsa repetida ${b.id}`); ids.add(b.id); const t = tipoBolsa(b.clave); b.partes.forEach((l, i) => { const lleno = new Set<number>(); if (pesoDeParte(l) > t.partes[i].kilos + 1e-6) mal.push(`${b.clave} ${i}: mucho peso`); for (const p of l) { if (ids.has(p.id)) mal.push(`repetida ${p.id}`); ids.add(p.id); const c = casillas(p.que, p.gira); if (p.n < 1 || p.n > topeEnParte(t.partes[i], p.que)) mal.push(`${b.clave} ${i}: ${p.n} ${p.que}`); if (p.x < 0 || p.y < 0 || p.x + c.ancho > t.partes[i].ancho || p.y + c.alto > t.partes[i].alto) mal.push(`${p.que} afuera`); for (let y = p.y; y < p.y + c.alto; y++) for (let x = p.x; x < p.x + c.ancho; x++) { if (lleno.has(y * 100 + x)) mal.push(`${p.que} encimado`); lleno.add(y * 100 + x); } if (p.bolsa) { if (!vacia(p.bolsa)) mal.push('bolsa llena adentro de otra'); ver(p.bolsa); } } }); };
+  const ver = (b: Bolsa) => { if (ids.has(b.id)) mal.push(`bolsa repetida ${b.id}`); ids.add(b.id); const t = tipoBolsa(b.clave); b.partes.forEach((l, i) => { const lleno = new Set<number>(); for (const p of l) { if (ids.has(p.id)) mal.push(`repetida ${p.id}`); ids.add(p.id); const c = casillas(p.que, p.gira); if (p.n < 1 || p.n > topeEnParte(t.partes[i], p.que)) mal.push(`${b.clave} ${i}: ${p.n} ${p.que}`); if (p.x < 0 || p.y < 0 || p.x + c.ancho > t.partes[i].ancho || p.y + c.alto > t.partes[i].alto) mal.push(`${p.que} afuera`); for (let y = p.y; y < p.y + c.alto; y++) for (let x = p.x; x < p.x + c.ancho; x++) { if (lleno.has(y * 100 + x)) mal.push(`${p.que} encimado`); lleno.add(y * 100 + x); } if (p.bolsa) { if (!vacia(p.bolsa)) mal.push('bolsa llena adentro de otra'); ver(p.bolsa); } } }); };
   inv.puestas.forEach(ver); for (const p of inv.barra) if (p?.bolsa) ver(p.bolsa); const donde = inv.puestas.map((b) => tipoBolsa(b.clave).lugar); if (new Set(donde).size !== donde.length) mal.push('dos en el mismo lugar del cuerpo'); return mal;
 }

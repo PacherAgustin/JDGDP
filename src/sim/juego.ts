@@ -5,7 +5,7 @@ import datosMundo from '../datos/mundo.json';
 import { seno } from './azar';
 import { alToque, altoDe, hastaElBorde, pisable, type Puesta, toqueDe } from './bordes';
 import { type Cantidades, construccion, costoDe, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, loQueDa, loQueTala, material, punado, receta, type Talable, TALAR, tipoBolsa, COLOCAR, unidadesDe, VIDA } from './cosas';
-import { type A as Destino, alcanza, type Bolsa, cualUsa, cuantos, type De, dividir, gastar, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, pesoDeBolsa, type Pila, pilaEn, pilas, ponerse, sacar, sacarse, soltar, trajinar } from './inventario';
+import { type A as Destino, alcanza, type Bolsa, cualUsa, cuantos, type De, dividir, gastar, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, type Pila, pilaEn, pilas, ponerse, sacar, quitarse, sacarse, soltar, trajinar } from './inventario';
 import { CAUSAS, type Causa, type Cuerpo, cuerpoAlMorir, cuerpoNuevo, pierdeCalor, siente, tomarSucia, vivir } from './cuerpo';
 import { entreEstaciones, frioDe } from './frio';
 import { ASIENTO_TOCON, copaDe, claveDe, type Cosa, GENERADOR, Mundo, type Piedra, zonaDe } from './mundo';
@@ -49,7 +49,7 @@ export interface Bocado { que: 'comer' | 'beber'; de: 'mano' | 'agua' | 'bultos'
 export interface Todos { este: number; sur: number; no: string[] }
 export type Orden = Mover | Mirar | Usar | Saltar | Agachar | Mano | Hacer | Consumir | Elegir
   | { tipo: 'comer'; lugar: De } | /** Sin "n", la pila entera. */ { tipo: 'dejar'; lugar: De; n?: number } | { tipo: 'cambiar'; de: De; a: Destino; n?: number }
-  | { tipo: 'rotar'; lugar: De } | /** Parte un montón en dos. */ { tipo: 'dividir'; lugar: De } | { tipo: 'ordenar' } | { tipo: 'ponerse'; lugar: De } | /** Van con el número de la bolsa puesta. */ { tipo: 'sacarse'; bolsa: number } | { tipo: 'remendar'; bolsa: number }
+  | /** Cómo se llama. */ { tipo: 'nombrar'; nombre: string } | { tipo: 'rotar'; lugar: De } | /** Parte un montón en dos. */ { tipo: 'dividir'; lugar: De } | { tipo: 'ordenar' } | { tipo: 'ponerse'; lugar: De } | /** Van con el número de la bolsa puesta. */ { tipo: 'sacarse'; bolsa: number; /** A dónde va: sin nada, a la barra. */ a?: Destino | 'suelo' } | { tipo: 'remendar'; bolsa: number }
   | { tipo: 'fabricar'; clave: string } | { tipo: 'colocar'; clave: string; orientacion: Orientacion } | { tipo: 'desarmar'; obra: number }
   | { tipo: 'guardar'; obra: number; lugar: De } | { tipo: 'sacar'; obra: number; que: string } | { tipo: 'dormir' } | { tipo: 'gesto'; cual: Gesto } | /** Vuelve a empezar después de morir. */ { tipo: 'reaparecer' };
 /** Lo que hace con el cuerpo sin tocar nada del mundo: lo del círculo de gestos. La lista está en `gestos.json`. */
@@ -93,6 +93,7 @@ export type Hecho = [tick: number, que: string, cual?: string];
 /** Lo que le pasó a una cosa del mundo: cuándo, cuánto le queda (-1 si ya no está) y los golpes que lleva. */
 export type Cambio = [tick: number, queda: number, golpes?: number];
 export interface Foto {
+  /** Cómo le puso quien juega. */ nombre: string;
   semilla: number; generador: number; modo: Modo; tick: number; inicio: { este: number; sur: number }; persona: Persona; pide: Mover; apunta: number | null; usa: number | null; consume?: 'comer' | 'beber' | null;
   cuerpo: Cuerpo; inv: Inventario; mano: number | null; accion: Accion | null; duerme: Echado | null; obras: Obra[]; bultos: Bulto[]; siguiente: number; seco: { este: number; sur: number };
   /** Lo que el juego tiene para decir, y desde cuándo. */ nota: { tick: number; que: string } | null; danos: Partial<Record<Causa, number>>; hechos: Hecho[]; cuenta: Cantidades; /** La última vez que murió; "yace", si todavía no reapareció. */ murio: { tick: number; causa: Causa; yace?: boolean } | null; /** El último lugar donde durmió que no es el suelo: ahí reaparece. */ cama?: number | null; /** Terminó la partida. */ fin: { tick: number; causa: Causa } | null;
@@ -129,7 +130,7 @@ export function avance(a: Accion, parte = 0): { cuclillas: number; va: number; t
 export class Juego {
   tick = 0; inicio: { este: number; sur: number }; persona: Persona; pide: Mover = { tipo: 'mover', rumbo: null, paso: 1, fuerza: 0 }; /** Hacia dónde se le pidió mirar. */ apunta: number | null = null; /** Hacia dónde usa la herramienta. */ usa: number | null = null; /** Lo que sigue comiendo o tomando mientras se mantiene apretado el botón. */ consume: 'comer' | 'beber' | null = null;
   cuerpo: Cuerpo = cuerpoNuevo(); /** Lo que lleva encima: ver `inventario.ts`. */ inv: Inventario = inventarioNuevo(); mano: number | null = null; accion: Accion | null = null; duerme: Echado | null = null;
-  obras: Obra[] = []; bultos: Bulto[] = []; siguiente = 1; seco: { este: number; sur: number }; nota: { tick: number; que: string } | null = null; danos: Partial<Record<Causa, number>> = {}; hechos: Hecho[] = []; cuenta: Cantidades = {}; murio: { tick: number; causa: Causa; yace?: boolean } | null = null; cama: number | null = null; fin: { tick: number; causa: Causa } | null = null;
+  nombre = ''; obras: Obra[] = []; bultos: Bulto[] = []; siguiente = 1; seco: { este: number; sur: number }; nota: { tick: number; que: string } | null = null; danos: Partial<Record<Causa, number>> = {}; hechos: Hecho[] = []; cuenta: Cantidades = {}; murio: { tick: number; causa: Causa; yace?: boolean } | null = null; cama: number | null = null; fin: { tick: number; causa: Causa } | null = null;
   cambios: Record<string, Record<string, Cambio>> = {}; /** Por dónde pasó más: ver `senderos.ts`. */ senderos: Senderos = [];
   readonly mundo: Mundo;
   /** Sube con cada cosa que cambia en el mundo o en lo construido. El dibujo lo mira para saber si tiene que rehacer algo. No se guarda. */ version = 0; /** Las zonas que cambiaron, con su versión. */ tocadas = new Map<string, number>();
@@ -173,7 +174,9 @@ export class Juego {
     }
     // Con la mochila abierta el juego espera: soltar algo vale también con otra cosa a medio hacer.
     if (o.tipo === 'dejar') { if (this.accion?.remienda !== undefined) return; const p = soltar(inv, o.lugar, o.n); if (p) { this.soltarSiVacio(); this.tirarPilas([p]); } return; }
-    if (o.tipo === 'rotar' || o.tipo === 'dividir' || o.tipo === 'ordenar' || o.tipo === 'ponerse' || o.tipo === 'sacarse') { if (this.accion?.remienda !== undefined) return; const no = o.tipo === 'rotar' ? girar(inv, o.lugar) : o.tipo === 'dividir' ? dividir(inv, o.lugar) : o.tipo === 'ordenar' ? ordenar(inv) : o.tipo === 'ponerse' ? ponerse(inv, o.lugar) : sacarse(inv, o.bolsa); if (no) this.avisar(no); this.soltarSiVacio(); return; }
+    if (o.tipo === 'nombrar') { this.nombre = o.nombre.replace(/\s+/g, ' ').trim().slice(0, 20); return; }
+    if (o.tipo === 'sacarse' && o.a === 'suelo') { if (this.accion?.remienda !== undefined) return; const p = quitarse(inv, o.bolsa); if (p) this.tirarPilas([p]); else this.avisar('no se saca'); return; }
+    if (o.tipo === 'rotar' || o.tipo === 'dividir' || o.tipo === 'ordenar' || o.tipo === 'ponerse' || o.tipo === 'sacarse') { if (this.accion?.remienda !== undefined) return; const no = o.tipo === 'rotar' ? girar(inv, o.lugar) : o.tipo === 'dividir' ? dividir(inv, o.lugar) : o.tipo === 'ordenar' ? ordenar(inv) : o.tipo === 'ponerse' ? ponerse(inv, o.lugar) : sacarse(inv, o.bolsa, o.a as Destino | undefined); if (no) this.avisar(no); this.soltarSiVacio(); return; }
     if (o.tipo === 'consumir') return this.alimentarse(o); if (o.tipo === 'gesto') return this.gesticular(o);
     if (this.echado) { if (o.tipo === 'hacer') return this.elegida(o); if (o.tipo === 'dormir') return this.gesticular({ tipo: 'gesto', cual: 'dormir' }); if (o.tipo !== 'guardar' && o.tipo !== 'sacar') return this.despertar(o.tipo === 'mano' || o.tipo === 'saltar' ? undefined : o); }
     else if (this.duerme) { if (o.tipo === 'mano' && this.dormido) this.despertar(); return; }
@@ -189,7 +192,7 @@ export class Juego {
     else if (o.tipo === 'desarmar') { const x = this.obra(o.obra); if (x && this.cerca(x)) this.empezar('desarmar', segundos(3), x, { id: x.id }); }
     else if (o.tipo === 'guardar') { const x = this.obra(o.obra), p = pilaEn(inv, o.lugar); if (!x || !p || !this.cerca(x)) return; const n = Math.min(this.cabeEn(x), p.n); if (!n) return this.avisar('acopio lleno'); const q = soltar(inv, o.lugar, n)!; if (q.bolsa) (x.bolsas ??= []).push(q.bolsa); else suma((x.guarda ??= {}), q.que, n); this.soltarSiVacio(); this.cambio(); }
     else if (o.tipo === 'sacar') {
-      const x = this.obra(o.obra); if (!x || !this.cerca(x)) return; const i = x.bolsas?.findIndex((b) => b.clave === o.que) ?? -1; if (i >= 0) { if (!meterBolsa(inv, x.bolsas![i])) return this.avisar(noEntra(inv, o.que, pesoDeBolsa(x.bolsas![i])) ?? 'mochila llena'); x.bolsas!.splice(i, 1); if (!x.bolsas!.length) delete x.bolsas; return this.cambio(); }
+      const x = this.obra(o.obra); if (!x || !this.cerca(x)) return; const i = x.bolsas?.findIndex((b) => b.clave === o.que) ?? -1; if (i >= 0) { if (!meterBolsa(inv, x.bolsas![i])) return this.avisar(noEntra(inv, o.que) ?? 'mochila llena'); x.bolsas!.splice(i, 1); if (!x.bolsas!.length) delete x.bolsas; return this.cambio(); }
       const n = x.guarda?.[o.que] ?? 0, pide = Math.min(n, 10); if (!n) return; const sobra = meter(inv, o.que, pide); if (sobra === pide) return this.avisar(noEntra(inv, o.que) ?? 'mochila llena'); if (n - pide + sobra) x.guarda![o.que] = n - pide + sobra; else delete x.guarda![o.que]; this.cambio();
     }
     else if (o.tipo === 'dormir') { if (this.persona.nada || this.mundo.altura(this.persona.este, this.persona.sur) < 0.05) return; if (this.persona.alto) return this.avisar('primero bajate'); if (!this.conSueno()) return this.avisar('sin sueño'); this.tenderse(o, true); }
@@ -229,7 +232,7 @@ export class Juego {
   // --- El cuerpo ---
   /** Qué parte de su velocidad le queda por el peso y por cómo está. */
   empuje(): number {
-    const c = this.cuerpo, f = V.freno, peor = Math.min(c.salud, c.comida, c.agua, c.calor, 100 - c.acalorado, 100 - c.veneno); let v = 1 - (1 - V.peso.minimo) * this.carga;
+    const c = this.cuerpo, f = V.freno, peor = Math.min(c.salud, c.comida, c.agua, c.calor, 100 - c.acalorado, 100 - c.veneno); let v = Math.max(V.peso.minimo, 1 - V.peso.porKilo * Math.max(0, pesoDe(this.inv) - V.peso.libre));
     if (peor < f.desde) v *= f.minimo + ((1 - f.minimo) * peor) / f.desde; if (c.energia < f.cansado) v *= f.sinEnergia + ((1 - f.sinEnergia) * c.energia) / f.cansado; return v;
   }
   /** Cuánto calor le llega de un fuego, de 0 a 1. */
@@ -239,7 +242,9 @@ export class Juego {
   /** Cuánto calor pierde (o gana, si es negativo) por hora ahí. */
   pierdeCalor(e: number, s: number): number { const t = this.techo(e, s); return pierdeCalor(this.cuerpo, this.tick, t ? construccion(t.clave).pasa ?? 1 : 1, this.alFuego(e, s, !!t)); }
   /** Cuánto más de lo cómodo lleva encima, de 0 a 1. */
-  get carga(): number { return entre(0, (pesoDe(this.inv) - V.peso.libre) / (V.peso.pleno - V.peso.libre), 1); }
+  get carga(): number { return entre(0, (pesoDe(this.inv) - V.peso.libre) / (V.peso.lastima - V.peso.libre), 1); }
+  /** Los kilos que se pasa de lo que aguanta. Sentado o acostado los apoya, y en el agua flota. */
+  get pesado(): number { return this.persona.sentado || this.duerme || this.persona.nada ? 0 : Math.max(0, pesoDe(this.inv) - V.peso.lastima); }
   /** Cuánto se esfuerza con lo que está haciendo. "sube": metros que subió por cada metro caminado. */
   private seEsfuerza(anduvo: number, hundido: number, maleza: number, sube: number): number {
     const E = V.esfuerzo, a = this.accion; if (this.dormido) return E.durmiendo; const p = this.persona, camina = anduvo > 0.005; let x = p.sentado || this.echado ? E.sentado : this.agachado ? G.quieto : E.quieto;
@@ -257,7 +262,8 @@ export class Juego {
       asolear(c.piel, { tick, mira: p.mira, inclina: p.nada ? POSTURA.nada : this.duerme ? POSTURA.acostado : trabaja ? POSTURA.trabaja : 0, sombra: c.sombra, techo: !!t, hondo: Math.max(0, hondo), mojado: c.mojado, descansa: d || quieto, calor: c.acalorado > QUEMA.calorDesde && siente(c, tick, !!t) > V.calor.agobia }, 15 * H);
     }
     const descansa = d ? (this.duerme!.obra === null ? E.enElSuelo : construccion(this.obra(this.duerme!.obra)!.clave).descanso ?? E.enElSuelo) : quieto ? Math.max(t ? E.enRefugio : 0, fuego ? E.alFuego : 0) + (p.sentado ? p.sentado.de === 'suelo' ? E.sentado : E.enAsiento : this.echado ? E.acostado : 0) : 0;
-    vivir(c, { tick, dormido: d, esfuerzo, fuego, pasa: t ? construccion(t.clave).pasa ?? 1 : 1, descansa, moja: p.nada ? 1 : hondo > M.hondo ? 0.6 : hondo > 0.05 ? M.botas : 0, carga: this.carga, sentado: !!p.sentado || this.echado, agachado: this.agachado, anda: !p.nada && (!this.accion || this.accion.que === 'ir') }, (causa, n) => { this.danos[causa] = (this.danos[causa] ?? 0) + n; if (!this.hechos.some((h) => h[1] === 'cero' && h[2] === causa && tick - h[0] < TICKS_DIA)) this.anotar('cero', causa); });
+    const pesado = this.pesado; if (pesado && (this.nota?.que !== 'peso lastima' || tick - this.nota.tick >= V.peso.avisa * TICKS)) this.avisar('peso lastima');
+    vivir(c, { tick, dormido: d, esfuerzo, fuego, pasa: t ? construccion(t.clave).pasa ?? 1 : 1, descansa, pesado, moja: p.nada ? 1 : hondo > M.hondo ? 0.6 : hondo > 0.05 ? M.botas : 0, carga: this.carga, sentado: !!p.sentado || this.echado, agachado: this.agachado, anda: !p.nada && (!this.accion || this.accion.que === 'ir') }, (causa, n) => { this.danos[causa] = (this.danos[causa] ?? 0) + n; if (!this.hechos.some((h) => h[1] === 'cero' && h[2] === causa && tick - h[0] < TICKS_DIA)) this.anotar('cero', causa); });
     if (c.salud > 95) this.danos = {};
     if (d) { const e = ESTACIONES[estacionDe(tick)], h = this.hora, dia = h >= e.amanece && h < e.anochece; if ((c.energia >= 100 && dia) || c.salud < 25) this.despertar(); else for (const q of ['comida', 'agua', 'calor'] as const) if (c[q] < V.grave && c[q] > V.grave - 0.01 && (q !== 'calor' || this.pierdeCalor(p.este, p.sur) > 0)) { this.avisar(`despierta ${q}`); this.despertar(); break; } }
     if (c.salud <= 0) this.morir();
@@ -488,7 +494,7 @@ export class Juego {
   private hacer(o: Opcion, mas: Partial<Accion> = {}) {
     const a = { este: o.este, sur: o.sur }, C = V.acercarse;
     if (o.que === 'juntar') { const l = o.cosa as Juntable, f = FUENTES[l], x = this.laCosa(l, o.zona!, o.id!)!, no = mas.bocado ? null : noEntra(this.inv, this.da(l, x)); if (no) return this.avisar(no); this.empezar('juntar', segundos(f.segundos), a, { cosa: l, zona: o.zona, id: o.id, cerca: l === 'arbustos' ? COPA * x.escala + C.arbusto : l === 'piedras' ? this.alLadoDe(x as Piedra) : C.suelo, ...mas }); }
-    else if (o.que === 'agarrar') { const b = this.bultos.find((x) => x.id === o.id)!; const l = [...Object.keys(b.cosas).map((q) => noEntra(this.inv, q)), ...(b.bolsas ?? []).map((x) => noEntra(this.inv, x.clave, pesoDeBolsa(x)))]; if (!mas.bocado && l.length && l.every((x) => x)) return this.avisar(l[0]!); this.empezar('agarrar', segundos(0.95), a, { id: o.id, cerca: C.suelo, ...mas }); }
+    else if (o.que === 'agarrar') { const b = this.bultos.find((x) => x.id === o.id)!; const l = [...Object.keys(b.cosas).map((q) => noEntra(this.inv, q)), ...(b.bolsas ?? []).map((x) => noEntra(this.inv, x.clave))]; if (!mas.bocado && l.length && l.every((x) => x)) return this.avisar(l[0]!); this.empezar('agarrar', segundos(0.95), a, { id: o.id, cerca: C.suelo, ...mas }); }
     else if (o.que === 'beber') this.empezar('beber', segundos(V.agua.segundosTrago), a, { cerca: C.agua, ...mas });
     else if (o.que === 'comer') this.comer(o.cosa!);
     else if (o.que === 'lena') this.empezar('lena', segundos(1.1), a, { id: o.id, cosa: o.cosa, cerca: C.fuego });
@@ -602,7 +608,7 @@ export class Juego {
     else if (a.que === 'comer') { const x = material(a.cosa!); if (!a.suelta && !sacar(m, x.clave, 1, this.mano)[x.clave]) return; c.comida = Math.min(100, c.comida + (x.alimento ?? 0)); c.agua = Math.min(100, c.agua + (x.bebida ?? 0)); suma(this.cuenta, 'comidas', 1); this.soltarSiVacio(); this.otroBocado(); }
     else if (a.que === 'fabricar') {
       if (a.remienda !== undefined) { const esa = () => m.puestas.find((x) => x.id === a.remienda), r = esa() && tipoBolsa(esa()!.clave).remienda; if (r && gastar(m, r.costo)) { const b = esa()!; b.uso = Math.max(0, b.uso - r.arregla); } return this.soltarSiVacio(); }
-      const r = receta(a.cosa!); if (!gastar(m, r.costo, this.mano)) return; this.soltarSiVacio();
+      const r = receta(a.cosa!); if (!gastar(m, r.costo, this.mano)) return; this.soltarSiVacio(); suma(this.cuenta, 'fabrica', 1);
       // Lo recién hecho queda en las manos: en la barra, si hay lugar.
       for (const [q, n] of Object.entries(r.da)) { const i = m.barra.indexOf(null); if (n === 1 && material(q).herramienta && i >= 0) { m.barra[i] = { que: q, n }; this.mano = i; } else { const s = meter(m, q, n); if (s) this.tirarPilas(material(q).solo && !material(q).herramienta ? [{ que: q, n: 1, bolsa: { id: m.siguiente++, clave: q, uso: 0, partes: tipoBolsa(q).partes.map(() => []) } }] : [{ que: q, n: s }]); } } this.primera('fabrica', r.clave);
     }
@@ -624,7 +630,7 @@ export class Juego {
       this.primera('junta', da); const g = this.cambios[a.zona!]?.[a.id!]?.[2]; this.anotarCambio(a.zona!, a.id!, n === 1 && !f.repone ? [this.tick, -1] : g ? [this.tick, n - 1, g] : [this.tick, n - 1]); a.lleva = da; return true;
     }
     const b = this.bultos.find((x) => x.id === a.id); if (!b) return false; if (a.bocado) { const q = a.cosa!; if (!b.cosas[q]) return false; if (!--b.cosas[q]) delete b.cosas[q]; if (!Object.keys(b.cosas).length && !b.bolsas) this.bultos.splice(this.bultos.indexOf(b), 1); a.lleva = q; this.cambio(); return true; } let sobra: string | null = null;
-    b.bolsas = b.bolsas?.filter((x) => { if (meterBolsa(m, x)) { a.lleva ??= x.clave; return false; } sobra = noEntra(m, x.clave, pesoDeBolsa(x)) ?? 'mochila llena'; return true; }); if (!b.bolsas?.length) delete b.bolsas;
+    b.bolsas = b.bolsas?.filter((x) => { if (meterBolsa(m, x)) { a.lleva ??= x.clave; return false; } sobra = noEntra(m, x.clave) ?? 'mochila llena'; return true; }); if (!b.bolsas?.length) delete b.bolsas;
     for (const [q, n] of Object.entries(b.cosas)) { const s = meter(m, q, n); if (s < n) a.lleva ??= q; if (s) { b.cosas[q] = s; sobra = noEntra(m, q) ?? 'mochila llena'; } else delete b.cosas[q]; }
     if (sobra) this.avisar(sobra); else this.bultos.splice(this.bultos.indexOf(b), 1); this.cambio(); return !!a.lleva;
   }
@@ -858,8 +864,8 @@ export class Juego {
   }
 
   foto(): Foto {
-    const { semilla, modo, tick, inicio, persona, pide, apunta, usa, consume, cuerpo, inv, mano, accion, duerme, obras, bultos, siguiente, seco, nota, danos, hechos, cuenta, murio, cama, fin, cambios, senderos } = this;
-    return JSON.parse(JSON.stringify({ semilla, generador: GENERADOR, modo, tick, inicio, persona, pide, apunta, usa, consume, cuerpo, inv, mano, accion, duerme, obras, bultos, siguiente, seco, nota, danos, hechos, cuenta, murio, cama, fin, cambios, senderos } satisfies Foto)) as Foto;
+    const { nombre, semilla, modo, tick, inicio, persona, pide, apunta, usa, consume, cuerpo, inv, mano, accion, duerme, obras, bultos, siguiente, seco, nota, danos, hechos, cuenta, murio, cama, fin, cambios, senderos } = this;
+    return JSON.parse(JSON.stringify({ nombre, semilla, generador: GENERADOR, modo, tick, inicio, persona, pide, apunta, usa, consume, cuerpo, inv, mano, accion, duerme, obras, bultos, siguiente, seco, nota, danos, hechos, cuenta, murio, cama, fin, cambios, senderos } satisfies Foto)) as Foto;
   }
   static deFoto(f: Foto, mundo?: Mundo): Juego {
     if (f.generador !== GENERADOR) throw new OtroMundo('El mundo de esta partida se armaba de otra manera');

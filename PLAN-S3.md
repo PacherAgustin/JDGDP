@@ -22,7 +22,7 @@ Una por sesión. Cada una se prueba en el iPhone antes de seguir. Se ordenan por
 | **S3f. Plantas y cocina** | Las primeras 20 especies, comestibles, medicinales y tóxicas. Cocinar, secar y lavar. La comida se pudre | S3e | La flora, primera tanda |
 | **S3g. Pesca con caña y arpón** | Peces por especie, con lugar, hora y cebo. Tensión de la línea. Limpiar, secar y ahumar | S3d, S3f | Pesca |
 | **S3h. Redes y trampas** | Redes, nasas y cestas que pescan solas. Los peces se agotan y se recuperan | S3g | |
-| **S3i. El cuerpo y la carga** | Medidor de peso y musculatura, cuerpo que cambia, tope de carga | S3f, S3g | El peso del cuerpo |
+| **S3i. El cuerpo y la carga** | Medidor de peso y musculatura, cuerpo que cambia, y que eso mueva los 30 y 50 kilos de la carga (no hay tope) | S3f, S3g | El peso del cuerpo |
 | **S3j. Ropa, calzado y suciedad** | Cortar, coser, capas, teñir, remendar. Tela que se mueve. Suciedad por zonas. Agujas de espina de pescado o madera; el cuero llega en la S7 | S3d, S3g, S3i | Ropa, calzado, suciedad por capas, marcas del sol |
 | **S3k. Depósitos, caminos y puentes** | Pilas, estantes, barriles, cobertizos y carteles. Caminos de troncos y puentes que aguantan según sus piezas | S3b, S3d | Guardar bajo techo |
 | **S3l. Carretillas y trineos** | Ruedas de madera, empujar y tirar con cuerda, carga atada, cuestas y barro | S3k | |

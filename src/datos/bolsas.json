@@ -1,14 +1,14 @@
 {
-  "nota": "Dónde se lleva lo que se junta. 'casilla': centímetros de cada cuadrito. Las medidas de cada parte van en casillas ('ancho' y 'alto') y el 'fondo' en centímetros; 'kilos' es lo más que aguanta. 'barra': lo que se lleva en las manos, sin casillas. De sus litros y sus kilos sale cuántas van en un montón, siempre al menos una y nunca más de 'tope': es el mismo montón en la barra, en los bolsillos y en las bolsas. 'pesoMaximo': kilos que puede cargar en total.",
-  "casilla": 5, "pesoMaximo": 40, "tope": 20,
+  "nota": "Dónde se lleva lo que se junta. 'casilla': centímetros de cada cuadrito. Las medidas de cada parte van en casillas ('ancho' y 'alto'): lo que entra en los cuadros, entra, pese lo que pese. 'barra': lo que se lleva en las manos, sin casillas. De sus litros y sus kilos sale cuántas van en un montón, siempre al menos una y nunca más de 'tope': es el mismo montón en la barra, en los bolsillos y en las bolsas. Cuánto frena y cuánto lastima el peso está en supervivencia.json ('peso').",
+  "casilla": 5, "tope": 20,
   "barra": { "lugares": 9, "litros": 8, "kilos": 8 },
-  "notaGasto": "Cada 'metros' que anda se revisa todo: las bolsas se gastan ('vida', en kilómetros con todo el peso; vacía, 'vacia' de eso). Desde 'avisa' se avisa que está gastada; en 1 se rompe y se cae lo que tenía.",
+  "notaGasto": "Cada 'metros' que anda se revisa todo: las bolsas se gastan ('vida', en kilómetros con todo el peso; vacía, 'vacia' de eso; 'llena': con cuántos kilos se gasta lo más que puede). Desde 'avisa' se avisa que está gastada; en 1 se rompe y se cae lo que tenía.",
   "gasto": { "metros": 100, "vacia": 0.35, "avisa": 0.7 },
   "tipos": [
     { "clave": "pantalon", "nombre": "Pantalón corto", "lugar": "piernas", "fijo": true, "peso": 0.3, "partes": [
-      { "nombre": "Adelante, izquierdo", "ancho": 3, "alto": 4, "fondo": 4, "kilos": 1.2 }, { "nombre": "Adelante, derecho", "ancho": 3, "alto": 4, "fondo": 4, "kilos": 1.2 },
-      { "nombre": "Atrás, izquierdo", "ancho": 3, "alto": 3, "fondo": 4, "kilos": 1 }, { "nombre": "Atrás, derecho", "ancho": 3, "alto": 3, "fondo": 4, "kilos": 1 } ] },
-    { "clave": "bolsa", "nombre": "Bolsa de fibras", "lugar": "hombro", "vida": 14, "partes": [ { "nombre": "Bolsa de fibras", "ancho": 6, "alto": 5, "fondo": 15, "kilos": 8 } ], "remienda": { "costo": { "fibras": 2 }, "segundos": 4, "arregla": 0.5 } },
-    { "clave": "mochila", "nombre": "Mochila de varas", "lugar": "espalda", "vida": 26, "partes": [ { "nombre": "Mochila de varas", "ancho": 8, "alto": 9, "fondo": 22, "kilos": 18 } ], "remienda": { "costo": { "fibras": 3 }, "segundos": 5, "arregla": 0.5 } }
+      { "nombre": "Adelante, izquierdo", "ancho": 3, "alto": 4 }, { "nombre": "Adelante, derecho", "ancho": 3, "alto": 4 },
+      { "nombre": "Atrás, izquierdo", "ancho": 3, "alto": 3 }, { "nombre": "Atrás, derecho", "ancho": 3, "alto": 3 } ] },
+    { "clave": "bolsa", "nombre": "Bolsa de fibras", "lugar": "hombro", "vida": 14, "llena": 8, "partes": [ { "nombre": "Bolsa de fibras", "ancho": 6, "alto": 5 } ], "remienda": { "costo": { "fibras": 2 }, "segundos": 4, "arregla": 0.5 } },
+    { "clave": "mochila", "nombre": "Mochila de varas", "lugar": "espalda", "vida": 26, "llena": 18, "partes": [ { "nombre": "Mochila de varas", "ancho": 8, "alto": 9 } ], "remienda": { "costo": { "fibras": 3 }, "segundos": 5, "arregla": 0.5 } }
   ]
 }

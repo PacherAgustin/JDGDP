@@ -28,7 +28,7 @@ export function buscarRuta(cuesta: (e: number, s: number) => number, de: Punto, 
     const x = c % W, y = Math.floor(c / W);
     for (const [dx, dy, l] of LADOS) {
       const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue; const k = ny * W + nx; if (cerrada[k]) continue; const q = lugar(k), v = (vale[k] ||= cuesta(q[0], q[1])); if (v === Infinity) continue;
-      const t = total[c] + l * PASO * v; if (t < total[k] - 1e-9) { total[k] = t; viene[k] = c; meter(t + falta(q), k); }
+      const t = total[c] + l * PASO * v; if (t < total[k] - 1e-9 && cuesta((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) !== Infinity /* entre dos lugares libres puede haber un paso demasiado angosto */) { total[k] = t; viene[k] = c; meter(t + falta(q), k); }
     }
   }
   return null;
