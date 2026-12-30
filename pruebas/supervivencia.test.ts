@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONSTRUCCIONES, costoDe, esBolsa, LLEVAR, MATERIALES, RECETAS, sirven, VIDA } from '../src/sim/cosas';
+import { CONSTRUCCIONES, costoDe, esBolsa, LLEVAR, MATERIALES, receta, RECETAS, sirven, VIDA } from '../src/sim/cosas';
 import { cuantos, meter } from '../src/sim/inventario';
 import { Juego, type Modo, type Orden } from '../src/sim/juego';
 import { cuerpoNuevo, type Entorno, porVenir, vivir } from '../src/sim/cuerpo';
@@ -73,6 +73,12 @@ describe('fabricar, talar y construir', () => {
   it('dice por qué no entra en un lugar', () => { const j = nuevo(); alAgua(j, false); const motivos = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => { j.persona.mira = k * 0.785; return j.probarLugar('refugio', 'sur').motivo; }); expect(motivos.some((m) => m && /agua/i.test(m))).toBe(true); });
   it('el depósito guarda y devuelve', () => {
     const j = nuevo(), o = hace(j, 'acopio'); pon(j, ['piedra', 10]); lleva(j, o.este, o.sur + 1.2); pide(j, { tipo: 'guardar', obra: o.id, lugar: 0 }); expect(o.guarda).toEqual({ piedra: 10 }); expect(j.inv.barra[0]).toBeNull(); pide(j, { tipo: 'sacar', obra: o.id, que: 'piedra' }); expect(cuantos(j.inv, 'piedra')).toBe(10);
+  });
+  it('fabrica con lo guardado al lado, pero no de lejos, y si falta algo no gasta nada', () => {
+    const j = nuevo(), o = hace(j, 'acopio'), hay = () => cuantos(j.inv, 'hacha'); j.inv = new Juego(3, 'mujer').inv; pon(j); lleva(j, o.este, o.sur + 1.2); const r = receta('hacha'); o.guarda = {}; for (const [q, n] of Object.entries(r.costo)) o.guarda[q === 'mango' ? 'palo' : q === 'cualquier-rama' ? 'palo' : q] = n;
+    const antes = JSON.stringify(o.guarda); expect(j.alcanza(r.costo)).toBe(true); lleva(j, o.este + 12, o.sur + 12); expect(j.alcanza(r.costo)).toBe(false); pide(j, { tipo: 'fabricar', clave: 'hacha' }); libre(j); expect(hay()).toBe(0); expect(JSON.stringify(o.guarda)).toBe(antes);
+    lleva(j, o.este, o.sur + 1.2); o.guarda.piedra -= 1; const falta = JSON.stringify(o.guarda); pide(j, { tipo: 'fabricar', clave: 'hacha' }); libre(j); expect(hay()).toBe(0); expect(JSON.stringify(o.guarda)).toBe(falta);
+    pon(j, ['piedra', 1]); pide(j, { tipo: 'fabricar', clave: 'hacha' }); libre(j); expect(hay()).toBe(1); expect(cuantos(j.inv, 'piedra')).toBe(0); expect(Object.values(o.guarda).reduce((a, b) => a + b, 0)).toBe(0);
   });
   it('el fuego gasta la leña de corrido, calienta y seca', () => {
     const j = nuevo(), o = hace(j, 'fogata'); expect(o.lena).toBeGreaterThan(0); lleva(j, o.este, o.sur + 1.3); j.cuerpo.calor = 40; j.cuerpo.mojado = 1; avanza(j, TICKS_HORA); expect(j.cuerpo.calor).toBeGreaterThan(40); expect(j.cuerpo.mojado).toBeLessThan(0.05); avanza(j, TICKS_HORA * 6); expect(o.lena).toBe(0);

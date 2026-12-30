@@ -1,5 +1,8 @@
 [
-  { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "da": { "hacha": 1 }, "costo": { "mango": 1, "piedra": 1, "fibras": 3 }, "segundos": 5, "detalle": "Una piedra atada a un palo. Tala árboles." },
-  { "clave": "bolsa", "nombre": "Bolsa de fibras", "icono": "bolsa", "da": { "bolsa": 1 }, "costo": { "fibras": 8 }, "segundos": 7, "detalle": "Colgada del hombro. Lleva hasta 8 kilos." },
-  { "clave": "mochila", "nombre": "Mochila de varas", "icono": "mochila", "da": { "mochila": 1 }, "costo": { "varas": 4, "fibras": 12 }, "segundos": 10, "detalle": "En la espalda. Lleva hasta 18 kilos." }
+  { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "da": { "hacha": 1 }, "costo": { "mango": 1, "piedra": 1, "fibras": 3 }, "postura": "tallar", "segundos": 5, "detalle": "Una piedra atada a un palo. Tala árboles.",
+    "clase": "herramientas", "sirve": [["arbol1", "Tala árboles y arbustos"], ["mano", "Queda lista en la mano"]] },
+  { "clave": "bolsa", "nombre": "Bolsa de fibras", "icono": "bolsa", "da": { "bolsa": 1 }, "costo": { "fibras": 8 }, "postura": "tejer", "segundos": 7, "detalle": "Colgada del hombro. Lleva hasta 8 kilos.",
+    "clase": "llevar", "sirve": [["remera", "Va en el hombro, junto con la mochila"], ["girar", "Se gasta al andar y se remienda"]] },
+  { "clave": "mochila", "nombre": "Mochila de varas", "icono": "mochila", "da": { "mochila": 1 }, "costo": { "varas": 4, "fibras": 12 }, "postura": "armar", "segundos": 10, "detalle": "En la espalda. Lleva hasta 18 kilos.",
+    "clase": "llevar", "sirve": [["remera", "Va en la espalda: es la que más lleva"], ["girar", "Se gasta al andar y se remienda"]] }
 ]

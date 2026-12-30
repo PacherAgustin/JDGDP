@@ -120,4 +120,8 @@ export const FORMAS: Record<string, Forma> = {
 const OTRA: Forma = { forma: BOLSA, unidades: 4, carga: BOLSA, tam: 0.6, pila: [0.34, 0.32, 0.24, 3, 1] };
 /** Una bolsa a medio tejer, para la mano que la sostiene: se agarra del borde. */
 const TEJIENDO: Forma = { ...OTRA, tam: 1, carga: tejido(5, 0.17, (k) => 0.11 - 0.03 * Math.max(0, 1 - k * 3), (k) => 0.04 - 0.014 * Math.max(0, 1 - k * 3)).translate(0, -0.16, 0) };
-export const formaDe = (m: string): Forma => (m === 'tejiendo' ? TEJIENDO : FORMAS[m] ?? OTRA);
+/** Una mochila a medio hacer: primero el armazón, después las vueltas, de abajo hacia arriba, y al final el fondo y lo oscuro de adentro. Así se dibuja solo lo que ya está. */
+const VUELTA = 324, V_MOCHILA = material('mochila').partes!.fibras * VUELTA, V_ADENTRO = 96, ARMANDO: Forma = { ...OTRA, tam: 1, carga: (() => { const g = MOCHILA.clone(), tejida = V_MOCHILA + V_ADENTRO; for (const a of Object.values(g.attributes)) { const x = (a as THREE.BufferAttribute).array as Float32Array, k = a.itemSize, l = x.slice(), palos = l.subarray(tejida * k); x.set(palos, 0); x.set(l.subarray(0, tejida * k), palos.length); } return g; })() };
+/** Cuántas puntas dibujar para que se vean hechas esa parte de las vueltas, de 0 a 1. */
+export const aMedioHacer = (parte: number): number => (parte >= 1 ? Infinity : ARMANDO.carga.attributes.position.count - V_MOCHILA - V_ADENTRO + Math.round((parte * V_MOCHILA) / VUELTA) * VUELTA);
+export const formaDe = (m: string): Forma => (m === 'tejiendo' ? TEJIENDO : m === 'armando' ? ARMANDO : FORMAS[m] ?? OTRA);

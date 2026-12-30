@@ -1,11 +1,12 @@
-import { type Cantidades, construccion, CONSTRUCCIONES, cosaPedida, costoDe, esBolsa, LLEVAR, material, MATERIALES, receta, RECETAS, VIDA } from '../sim/cosas';
-import { alcanza, cuantos } from '../sim/inventario';
+import { construccion, cosaPedida, esBolsa, LLEVAR, material, MATERIALES, receta, RECETAS, VIDA } from '../sim/cosas';
+import { cuantos, type De } from '../sim/inventario';
 import datosControles from '../datos/controles.json';
 import type { Causa, Juego, Orden } from '../sim/juego';
 import { type Obra, type Orientacion, ORIENTACIONES, terminada } from '../sim/obras';
 import { diaDe, horaDe, TICKS, TICKS_DIA } from '../sim/reloj';
 import { alientoMaximo, porVenir } from '../sim/cuerpo';
 import type { Camara } from './camara';
+import { anotarRumbo } from './ficha';
 import { ico } from './iconos';
 import { Llevo } from './llevo';
 
@@ -33,14 +34,13 @@ export class Hud {
     const toca = (id: string, hacer: () => void) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); hacer(); });
     toca('mano', () => { this.aprieta = true; $('mano').classList.add('si'); this.usarMano(true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('mano').addEventListener(t, () => { this.aprieta = false; $('mano').classList.remove('si'); });
     $('mano').addEventListener('pointerdown', (e) => $('mano').setPointerCapture(e.pointerId));
-    toca('armar', () => { this.panel($('fabricar').hidden ? 'fabricar' : null); }); toca('inventario', () => this.verLlevo());
+    toca('armar', () => { this.panel(this.llevo.viendo === 'hacer' ? null : 'fabricar'); }); toca('fijada', () => { const T = L.taller; if (T.anotado) T.elegir(T.anotado); this.panel('fabricar'); }); L.alHacer = (que, cual) => this.elegido(que, cual); toca('inventario', () => this.verLlevo());
     $('lugar').addEventListener('pointerdown', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-hace]'); if (!b) return; e.preventDefault(); this.juego().ordenar({ tipo: b.dataset.hace as 'comer', lugar: this.chip.lugar } as Orden); this.chip.hasta = b.dataset.hace === 'comer' ? performance.now() + 5000 : 0; this.espera = 0; });
-    $('fabricar').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-hacer]'); if ((e.target as HTMLElement).closest('.cerrar')) return this.panel(null); if (!b) return; this.elegido(b.dataset.hacer!, b.dataset.que!); });
-    $('guardado').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-saca]'); if ((e.target as HTMLElement).closest('.cerrar')) return this.panel(null); if (b && this.abierto !== null) { this.juego().ordenar({ tipo: 'sacar', obra: this.abierto, que: b.dataset.saca! }); this.espera = 0; } });
+    $('guardado').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-saca]'); if ((e.target as HTMLElement).closest('.cerrar')) return this.panel(null); const tanda = (e.target as HTMLElement).closest<HTMLElement>('[data-tanda]')?.dataset.tanda, o = this.abierto === null ? undefined : this.juego().obra(this.abierto); if (tanda && o) { for (const lugar of this.porGuardar(this.juego(), o, tanda === 'iguales')) this.juego().ordenar({ tipo: 'guardar', obra: o.id, lugar }); this.espera = 0; } if (b && this.abierto !== null) { this.juego().ordenar({ tipo: 'sacar', obra: this.abierto, que: b.dataset.saca! }); this.espera = 0; } });
     toca('girar-obra', () => { const p = this.planta; if (p) p.orientacion = ORIENTACIONES[(ORIENTACIONES.indexOf(p.orientacion) + 1) % 4]; }); toca('cancelar-obra', () => { this.planta = null; this.espera = 0; });
-    toca('poner-obra', () => { const p = this.planta; if (!p || this.motivo) return; this.juego().ordenar({ tipo: 'colocar', ...p }); this.planta = null; this.espera = 0; });
+    toca('poner-obra', () => { const p = this.planta; if (!p || this.motivo) return; this.juego().ordenar({ tipo: 'colocar', ...p }); if (this.llevo.taller.anotado === p.clave) this.llevo.taller.anotar(null); this.planta = null; this.espera = 0; });
     toca('sueno', () => { this.juego().ordenar({ tipo: 'mano' }); }); $('muerte').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b?.id === 'reaparecer') { this.juego().ordenar({ tipo: 'reaparecer' }); $('muerte').hidden = true; this.espera = 0; } else if (b) this.alMenu(); });
-    addEventListener('keydown', (e) => { if (e.repeat) return; const n = Number(e.key); if (n >= 1 && n <= LLEVAR.barra.lugares) this.tocar(n - 1); else if (e.key === 'i') this.verLlevo(); else if (e.key === 'e' && datosControles.botonDeLaMano) { this.aprieta = true; this.usarMano(true); } else if (e.key === 'c') this.panel($('fabricar').hidden ? 'fabricar' : null); }); addEventListener('keyup', (e) => { if (e.key === 'e') this.aprieta = false; });
+    addEventListener('keydown', (e) => { if (e.repeat) return; const n = Number(e.key); if (n >= 1 && n <= LLEVAR.barra.lugares) this.tocar(n - 1); else if (e.key === 'i') this.verLlevo(); else if (e.key === 'e' && datosControles.botonDeLaMano) { this.aprieta = true; this.usarMano(true); } else if (e.key === 'c') this.panel(this.llevo.viendo === 'hacer' ? null : 'fabricar'); }); addEventListener('keyup', (e) => { if (e.key === 'e') this.aprieta = false; });
     addEventListener('blur', () => { this.aprieta = false; });
   }
   private poner(id: string, html: string) { if (this.puesto[id] !== html) $(id).innerHTML = this.puesto[id] = html; }
@@ -50,8 +50,8 @@ export class Hud {
   }
   /** Abre o cierra la hoja de lo que lleva. Desde el depósito, sirve para guardar lo de los bolsillos y las bolsas. */
   private verLlevo() { const obra = this.abierto; if (this.llevo.abierta) { const o = this.llevo.obra; this.panel(o === null ? null : 'guardado'); this.abierto = o; } else { this.panel('llevo'); this.llevo.obra = obra; } }
-  panel(que: 'fabricar' | 'guardado' | 'llevo' | null) { $('fabricar').hidden = que !== 'fabricar'; $('guardado').hidden = que !== 'guardado'; this.llevo.abrir(que === 'llevo'); $('armar').classList.toggle('si', que === 'fabricar'); if (que !== 'guardado') this.abierto = null; if (que) { this.planta = null; this.chip.hasta = 0; } this.espera = 0; }
-  get hayPanel(): boolean { return !$('fabricar').hidden || !$('guardado').hidden || this.llevo.abierta; }
+  panel(que: 'fabricar' | 'guardado' | 'llevo' | null) { $('guardado').hidden = que !== 'guardado'; this.llevo.abrir(que === 'llevo' || que === 'fabricar', que === 'fabricar' ? 'hacer' : 'mochila'); if (que !== 'guardado') this.abierto = null; if (que) { this.planta = null; this.chip.hasta = 0; } this.espera = 0; }
+  get hayPanel(): boolean { return !$('guardado').hidden || this.llevo.abierta; }
   /** Abre lo construido apenas llegue. */ abrirObra(obra: number) { this.porAbrir = obra; } private porAbrir: number | null = null;
   private usarMano(primera: boolean) {
     const j = this.juego(), o = j.opcion(); if (!o || (j.accion && j.accion.que !== 'golpe')) return;
@@ -59,7 +59,7 @@ export class Hud {
     if (primera || !['dormir', 'comer'].includes(o.que)) j.ordenar({ tipo: 'mano' }); this.espera = 0;
   }
   private elegido(hacer: string, que: string) {
-    const j = this.juego(); if (hacer === 'receta') { j.ordenar({ tipo: 'fabricar', clave: que }); this.panel(null); }
+    const j = this.juego(); if (hacer === 'receta') { j.ordenar({ tipo: 'fabricar', clave: que }); this.panel(null); if (this.llevo.taller.anotado === que) this.llevo.taller.anotar(null); }
     else if (hacer === 'obra') { this.panel(null); this.planta = { clave: que, orientacion: 'sur' }; } else if (hacer === 'dormir') { j.ordenar({ tipo: 'dormir' }); this.panel(null); } else if (hacer === 'desarmar') { j.ordenar({ tipo: 'desarmar', obra: Number(que) }); this.panel(null); }
     this.espera = 0;
   }
@@ -71,29 +71,28 @@ export class Hud {
     const j = this.juego(); if (this.porAbrir !== null && j.accion?.que !== 'ir') { const o = j.obra(this.porAbrir), id = this.porAbrir; this.porAbrir = null; if (o && terminada(o) && j.cerca(o)) { this.panel('guardado'); this.abierto = id; } }
     if (this.aprieta && !j.accion && !j.duerme) this.usarMano(false);
     if (j.nota && j.nota !== this.nota) { this.nota = j.nota; if (j.tick - j.nota.tick < TICKS) this.avisar(NOTAS[j.nota.que] ?? j.nota.que); }
-    if ((this.espera -= ms) > 0) return; this.espera = 200;
+    if ((this.espera -= ms) > 0) return; this.espera = 200; anotarRumbo(j);
     // En el de la temperatura cada mitad se llena con lo suyo, y en el medio va el dibujo del que gana; sin frío ni calor, el de lo que se siente en el aire. Alrededor del cansancio, una línea fina muestra el aire mientras le falta; en el del veneno, lo pálido es lo que todavía va a hacer efecto.
     const c = j.cuerpo, arco = (d: Element, clase: string, x: number, largo: number) => { const va = d.querySelector<SVGPathElement>(clase)!, n = `${(x * largo).toFixed(1)} 110`; if (va.getAttribute('stroke-dasharray') !== n) va.setAttribute('stroke-dasharray', n); };
     for (const d of $('cuerpo').children) { const k = (d as HTMLElement).dataset.k as 'salud', frio = 100 - c.calor, calor = k === 'calor' as string && (Math.max(frio, c.acalorado) < 3 ? j.pierdeCalor(j.persona.este, j.persona.sur) <= 0 : c.acalorado > frio), v = calor ? 100 - c.acalorado : c[k]; if (k !== 'calor' as string) arco(d, '.va', v, 0.8168); else { arco(d, '.va.helado', frio, 0.4084); arco(d, '.va.caliente', c.acalorado, 0.4084); d.classList.toggle('calor', calor); d.setAttribute('aria-label', calor ? 'Calor' : 'Frío'); } if (k === 'veneno' as string) arco(d, '.viene', Math.min(100, v + porVenir(c)), 0.8168); if (k === 'energia' as string) { arco(d, '.aire', c.aliento, 1.0367); d.classList.toggle('repone', c.aliento < alientoMaximo(c, j.carga) - 3); d.classList.toggle('jadea', c.jadea); } const malo = k === 'veneno' as string; d.classList.toggle('bajo', malo ? v > VIDA.veneno.desde - 10 : v < VIDA.aviso); d.classList.toggle('grave', malo ? v > VIDA.veneno.grave : v < VIDA.grave); if (k === 'calor' as string) d.classList.toggle('mojado', c.mojado > 0.15); }
     this.llevo.dibujar();
     const conMano = datosControles.botonDeLaMano, o = conMano ? j.opcion() : null, mano = $('mano'); const ocupado = !!j.accion && j.accion.que !== 'golpe'; mano.hidden = !conMano || !!this.planta || (!o && !ocupado && !this.aprieta); if (o) this.poner('mano', o.falta ? `${ico('martillo', 26)}<span class="falta">${ico(cosaPedida(o.falta).icono, 20)}</span>` : ico(o.icono, 36)); mano.classList.toggle('ocupada', ocupado);
-    $('armar').classList.toggle('puede', RECETAS.some((r) => { const q = Object.keys(r.da)[0]; return !cuantos(j.inv, q) && !j.inv.puestas.some((b) => b.clave === q) && alcanza(j.inv, r.costo); }));
+    $('armar').classList.toggle('puede', RECETAS.some((r) => { const q = Object.keys(r.da)[0]; return !cuantos(j.inv, q) && !j.inv.puestas.some((b) => b.clave === q) && j.alcanza(r.costo); })); { const T = this.llevo.taller, f = $('fijada'); f.hidden = !T.anotado || !!this.planta || !!j.duerme || !!j.muerto; if (T.anotado) { this.poner('fijada', T.chip(j)); f.classList.toggle('lista-ya', T.listo(j)); } }
     const p = j.inv.barra[this.chip.lugar], chip = !!p && performance.now() < this.chip.hasta && !this.hayPanel && !this.planta; $('lugar').hidden = !chip; if (chip) { const x = material(p!.que); this.poner('lugar', `<span>${x.nombre}</span>${x.alimento ? '<button data-hace="comer">Comer</button>' : ''}${esBolsa(p!.que) ? '<button data-hace="ponerse">Ponerse</button>' : ''}<button data-hace="dejar">Soltar</button>`); }
-    $('mochila').hidden = $('inventario').hidden = !!this.planta; $('colocar').hidden = !this.planta; if (!$('fabricar').hidden) this.fabricar(j); if (this.abierto !== null) this.guardado(j, j.obra(this.abierto));
+    $('mochila').hidden = $('inventario').hidden = !!this.planta; $('colocar').hidden = !this.planta; if (this.abierto !== null) this.guardado(j, j.obra(this.abierto));
     const b = j.bultos.find((x) => x.muerte), dx = b ? b.este - j.persona.este : 0, dy = b ? b.sur - j.persona.sur : 0, d = Math.hypot(dx, dy); $('bulto').hidden = !b || d < 3; if (b) { const cs = Math.cos(this.cam.giro), sn = Math.sin(this.cam.giro), px = dx * cs - dy * sn, py = (dx * sn + dy * cs) * 0.66; this.poner('bulto', `<svg viewBox="-12 -12 24 24" width="18" height="18" style="transform:rotate(${Math.round((Math.atan2(px, -py) * 180) / Math.PI)}deg)"><path d="M0-10 7 8 0 4-7 8Z" fill="currentColor"/></svg>${ico('otro', 18)}<span>${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`}</span>`); }
     const duerme = !!j.duerme && !j.duerme.despierto; $('sueno').hidden = !duerme || j.accion?.que === 'levantarse'; document.body.classList.toggle('durmiendo', duerme);
     // Primero cae al suelo; recién después sale el cartel.
     const muerto = !!j.muerto; if (muerto !== document.body.classList.contains('muerto')) { document.body.classList.toggle('muerto', muerto); if (muerto) { this.panel(null); this.planta = null; this.chip.hasta = 0; } } if (!muerto) $('muerte').hidden = true; else if (j.yace) { if (j.fin) { if ($('fin').hidden) this.final(j); } else if ($('muerte').hidden) this.despedida(j); }
   }
-  private costo(j: Juego, c: Cantidades) { return `<span class="costo">${Object.entries(c).map(([q, n]) => { const t = cuantos(j.inv, q); return `<i class="${t >= n ? 'hay' : ''}" aria-label="${cosaPedida(q).nombre}">${ico(cosaPedida(q).icono, 18)}${Math.min(t, n)}/${n}</i>`; }).join('')}</span>`; }
-  private fabricar(j: Juego) {
-    const tarjeta = (hacer: string, x: { clave: string; nombre: string; icono: string; detalle: string }, costo: Cantidades, puede: boolean) => `<button data-hacer="${hacer}" data-que="${x.clave}" ${puede ? '' : 'disabled'}>${ico(x.icono, 34)}<span><b>${x.nombre}</b>${this.costo(j, costo)}<small>${x.detalle}</small></span></button>`;
-    const cerca = j.obras.filter((o) => j.cerca(o)), extra = [`<button data-hacer="dormir" data-que="">${ico('descanso', 20)}Dormir en el suelo</button>`, ...cerca.slice(0, 2).map((o) => `<button data-hacer="desarmar" data-que="${o.id}">${ico('derribar', 20)}Desarmar: ${construccion(o.clave).nombre.toLowerCase()}</button>`)].join('');
-    this.poner('fabricar', `<h3>Hacer</h3><button class="cerrar" aria-label="Cerrar">${ico('mal', 18)}</button><div class="tarjetas">${RECETAS.map((r) => tarjeta('receta', r, r.costo, alcanza(j.inv, r.costo))).join('')}${CONSTRUCCIONES.map((t) => { const c = costoDe(t); return tarjeta('obra', t, c, Object.keys(c).some((q) => cuantos(j.inv, q) > 0)); }).join('')}</div><div class="extra">${extra}</div>`);
-  }
   private guardado(j: Juego, o: Obra | undefined) {
     if (!o || !terminada(o) || !j.cerca(o)) return this.panel(null); const cuantas = (q: string) => (o.guarda?.[q] ?? 0) + (o.bolsas?.filter((b) => b.clave === q).length ?? 0), l = MATERIALES.filter((m) => cuantas(m.clave)), n = l.reduce((s, m) => s + cuantas(m.clave), 0);
-    this.poner('guardado', `<h3>Guardado <small>${n} de ${construccion(o.clave).capacidad}</small></h3><button class="cerrar" aria-label="Cerrar">${ico('mal', 18)}</button><div class="cosas">${l.map((m) => `<button data-saca="${m.clave}">${ico(m.icono, 30)}<b>${cuantas(m.clave)}</b></button>`).join('') || '<small>Está vacío</small>'}</div><small>Tocá acá para sacar, y en la barra para guardar. Lo de los bolsillos y las bolsas, desde el botón de la mochila</small>`);
+    this.poner('guardado', `<h3>Guardado <small>${n} de ${construccion(o.clave).capacidad}</small></h3><button class="cerrar" aria-label="Cerrar">${ico('mal', 18)}</button><div class="cosas">${l.map((m) => `<button data-saca="${m.clave}">${ico(m.icono, 30)}<b>${cuantas(m.clave)}</b></button>`).join('') || '<small>Está vacío</small>'}</div><div class="botones"><button data-tanda="iguales" ${this.porGuardar(j, o, true).length ? '' : 'disabled'}>${ico('guardar', 20)}Guardar lo que ya hay</button><button data-tanda="todo" ${this.porGuardar(j, o, false).length ? '' : 'disabled'}>Guardar materiales</button></div><small>Tocá acá para sacar, y en la barra para guardar. Lo guardado también sirve para fabricar y construir al lado</small>`);
+  }
+  /** Lo que se guardaría de una vez: los materiales sueltos de la barra, los bolsillos y las bolsas; ni herramientas ni comida. "iguales": solo lo que ya hay adentro. */
+  private porGuardar(j: Juego, o: Obra, iguales: boolean): De[] {
+    const l: [De, string][] = []; j.inv.barra.forEach((p, i) => { if (p) l.push([i, p.que]); }); for (const b of j.inv.puestas) b.partes.forEach((x, parte) => { for (const p of x) l.push([{ bolsa: b.id, parte, id: p.id }, p.que]); });
+    return j.cabeEn(o) ? l.filter(([, q]) => (iguales ? (o.guarda?.[q] ?? 0) > 0 : !material(q).herramienta && !material(q).alimento && !esBolsa(q))).map(([de]) => de) : [];
   }
   private despedida(j: Juego) { const o = j.dondeReaparece, b = j.bultos.some((x) => x.muerte); this.poner('muerte', `<h1>Moriste ${MOTIVO[j.murio!.causa]}</h1><p>${o ? 'Vas a despertar en el refugio donde dormiste la última vez.' : 'Vas a despertar donde empezaste: todavía no dormiste en ningún refugio que siga en pie.'}${b ? ' Lo que llevabas quedó acá: una flecha te va a traer.' : ''}</p><div class="botones"><button id="reaparecer" class="principal">Reaparecer</button><button id="al-menu">Volver al menú principal</button></div>`); $('muerte').hidden = false; }
   /** El final de una partida con muerte permanente: cuánto duró, qué pasó y por qué. */

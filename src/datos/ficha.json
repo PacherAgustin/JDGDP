@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que muestran las hojas del personaje. 'ranuras': los lugares del cuerpo, de qué lado de la figura van y, si todavía no existen, qué va a ir ahí. 'habilidades' y 'futuras' son de etapas que faltan: se ven apagadas.",
+  "nota": "Lo que muestran las hojas del personaje. 'ranuras': los lugares del cuerpo, de qué lado de la figura van y, si todavía no existen, qué va a ir ahí. 'habilidades' y 'futuras' son de etapas que faltan: se ven apagadas. 'hecho': lo que ya se cuenta de cada habilidad; 'falta': con qué llega la que todavía no se puede usar.",
   "ranuras": [
     { "lugar": "cabeza", "nombre": "Cabeza", "lado": "izq", "icono": "gorro", "falta": "Acá van a ir los gorros y sombreros." },
     { "lugar": "torso", "nombre": "Torso", "lado": "izq", "icono": "remera", "falta": "Acá va a ir la ropa de arriba, por capas." },
@@ -48,12 +48,12 @@
     "mordida": { "icono": "mordida", "nombre": "Mordida", "hace": [["vida", "Sangra y se infecta"]], "cura": [["beber", "Lavarla"], ["venda", "Vendarla"]] }
   },
   "habilidades": [
-    { "nombre": "Tala", "icono": "hachaLisa", "detalle": "Voltear árboles con menos golpes." },
-    { "nombre": "Picar", "icono": "pico", "detalle": "Sacar piedra más rápido." },
-    { "nombre": "Construcción", "icono": "martillo", "detalle": "Terminar antes cada obra." },
-    { "nombre": "Pesca", "icono": "pez", "detalle": "Sacar más peces, y más grandes." },
-    { "nombre": "Cultivar", "icono": "brote", "detalle": "Mejores cosechas." },
-    { "nombre": "Puntería", "icono": "arco", "detalle": "Cazar de más lejos, con mejor pulso." },
-    { "nombre": "Curación", "icono": "venda", "detalle": "Vendarte y ponerte cataplasmas más rápido." }
+    { "nombre": "Tala", "icono": "hachaLisa", "detalle": "Voltear árboles con menos golpes.", "hecho": [["arboles", "Árboles talados"], ["arbustos", "Arbustos cortados"]] },
+    { "nombre": "Picar", "icono": "pico", "detalle": "Sacar piedra más rápido.", "falta": "Llega con el pico" },
+    { "nombre": "Construcción", "icono": "martillo", "detalle": "Terminar antes cada obra.", "hecho": [["construye", "Construcciones"], ["fabrica", "Cosas fabricadas"]] },
+    { "nombre": "Pesca", "icono": "pez", "detalle": "Sacar más peces, y más grandes.", "falta": "Llega con la caña" },
+    { "nombre": "Cultivar", "icono": "brote", "detalle": "Mejores cosechas.", "falta": "Llega con la huerta" },
+    { "nombre": "Puntería", "icono": "arco", "detalle": "Cazar de más lejos, con mejor pulso.", "falta": "Llega con el arco" },
+    { "nombre": "Curación", "icono": "venda", "detalle": "Vendarte y ponerte cataplasmas más rápido.", "falta": "Llega con las vendas" }
   ]
 }

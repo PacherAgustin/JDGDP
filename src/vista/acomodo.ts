@@ -60,7 +60,7 @@ export class Acomodo {
     }
     this.marcar();
   }
-  abrir() { this.hoja = null; this.movido = this.obra = false; this.elegida = null; this.todos = { k: null, o: null }; if (!$('usar').querySelector('i')!.innerHTML) $('usar').querySelector('i')!.innerHTML = ico('hacha', 34); this.alAbrir(); $('acomodar').hidden = false; document.body.classList.add('acomodando'); document.body.classList.remove('con-obra'); this.marcar(); }
+  abrir() { this.hoja = null; this.movido = this.obra = false; this.elegida = null; this.todos = { k: null, o: null }; if (!$('usar').querySelector('i')!.innerHTML) $('usar').querySelector('i')!.innerHTML = ico('hacha', 34); if (!$('fijada').innerHTML) $('fijada').innerHTML = `${ico('fuego', 26)}<span><i class="hay">${ico('piedra', 18)}6/6</i><i>${ico('ramas', 18)}2/5</i></span>`; this.alAbrir(); $('acomodar').hidden = false; document.body.classList.add('acomodando'); document.body.classList.remove('con-obra'); this.marcar(); }
   cerrar() { this.guardar(); $('acomodar').hidden = true; document.body.classList.remove('acomodando', 'con-obra'); this.alCerrar(); }
   private elegir(id: Pieza | null) { this.elegida = id; this.seguro = 0; this.marcar(); }
   /** Los contornos, y lo que dice la hoja. */

@@ -14,7 +14,8 @@ export type De = number | { bolsa: number; parte: number; id: number };
 /** A dónde va: un lugar de la barra, o una casilla. */
 export type A = number | { bolsa: number; parte: number; x: number; y: number; gira?: boolean };
 
-const C = LLEVAR.casilla, copiar = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T, piso = (x: number) => Math.floor(x + 1e-6);
+export const copiar = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+const C = LLEVAR.casilla, piso = (x: number) => Math.floor(x + 1e-6);
 export const bolsaNueva = (inv: Inventario, clave: string): Bolsa => ({ id: inv.siguiente++, clave, uso: 0, partes: tipoBolsa(clave).partes.map(() => []) });
 export function inventarioNuevo(): Inventario { const inv: Inventario = { barra: Array.from({ length: LLEVAR.barra.lugares }, () => null), puestas: [], siguiente: 1, trajin: 0 }; for (const t of BOLSAS) if (t.fijo) inv.puestas.push(bolsaNueva(inv, t.clave)); return inv; }
 /** Las casillas que ocupa, acostado. */

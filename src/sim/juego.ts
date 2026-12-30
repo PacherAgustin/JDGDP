@@ -4,8 +4,8 @@ import GESTOS from '../datos/gestos.json';
 import datosMundo from '../datos/mundo.json';
 import { seno } from './azar';
 import { alToque, altoDe, hastaElBorde, pisable, type Puesta, toqueDe } from './bordes';
-import { type Cantidades, construccion, costoDe, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, loQueDa, loQueTala, material, punado, receta, type Talable, TALAR, tipoBolsa, COLOCAR, unidadesDe, VIDA } from './cosas';
-import { type A as Destino, alcanza, type Bolsa, cualUsa, cuantos, type De, dividir, gastar, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, type Pila, pilaEn, pilas, ponerse, sacar, quitarse, sacarse, soltar, trajinar } from './inventario';
+import { type Cantidades, construccion, costoDe, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, loQueDa, loQueTala, material, punado, receta, sirven, type Talable, TALAR, tipoBolsa, COLOCAR, unidadesDe, VIDA } from './cosas';
+import { type A as Destino, type Bolsa, copiar, cualUsa, cuantos, type De, dividir, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, type Pila, pilaEn, pilas, ponerse, sacar, quitarse, sacarse, soltar, trajinar } from './inventario';
 import { CAUSAS, type Causa, type Cuerpo, cuerpoAlMorir, cuerpoNuevo, pierdeCalor, siente, tomarSucia, vivir } from './cuerpo';
 import { entreEstaciones, frioDe } from './frio';
 import { ASIENTO_TOCON, copaDe, claveDe, type Cosa, GENERADOR, Mundo, type Piedra, zonaDe } from './mundo';
@@ -186,8 +186,8 @@ export class Juego {
     if (this.accion && this.accion.que !== 'golpe') return; if (this.persona.sentado && (['mano', 'fabricar', 'remendar', 'colocar', 'desarmar'].includes(o.tipo) || (o.tipo === 'dormir' && this.persona.sentado.de !== 'suelo'))) return this.pararse(o); // sentado se puede comer y ordenar la mochila
     if (o.tipo === 'mano') { const q = this.opcion(); if (q) this.hacer(q); }
     else if (o.tipo === 'comer') { const p = pilaEn(inv, o.lugar); if (p) this.comer(p.que); }
-    else if (o.tipo === 'fabricar') { const r = receta(o.clave); if (alcanza(inv, r.costo)) this.empezar('fabricar', segundos(r.segundos), this.delante(0.6), { cosa: r.clave }); else this.avisar('faltan materiales'); }
-    else if (o.tipo === 'remendar') { const b = inv.puestas.find((x) => x.id === o.bolsa), r = b && tipoBolsa(b.clave).remienda; if (!r || !b.uso) return; if (!alcanza(inv, r.costo)) return this.avisar('faltan materiales'); this.empezar('fabricar', segundos(r.segundos), this.delante(0.6), { cosa: b.clave, remienda: b.id }); }
+    else if (o.tipo === 'fabricar') { const r = receta(o.clave); if (this.alcanza(r.costo)) this.empezar('fabricar', segundos(r.segundos), this.delante(0.6), { cosa: r.clave }); else this.avisar('faltan materiales'); }
+    else if (o.tipo === 'remendar') { const b = inv.puestas.find((x) => x.id === o.bolsa), r = b && tipoBolsa(b.clave).remienda; if (!r || !b.uso) return; if (!this.alcanza(r.costo)) return this.avisar('faltan materiales'); this.empezar('fabricar', segundos(r.segundos), this.delante(0.6), { cosa: b.clave, remienda: b.id }); }
     else if (o.tipo === 'colocar') this.colocar(o.clave, o.orientacion);
     else if (o.tipo === 'desarmar') { const x = this.obra(o.obra); if (x && this.cerca(x)) this.empezar('desarmar', segundos(3), x, { id: x.id }); }
     else if (o.tipo === 'guardar') { const x = this.obra(o.obra), p = pilaEn(inv, o.lugar); if (!x || !p || !this.cerca(x)) return; const n = Math.min(this.cabeEn(x), p.n); if (!n) return this.avisar('acopio lleno'); const q = soltar(inv, o.lugar, n)!; if (q.bolsa) (x.bolsas ??= []).push(q.bolsa); else suma((x.guarda ??= {}), q.que, n); this.soltarSiVacio(); this.cambio(); }
@@ -324,6 +324,20 @@ export class Juego {
   private cambio(zona?: string) { this.version++; if (zona) this.tocadas.set(zona, this.version); }
   obra(id: number | undefined): Obra | undefined { return this.obras.find((o) => o.id === id); }
   cerca(o: Obra): boolean { return hastaObra(o, this.persona.este, this.persona.sur) < V.alcance; }
+  /** Lo que guardó y tiene al alcance de la mano: también sirve para hacer cosas, sin sacarlo antes. */
+  get guardadoCerca(): Obra[] { return this.obras.filter((o) => o.guarda && construccion(o.clave).capacidad && terminada(o) && this.cerca(o)); }
+  /** Cuántas tiene de un material o de un grupo, entre lo que lleva y lo que guardó acá al lado. */
+  tiene(clave: string): number { const l = sirven(clave); return cuantos(this.inv, clave) + this.guardadoCerca.reduce((s, o) => s + l.reduce((n, m) => n + (o.guarda![m] ?? 0), 0), 0); }
+  alcanza(costo: Cantidades): boolean { return !!this.pagar(costo, true); }
+  /** Paga algo entero, o no gasta nada: primero con lo que lleva, y lo que falte, con lo guardado al lado. "prueba": no gasta, solo dice con qué lo pagaría. */
+  private pagar(costo: Cantidades, prueba = false): Cantidades | null {
+    const c = copiar(this.inv), r: Cantidades = {}, cerca = this.guardadoCerca.map((o) => ({ o, g: { ...o.guarda } })); let toco = false;
+    for (const [q, n] of Object.entries(costo).sort((a, b) => sirven(a[0]).length - sirven(b[0]).length)) {
+      let falta = n; for (const [k, v] of Object.entries(sacar(c, q, n, this.mano))) { suma(r, k, v); falta -= v; }
+      for (const { g } of cerca) for (const m of sirven(q)) { const x = Math.min(falta, g[m] ?? 0); if (!x) continue; toco = true; falta -= x; suma(r, m, x); if (!(g[m] -= x)) delete g[m]; } if (falta) return null;
+    }
+    if (!prueba) { Object.assign(this.inv, c); if (toco) { for (const { o, g } of cerca) o.guarda = g; this.cambio(); } } return r;
+  }
   cabeEn(o: Obra): number { return Math.max(0, (construccion(o.clave).capacidad ?? 0) - Object.values(o.guarda ?? {}).reduce((a, b) => a + b, 0) - (o.bolsas?.length ?? 0)); }
   /** Qué material da algo del mundo que se junta: las ramas son de varios tipos. */
   da(lista: Juntable, c: { este: number; sur: number }): string { return loQueDa(this.semilla, lista, c).que; }
@@ -351,7 +365,7 @@ export class Juego {
     for (const b of this.bultos) { const d = raiz(b.este - p.este, b.sur - p.sur); if (d < tope + 0.2 && b.desde <= this.tick) ver(d - 0.3, { que: 'agarrar', icono: 'mano', este: b.este, sur: b.sur, id: b.id }); }
     for (const o of this.obras) {
       const d = hastaObra(o, p.este, p.sur); if (d >= tope) continue; const t = construccion(o.clave), a = { este: o.este, sur: o.sur, id: o.id };
-      if (!terminada(o)) { const m = gastaPieza(t, o.hechas); const hay = !m || cuantos(this.inv, m) > 0; ver(hay ? d - 0.4 : d + 1.5, { que: 'construir', icono: 'martillo', ...(hay ? {} : { falta: m! }), ...a }); }
+      if (!terminada(o)) { const m = gastaPieza(t, o.hechas); const hay = !m || this.tiene(m) > 0; ver(hay ? d - 0.4 : d + 1.5, { que: 'construir', icono: 'martillo', ...(hay ? {} : { falta: m! }), ...a }); }
       else if (t.fuego) { const m = this.conQueArde(); if (m && this.entraLena(o, m)) ver(d + 0.2, { que: 'lena', icono: 'lena', cosa: m, ...a }); }
       else if (t.capacidad) ver(d, { que: 'abrir', icono: 'acopio', ...a });
       else if (t.techo && this.conSueno()) ver(d, { que: 'dormir', icono: 'dormir', ...a });
@@ -362,13 +376,13 @@ export class Juego {
   }
   /** Lo que se le puede hacer a algo que se tocó, esté cerca o no. */
   posibles(t: Tocado): Posible[] {
-    const p = this.persona, m = this.inv, r: Posible[] = [], K = V.tocar; if (p.nada || p.vuela || (this.duerme && !this.echado) || this.muerto) return r; const sienta = () => { const y = this.asiento(t); if (y) r.push({ que: 'sentarse', icono: 'sentarse', este: t.este, sur: t.sur, zona: t.zona, id: t.id, asiento: y, cerca: raiz(y.este - p.este, y.sur - p.sur) < K.alcance }); return r; }; const lejos = raiz(t.este - p.este, t.sur - p.sur), base = { este: t.este, sur: t.sur, zona: t.zona, id: t.id };
+    const p = this.persona, r: Posible[] = [], K = V.tocar; if (p.nada || p.vuela || (this.duerme && !this.echado) || this.muerto) return r; const sienta = () => { const y = this.asiento(t); if (y) r.push({ que: 'sentarse', icono: 'sentarse', este: t.este, sur: t.sur, zona: t.zona, id: t.id, asiento: y, cerca: raiz(y.este - p.este, y.sur - p.sur) < K.alcance }); return r; }; const lejos = raiz(t.este - p.este, t.sur - p.sur), base = { este: t.este, sur: t.sur, zona: t.zona, id: t.id };
     if (t.de === 'bultos') { const b = this.bultos.find((x) => x.id === t.id); if (b && b.desde <= this.tick) r.push({ que: 'agarrar', icono: 'mano', ...base, cerca: lejos < K.alcance }); return r; }
     if (p.sentado && t.de === p.sentado.de && t.id === p.sentado.id && t.zona === p.sentado.zona) r.push({ que: 'pararse', icono: 'pararse', ...base, cerca: true });
     if (t.de === 'agua') { const a = this.orilla(t.este, t.sur); r.push({ que: 'beber', icono: this.mundo.aguaLimpia(a?.este ?? t.este, a?.sur ?? t.sur) ? 'beber' : 'turbia', este: a?.este ?? t.este, sur: a?.sur ?? t.sur, cerca: !!a, ...(this.cuerpo.agua < 96 ? {} : { porque: 'sin sed' }) }); return r; }
     if (t.de === 'obras') {
       const o = this.obra(t.id); if (!o) return r; const c = construccion(o.clave), a = { este: o.este, sur: o.sur, id: o.id, cerca: hastaObra(o, p.este, p.sur) < K.alcance };
-      if (!terminada(o)) { const q = gastaPieza(c, o.hechas); r.push({ que: 'construir', icono: 'martillo', ...a, ...(q && !cuantos(m, q) ? { falta: q, porque: 'faltan materiales' } : {}) }); }
+      if (!terminada(o)) { const q = gastaPieza(c, o.hechas); r.push({ que: 'construir', icono: 'martillo', ...a, ...(q && !this.tiene(q) ? { falta: q, porque: 'faltan materiales' } : {}) }); }
       else {
         if (c.fuego) { const q = this.conQueArde(); r.push({ que: 'lena', icono: 'lena', cosa: q ?? undefined, ...a, ...(!q ? { falta: 'cualquier-rama', porque: 'sin leña' } : !this.entraLena(o, q) ? { porque: 'fuego lleno' } : {}) }); }
         if (o.lena) sienta();
@@ -609,8 +623,8 @@ export class Juego {
     else if (a.que === 'beber') { c.agua = Math.min(100, c.agua + V.agua.trago); if (!this.mundo.aguaLimpia(a.este, a.sur)) tomarSucia(c, this.tick, this.semilla, this.mundo.aguaQuieta(a.este, a.sur)); if (!seVa && (a.bocado ? this.consume === 'beber' && !this.lleno('beber') : c.agua < 99)) this.empezar('beber', a.total, a, { cerca: a.cerca, ...(a.bocado ? { bocado: true } : {}) }); }
     else if (a.que === 'comer') { const x = material(a.cosa!); if (!a.suelta && !sacar(m, x.clave, 1, this.mano)[x.clave]) return; c.comida = Math.min(100, c.comida + (x.alimento ?? 0)); c.agua = Math.min(100, c.agua + (x.bebida ?? 0)); suma(this.cuenta, 'comidas', 1); this.soltarSiVacio(); this.otroBocado(); }
     else if (a.que === 'fabricar') {
-      if (a.remienda !== undefined) { const esa = () => m.puestas.find((x) => x.id === a.remienda), r = esa() && tipoBolsa(esa()!.clave).remienda; if (r && gastar(m, r.costo)) { const b = esa()!; b.uso = Math.max(0, b.uso - r.arregla); } return this.soltarSiVacio(); }
-      const r = receta(a.cosa!); if (!gastar(m, r.costo, this.mano)) return; this.soltarSiVacio(); suma(this.cuenta, 'fabrica', 1);
+      if (a.remienda !== undefined) { const esa = () => m.puestas.find((x) => x.id === a.remienda), r = esa() && tipoBolsa(esa()!.clave).remienda; if (r && this.pagar(r.costo)) { const b = esa()!; b.uso = Math.max(0, b.uso - r.arregla); } return this.soltarSiVacio(); }
+      const r = receta(a.cosa!); if (!this.pagar(r.costo)) return; this.soltarSiVacio(); suma(this.cuenta, 'fabrica', 1);
       // Lo recién hecho queda en las manos: en la barra, si hay lugar.
       for (const [q, n] of Object.entries(r.da)) { const i = m.barra.indexOf(null); if (n === 1 && material(q).herramienta && i >= 0) { m.barra[i] = { que: q, n }; this.mano = i; } else { const s = meter(m, q, n); if (s) this.tirarPilas(material(q).solo && !material(q).herramienta ? [{ que: q, n: 1, bolsa: { id: m.siguiente++, clave: q, uso: 0, partes: tipoBolsa(q).partes.map(() => []) } }] : [{ que: q, n: s }]); } } this.primera('fabrica', r.clave);
     }
@@ -658,7 +672,7 @@ export class Juego {
   /** Dónde quedaría esa construcción si se colocara ahora, y por qué no se puede, si no se puede. */
   probarLugar(clave: string, orientacion: Orientacion): { este: number; sur: number; motivo: string | null } { const p = this.persona, l = lugarDelante(clave, orientacion, p.este, p.sur, p.mira); return { ...l, motivo: motivo(this.mundo, this.obras, clave, orientacion, l.este, l.sur, p) }; }
   private colocar(clave: string, orientacion: Orientacion) {
-    if (this.persona.alto) return this.avisar('primero bajate'); const t = construccion(clave), l = this.probarLugar(clave, orientacion); if (l.motivo) return this.avisar(l.motivo); if (!Object.keys(costoDe(t)).some((q) => cuantos(this.inv, q))) return this.avisar('faltan materiales');
+    if (this.persona.alto) return this.avisar('primero bajate'); const t = construccion(clave), l = this.probarLugar(clave, orientacion); if (l.motivo) return this.avisar(l.motivo); if (!Object.keys(costoDe(t)).some((q) => this.tiene(q))) return this.avisar('faltan materiales');
     const o: Obra = { id: this.siguiente++, clave, este: l.este, sur: l.sur, orientacion, hechas: 0 }, m = medidas(t, orientacion); this.obras.push(o);
     // Lo suelto que había en el piso queda debajo, y corre las piedras chicas de alrededor para poder trabajar.
     const aire = (q: string) => (q === 'piedras' ? t.junto + 0.6 : 0.15);
@@ -666,13 +680,13 @@ export class Juego {
     this.cambio(); this.ponerPieza(o);
   }
   private ponerPieza(o: Obra) {
-    const t = construccion(o.clave), q = gastaPieza(t, o.hechas); if (q && !cuantos(this.inv, q)) return this.avisar('faltan materiales');
+    const t = construccion(o.clave), q = gastaPieza(t, o.hechas); if (q && !this.tiene(q)) return this.avisar('faltan materiales');
     // Lo que queda alto no se pone en puntas de pie: se sube al armazón, y se baja cuando la pieza que sigue va en otro lado.
     const p = this.persona, alla = subidaDeTrabajo(o), ya = alla && this.esta('obras', o.id) && raiz(alla.este - p.este, alla.sur - p.sur) < 0.3, luego = { que: 'construir' as const, a: { de: 'obras' as const, id: o.id, este: o.este, sur: o.sur } }; if (p.alto && !ya) return this.bajarse(luego); if (alla && !ya) return this.empezar('trepar', this.tardaEn(alla.alto, T.tardaTecho), { este: 2 * o.este - alla.este, sur: 2 * o.sur - alla.sur }, { id: o.id, cosa: 'techo', cerca: V.acercarse.obra, luego });
-    const e = t.etapas[etapaDe(t, o.hechas).etapa]; const l = puestoDeTrabajo(o, this.persona.este, this.persona.sur); this.empezar('construir', segundos(e.segundos), { este: l.paraEste, sur: l.paraSur }, { id: o.id, cosa: e.gesto, cerca: V.acercarse.obra, ...(q ? { con: cualUsa(this.inv, q, this.mano)! } : {}) });
+    const e = t.etapas[etapaDe(t, o.hechas).etapa]; const l = puestoDeTrabajo(o, this.persona.este, this.persona.sur); this.empezar('construir', segundos(e.segundos), { este: l.paraEste, sur: l.paraSur }, { id: o.id, cosa: e.gesto, cerca: V.acercarse.obra, ...(q ? { con: cualUsa(this.inv, q, this.mano) ?? Object.keys(this.pagar({ [q]: 1 }, true)!)[0] } : {}) });
   }
   private piezaPuesta(o: Obra | undefined, seVa: boolean) {
-    if (!o) return; const t = construccion(o.clave), q = gastaPieza(t, o.hechas); const u = q ? Object.keys(sacar(this.inv, q, 1, this.mano))[0] : null; if (q && !u) return this.avisar('faltan materiales'); if (u) suma((o.uso ??= {}), u, 1); this.soltarSiVacio(); o.hechas++; this.cambio();
+    if (!o) return; const t = construccion(o.clave), q = gastaPieza(t, o.hechas); const u = q ? Object.keys(this.pagar({ [q]: 1 }) ?? {})[0] : null; if (q && !u) return this.avisar('faltan materiales'); if (u) suma((o.uso ??= {}), u, 1); this.soltarSiVacio(); o.hechas++; this.cambio();
     if (o.hechas > 1 || t.etapas.length === 1) { this.mundo.construido(paredesDe(this.obras)); if (!this.persona.alto) this.salirDeAdentro(); }
     if (!terminada(o)) { if (!seVa) this.ponerPieza(o); return; }
     if (t.alTerminar) o.lena = Math.min(FUEGO.lenaMaxima, Math.max(t.alTerminar.lena, t.alTerminar.parte * Object.entries(gastado(o)).reduce((s, [m, n]) => s + (material(m).lena ?? 0) * n, 0))); suma(this.cuenta, 'construye', 1); this.primera('construye', t.clave);

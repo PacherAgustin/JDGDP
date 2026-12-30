@@ -17,7 +17,7 @@ import { desplomar } from './caida';
 import { Ademanes, sentar } from './descanso';
 import type { EnAgua } from './estela';
 import { type EnMano, ESCALA_HACHA, type Gesto, GOLPE, type Pieza, sostener, trabajar } from './gestos';
-import { type Forma, formaDe, HACHA } from './piezas';
+import { aMedioHacer, type Forma, formaDe, HACHA } from './piezas';
 import { Pasos, type Pie, type Terreno } from './pasos';
 import { muneco } from './muneco';
 import { ponerHeridas } from './heridas';
@@ -117,7 +117,7 @@ export class Personaje {
   /** Cuánto está agachado, y cuánto de eso es quieto. */ private abajo = 0; private sosiego = 0; private aparta = [0, 0, 0, 0, 0, 0];
   /** Los gestos que salen solos. */ readonly ademanes = new Ademanes(); /** Cuánto está sentado, y dónde: sigue a la partida apenas suavizado, para que arrepentirse a mitad de camino no sea un tirón. */ private echado = 0; private silla: Asiento | null = null;
   constructor(private suelo: Terreno, r: Recursos) {
-    this.altura = suelo.altura; const S = suelo; this.piso = { altura: (e, s) => { const a = this.arriba; return a ? a.apoyo(e, s) ?? a.apoyo(...a.firme(e, s)) ?? S.altura(e, s) : S.altura(e, s); }, firme: (e, s) => this.arriba?.firme(e, s) ?? null, duros: (e, s, d, f) => { if (!this.arriba) S.duros?.(e, s, d, f); }, troncos: (e, s, m, f) => { if (!this.arriba) S.troncos?.(e, s, m, f); }, piedras: (e, s, m, f) => { if (!this.arriba) S.piedras?.(e, s, m, f); } }; this.matMano = materialPiezas(r); for (const m of MATERIALES) this.llevar(m.clave); this.llevar('tejiendo');
+    this.altura = suelo.altura; const S = suelo; this.piso = { altura: (e, s) => { const a = this.arriba; return a ? a.apoyo(e, s) ?? a.apoyo(...a.firme(e, s)) ?? S.altura(e, s) : S.altura(e, s); }, firme: (e, s) => this.arriba?.firme(e, s) ?? null, duros: (e, s, d, f) => { if (!this.arriba) S.duros?.(e, s, d, f); }, troncos: (e, s, m, f) => { if (!this.arriba) S.troncos?.(e, s, m, f); }, piedras: (e, s, m, f) => { if (!this.arriba) S.piedras?.(e, s, m, f); } }; this.matMano = materialPiezas(r); for (const m of MATERIALES) this.llevar(m.clave); this.llevar('tejiendo'); this.llevar('armando');
     // Detrás de un árbol se ve un tramado con su forma, para no perderlo de vista. Solo si lo que tapa está a más de un metro.
     this.tapado = new THREE.MeshBasicMaterial({ name: 'tapado', color: CLARA.clone(), depthFunc: THREE.GreaterDepth, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 });
     this.tapado.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() { if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;'); };
@@ -206,7 +206,7 @@ export class Personaje {
   private tieneEnMano(j: Juego, a: Accion | null): string | null { const q = j.enMano; return q && !this.tumba && this.nado < 0.3 && (!a || (['juntar', 'agarrar'].includes(a.que) && !!material(q).herramienta)) ? q : null; }
   /** Lo que lleva va en el hueco de la mano, con el mango cruzado como se agarra de verdad. */
   private ponerEnMano(x: EnMano, f: Figura) {
-    const m = this.llevar(x.que), n = f.K.nudos[x.mano ? 'manoI' : 'manoD'], c = f.K.dentro({ p: n.p, q: n.q, codo: V, cierra: 1 }, x.mano, new THREE.Vector3()), F = formaDe(x.que), hacha = m.geometry === HACHA, k = x.k ?? 1, tam = hacha ? ESCALA_HACHA * k : F.tam * k; if (F.cuelga) { this.colgar(m, F, f, c, x.mano); return; } const p = x.p ?? V.set(0, hacha ? -0.11 : 0, 0);
+    const m = this.llevar(x.que), n = f.K.nudos[x.mano ? 'manoI' : 'manoD'], c = f.K.dentro({ p: n.p, q: n.q, codo: V, cierra: 1 }, x.mano, new THREE.Vector3()), F = formaDe(x.que), hacha = m.geometry === HACHA, k = x.k ?? 1, tam = hacha ? ESCALA_HACHA * k : F.tam * k; if (x.piso) { const b = F.carga.boundingBox ?? (F.carga.computeBoundingBox(), F.carga.boundingBox)!, y = this.piso.altura(f.en.afuera(V.copy(x.piso)).x, V.z) - f.en.o.y; if (x.hecho !== undefined) F.carga.setDrawRange(0, aMedioHacer(x.hecho)); m.matrix.compose(f.en.o, f.en.giro, UNO).multiply(M.makeTranslation(x.piso.x, y - b.min.y * k, x.piso.z).scale(ESCALA.setScalar(k))); m.visible = true; return; } if (F.cuelga) { this.colgar(m, F, f, c, x.mano); return; } const p = x.p ?? V.set(0, hacha ? -0.11 : 0, 0);
     m.matrix.makeRotationFromQuaternion(x.q ?? CRUZADO).multiply(M.makeTranslation(p.x, p.y, p.z)); if (!hacha) m.matrix.multiply(M.makeRotationZ(Math.PI / 2)); m.matrix.scale(ESCALA.setScalar(tam)); M.makeRotationFromQuaternion(n.q).setPosition(c); m.matrix.premultiply(M).premultiply(M.compose(f.en.o, f.en.giro, UNO)); m.visible = true;
     // Lo largo se agarra más arriba o más abajo, para que la punta no se clave en el suelo.
     if (F.largo && !x.p) { const e = m.matrix.elements, medio = (material(x.que).largo / 200) * k, baja = Math.sign(e[1]) || 1, s = -baja * medio, falta = this.piso.altura(e[12] + e[0] * s, e[14] + e[2] * s) + 0.04 - (e[13] + e[1] * s); if (falta > 0) { const d = Math.min(medio * 0.8, falta / Math.max(0.2, Math.abs(e[1]))) * baja; e[12] += e[0] * d; e[13] += e[1] * d; e[14] += e[2] * d; } }

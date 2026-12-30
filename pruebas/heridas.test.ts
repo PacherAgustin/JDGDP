@@ -24,7 +24,7 @@ describe('la hoja de heridas', () => {
   it('dice qué tiene y dónde, y lo de todo el cuerpo va sin parte', () => {
     const j = con(); j.cuerpo.veneno = 45; j.cuerpo.agua = 10; j.cuerpo.piel.rojo[2] = 0.7; const l = males(j); expect(l.filter((m) => !m.donde).map((m) => m.que)).toEqual(['veneno', 'sed']);
     expect(l.filter((m) => m.donde).map((m) => `${m.donde}: ${m.texto}`)).toEqual(['Antebrazo derecho: Arañazo', 'Tríceps izquierdo: Corte casi curado', 'Hombros: Quemadura del sol muy fuerte']);
-    expect(lista(j, null)).toContain('de-veneno'); for (const t of TIPOS) expect(ficha.males).toHaveProperty(t); for (const m of l) expect(tratar(j, m.id, 'cura')).toContain('menu otro');
+    expect(lista(j, null)).toContain('de-veneno'); for (const t of TIPOS) expect(ficha.males).toHaveProperty(t); for (const m of l) { const h = tratar(j, m.id); expect(h).toContain('Qué te hace'); expect(h).toContain('Cómo se cura'); }
   });
   it('tocar una parte elige su herida, su quemadura o la parte sana', () => {
     const j = con(), lugares = Object.fromEntries(PARTES.map((p, i) => [p.id, [i * 20, 50] as [number, number]])), en = (id: string) => parteTocada(j, 'frente', lugares[id][0], 50, lugares, 1);

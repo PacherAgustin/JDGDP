@@ -976,6 +976,31 @@ Por tandas:
 
 **Hay que decidir:** si vale solo para paredes y puertas (recomendada: es lo que se pidió, y alcanza para que haya misterio al entrar a un lugar) o también al aire libre, detrás de árboles, rocas y lomas (cuesta más y oscurecería buena parte del paisaje). Para los animales que se esconden, volver a mirarlo en la S7.
 
+### Casa redonda por piezas (pedido el 30/12/2026, con una foto)
+
+> También mira videos de cómo se construyen algunas casas rústicas como las que vamos a tener dentro del juego, te adjunto una foto de una casa que estaba pensando añadir al juego y que sea modular y poder añadir piezas adicionales si el jugador quiere (también mira como otros juegos hacen para aumentar el tamaño de las casas o refugios).
+
+Lo que muestra la foto, para rehacerla sin tenerla: choza redonda de unos cinco metros, piso de tierra apisonada. Un poste grueso en el centro y otros más bajos en ronda, adentro de la pared. Del poste del centro salen vigas como rayos hasta los postes de la ronda, todas atadas con soga donde se cruzan. La pared es de palos parados y juntos, con postes más gruesos cada metro y medio, y dos ataduras de varas que la recorren entera, una abajo y otra arriba; adelante, un tramo bajo, a la altura de la cintura. Arriba de la pared, un tronco acostado. El techo es un cono de paja gruesa y despeinada, que sobresale medio metro, sobre varas que salen de la punta y otras en anillos. En la foto le falta un gajo del techo, para ver adentro: en el juego eso lo hacen los techos que se abren.
+
+**Cómo se construyen de verdad** (buscado el 30/12/2026, en casas redondas rehechas por museos y en el video "Round hut" de Primitive Technology):
+1. Se marca el círculo, con una soga atada a una estaca en el centro.
+2. Se entierran los postes de la ronda, a medio metro de hondo. La pared y la ronda cargan casi todo el techo: el poste del centro ayuda sobre todo a levantarlo.
+3. Se atan los travesaños de poste a poste, hasta cerrar el anillo.
+4. Se paran cuatro varas largas, unidas en la punta, y después las demás; cerca de la punta, un anillo las traba.
+5. Se atan varas finas en anillos, una cada 40 centímetros, de abajo hacia arriba.
+6. Se pone la paja de abajo hacia arriba, cada hilera tapando a la de abajo, desde una escalera; al final, un gorro en la punta.
+7. Se cierra la pared: palos parados y atados, o varas tejidas entre los postes, que después se pueden tapar con barro.
+8. Afuera, una zanjita por donde se va el agua que cae del techo.
+
+**Cómo agrandan la casa otros juegos, y qué dice la gente:** gustan las piezas sueltas que se pegan solas a la de al lado y la libertad de elegir la forma; cansa apuntarle al punto justo, que haya muchos puntos de encaje muy juntos, que los pisos y las paredes no coincidan, y tener que levantar todo tronco por tronco sin ayuda. Lo que más se pide es poder elegir entre que se pegue sola o ponerla libre. En Medieval Dynasty se elige el material de cada tramo de pared y se arregla por partes, pero cambiar un tramo empezado pierde lo que se le puso: eso acá no puede pasar.
+
+- [ ] La casa redonda de la foto, hecha por piezas: poste, travesaño, tramo de pared alto, tramo bajo, entrada, gajo de techo y gorro.
+- [ ] **Agrandarla sin desarmarla (propuesta):** cada tramo de pared es un lugar donde se puede sumar algo. Se toca y se elige: abrirlo como puerta, bajarlo, o pegarle otra pieza (un cuarto redondo más chico, un alero para la leña, un corralito). Las piezas se pegan solas al tramo tocado, así en el teléfono no hay que apuntar.
+- [ ] De la choza chica a la grande: sumar otra ronda de postes por afuera y techar hasta ahí, usando lo que ya estaba.
+- [ ] Cada paso de los de arriba es una etapa de la obra, y se ve al personaje hacerlo: marcar, cavar, parar el poste, atar, subirse a techar.
+
+**Hay que decidir, al empezar la S4:** si todas las casas son redondas, como la foto, o también cuadradas; qué se le puede pegar primero; y si además de pegarse solas se quiere un modo libre (complica bastante y en el teléfono cuesta apuntar).
+
 ## Etapa S5: explorar
 
 - [ ] Biomas distintos, costas y lagos, montañas y cañones, y pendientes pronunciadas donde no se construye.

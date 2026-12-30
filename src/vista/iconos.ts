@@ -59,6 +59,7 @@ const I: Record<string, string> = {
   trabajo: `${mazo}<path d="M25 27 12 13" stroke="#a9713a" stroke-width="3" stroke-linecap="round"/><path d="M4 13C5 7 9 4 15 4c-1 2-2 3-3 4l2 3-3 3-3-2-4 1z" fill="#aab4ba"/>`,
   // De un solo color.
   martillo: '<path d="M6 27 19 12M26 27 13 13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M14 7l4-3 10 8-3 4zM3 12c1-5 5-8 11-8l-3 4 2 3-3 3-3-2z" fill="currentColor"/>',
+  chinche: '<path d="M11 4h10l-1.500 9 5.500 6H7l5.500-6z" fill="currentColor"/><path d="M16 19v10" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',
   derribar: '<path d="M8 28 19 11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 6c8-3 16 1 20 11-5-5-12-8-20-11z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   candado: '<path d="M10 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#cfc7b2" stroke-width="3"/><rect x="6" y="14" width="20" height="15" rx="2.500" fill="#e3d6b0"/><circle cx="16" cy="20" r="2.300" fill="#3a3020"/><path d="M15 21h2l.8 5h-3.600z" fill="#3a3020"/>',
   engranaje: `<g fill="none" stroke="currentColor"><circle cx="16" cy="16" r="8" stroke-width="3"/><circle cx="16" cy="16" r="2.500" stroke-width="2"/><path d="M${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const c = Math.cos((i * Math.PI) / 4), s = Math.sin((i * Math.PI) / 4); return `${(16 + c * 9).toFixed(1)} ${(16 + s * 9).toFixed(1)}L${(16 + c * 13).toFixed(1)} ${(16 + s * 13).toFixed(1)}`; }).join('M')}" stroke-width="4"/></g>`,

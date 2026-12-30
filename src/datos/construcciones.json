@@ -4,21 +4,21 @@
   "notaFuego": "'horasPorKilo': lo que dura un kilo de leña con poco gasto. 'punado': las ramas finas se echan de a varias, hasta esos kilos. Al terminarla arde 'parte' de la leña que se le puso, y nunca menos de 'lena' horas.",
   "fuego": { "lenaMaxima": 12, "horasPorKilo": 1.28, "punado": 0.8, "alcance": 3, "alcanceTecho": 6, "gastoMinimo": 0.45, "gastoPleno": 1, "frioPleno": 10 },
   "tipos": [
-    { "clave": "fogata", "nombre": "Fogata", "icono": "fogata", "ancho": 1.4, "alto": 1.4, "junto": 0.4, "fuego": true, "alTerminar": { "lena": 1.5, "parte": 0.6 }, "paredes": [[0, 0, 0.5]], "detalle": "Calienta y seca. Arde hasta que se queda sin leña. Con ramas más gruesas dura más.",
+    { "clave": "fogata", "clase": "campamento", "sirve": [["fuego", "Calienta y seca la ropa y el cuerpo"], ["lena", "Con ramas gruesas dura más"]], "nombre": "Fogata", "icono": "fogata", "ancho": 1.4, "alto": 1.4, "junto": 0.4, "fuego": true, "alTerminar": { "lena": 1.5, "parte": 0.6 }, "paredes": [[0, 0, 0.5]], "detalle": "Calienta y seca. Arde hasta que se queda sin leña. Con ramas más gruesas dura más.",
       "etapas": [
         { "nombre": "Preparar el suelo", "gesto": "cavar", "costo": {}, "piezas": 1, "segundos": 1.5 },
         { "nombre": "Aro de piedras", "gesto": "apoyar", "zonas": [[0, 1, 0, 1, 3], [0, -1, 0, -1, 3]], "costo": { "piedra": 6 }, "piezas": 6, "segundos": 0.7 },
         { "nombre": "Leña", "gesto": "apoyar", "costo": { "cualquier-rama": 5 }, "piezas": 5, "segundos": 0.7 },
         { "nombre": "Encender", "gesto": "encender", "costo": {}, "piezas": 1, "segundos": 3 }
       ] },
-    { "clave": "refugio", "nombre": "Refugio de ramas", "icono": "refugio", "ancho": 2.8, "alto": 2.4, "junto": 0.36, "techo": true, "pasa": 0.4, "descanso": 13, "paredes": [[-1.3, -1, 0.14], [-1.3, -0.5, 0.14], [-1.3, 0, 0.14], [-1.3, 0.5, 0.14], [-1.3, 1, 0.14], [1.3, -1, 0.14], [1.3, -0.5, 0.14], [1.3, 0, 0.14], [1.3, 0.5, 0.14], [1.3, 1, 0.14], [-0.8, -1.1, 0.14], [-0.3, -1.1, 0.14], [0.3, -1.1, 0.14], [0.8, -1.1, 0.14]], "detalle": "Con ramas de un metro o más. Para dormir bien y con menos frío. Si morís, despertás acá.",
+    { "clave": "refugio", "clase": "campamento", "sirve": [["dormir", "Dormís mejor y con menos frío"], ["vida", "Si morís, despertás acá"]], "nombre": "Refugio de ramas", "icono": "refugio", "ancho": 2.8, "alto": 2.4, "junto": 0.36, "techo": true, "pasa": 0.4, "descanso": 13, "paredes": [[-1.3, -1, 0.14], [-1.3, -0.5, 0.14], [-1.3, 0, 0.14], [-1.3, 0.5, 0.14], [-1.3, 1, 0.14], [1.3, -1, 0.14], [1.3, -0.5, 0.14], [1.3, 0, 0.14], [1.3, 0.5, 0.14], [1.3, 1, 0.14], [-0.8, -1.1, 0.14], [-0.3, -1.1, 0.14], [0.3, -1.1, 0.14], [0.8, -1.1, 0.14]], "detalle": "Con ramas de un metro o más. Para dormir bien y con menos frío. Si morís, despertás acá.",
       "etapas": [
         { "nombre": "Preparar el suelo", "gesto": "cavar", "zonas": [[-1, -1, -1, -1, 1], [1, 1, 1, 1, 1]], "costo": {}, "piezas": 2, "segundos": 1.5 },
         { "nombre": "Armazón", "gesto": "martillar", "zonas": [[0, -1, 0, -1, 2], [0, 1, 0, 1, 4], [1, 0.3, 1, -0.3, 2], [-1, -0.3, -1, 0.3, 2]], "costo": { "ramas-largas": 10 }, "piezas": 10, "segundos": 1.1 },
         { "nombre": "Fondo", "gesto": "atar", "zonas": [[0, -1, 0, -1, 3]], "costo": { "fibras": 3 }, "piezas": 3, "segundos": 1 },
         { "nombre": "Techo de hojas", "gesto": "atar", "zonas": [[-1, 0.5, -1, 0.5, 3], [-1, -0.5, -1, -0.5, 3], [1, -0.5, 1, -0.5, 3], [1, 0.5, 1, 0.5, 3], [1, 0, 1, 0, 1]], "sube": [0, 0, 0.6, 0, 0, 0.6, 0, 0, 0.6, 0, 0, 0.6, 0.95], "costo": { "fibras": 13 }, "piezas": 13, "segundos": 1 }
       ] },
-    { "clave": "acopio", "nombre": "Lugar para guardar", "icono": "acopio", "ancho": 2.4, "alto": 1.6, "junto": 0.3, "capacidad": 60, "paredes": [], "detalle": "Cuatro ramas de un metro o más marcan el lugar. Entran 60 cosas.",
+    { "clave": "acopio", "clase": "campamento", "sirve": [["guardar", "Entran 60 cosas"], ["martillo", "Lo guardado sirve para hacer cosas al lado, sin sacarlo"]], "nombre": "Lugar para guardar", "icono": "acopio", "ancho": 2.4, "alto": 1.6, "junto": 0.3, "capacidad": 60, "paredes": [], "detalle": "Cuatro ramas de un metro o más marcan el lugar. Entran 60 cosas.",
       "etapas": [ { "nombre": "Marcar el lugar", "gesto": "apoyar", "zonas": [[0, -1, 0, -1, 1], [1, 0, 1, 0, 1], [0, 1, 0, 1, 1], [-1, 0, -1, 0, 1]], "costo": { "ramas-largas": 4 }, "piezas": 4, "segundos": 0.8 } ] }
   ]
 }

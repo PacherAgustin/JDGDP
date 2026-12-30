@@ -11,7 +11,7 @@
     "piezas": {
       "andar": { "nombre": "Joystick para moverse", "opacidad": 0.5 }, "mirar": { "nombre": "Joystick para mirar", "opacidad": 0.78 }, "usar": { "nombre": "Usar lo de la mano", "opacidad": 0.9 },
       "correr": { "nombre": "Caminar o esprintar", "opacidad": 0.88 }, "saltar": { "nombre": "Saltar", "opacidad": 0.88 }, "agachar": { "nombre": "Agacharse", "opacidad": 0.88 }, "gestos": { "nombre": "Gestos", "opacidad": 0.34 },
-      "inventario": { "nombre": "Lo que llevás", "opacidad": 1 }, "mochila": { "nombre": "Barra y hacer", "opacidad": 1 }, "colocar": { "nombre": "Ubicar una obra", "opacidad": 1 }, "apurar": { "nombre": "Acelerar el tiempo", "opacidad": 1 }, "centro": { "nombre": "Estación", "opacidad": 1 }, "abrir": { "nombre": "Opciones", "opacidad": 1 }
+      "inventario": { "nombre": "Lo que llevás", "opacidad": 1 }, "mochila": { "nombre": "Barra y hacer", "opacidad": 1 }, "colocar": { "nombre": "Ubicar una obra", "opacidad": 1 }, "fijada": { "nombre": "Lo que anotaste para hacer", "opacidad": 0.95 }, "apurar": { "nombre": "Acelerar el tiempo", "opacidad": 1 }, "centro": { "nombre": "Estación", "opacidad": 1 }, "abrir": { "nombre": "Opciones", "opacidad": 1 }
     }
   }
 }
