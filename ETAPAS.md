@@ -323,8 +323,9 @@ Comprobado: 206 pruebas, una nueva para el brazo al trote; toques simulados de c
 - **Girar:** nada se gira solo. Mientras se arrastra, se gira tocando con otro dedo o pasando por el botón Girar; quieto, con el botón. Entre o no: si no entra, se ve en rojo y no cambia de lugar hasta llevarlo a donde quepa.
 - **Peso:** sin tope. Más de 30 kilos frena 2 % por kilo; más de 50 baja la vida y avisa cada 25 segundos (`peso` en `supervivencia.json`).
 - **Figura** a la izquierda de la mochila: es el personaje de verdad, dibujado una vez al abrir o al cambiar algo (`retrato.ts`). La mochila y la bolsa se ponen y se sacan arrastrándolas, con lo que tengan adentro, a la barra, a otra bolsa si están vacías y entran, o al suelo. El pantalón todavía no se saca.
-- **Pestañas** Personaje, Heridas, Mochila y Habilidades (`ficha.ts` y `ficha.json`). Heridas y Habilidades se ven apagadas. El nombre se escribe en Personaje y se guarda (partidas, versión 11).
+- **Pestañas** Personaje, Heridas, Mochila y Habilidades (`ficha.ts` y `ficha.json`). Habilidades se ve apagada. El nombre se escribe en Personaje y se guarda (partidas, versión 11).
 - **Error de antes, arreglado:** al construir, el camino para rodear algo podía pasar por un hueco más angosto que el cuerpo, y el refugio no se terminaba nunca (`ruta.ts`, con su prueba).
+- **Hoja de heridas** (`salud.ts`), rehecha según una foto que mandó: el cuerpo de los dos lados con marcas, barra de vida con corazón, lista de qué tiene y dónde, y un menú que se abre al costado. Muestra lo que ya existe; las heridas son de la S6.
 - `revisar-movimientos.ts` no arrancaba desde los montones nuevos: arreglado.
 
 Comprobado: 248 pruebas; 16 partes de toques simulados, la 16 es la figura, girar con dos dedos y las pestañas; partidas guardadas con las dos versiones anteriores; la hoja en 6 tamaños de pantalla; los movimientos dan igual que antes. Partidas automáticas: sobreviven 7 de 8, y 27 de 28 sumando más semillas; la que muere tomó agua sucia tres veces seguidas. Quien juega solo deja cosas al pasar los 30 kilos.

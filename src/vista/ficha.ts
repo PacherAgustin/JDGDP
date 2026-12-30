@@ -9,7 +9,7 @@ import { quemada, ZONAS } from '../sim/piel';
 import { TICKS_DIA } from '../sim/reloj';
 import { ico } from './iconos';
 
-/** Las hojas del personaje: cómo está, sus heridas y lo que sabe hacer. Solo arman lo que se ve; lo que todavía no existe sale apagado, de `ficha.json`. */
+/** Las hojas del personaje: cómo está y lo que sabe hacer (las heridas, en `salud.ts`). Solo arman lo que se ve; lo que todavía no existe sale apagado, de `ficha.json`. */
 const P = VIDA.peso, coma = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 /** La palabra que le toca a un valor: la primera cuyo tope no pasa. */
 const palabra = (x: number, l: [number, string][]) => l.find(([tope]) => x <= tope)![1], FIN = 1e9;
@@ -33,5 +33,4 @@ export function personaje(j: Juego): string {
     <section><h4>Lo que hizo</h4><dl>${dato('Vivió', `${dias ? `${cuanto(dias, 'día')} y ` : ''}${horas} h`)}${dato('Caminó', p.andado < 1000 ? `${Math.round(p.andado)} m` : `${coma(p.andado / 1000)} km`)}${dato('Árboles talados', `${n.arboles ?? 0}`)}${dato('Cosas juntadas', `${junto}`)}${dato('Cosas fabricadas', `${n.fabrica ?? 0}`)}${dato('Construcciones', `${n.construye ?? 0}`)}</dl>
       <h4>Más adelante</h4>${datos.futuras.map(futuro).join('')}</section>`;
 }
-export const heridas = (): string => `<p>Más adelante, cada parte del cuerpo va a poder lastimarse por separado, y acá vas a ver y curar las heridas.</p><div class="tarjetones">${datos.heridas.map((x) => `<div class="futuro">${ico(x.icono, 26)}<b>${x.nombre}</b></div>`).join('')}</div>`;
 export const habilidades = (): string => `<p>Más adelante, haciendo se aprende: cuanto más hagas algo, mejor te va a salir.</p><div class="tarjetones">${datos.habilidades.map((x) => `<div class="futuro alto">${ico(x.icono, 30)}<span><b>${x.nombre}</b><small>${x.detalle}</small></span></div>`).join('')}</div>`;

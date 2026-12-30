@@ -1,5 +1,5 @@
 {
-  "nota": "Lo que muestran las hojas del personaje. 'ranuras': los lugares del cuerpo, de qué lado de la figura van y, si todavía no existen, qué va a ir ahí. 'heridas', 'habilidades' y 'futuras' son de etapas que faltan: se ven apagadas.",
+  "nota": "Lo que muestran las hojas del personaje. 'ranuras': los lugares del cuerpo, de qué lado de la figura van y, si todavía no existen, qué va a ir ahí. 'habilidades' y 'futuras' son de etapas que faltan: se ven apagadas.",
   "ranuras": [
     { "lugar": "cabeza", "nombre": "Cabeza", "lado": "izq", "icono": "gorro", "falta": "Acá van a ir los gorros y sombreros." },
     { "lugar": "torso", "nombre": "Torso", "lado": "izq", "icono": "remera", "falta": "Acá va a ir la ropa de arriba, por capas." },
@@ -15,11 +15,30 @@
     { "nombre": "Aguante", "detalle": "Cuánto rato corrés y trabajás." },
     { "nombre": "Abrigo de la ropa", "detalle": "Cuánto frío te saca lo que llevás puesto." }
   ],
-  "heridas": [
-    { "nombre": "Cabeza", "icono": "cabeza" }, { "nombre": "Torso", "icono": "remera" }, { "nombre": "Brazo izquierdo", "icono": "brazo" }, { "nombre": "Brazo derecho", "icono": "brazo" },
-    { "nombre": "Mano izquierda", "icono": "guante" }, { "nombre": "Mano derecha", "icono": "guante" }, { "nombre": "Pierna izquierda", "icono": "pierna" }, { "nombre": "Pierna derecha", "icono": "pierna" },
-    { "nombre": "Pie izquierdo", "icono": "pie" }, { "nombre": "Pie derecho", "icono": "pie" }
+  "notaPartes": "Las partes del cuerpo que se pueden lastimar. 'zona' es la de la piel (ver piel.json); 'frente' y 'espalda', dónde queda en cada figura, en centésimos desde la izquierda y desde arriba.",
+  "partes": [
+    { "zona": "cara", "nombre": "Cara", "frente": [[50, 17]], "espalda": [] },
+    { "zona": "nuca", "nombre": "Nuca", "frente": [], "espalda": [[50, 22]] },
+    { "zona": "hombros", "nombre": "Hombros", "frente": [[29, 28], [71, 28]], "espalda": [[29, 28], [71, 28]] },
+    { "zona": "pecho", "nombre": "Pecho y panza", "frente": [[50, 37]], "espalda": [] },
+    { "zona": "espalda", "nombre": "Espalda", "frente": [], "espalda": [[50, 38]] },
+    { "zona": "brazo derecho", "nombre": "Brazo derecho", "frente": [[24, 44]], "espalda": [[76, 44]] },
+    { "zona": "brazo izquierdo", "nombre": "Brazo izquierdo", "frente": [[76, 44]], "espalda": [[24, 44]] },
+    { "zona": "piernas adelante", "nombre": "Piernas, adelante", "frente": [[40, 71], [60, 71]], "espalda": [] },
+    { "zona": "piernas atrás", "nombre": "Piernas, atrás", "frente": [], "espalda": [[40, 71], [60, 71]] },
+    { "zona": "empeines", "nombre": "Pies", "frente": [[38, 97], [62, 97]], "espalda": [] }
   ],
+  "notaMales": "Lo que puede tener, con lo que le hace y cómo se cura: es lo que sale en el menú de la hoja de heridas.",
+  "males": {
+    "veneno": { "nombre": "Veneno", "hace": [["veneno", "Marea y frena"], ["vida", "Si es mucho, baja la vida"]], "cura": [["dormir", "Dormir"], ["beber", "Tomar agua limpia"]] },
+    "frio": { "nombre": "Frío", "hace": [["caminar", "Frena"], ["vida", "En cero, baja la vida"]], "cura": [["fuego", "Ir al fuego"], ["vivienda", "Ir al refugio"], ["sol", "Secarse"]] },
+    "calor": { "nombre": "Calor", "hace": [["sed", "Da más sed"], ["vida", "Si es mucho, baja la vida"]], "cura": [["vivienda", "Ir a la sombra"], ["beber", "Mojarse"], ["descanso", "Descansar"]] },
+    "hambre": { "nombre": "Hambre", "hace": [["caminar", "Frena"], ["vida", "En cero, baja la vida"]], "cura": [["hambre", "Comer"]] },
+    "sed": { "nombre": "Sed", "hace": [["caminar", "Frena"], ["vida", "En cero, baja la vida"]], "cura": [["beber", "Tomar agua limpia"]] },
+    "cansancio": { "nombre": "Cansancio", "hace": [["caminar", "Frena"], ["aire", "Deja menos aire"]], "cura": [["dormir", "Dormir"], ["sentarse", "Sentarse un rato"]] },
+    "peso": { "nombre": "Demasiado peso", "hace": [["caminar", "Frena mucho"], ["vida", "Baja la vida"]], "cura": [["mochila", "Soltar cosas"]] },
+    "quemadura": { "nombre": "Quemadura del sol", "hace": [["sol", "Da calor"], ["sed", "Da más sed"]], "cura": [["vivienda", "Ir a la sombra"], ["beber", "Mojarse"], ["descanso", "Descansar"]] }
+  },
   "habilidades": [
     { "nombre": "Tala", "icono": "hachaLisa", "detalle": "Voltear árboles con menos golpes." },
     { "nombre": "Picar", "icono": "pico", "detalle": "Sacar piedra más rápido." },

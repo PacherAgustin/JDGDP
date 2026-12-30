@@ -2,8 +2,9 @@ import datosFicha from '../datos/ficha.json';
 import { esBolsa, LLEVAR, material, tipoBolsa } from '../sim/cosas';
 import { type A, alcanza, type Bolsa, casillas, type De, girar, mover, type Pila, pilaEn, pesoDe, pesoDeBolsa, pesoVacia, ponerse, type Puesto, rota, montonDe, sacarse, vacia } from '../sim/inventario';
 import type { Juego, Orden } from '../sim/juego';
-import { carga, habilidades, heridas, personaje } from './ficha';
+import { carga, habilidades, personaje } from './ficha';
 import { cosaEnCasillas, ico } from './iconos';
+import { lista, marcas, parteTocada, type Rama, tratar, vital } from './salud';
 
 const $ = (id: string) => document.getElementById(id)!, entre = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const coma = (n: number, d: number) => n.toFixed(d).replace('.', ','), limpio = (n: number) => coma(n, 1).replace(',0', '');
@@ -18,6 +19,7 @@ type Destino = { a: A; caja?: HTMLElement; mal: boolean; ancho?: number; alto?: 
 interface Dedo { id: number; de: Origen; e: HTMLElement; x: number; y: number; va: boolean; /** Desde dónde se agarró, en casillas. */ gx: number; gy: number; gira: boolean; /** Dónde está ahora. */ ex: number; ey: number; /** Está encima del botón de girar. */ enGirar: boolean }
 type Hoja = 'personaje' | 'heridas' | 'mochila' | 'habilidades';
 const HOJAS: [Hoja, string][] = [['personaje', 'Personaje'], ['heridas', 'Heridas'], ['mochila', 'Mochila'], ['habilidades', 'Habilidades']];
+/** La figura de la hoja de heridas, de los dos lados, y cuánto se gira para cada uno. */ const LADOS: ['frente' | 'espalda', string, number][] = [['frente', 'Frente', 0], ['espalda', 'Espalda', Math.PI]];
 /** Cuántas casillas antes de una cuadrícula ya cuenta como si estuviera adentro. */ const ANTES = 1.5;
 
 /**
@@ -32,15 +34,16 @@ export class Llevo {
   /** Lo que está girado en cada lugar de la barra: ahí no cambia nada, pero así va a caer. */ private giradas: (string | null)[] = [];
   /** Lo que se giró en su cuadrícula y así no entra: se lo ve encima, en rojo, hasta que se lo lleve a otro lado. */ private pendiente: { de: De; gira: boolean } | null = null;
   /** Cómo se ve ahora lo que se arrastra. */ private forma = ''; /** Hasta cuándo no valen los toques: los que hizo el otro dedo al girar. */ private sordo = 0; private foto = '';
+  /** Lo elegido en la hoja de heridas, y el renglón de su menú que está abierto. */ private mal: string | null = null; private rama: Rama | null = null;
   /** Lo construido que está abierto, para guardar ahí. */ obra: number | null = null; /** Tocar la barra con la hoja cerrada. */ alTocar: (i: number) => void = () => {}; alCerrar: () => void = () => {}; /** Algo cambió: hay que volver a dibujar ya. */ yaMismo: () => void = () => {};
-  /** Dibuja al personaje con lo que lleva puesto. */ retratar: (lienzo: HTMLCanvasElement, puesto: string[]) => void = () => {};
+  /** Dibuja al personaje con lo que lleva puesto. */ retratar: (lienzo: HTMLCanvasElement, puesto: string[], gira?: number) => void = () => {};
   constructor(private juego: () => Juego) {
     $('lugares').innerHTML = Array.from({ length: LLEVAR.barra.lugares }, (_, i) => `<button data-i="${i}" aria-label="Lugar ${i + 1}"></button>`).join('');
-    const h = $('llevo'); h.innerHTML = `<h3><nav>${HOJAS.map(([k, n]) => `<button data-hoja="${k}">${n}</button>`).join('')}</nav><small></small></h3><button class="cerrar" aria-label="Cerrar">${ico('mal', 18)}</button><div class="cuerpo"><div class="figura"><canvas></canvas><div class="ranuras"></div><input id="nombre" type="text" maxlength="20" placeholder="Tu nombre" aria-label="Nombre del personaje" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><div class="bolsas"></div><div class="datos"></div><div class="ficha"></div></div>`;
+    const h = $('llevo'); h.innerHTML = `<h3><nav>${HOJAS.map(([k, n]) => `<button data-hoja="${k}">${n}</button>`).join('')}</nav><small></small></h3><button class="cerrar" aria-label="Cerrar">${ico('mal', 18)}</button><div class="cuerpo"><div class="figura"><canvas></canvas><div class="ranuras"></div><input id="nombre" type="text" maxlength="20" placeholder="Tu nombre" aria-label="Nombre del personaje" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><div class="bolsas"></div><div class="datos"></div><div class="examen"><div class="cuadro">${LADOS.map(([k, n]) => `<figure data-lado="${k}"><canvas></canvas><div class="marcas"></div><small>${n}</small></figure>`).join('')}</div><div class="vital"></div><div class="males"><div class="tiene"></div><div class="tratar"></div></div></div><div class="ficha"></div></div>`;
     for (const id of ['lugares', 'llevo']) {
       const c = $(id); c.addEventListener('pointerdown', (e) => this.apoya(c, e)); c.addEventListener('pointermove', (e) => { if (this.dedo?.id === e.pointerId) this.arrastra(e.clientX, e.clientY); }); for (const t of ['pointerup', 'pointercancel'] as const) c.addEventListener(t, (e) => this.suelta(e, t === 'pointerup'));
     }
-    h.addEventListener('click', (e) => this.boton(e.target as HTMLElement));
+    h.addEventListener('click', (e) => this.boton(e.target as HTMLElement, e));
     // Con el dedo adentro de la hoja no se corre la página ni se agranda.
     h.addEventListener('touchstart', (e) => { if ((e.target as HTMLElement).closest('.casillas, .figura canvas, .ranura')) e.preventDefault(); }, { passive: false });
     // Mientras se arrastra, otro dedo gira lo que se lleva, y ese toque no vale para nada más.
@@ -56,7 +59,7 @@ export class Llevo {
   abrir(si: boolean) {
     if (si === this.abierta) return; if (!si && document.activeElement === $('nombre')) $('nombre').blur(); $('llevo').hidden = !si; $('inventario').classList.toggle('si', si); document.body.classList.toggle('en-mochila', si); this.nada(); this.va = null; this.foto = ''; this.soltarDedo(); this.ir('mochila'); if (!si) this.obra = null; this.yaMismo();
   }
-  private ir(h: Hoja) { this.hoja = h; $('llevo').dataset.hoja = h; document.body.classList.toggle('en-ficha', this.abierta && h !== 'mochila'); for (const b of document.querySelectorAll<HTMLElement>('#llevo [data-hoja]')) b.classList.toggle('si', b.dataset.hoja === h); document.querySelector('#llevo .ficha')!.scrollTop = 0; if (h === 'personaje') ($('nombre') as HTMLInputElement).value = this.juego().nombre; }
+  private ir(h: Hoja) { this.hoja = h; this.mal = null; $('llevo').dataset.hoja = h; document.body.classList.toggle('en-ficha', this.abierta && h !== 'mochila'); for (const b of document.querySelectorAll<HTMLElement>('#llevo [data-hoja]')) b.classList.toggle('si', b.dataset.hoja === h); document.querySelector('#llevo .ficha')!.scrollTop = 0; if (h === 'personaje') ($('nombre') as HTMLInputElement).value = this.juego().nombre; }
   private nada() { this.elegido = this.bolsa = this.ranura = this.pendiente = null; }
   /** La mano pasa a lo que sigue en la barra, salteando los lugares vacíos. */
   rueda(d: number) { if (!d) return; const j = this.juego(), n = LLEVAR.barra.lugares, desde = j.mano ?? (d > 0 ? -1 : n); for (let k = 1; k <= n; k++) { const i = (desde + d * k + n * 2) % n; if (!j.inv.barra[i]) continue; if (i !== j.mano) this.manda({ tipo: 'elegir', lugar: i }); return; } }
@@ -136,10 +139,18 @@ export class Llevo {
   private casilla(x: number, y: number) { const de = this.elegido, p = de === null ? null : this.lo(de); if (!p) return; const gira = this.gira(de!), q = this.destino(x, y, de!, p, { gx: 0.5, gy: 0.5, gira }); if (q && typeof q === 'object' && 'a' in q) this.llevar(de!, q.a, gira); }
 
   // ---- Los botones de la hoja.
-  private boton(t: HTMLElement) {
-    if (t.closest('.cerrar')) return this.alCerrar(); const h = t.closest<HTMLElement>('[data-hoja]:not(#llevo)'); if (h) { this.soltarDedo(); this.nada(); this.ir(h.dataset.hoja as Hoja); return this.yaMismo(); } const b = t.closest<HTMLElement>('[data-hace]'); if (b) return this.hacer(b.dataset.hace!);
+  private boton(t: HTMLElement, e: MouseEvent) {
+    if (t.closest('.cerrar')) return this.alCerrar(); const h = t.closest<HTMLElement>('[data-hoja]:not(#llevo)'); if (h) { this.soltarDedo(); this.nada(); this.ir(h.dataset.hoja as Hoja); return this.yaMismo(); } if (this.hoja === 'heridas') return this.examinar(t, e); const b = t.closest<HTMLElement>('[data-hace]'); if (b) return this.hacer(b.dataset.hace!);
     const g = t.closest<HTMLElement>('[data-lleva]'); if (g) return this.tocar({ puesta: Number(g.dataset.lleva) }, true);
   }
+  /** Un toque en la hoja de heridas: elige algo de la lista o del cuerpo, abre un renglón del menú, o cierra lo abierto. */
+  private examinar(t: HTMLElement, e: MouseEvent) {
+    const rama = t.closest<HTMLElement>('[data-rama]')?.dataset.rama as Rama | undefined; if (rama) { this.rama = this.rama === rama ? null : rama; return this.yaMismo(); } if (t.closest('.menu')) return;
+    let mal = t.closest<HTMLElement>('[data-mal]')?.dataset.mal ?? null; const f = t.closest<HTMLElement>('.examen figure'); if (f) { const r = f.querySelector('canvas')!.getBoundingClientRect(); mal = parteTocada(this.juego(), f.dataset.lado as 'frente', (100 * (e.clientX - r.left)) / r.width, (100 * (e.clientY - r.top)) / r.height); }
+    this.mal = mal === this.mal ? null : mal; this.rama = 'cura'; this.yaMismo(); document.querySelector('#llevo .tiene .si')?.scrollIntoView({ block: 'nearest' }); this.arrimar();
+  }
+  /** El menú de lo elegido, al costado de su renglón y sin salirse de la hoja. */
+  private arrimar() { const m = document.querySelector<HTMLElement>('#llevo .tratar')!, b = document.querySelector('#llevo .tiene .si'), c = m.parentElement!.getBoundingClientRect(); if (b) m.style.top = `${Math.max(0, Math.min(b.getBoundingClientRect().top - c.top, c.height - m.offsetHeight))}px`; }
   /** Un lugar del cuerpo sin nada: si lo elegido va ahí, se lo pone; si no, cuenta para qué es. */
   private vacio(lugar: string) { const de = this.elegido, p = de === null ? null : this.lo(de); if (p?.bolsa && tipoBolsa(p.que).lugar === lugar) return this.ponerse(de!); const x = this.ranura === lugar; this.nada(); if (!x) this.ranura = lugar; this.yaMismo(); }
   /** Gira lo elegido donde está. Si así no entra, queda girado a la vista, en rojo, para llevarlo a otro lado. */
@@ -164,7 +175,7 @@ export class Llevo {
     if (this.va !== null) { const a = this.va; this.va = null; if (typeof a === 'number') this.elegido = inv.barra[a] ? a : null; else { const p = inv.puestas.find((b) => b.id === a.bolsa)?.partes[a.parte].find((q) => { const c = casillas(q.que, q.gira); return a.x >= q.x && a.x < q.x + c.ancho && a.y >= q.y && a.y < q.y + c.alto; }); if (p) this.elegido = { bolsa: a.bolsa, parte: a.parte, id: p.id }; } }
     if (this.elegido !== null && !pilaEn(inv, this.elegido)) this.elegido = null; if (this.pendiente && !igual(this.pendiente.de, this.elegido)) this.pendiente = null; if (this.bolsa !== null && !inv.puestas.some((b) => b.id === this.bolsa)) this.bolsa = null; const p = this.elegido === null ? null : pilaEn(inv, this.elegido);
     const h = $('llevo'), en = (s: string) => h.querySelector<HTMLElement>(s)!; this.poner(en('h3 small'), 'peso', `<span class="${pesada ? 'mucho' : ''}"><b>${coma(peso, 1)} kg</b><i>${C.texto}</i></span>`);
-    this.retrato(inv.puestas); if (this.hoja !== 'mochila') { this.poner(en('.ficha'), 'ficha', this.hoja === 'personaje' ? personaje(j) : this.hoja === 'heridas' ? heridas() : habilidades()); return; }
+    this.retrato(inv.puestas); if (this.hoja === 'heridas') { for (const [k] of LADOS) this.poner(en(`[data-lado="${k}"] .marcas`), k, marcas(j, k, this.mal)); this.poner(en('.vital'), 'vital', vital(j)); this.poner(en('.tiene'), 'lista', lista(j, this.mal)); this.poner(en('.tratar'), 'tratar', tratar(j, this.mal, this.rama)); return this.arrimar(); } if (this.hoja !== 'mochila') { this.poner(en('.ficha'), 'ficha', this.hoja === 'personaje' ? personaje(j) : habilidades()); return; }
     if (!this.dedo?.va) {
       const puestas = [...inv.puestas].sort((a, b) => ORDEN.indexOf(tipoBolsa(a.clave).lugar) - ORDEN.indexOf(tipoBolsa(b.clave).lugar)), anchos = puestas.map((b) => { const t = tipoBolsa(b.clave).partes; return t.length > 1 ? t[0].ancho + t[1].ancho : t[0].ancho; });
       h.style.setProperty('--columnas', `${anchos.reduce((s, x) => s + x, 0)}`); h.style.setProperty('--bolsas', `${puestas.length}`); this.poner(en('.bolsas'), 'bolsas', puestas.map((b) => this.cuadros(b)).join(''));
@@ -173,10 +184,10 @@ export class Llevo {
     const vacia = datosFicha.ranuras.find((r) => r.lugar === this.ranura);
     this.poner(en('.datos'), 'datos', this.bolsa !== null ? this.deBolsa(j, inv.puestas.find((b) => b.id === this.bolsa)!) : p ? this.deCosa(j, p, this.elegido!) : vacia ? `<h4>${ico(vacia.icono, 30)}<span>${vacia.nombre}</span></h4><p>${vacia.falta ?? vacia.vacia}</p>${vacia.falta ? '<p><em>Más adelante.</em></p>' : ''}` : `<p>Tocá algo para ver qué es.</p><p>Arrastralo para moverlo; mientras lo llevás, tocá con otro dedo para girarlo.</p><p>La mochila y la bolsa se ponen y se sacan arrastrándolas a la figura.</p><div class="botones"><button data-hace="ordenar">Ordenar todo</button></div>`);
   }
-  /** La figura con lo que lleva puesto. Se rehace solo si cambió algo; un momento después de abrir, así la hoja aparece enseguida. */
+  /** La figura con lo que lleva puesto; en la hoja de heridas, sin las bolsas y de los dos lados. Se rehace solo si cambió algo; un momento después de abrir, así la hoja aparece enseguida. */
   private retrato(puestas: Bolsa[]) {
-    const c = document.querySelector<HTMLCanvasElement>('#llevo .figura canvas')!, l = puestas.map((b) => b.clave), k = Math.min(3, devicePixelRatio || 1), w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k), foto = `${l}/${w}/${h}/${this.juego().persona.sexo}`; if (!w || foto === this.foto) return; this.foto = foto;
-    setTimeout(() => { if (!this.abierta || this.foto !== foto) return; c.width = w; c.height = h; try { this.retratar(c, l); } catch (e) { console.error(e); } }, 30);
+    const mal = this.hoja === 'heridas', l = puestas.filter((b) => !mal || tipoBolsa(b.clave).fijo).map((b) => b.clave), lienzos = [...document.querySelectorAll<HTMLCanvasElement>(mal ? '#llevo .examen canvas' : '#llevo .figura canvas')], k = Math.min(3, devicePixelRatio || 1), w = Math.round(lienzos[0].clientWidth * k), h = Math.round(lienzos[0].clientHeight * k), foto = `${mal}/${l}/${w}/${h}/${this.juego().persona.sexo}`; if (!w || foto === this.foto) return; this.foto = foto;
+    setTimeout(() => { if (!this.abierta || this.foto !== foto) return; lienzos.forEach((c, i) => { c.width = w; c.height = h; try { this.retratar(c, l, mal ? LADOS[i][2] : undefined); } catch (e) { console.error(e); } }); }, 30);
   }
   private cuadros(b: Bolsa): string {
     const t = tipoBolsa(b.clave), lleva = pesoDeBolsa(b) - pesoVacia(b.clave);

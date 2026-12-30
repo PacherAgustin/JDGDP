@@ -771,6 +771,16 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > Habilidad de tala, habilidad de picar, habilidad de construcción, cada uno con su habilidad separada. Habilidad de pesca, cultivar, puntería (para cazar)(la forma de apuntar y disparar arcos va a ser con el joystick de mirar, al soltar el joystick se ejecuta el disparo, y para cancelar el disparo sale un botón de X a la izquierda, arriba del joystick izquierdo. Habilidad de curación para vendarse más rápido o usar cataplasmas más rápido.
 
+- [x] Cómo se ve la salud, pedido y hecho el 30/12/2026 con una foto de Project Zomboid: a la izquierda, la silueta del cuerpo en línea, con la parte herida o vendada marcada; al lado, una barra vertical de vida con un corazón abajo; a la derecha, el estado general y la lista de partes con lo que tiene cada una, en rojo lo malo y en verde lo curado; y un menú que se abre al lado de la parte elegida, con otro al costado para elegir con qué (Vendar > trapo sucio o tela):
+
+> El menú tiene que ser así y la zona de salud también. Pero con los mismo gráficos y texturas de anno 1800 que te pasé en otros chats
+
+  Aclaró:
+
+> El menú de heridas se abre desde la mochila, es otra pestaña, y se tiene que ver así la parte de heridas, no como hiciste vos en esa pestaña; tiene que aparecer el cuerpo del personaje y las heridas visibles en el cuerpo y al lado las heridas y donde están esas heridas
+
+  Eligió hacer ahora el diseño, con lo que ya existe, y dejar las heridas y las vendas para la S6.
+
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 
@@ -976,7 +986,7 @@ El sol y sus colores ya están. Falta el clima.
 
 ### Heridas por parte del cuerpo y panel de salud (pedido el 29/12/2026)
 
-El panel va en la pestaña Heridas, entre Personaje y Mochila. Ya está, apagada (`heridas` en `src/datos/ficha.json`).
+El panel ya está, en la pestaña Heridas, entre Personaje y Mochila (`src/vista/salud.ts`; `partes` y `males` en `src/datos/ficha.json`): el cuerpo de los dos lados con las marcas, la barra de vida, la lista de qué tiene y dónde, y el menú al costado. Por ahora muestra lo que existe: quemaduras del sol por parte del cuerpo, veneno, frío, calor, hambre, sed, cansancio y peso. En la S6 se suman las 22 partes, las heridas, y en el menú, Vendar y Desinfectar con otro menú al costado para elegir con qué.
 
 > Sistema avanzado y realista de daño anatómico localizado, lesiones visibles y panel interactivo de salud para personajes jugables (hombre y mujer, base semidesnuda modular), integrado con la ropa protectora, la suciedad, el metabolismo y la locomoción biomecánica ya definidas en el juego:
 >
@@ -1021,7 +1031,7 @@ El panel va en la pestaña Heridas, entre Personaje y Mochila. Ya está, apagada
 - [ ] Las 22 partes, cada una con su estado: herida, dolor, sangrado, infección y lo que tenga puesto.
 - [ ] Rasguños, cortes, golpes, quemaduras y fracturas, por espinas, herramientas, fuego, caídas y escalada.
 - [ ] Curar: limpiar, vendar, coser, entablillar y descansar.
-- [ ] El panel con la silueta.
+- [ ] En el panel: las 22 partes, las heridas y curarlas desde el menú.
 - [ ] Heridas, vendas y sangre a la vista, sobre la piel o la ropa; el agua lava la sangre.
 - [ ] Cojear, no poder usar un brazo, llevarse la mano a la herida; más sed, fiebre y cansancio.
 **S7:** mordeduras, y veneno de animales reales.

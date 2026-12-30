@@ -3,7 +3,8 @@ import type { Ambiente } from './ambiente';
 import { MEDIDAS } from './cuerpo';
 import type { Personaje } from './personaje';
 
-/** La luz del retrato: siempre la misma, así se ve bien aunque afuera sea de noche. */
+const ARRIBA = new THREE.Vector3(0, 1, 0);
+/** La luz del retrato: siempre la misma y desde el lado de quien mira, así se ve bien aunque afuera sea de noche. */
 const LUZ = { sol: '#fff1dc', fuerza: 2.6, cielo: '#cfe0f2', suelo: '#8a7458', ambiente: 1.5, desde: [-0.45, 0.75, 0.9] };
 /**
  * El personaje para las hojas: una foto suya, parado y de frente, con el fondo transparente. Es el mismo cuerpo del juego, así que muestra lo que lleva puesto, el sol y el barro.
@@ -26,7 +27,7 @@ export class Retrato {
     // Se guarda cómo estaba todo, se deja solo el cuerpo con la luz del retrato y después se devuelve.
     const { sol, cielo } = amb, vistos = escena.children.map((x) => x.visible), fondo = escena.background, partes = personaje.grupo.children, sombra = partes.map((x) => x.receiveShadow), antes = { ps: sol.position.clone(), cs: sol.color.clone(), fs: sol.intensity, cc: cielo.color.clone(), cg: cielo.groundColor.clone(), fc: cielo.intensity, visible: personaje.grupo.visible }, destino = gl.getRenderTarget(), limpio = gl.getClearColor(new THREE.Color()), claro = gl.getClearAlpha();
     for (const x of escena.children) x.visible = x === sol || x === sol.target || x === cielo || x === personaje.grupo; for (const x of partes) x.receiveShadow = false; escena.background = null;
-    sol.position.set(...(LUZ.desde as [number, number, number])).multiplyScalar(50).add(sol.target.position); sol.updateMatrixWorld(); sol.color.set(LUZ.sol); sol.intensity = LUZ.fuerza; cielo.color.set(LUZ.cielo); cielo.groundColor.set(LUZ.suelo); cielo.intensity = LUZ.ambiente;
+    sol.position.set(...(LUZ.desde as [number, number, number])).applyAxisAngle(ARRIBA, gira - 0.75).multiplyScalar(50).add(sol.target.position); sol.updateMatrixWorld(); sol.color.set(LUZ.sol); sol.intensity = LUZ.fuerza; cielo.color.set(LUZ.cielo); cielo.groundColor.set(LUZ.suelo); cielo.intensity = LUZ.ambiente;
     this.crudo.setSize(w, h); this.listo.setSize(w, h); const px = new Uint8Array(w * h * 4);
     try {
       gl.setRenderTarget(this.crudo); gl.setClearColor(0, 4); gl.clear(); gl.render(escena, cam); gl.setRenderTarget(this.listo); gl.setClearColor(0, 0); gl.clear(); gl.render(this.paso, this.plana); gl.readRenderTargetPixels(this.listo, 0, 0, w, h, px);
