@@ -743,6 +743,8 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 > Lo de que "se aplasta si va con algo duro" elimínalo, en la mochilas están a salvo.
 > Añade una pequeña descripción del objeto seleccionado en la mochila.
 
+> Cuando muevo objetos en el acceso rápido, tienen que tener el mismo tamaño del cuadrado del acceso rápido, no el tamaño real del objeto. Cuando mantanto un objeto en el acceso rápido y muevo por la mochila, tiene que mostrar el tamaño real dentro de la mochila solo cuando está dentro de los cuadros tipo tetrix, su muevo por otros lugares de la mochila no tiene que aparecer el tamaño real.
+
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 

@@ -1,4 +1,3 @@
-import type { Acomodo } from './acomodo';
 import { type Cantidades, construccion, CONSTRUCCIONES, cosaPedida, costoDe, esBolsa, LLEVAR, material, MATERIALES, receta, RECETAS, VIDA } from '../sim/cosas';
 import { alcanza, cuantos } from '../sim/inventario';
 import datosControles from '../datos/controles.json';
@@ -27,8 +26,8 @@ export class Hud {
   /** Lo que se está por construir, si se está eligiendo dónde. */ planta: { clave: string; orientacion: Orientacion } | null = null; /** Avisa que se quiere otra partida. */ otraPartida: () => void = () => {}; /** Avisa que se quiere ir al menú principal. */ alMenu: () => void = () => {}; avisar: (texto: string) => void = () => {};
   private puesto: Record<string, string> = {}; private espera = 0; private chip = { lugar: -1, hasta: 0 }; private abierto: number | null = null; private aprieta = false; private nota: unknown = null; private motivo: string | null = null;
   /** La barra y la hoja de lo que lleva. */ readonly llevo: Llevo;
-  constructor(private juego: () => Juego, private cam: Camara, acomodo: Acomodo) {
-    const L = (this.llevo = new Llevo(juego, acomodo)); L.alTocar = (i) => this.tocar(i); L.alCerrar = () => this.panel(null); L.yaMismo = () => { this.espera = 0; };
+  constructor(private juego: () => Juego, private cam: Camara) {
+    const L = (this.llevo = new Llevo(juego)); L.alTocar = (i) => this.tocar(i); L.alCerrar = () => this.panel(null); L.yaMismo = () => { this.espera = 0; };
     $('cuerpo').innerHTML = CIRCULOS.map(([k, i, color, nombre]) => `<div class="medidor" data-k="${k}" style="--color:${color}" aria-label="${nombre}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/>${k === 'calor' ? TEMPERATURA : `<path class="fondo" d="M18 5A13 13 0 0 1 18 31A13 13 0 0 1 18 5"/>${k === 'veneno' ? '<path class="viene" d="M18 5A13 13 0 0 1 18 31A13 13 0 0 1 18 5"/>' : ''}<path class="va" d="M18 5A13 13 0 0 1 18 31A13 13 0 0 1 18 5"/>`}${k === 'energia' ? '<path class="aire" d="M18 1.500A16.500 16.500 0 0 1 18 34.500A16.500 16.500 0 0 1 18 1.500"/>' : ''}</svg>${ico(i, 14)}${k === 'calor' ? ico('sol', 14) : ''}</div>`).join('');
     for (const [id, i, t] of [['armar', 'martillo', 26], ['girar-obra', 'girar', 28], ['poner-obra', 'bien', 30], ['cancelar-obra', 'mal', 24]] as const) $(id).innerHTML = ico(i, t); $('sueno').innerHTML = `${ico('dormir', 34)}<span>Tocá para levantarte</span>`;
     const toca = (id: string, hacer: () => void) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); hacer(); });

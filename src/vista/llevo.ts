@@ -1,7 +1,6 @@
 import { esBolsa, LLEVAR, material, tipoBolsa, VIDA } from '../sim/cosas';
 import { type A, alcanza, type Bolsa, casillas, type De, mover, type Pila, pilaEn, pesoDe, pesoDeBolsa, pesoVacia, type Puesto, rota, montonDe, vacia } from '../sim/inventario';
 import type { Juego, Orden } from '../sim/juego';
-import type { Acomodo } from './acomodo';
 import { cosaEnCasillas, ico } from './iconos';
 
 const $ = (id: string) => document.getElementById(id)!, entre = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -20,8 +19,9 @@ export class Llevo {
   /** Lo elegido en la hoja: algo, o una de las bolsas. */ private elegido: De | null = null; private bolsa: number | null = null;
   /** A dónde se mandó lo elegido, para seguir teniéndolo elegido cuando llegue. */ private va: A | null = null;
   private dedo: { id: number; de: De; e: HTMLElement; x: number; y: number; va: boolean; /** Desde dónde se agarró, en casillas. */ gx: number; gy: number } | null = null; private puesto: Record<string, string> = {};
+  /** Cómo se ve ahora lo que se arrastra. */ private forma = '';
   /** Lo construido que está abierto, para guardar ahí. */ obra: number | null = null; /** Tocar la barra con la hoja cerrada. */ alTocar: (i: number) => void = () => {}; alCerrar: () => void = () => {}; /** Algo cambió: hay que volver a dibujar ya. */ yaMismo: () => void = () => {};
-  constructor(private juego: () => Juego, private acomodo: Acomodo) {
+  constructor(private juego: () => Juego) {
     $('lugares').innerHTML = Array.from({ length: LLEVAR.barra.lugares }, (_, i) => `<button data-i="${i}" aria-label="Lugar ${i + 1}"></button>`).join('');
     for (const id of ['lugares', 'llevo']) {
       const c = $(id); c.addEventListener('pointerdown', (e) => this.apoya(c, e)); c.addEventListener('pointermove', (e) => this.arrastra(e)); for (const t of ['pointerup', 'pointercancel'] as const) c.addEventListener(t, (e) => this.suelta(e, t === 'pointerup'));
@@ -50,11 +50,15 @@ export class Llevo {
   private lado(): number { const c = document.querySelector<HTMLElement>('#llevo .casillas'); return c?.offsetWidth ? c.getBoundingClientRect().width / Number(c.dataset.ancho) : 27; }
   private arrastra(e: PointerEvent) {
     const d = this.dedo; if (d?.id !== e.pointerId) return; const x = e.clientX - d.x, y = e.clientY - d.y, j = this.juego(), p = pilaEn(j.inv, d.de); if (!d.va) {
-      if (!p || Math.hypot(x, y) < (typeof d.de === 'number' ? 14 : 8)) return; d.va = true; if (this.abierta) { this.elegido = d.de; this.bolsa = null; this.yaMismo(); } d.e.classList.add('va'); const c = casillas(p.que, (p as Puesto).gira), l = this.lado(); if (typeof d.de === 'number') { d.gx = c.ancho / 2; d.gy = c.alto / 2; }
-      const f = $('arrastrado'), k = this.abierta || typeof d.de !== 'number' ? 1 : this.acomodo.escala('mochila'), barra = !this.abierta || c.ancho > 12 || c.alto > 12, w = barra ? d.e.offsetWidth * k : c.ancho * l, h = barra ? d.e.offsetHeight * k : c.alto * l;
-      f.style.setProperty('--c', `${l}px`); f.style.width = `${w}px`; f.style.height = `${h}px`; f.innerHTML = `${barra ? ico(material(p.que).icono, 30) : cosaEnCasillas(p.que, !!(p as Puesto).gira)}${p.n > 1 ? `<b>${p.n}</b>` : ''}`; f.hidden = false; if (barra) { d.gx = w / 2 / l; d.gy = h / 2 / l; }
+      if (!p || Math.hypot(x, y) < (typeof d.de === 'number' ? 14 : 8)) return; d.va = true; if (this.abierta) { this.elegido = d.de; this.bolsa = null; this.yaMismo(); } d.e.classList.add('va'); if (typeof d.de === 'number') { const c = casillas(p.que); d.gx = c.ancho / 2; d.gy = c.alto / 2; } this.forma = ''; $('arrastrado').hidden = false;
     }
-    if (!p) return this.soltarDedo(); const l = this.lado(); $('arrastrado').style.transform = `translate(${(e.clientX - d.gx * l).toFixed(1)}px, ${(e.clientY - d.gy * l).toFixed(1)}px)`; const q = this.destino(e.clientX, e.clientY, d.de, p, d); this.marcar(q); $('arrastrado').classList.toggle('mal', !!q && typeof q === 'object' && q.mal); $('arrastrado').classList.toggle('suelo', q === 'suelo');
+    if (!p) return this.soltarDedo(); const q = this.destino(e.clientX, e.clientY, d.de, p, d), [gx, gy] = this.vestir(q, p, d), f = $('arrastrado'); f.style.transform = `translate(${(e.clientX - gx).toFixed(1)}px, ${(e.clientY - gy).toFixed(1)}px)`; this.marcar(q); f.classList.toggle('mal', !!q && typeof q === 'object' && q.mal); f.classList.toggle('suelo', q === 'suelo');
+  }
+  /** Lo que va con el dedo: sobre las casillas, con su tamaño de verdad y girado como va a caer; en cualquier otro lado, un cuadrado como los de la barra. Devuelve por dónde se lo lleva, en puntos de la pantalla. */
+  private vestir(q: Destino, p: Pila, d: { gx: number; gy: number }): [number, number] {
+    const f = $('arrastrado'), base = !!(p as Puesto).gira, gira = q && typeof q === 'object' && typeof q.a === 'object' ? !!q.a.gira : base, c = casillas(p.que, gira), real = !!q && typeof q === 'object' && !!q.caja && c.ancho <= 12 && c.alto <= 12, b = $('lugares').children[0] as HTMLElement, r = b.getBoundingClientRect(), l = this.lado(), w = real ? c.ancho * l : r.width, h = real ? c.alto * l : r.height, forma = `${real}/${gira}/${w}/${h}`;
+    if (forma !== this.forma) { this.forma = forma; f.style.setProperty('--c', `${l}px`); f.style.width = `${w}px`; f.style.height = `${h}px`; f.innerHTML = `${real ? cosaEnCasillas(p.que, gira) : ico(material(p.que).icono, Math.round((30 * r.width) / (b.offsetWidth || r.width)))}${p.n > 1 ? `<b>${p.n}</b>` : ''}`; }
+    return real && gira === base ? [d.gx * l, d.gy * l] : [w / 2, h / 2];
   }
   /** Muestra dónde va a caer. */
   private marcar(q: Destino) {
