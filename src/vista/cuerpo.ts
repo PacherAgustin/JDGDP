@@ -158,7 +158,7 @@ export class Esqueleto {
     this.tronco(p); p.pies.forEach((F, i) => {
       const H = this.en('pelvis', this.punto('cadera', i as 0 | 1)), d = F.p.clone().sub(H).normalize(), z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)), a = antes[i]; if (z.lengthSq() < 1e-8) return; z.normalize();
       const gira = (de: V3, tope: number) => { /* de esa dirección hacia la que pide la pose, sin pasarse del tope */ const g = Math.atan2(de.clone().cross(z).dot(d), de.dot(z)); if (Math.abs(g) > tope) { z.copy(de).applyAxisAngle(d, Math.sign(g) * tope); F.rodilla.copy(z); } }, plano = (v: V3) => { v.addScaledVector(d, -v.dot(d)); return v.length() < 0.12 ? v.copy(a.z).addScaledVector(d, -a.z.dot(d)).normalize() : v.normalize(); };
-      if (a && dt > 0 && dt < 0.2) { gira(plano(a.d.clone()), 9 * dt); /* cuánto puede girar */ const R = this.rodilla(p, i as 0 | 1).sub(H).cross(d).length(); if (R > 0.12) gira(plano(a.d.clone().addScaledVector(a.v, dt)), (5 * Math.max(dt, 1 / 60)) / R); /* y cuánto puede cambiar ese giro de golpe */ }
+      if (a && dt > 0 && dt < 0.2) { gira(plano(a.d.clone()), 11 * dt); /* cuánto puede girar */ const R = this.rodilla(p, i as 0 | 1).sub(H).cross(d).length(); if (R > 0.12) gira(plano(a.d.clone().addScaledVector(a.v, dt)), (5 * Math.max(dt, 1 / 60)) / R); /* y cuánto puede cambiar ese giro de golpe */ }
       const k = this.rodilla(p, i as 0 | 1).sub(H); antes[i] = { z, v: a && dt > 0 && dt < 0.2 ? k.clone().sub(a.d).divideScalar(dt) : v3(), d: k };
     });
   }
