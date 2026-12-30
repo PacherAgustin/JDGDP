@@ -1,6 +1,6 @@
 import calendario from '../datos/calendario.json';
 import datos from '../datos/controles.json';
-import { FUERZAS, type Juego, type Mover, RUMBOS } from '../sim/juego';
+import { type Bocado, FUERZAS, type Juego, type Mover, RUMBOS } from '../sim/juego';
 import { estacionDe, fechaDe } from '../sim/reloj';
 import { ESTACIONES } from './ambiente';
 import type { Acomodo } from './acomodo';
@@ -18,7 +18,8 @@ interface Dedo { id: number; x0: number; y0: number; x: number; y: number; t: nu
 /**
  * Joysticks, botones y paneles. A la izquierda, el joystick aparece donde se apoya el dedo y queda ahí hasta soltarlo; en Opciones se puede dejar siempre en el mismo lugar, a la vista. El tamaño, la opacidad y el lugar de cada botón los lleva `acomodo.ts`.
  * El de la derecha está siempre en el mismo lugar y hace mirar hacia ese lado. Un dedo en la mitad derecha, fuera de los botones, arrastra la vista; dos dedos acercan y alejan.
- * Con una herramienta en la mano, arriba de ese aparece un botón que la usa: apretado golpea hacia el frente y, si se arrastra, hacia ese lado.
+ * Arriba de ese aparece un botón con lo que tiene en la mano. Con una herramienta, la usa: apretado golpea hacia el frente y, si se arrastra, hacia ese lado. Con un alimento, lo come: un toque es un bocado y apretado sigue hasta quedar satisfecho.
+ * Si en la mano no hay ni una cosa ni la otra, el mismo botón ofrece lo que haya al lado para comer o tomar.
  * Un toque corto en cualquier parte del mundo es para elegir qué hacer con lo que hay ahí: ver `toque.ts`.
  */
 export class Controles {
@@ -44,11 +45,11 @@ export class Controles {
     lienzo.addEventListener('pointerup', (e) => { const d = this.anda?.id === e.pointerId ? this.anda : this.sueltos.get(e.pointerId); if (!d || d.movio || e.timeStamp - d.t > datos.corto) return; if (d === this.anda && this.fijo && Math.hypot(d.xa - d.x0, d.ya - d.y0) < BASE * this.acomodo.escala('andar')) return; this.alElegir(d.xa, d.ya); });
     const usar = $('usar');
     usar.addEventListener('pointerdown', (e) => {
-      if (!this.activo || this.usando) return; e.preventDefault(); usar.setPointerCapture(e.pointerId); const r = usar.getBoundingClientRect(), j = this.juego(), g = j.persona.mira;
+      if (!this.activo || this.usando) return; e.preventDefault(); usar.setPointerCapture(e.pointerId); const r = usar.getBoundingClientRect(), j = this.juego(), g = j.persona.mira; if (!j.herramienta) { const b = this.ofrece; if (b && !this.boca) { this.boca = { id: e.pointerId, b }; j.ordenar({ tipo: 'consumir', que: b.que, sigue: true }); } return; }
       this.usando = { ...dedo(e), x0: r.left + r.width / 2, y0: r.top + r.height / 2, frente: ((Math.round(((Math.PI - g) / (2 * Math.PI)) * RUMBOS) % RUMBOS) + RUMBOS) % RUMBOS }; if (j.herramienta) j.ordenar({ tipo: 'usar', rumbo: this.alUsar()! }); // enseguida: un toque corto también golpea
     });
     usar.addEventListener('pointermove', (e) => { if (this.usando?.id === e.pointerId) { this.usando.x = e.clientX; this.usando.y = e.clientY; } });
-    const soltar = (e: PointerEvent) => { if (this.usando?.id === e.pointerId) this.usando = null; if (this.anda?.id === e.pointerId) this.anda = null; if (this.mira?.id === e.pointerId) this.mira = null; this.sueltos.delete(e.pointerId); };
+    const soltar = (e: PointerEvent) => { if (this.boca?.id === e.pointerId) this.boca = null; if (this.usando?.id === e.pointerId) this.usando = null; if (this.anda?.id === e.pointerId) this.anda = null; if (this.mira?.id === e.pointerId) this.mira = null; this.sueltos.delete(e.pointerId); };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) { for (const x of [lienzo, mirar, usar]) x.addEventListener(t, soltar); }
     // Safari agranda la página o abre la lupa si no se lo impide.
     for (const x of [lienzo, mirar, usar]) x.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
@@ -81,7 +82,7 @@ export class Controles {
   /** El botón pasa de caminar a esprintar y al revés. Muestra lo que va a hacer si se lo toca, no lo que está haciendo. El trote no tiene botón: está más allá del borde del joystick. */
   private esprintar(si: boolean) { this.esprinta = si; const b = $('correr'); b.innerHTML = ico(si ? 'caminar' : 'esprintar', 34); b.setAttribute('aria-label', si ? 'Caminar' : 'Esprintar'); b.classList.toggle('mas', si); }
   private saltar() { this.juego().ordenar({ tipo: 'saltar' }); const b = $('saltar'); b.classList.add('si'); setTimeout(() => b.classList.remove('si'), 160); }
-  soltarTodo() { this.anda = this.mira = this.usando = null; this.sueltos.clear(); this.teclas.clear(); }
+  soltarTodo() { this.anda = this.mira = this.usando = this.boca = null; this.sueltos.clear(); this.teclas.clear(); }
   private poner(id: string, html: string) { if (this.puesto[id] !== html) $(id).innerHTML = this.puesto[id] = html; }
 
   /** Hacia dónde se pide ir en la pantalla, y a cuántos puntos del centro está el dedo, en la medida de siempre: con el joystick más grande hay que ir más lejos. */
@@ -114,15 +115,22 @@ export class Controles {
     const tiene = !!j.herramienta && this.activo, usa = con ? tira : tiene ? this.alUsar() : null, mira = con ? null : tira; if (!tiene) this.usando = null; if (usa !== j.usa) j.ordenar({ tipo: 'usar', rumbo: usa }); if (usa === null && (mira !== null || j.accion?.que !== 'golpe') && mira !== j.apunta) j.ordenar({ tipo: 'mirar', rumbo: mira });
     if (con !== this.con) { this.con = con; $('mirar').querySelector('i')!.innerHTML = ico(con ?? 'ojo', con ? 34 : 26); }
     const bajo = !!j.persona.agachado; if (bajo !== this.bajo) { this.bajo = bajo; const b = $('agachar'); b.classList.toggle('si', bajo); b.setAttribute('aria-label', bajo ? 'Pararse' : 'Agacharse'); }
-    const que = tiene ? j.enMano : null; if (que !== this.util) { this.util = que; const b = $('usar'); b.hidden = !que; if (que) b.querySelector('i')!.innerHTML = ico(que, 34); }
+    // Sin herramienta, el botón es para comer lo de la mano, o comer o tomar lo que haya al lado. Mientras lo hace no se va.
+    if (j.consume && !this.boca) j.ordenar({ tipo: 'consumir', que: null }); const come = j.accion && (j.accion.bocado || j.accion.que === 'comer' || j.accion.que === 'beber'); if (tiene || !this.activo) this.ofrece = null; else if (!this.boca && (--this.mirara <= 0 || j.mano !== this.manoDe)) { this.mirara = 8; this.manoDe = j.mano; this.ofrece = this.loQueOfrece(j) ?? (come ? this.ofrece : null); }
+    const algo = this.boca?.b ?? this.ofrece, que = tiene ? j.enMano : algo?.icono ?? null, no = !tiene && !!algo && !come && j.lleno(algo.que); $('usar').classList.toggle('no', no); if (que !== this.util) { this.util = que; const b = $('usar'); b.hidden = !que; if (que) { b.querySelector('i')!.innerHTML = ico(que, 34); b.setAttribute('aria-label', tiene ? 'Usar la herramienta' : algo!.que === 'comer' ? 'Comer' : 'Tomar'); } }
     // Un solo dedo, apoyado en la mitad derecha, arrastra la vista. Al soltarlo, vuelve.
     const s = this.sueltos.size === 1 ? [...this.sueltos.values()][0] : null; this.cam.arrastrar(s?.movio && s.xa > innerWidth / 2 !== this.acomodo.cambiado && s.t > this.juntos ? { x: (s.x - s.xa) / innerHeight, y: (s.y - s.ya) / innerHeight } : null);
     this.dibujar();
   }
+  /** Lo de la mano primero. Si no, lo de al lado: lo que todavía le hace falta y, si le faltan las dos cosas, lo más cercano. */
+  private loQueOfrece(j: Juego): Bocado | null {
+    const c = j.bocado('comer'), b = j.bocado('beber'); if (!c || !b || c.de === 'mano') return c ?? b; if (j.lleno('comer') !== j.lleno('beber')) return j.lleno('comer') ? b : c; const p = j.persona, d = (x: Bocado) => Math.hypot(x.este - p.este, x.sur - p.sur); return d(c) <= d(b) ? c : b;
+  }
+  /** Lo que se comería o tomaría con el botón, y el dedo que lo está apretando. */ private ofrece: Bocado | null = null; private boca: { id: number; b: Bocado } | null = null; private mirara = 0; private manoDe: number | null = null;
   private bajo = false; private con: string | null | undefined = undefined; private util: string | null = null; /** Cuándo hubo dos dedos por última vez: el que queda al levantar el otro no arrastra. */ private juntos = -1;
   private dibujar() {
     const a = this.anda, base = $('andar'), bola = (de: HTMLElement, d: Dedo | null, hasta = RADIO) => { const e = this.acomodo.escala(de.id as 'andar'), x = d ? (d.x - d.x0) / e : 0, y = d ? (d.y - d.y0) / e : 0, k = Math.min(1, hasta / (Math.hypot(x, y) || 1)); (de.querySelector('i') as HTMLElement).style.transform = `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`; };
-    base.hidden = !a && !(this.fijo && this.activo); base.classList.toggle('si', !!a); if (a && !this.fijo) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; } base.classList.toggle('trota', this.trotando); base.classList.toggle('esprinta', this.esprinta); bola(base, a, this.trotando ? TROTE : RADIO); bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira); bola($('usar'), this.usando?.movio ? this.usando : null, 40); $('usar').classList.toggle('si', !!this.usando);
+    base.hidden = !a && !(this.fijo && this.activo); base.classList.toggle('si', !!a); if (a && !this.fijo) { base.style.left = `${a.x0}px`; base.style.top = `${a.y0}px`; } base.classList.toggle('trota', this.trotando); base.classList.toggle('esprinta', this.esprinta); bola(base, a, this.trotando ? TROTE : RADIO); bola($('mirar'), this.mira); $('mirar').classList.toggle('si', !!this.mira); bola($('usar'), this.usando?.movio ? this.usando : null, 40); $('usar').classList.toggle('si', !!this.usando); $('usar').classList.toggle('come', !!this.boca);
   }
   /** Lo que se muestra: cambia de a poco, así que alcanza con mirarlo algunas veces por segundo. */
   actualizar(ms: number) {

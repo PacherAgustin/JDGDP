@@ -139,6 +139,8 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] Joystick derecho, siempre en el mismo lugar, que se puede cambiar: solo hace mirar hacia ese lado. Pegar y atacar, en la S7, se decide entonces.
 - [C] Botón de la herramienta, arriba del joystick derecho: es un joystick escondido, que se muestra al apretarlo. Con el hacha y un árbol de frente, tala; sin árbol, golpea al aire para un lado y para el otro. Con el pico, en la S3, igual.
 - [C] Mientras construye aparece un botón para acelerar el tiempo.
+- [C] Al recoger algo que hay repetido cerca se elige "Recoger 1" o "Recoger todos": va caminando de uno en uno.
+- [C] Un solo botón para lo que tiene en la mano: con una herramienta la usa y con un alimento lo come. Sin nada de eso, ofrece comer o tomar lo que haya al lado, sea sano o no; si no hay nada, no aparece. Un toque es un bocado o un trago; apretado, sigue hasta quedar satisfecho o que se acabe.
 - [C] Todos los botones y joysticks se acomodan a gusto desde Opciones: tamaño, opacidad y lugar. Queda guardado en el teléfono de cada quien. El juego espera mientras se acomodan.
 - [C] La vista se corre arrastrando un dedo en la mitad derecha, fuera de los botones; al soltarlo, vuelve. Si el joystick de moverse se puso a la derecha, desde la izquierda. El personaje siempre queda a la vista.
 - [C] Mientras se usa el joystick derecho, todo el cuerpo mira hacia ese lado, aunque camine para otro: va de costado o para atrás hasta que se lo suelta. [H] De costado y de espaldas va un poco más lento.

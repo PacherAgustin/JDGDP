@@ -65,7 +65,7 @@ export class Toque {
   constructor(private juego: () => Juego, private cam: Camara, private altura: (e: number, s: number) => number, private tronco: Parameters<typeof bajoElDedo>[7]) {
     $('menu').addEventListener('pointerdown', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-n]'); e.preventDefault(); const q = b && this.renglones[Number(b.dataset.n)]; if (!q || !q.o.cerca) return; const j = this.juego();
-      j.ordenar({ tipo: 'hacer', que: q.o.que, a: q.a }); if (q.o.que === 'abrir' && !q.o.porque) this.alAbrir(q.a.id!); if (!q.o.porque) this.cerrar();
+      j.ordenar({ tipo: 'hacer', que: q.o.que, a: q.a, ...(b.dataset.todos ? { todos: true } : {}) }); if (q.o.que === 'abrir' && !q.o.porque) this.alAbrir(q.a.id!); if (!q.o.porque) this.cerrar();
     });
     $('menu').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
   }
@@ -81,7 +81,7 @@ export class Toque {
     if (!this.abierto) return; const m = $('menu'), j = this.juego();
     if ((this.espera -= ms) <= 0) {
       this.espera = 150; this.renglones = opcionesDe(j, this.tocadas); if (!this.renglones.length) return this.cerrar();
-      const html = this.renglones.map(({ o }, n) => `<button data-n="${n}" class="${!o.cerca || o.porque ? 'no' : ''}">${ico(o.icono, 26)}<span>${nombreDe(o)}</span>${o.falta ? `<i>${ico(material(o.falta).icono, 18)}</i>` : ''}</button>`).join(''); if (html !== this.puesto) m.innerHTML = this.puesto = html;
+      const html = this.renglones.map(({ o, a }, n) => o.que === 'juntar' && o.cerca && j.hayMas(a) ? `<div aria-label="${nombreDe(o)}">${ico(o.icono, 26)}<button data-n="${n}">Recoger 1</button><button data-n="${n}" data-todos="1">Recoger todos</button></div>` : `<button data-n="${n}" class="${!o.cerca || o.porque ? 'no' : ''}">${ico(o.icono, 26)}<span>${nombreDe(o)}</span>${o.falta ? `<i>${ico(material(o.falta).icono, 18)}</i>` : ''}</button>`).join(''); if (html !== this.puesto) m.innerHTML = this.puesto = html;
     }
     const v = V.copy(this.ancla).project(this.cam.cam), x = ((v.x + 1) / 2) * innerWidth, y = ((1 - v.y) / 2) * innerHeight; if (x < -30 || y < -30 || x > innerWidth + 30 || y > innerHeight + 30) return this.cerrar();
     const w = m.offsetWidth, h = m.offsetHeight, borde = 8, izq = $('abrir').getBoundingClientRect().height ? 50 : borde, tx = this.lado > 0 ? x + 30 : x - 30 - w; $('marca').style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;

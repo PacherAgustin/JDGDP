@@ -9,7 +9,7 @@
   "acomodar": {
     "tamano": [0.6, 1.8], "opacidad": [0.1, 1], "opacidadOpciones": 0.35,
     "piezas": {
-      "andar": { "nombre": "Joystick para moverse", "opacidad": 0.5 }, "mirar": { "nombre": "Joystick para mirar", "opacidad": 0.78 }, "usar": { "nombre": "Usar la herramienta", "opacidad": 0.9 },
+      "andar": { "nombre": "Joystick para moverse", "opacidad": 0.5 }, "mirar": { "nombre": "Joystick para mirar", "opacidad": 0.78 }, "usar": { "nombre": "Usar lo de la mano", "opacidad": 0.9 },
       "correr": { "nombre": "Caminar o esprintar", "opacidad": 0.88 }, "saltar": { "nombre": "Saltar", "opacidad": 0.88 }, "agachar": { "nombre": "Agacharse", "opacidad": 0.88 }, "gestos": { "nombre": "Gestos", "opacidad": 0.34 },
       "mochila": { "nombre": "Mochila", "opacidad": 1 }, "colocar": { "nombre": "Ubicar una obra", "opacidad": 1 }, "apurar": { "nombre": "Acelerar el tiempo", "opacidad": 1 }, "centro": { "nombre": "Estación", "opacidad": 1 }, "abrir": { "nombre": "Opciones", "opacidad": 1 }
     }

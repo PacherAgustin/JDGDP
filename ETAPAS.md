@@ -266,6 +266,13 @@ No se pudo comprobar: en el iPhone, si el botón de agacharse queda cómodo para
 
 Comprobado: 186 pruebas, y toques simulados en las 12 partes. No se pudo comprobar en el iPhone: si las barras y el arrastre responden bien con el dedo.
 
+### Agregado a la parte 2: recoger todos, comer y tomar (29/12/2026)
+
+- "Recoger todos": la orden `hacer` lleva `todos`, y `irAlSiguiente` (`juego.ts`) busca el más cercano que quede alrededor del primero. La distancia es `juntarTodos` en `supervivencia.json`.
+- Comer y tomar: orden `consumir`, y `bocado` dice qué comería o tomaría y de dónde. El botón es el mismo de la herramienta (`usar`, en `controles.ts`): la herramienta en la mano manda. **Un alimento nuevo aparece solo en el botón** si tiene `alimento` en `materiales.json`. Una bebida que se lleve encima todavía no: hay que sumarla ahí cuando exista.
+
+Comprobado: pruebas de `bocado.test.ts` y toques simulados (parte 13). **Falta su aprobación para publicarlo.** No se pudo comprobar en el iPhone: si es cómodo mantenerlo apretado.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.

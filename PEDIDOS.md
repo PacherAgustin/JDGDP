@@ -551,6 +551,19 @@ Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar m�
 - [x] Queda guardado en el teléfono de cada quien, y empezar de nuevo no lo borra. Avisa si uno tapa a otro, no deja que nada salga de la pantalla, y se puede volver a como estaba, uno o todos.
 - [x] Los joysticks se pueden cambiar de lado: si el de moverse queda a la derecha, la vista se arrastra desde la izquierda. Reemplaza a la mira que elegía el lugar del joystick; el lugar ya elegido se conserva.
 
+### Recoger todos, y botón de comer o tomar (pedido el 29/12/2026, después de publicar el acomodo de los botones)
+
+> Cuando aprieto para recoger bayas por ejemplo, quiero que se pueda "recoger 1" para agarrar las bayas de un solo arbusto, o "recoger todos" agarra todas las bayas de todos los arbustos cercanos; agrega un botón de "comer" o "tomar que aparece solo cuando hay un producto comestible o bebible cerca o lo tengo en la mano, igual si es venenoso o saludable; si mantengo apretado come o toma hasta que esté satisfecho o se acabe
+> Que al "recoger todos" camine por cada uno de los arbustos para recoger todas las bayas
+> En vez de crear un nuevo botón, si tengo un alimento en la mano, que aparezca el botón de atacar o talar con la hachas, pero con el objeto que tenga en la mano, ya sea bayas o carne más adelante; para no llenar de botones la pantalla
+
+**Hecho el 29/12/2026, falta que lo pruebe en el iPhone:**
+- [x] Al tocar un arbusto que tiene otros cerca, el menú ofrece "Recoger 1" (vacía ese) y "Recoger todos" (va caminando de uno en uno y los vacía, hasta 10 metros alrededor). Si no hay otros, queda "Recoger bayas". Vale también para ramas, piedras y juncos.
+- [x] Deja de recoger si se mueve el joystick, si se llena la mochila o si se le pide otra cosa. Al que no puede llegar, lo saltea.
+- [x] Un solo botón, el de la herramienta, con el dibujo de lo que tiene en la mano: con el hacha tala, con un alimento come. Sin herramienta ni alimento en la mano, ofrece lo que haya a menos de 2 metros (arbusto, suelo, acopio o agua), y si no hay nada no aparece. Un toque es un bocado o un trago; apretado, sigue hasta quedar satisfecho o que se acabe.
+- [x] De un arbusto come directo, sin pasar por la mochila.
+- [x] Aparece igual con agua limpia o sucia. **Al sumar plantas venenosas (S3), el botón tiene que aparecer igual, sin delatar que lo son.**
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.
