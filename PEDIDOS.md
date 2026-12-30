@@ -806,6 +806,11 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > Ten en cuenta muchos juegos de supervivencia igual si no tienen el mismo sistema de cámara cenital en 3D, juegos AAA juegos AA etc
 
+> Usa ejemplos de juegos realistas, como es el sistema de crafteo dentro del inventario, como se ven las pestañas de crafteo y demás, también las habilidades y la cantidad de trabajo necesaria para subir un nivel tiene que ser mucho trabajo, no tala un árbol y que te suba la mitad de un nivel, tienen que ser muchos.
+> Busca en internet y muchos portales de juegos donde se muestran las diferentes formas de hacer una pestaña de crafteo, también en los juegos que usan el sistema tetrix del inventario, busca ejemplos de los tamaños para poder hacer lo más parecido a los objetos que tenemos y no tenemos todavía.
+
+> "525 de 600" esos que no están arreglados, déjalos bien hechos
+
 > Al usar el hacha por un árbol, no tiene que ser primero derecha y luego izquierda y luego derecha y así sucesivamente, si empiezo a cortar de un lado, de ese lado se hace.
 
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).

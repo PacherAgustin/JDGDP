@@ -153,12 +153,12 @@ export class Esqueleto {
     const F = p.pies[i], P = this.m.pierna, H = this.en('pelvis', this.punto('cadera', i)), d = F.p.clone().sub(H), D = entre(d.length(), 0.12, (P.muslo + P.canilla) * 0.9995); d.normalize(); const z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)).normalize(), w = (P.muslo ** 2 + D * D - P.canilla ** 2) / (2 * D);
     return a.copy(H).addScaledVector(d, w).addScaledVector(z, Math.sqrt(Math.max(0, P.muslo ** 2 - w * w)));
   }
-  /** Las rodillas nunca cambian de lado en un instante: giran alrededor de la pierna a lo que da una cadera. "antes" guarda cómo iban. */
+  /** Las rodillas nunca cambian de lado en un instante: giran alrededor de la pierna a lo que da una cadera. "antes" guarda dónde estaban, desde la cadera, y hacia dónde apuntaban. */
   suavizarRodillas(p: Postura, antes: { d: V3; z: V3 }[], dt: number) {
     this.tronco(p); p.pies.forEach((F, i) => {
       const d = F.p.clone().sub(this.en('pelvis', this.punto('cadera', i as 0 | 1))).normalize(), z = F.rodilla.clone().addScaledVector(d, -F.rodilla.dot(d)), a = antes[i]; if (z.lengthSq() < 1e-8) return; z.normalize();
-      if (a && dt > 0 && dt < 0.2) { const v = a.z.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a.d, d)); v.addScaledVector(d, -v.dot(d)).normalize(); const giro = Math.atan2(v.clone().cross(z).dot(d), v.dot(z)), tope = 13 * dt; if (Math.abs(giro) > tope) { z.copy(v).applyAxisAngle(d, Math.sign(giro) * tope); F.rodilla.copy(z); } }
-      antes[i] = { d, z };
+      if (a && dt > 0 && dt < 0.2) { const v = a.d.clone(); v.addScaledVector(d, -v.dot(d)); if (v.length() < 0.12) v.copy(a.z).addScaledVector(d, -a.z.dot(d)); v.normalize(); /* lo más cerca de donde estaba la rodilla */ const giro = Math.atan2(v.clone().cross(z).dot(d), v.dot(z)), tope = 9 * dt; if (Math.abs(giro) > tope) { z.copy(v).applyAxisAngle(d, Math.sign(giro) * tope); F.rodilla.copy(z); } }
+      antes[i] = { d: this.rodilla(p, i as 0 | 1).sub(this.en('pelvis', this.punto('cadera', i as 0 | 1))), z };
     });
   }
   /** Da vuelta la cara hacia un punto, sin pasarse de lo que da el cuello. */
