@@ -102,14 +102,14 @@ Lo que hay hoy: los materiales son cantidades en la mochila (`Cantidades` en `co
 
 ## S3a0: el inventario
 
-Sin empezar en el código. Lo pedido está en `ESPECIFICACION-INVENTARIO.md`, y lo decidido con la persona dueña, textual en `PEDIDOS.md`, "Inventario, bolsillos y mochilas". Si se contradicen, vale lo de `PEDIDOS.md`.
+**Programado el 30/12/2026:** cómo quedó, en `ETAPAS.md`. Lo que sigue es el diseño del que salió. Lo pedido está en `ESPECIFICACION-INVENTARIO.md`, y lo decidido con la persona dueña, textual en `PEDIDOS.md`, "Inventario, bolsillos y mochilas". Si se contradicen, vale lo de `PEDIDOS.md`.
 
 **Decidido por la persona dueña, no volver a preguntar:**
 - La barra de 9 guarda de verdad: es lo que lleva en las manos, sin casillas y sin que se vea. Las cosas grandes van ahí, con límite por lugar según el tamaño: una sola, o varias si son chicas.
 - Empieza con un pantalón corto con 4 bolsillos que se ven; el resto, como ahora.
 - 6 tipos de rama que mezclan 5 grosores y 5 largos. Salen en el suelo y de los árboles talados. Los 5 tamaños de tronco van en la S3a1.
 
-**Cómo está hoy** (`cosas.ts`, `juego.ts`, `hud.ts`): `mochila` son 7 lugares con pilas `{que, n}` y un `tope` fijo; cada material tiene solo `peso`. Usan el inventario: juntar, agarrar, comer, fabricar, leña, construir, desarmar, guardar y sacar del lugar para guardar, morir, la carga (`peso` en `supervivencia.json`) y las partidas automáticas (`superviviente.ts`).
+**Cómo estaba antes** (`cosas.ts`, `juego.ts`, `hud.ts`): `mochila` son 7 lugares con pilas `{que, n}` y un `tope` fijo; cada material tiene solo `peso`. Usan el inventario: juntar, agarrar, comer, fabricar, leña, construir, desarmar, guardar y sacar del lugar para guardar, morir, la carga (`peso` en `supervivencia.json`) y las partidas automáticas (`superviviente.ts`).
 
 **Diseño propuesto por quien programa** (los números son para probar):
 - **Medidas en `materiales.json`:** largo, ancho y alto en centímetros, forma y densidad. El peso y las casillas se calculan; no se escriben. Lo compuesto (hacha, bolsas) pesa lo que pesan sus partes.

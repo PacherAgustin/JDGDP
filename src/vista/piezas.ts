@@ -118,4 +118,6 @@ export const FORMAS: Record<string, Forma> = {
   bolsa: { forma: BOLSA_FIBRAS, unidades: 1, carga: BOLSA_FIBRAS, tam: 1, pila: [0.36, 0.2, 0.3, 1, 1], cuelga: true }, mochila: { forma: MOCHILA, unidades: 1, carga: MOCHILA, tam: 1, pila: [0.42, 0.3, 0.5, 1, 1], cuelga: true },
 };
 const OTRA: Forma = { forma: BOLSA, unidades: 4, carga: BOLSA, tam: 0.6, pila: [0.34, 0.32, 0.24, 3, 1] };
-export const formaDe = (m: string): Forma => FORMAS[m] ?? OTRA;
+/** Una bolsa a medio tejer, para la mano que la sostiene: se agarra del borde. */
+const TEJIENDO: Forma = { ...OTRA, tam: 1, carga: tejido(5, 0.17, (k) => 0.11 - 0.03 * Math.max(0, 1 - k * 3), (k) => 0.04 - 0.014 * Math.max(0, 1 - k * 3)).translate(0, -0.16, 0) };
+export const formaDe = (m: string): Forma => (m === 'tejiendo' ? TEJIENDO : FORMAS[m] ?? OTRA);

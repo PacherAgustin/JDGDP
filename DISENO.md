@@ -45,7 +45,10 @@ Los números son valores iniciales y van en archivos de datos para poder cambiar
 - [C] El agua del río, de los charcos y de los lagos envenena. [C] Tarda unas horas en hacer efecto y no pega siempre igual. [H] Se va solo, y antes durmiendo y con agua limpia. Con mucho veneno se pierde salud. El agua de los ojos de agua, que brota de la tierra, es limpia.
 - [C] Nadar empapa y da frío hasta secarse; por el vado se mojan solo las botas. El fuego seca.
 - [H] Aprende haciendo: cuanto más tala, pesca o construye, más rápido le sale.
-- [H] Lleva una mochila con lugar limitado. Con mucho peso camina más lento.
+- [C] Lleva las cosas en una barra de 9 lugares, que es lo que tiene en las manos, y en los bolsillos y las bolsas, que son cuadrículas. En la barra van las cosas grandes, con límite por lugar según el tamaño. Con mucho peso camina más lento.
+- [C] Empieza con un pantalón corto con 4 bolsillos. La bolsa y la mochila se fabrican, se ven puestas, se gastan y se remiendan.
+- [C] Cada cosa tiene largo, ancho, alto, forma y peso de verdad. Peso, volumen y lugar son tres límites distintos. [H] Casillas de 5 centímetros, 40 kilos en total, y lo frágil se aplasta si va con algo duro.
+- [C] Hay 6 tipos de rama, que mezclan 5 grosores y 5 largos. [H] Cada receta pide las que sirven por su medida, y gasta primero la más liviana.
 - [C] Cuerpo de proporciones reales (1,78 y 1,70 metros), cara simple y ropa hecha de piezas sueltas que se ven puestas. Siempre tiene algo puesto: empieza solo con una prenda mínima y se viste con lo que fabrica, desde la S3.
 - [C] Ella, pelo largo y suelto; él, corto. El pelo se mueve con el paso, el viento y el agua; el de él, menos.
 - [C] La piel se ensucia con barro y polvo, y el agua la limpia. [C] El barro está en la orilla y se pega en lo que pisa: la planta y el borde de cada pie, distinto cada vez.

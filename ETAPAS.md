@@ -12,7 +12,8 @@
   Lo que falta es qué hacer, no cómo se ve ni cómo se mueve. Hay que agregarlo y volver a hacer la pregunta después.
 - **La S2 se hace en dos partes, elegido por la persona dueña el 28/12/2026.** Parte 1, cuerpos y movimientos: publicada con su aprobación. **La probó y los cuerpos realistas no le gustaron:** quiere el personaje anterior, mejorado y más caricaturesco (textual en `PEDIDOS.md`). **Rehecho y publicado el 29/12/2026 con su aprobación.** Lo probó y pidió arreglar los pasos en troncos y piedras, el primer paso y el barro, velocidades de una persona de verdad y el medidor de la temperatura partido en dos. **Hecho y publicado el mismo día con su aprobación: lo probó.** Los movimientos ya están bien; caminar era lento, y pidió velocidad según el joystick, esprint, elegir dónde queda el joystick fijo, tocar las cosas para elegir qué hacer, arrastrar la vista y el HUD con el estilo de Anno 1800. **Hecho y publicado el 29/12/2026.** Lo probó: no le gustaron las tres velocidades del botón y el aire duraba poco. **Parte 2, con eso arreglado, saltar, treparse, subirse a poner el techo, huellas, senderos y una revisión grande de los movimientos: publicada el 29/12/2026 con su aprobación. Falta que la pruebe.** Preguntó qué más podría entrar en esta parte y eligió **sentarse a descansar y los gestos según lo que pasa: publicado el 29/12/2026 con su aprobación, sin la sacudida de las manos, que no le gustó.** La ropa que se mueve pasó a la S3, con su aprobación.
 - **S2 cerrada el 30/12/2026: "Termina de corregir esto y ya cerramos esta etapa". Lo que sigue es la S3.** Si vuelve a ver manchas negras en el agua, mirar eso primero.
-- **S3 planificada y aprobada el 30/12/2026. Lo que sigue es la S3a0: el inventario.** Lo pidió antes que la madera: leer "S3a0: el inventario" en `PLAN-S3.md`. Después, la S3a1. Mandó una especificación completa (`ESPECIFICACION-S3.md`), repartida en 16 partes, de la S3a0 a la S3n, y el resto en las etapas S4 a S8: ver `PLAN-S3.md`. Los trabajos con el dedo van en primera persona, desde la S3a2 (textual en `PEDIDOS.md`). **Del juego todavía no se cambió nada.** Al empezar cada parte, leer `PLAN-S3.md` y buscar sus características en `SEGUIMIENTO-S3.md`.
+- **S3 planificada y aprobada el 30/12/2026,** en 16 partes, de la S3a0 a la S3n: ver `PLAN-S3.md`. Mandó una especificación completa (`ESPECIFICACION-S3.md`); el resto va en las etapas S4 a S8. Los trabajos con el dedo van en primera persona, desde la S3a2 (textual en `PEDIDOS.md`). Al empezar cada parte, leer `PLAN-S3.md` y buscar sus características en `SEGUIMIENTO-S3.md`.
+- **S3a0, el inventario, programada el 30/12/2026.** Detalle más abajo. Pidió terminarla sin preguntarle nada. Falta que la pruebe en su iPhone. **Lo que sigue es la S3a1: la madera que pesa y los 5 tamaños de tronco.**
 - **La S2 la eligió la persona dueña el 28/12/2026,** sabiendo que no agrega cosas para hacer. Se le ofreció adelantar fabricar y recolectar (S3), animales o la casa. La PUERTA A se vuelve a preguntar cuando haya más para hacer, al terminar la S3.
 - **Con la S2 no sirve ninguna partida anterior:** los árboles, los arbustos y el río cambiaron de medida y de lugar. Lo aceptó: "lo importante es que quede bien hecho".
 - La partida de la S1a no sirve más: se agregaron charcos y ojos de agua, y eso cambió el mundo. Lo aceptó. Al abrir, el juego lo avisa.
@@ -26,7 +27,7 @@
 | S1b | **Prueba corta de survival.** Mochila, juntar ramas, piedras, fibras y bayas, tomar agua, hambre, sed, frío, cansancio y envenenamiento, hacha simple, fogata, refugio y lugar para guardar. Modo normal y modo muerte permanente | **Hecha y probada** |
 | **PUERTA A** | **Tras jugar unos días: ¿querés jugar otra vez?** Si no, se cambia antes de seguir | Pendiente |
 | S2 | Cuerpo nuevo con codos, rodillas y pies, movimientos naturales y gestos con cada herramienta | Parte 1 publicada y probada. Parte 2 publicada, con sentarse y los gestos. El círculo de gestos y el arreglo del sol, publicados y probados. **Cerrada por la persona dueña el 30/12/2026,** con lo último que pidió: relieve, un solo ángulo, muerte, piedras, comer de corrido y manchas del agua |
-| S3 | Fabricar, en 15 partes: S3a1 madera, S3a2 trabajar con las manos, S3b mesa y piedra, S3c fuego, S3d tejido, S3e barro y agua, S3f plantas y cocina, S3g y S3h pesca, S3i cuerpo y carga, S3j ropa, S3k depósitos y puentes, S3l carretillas, S3m embarcaciones, S3n molinos. Detalle en `PLAN-S3.md` | **Sigue la S3a0,** inventario, y después la S3a1 |
+| S3 | Fabricar, en 15 partes: S3a1 madera, S3a2 trabajar con las manos, S3b mesa y piedra, S3c fuego, S3d tejido, S3e barro y agua, S3f plantas y cocina, S3g y S3h pesca, S3i cuerpo y carga, S3j ropa, S3k depósitos y puentes, S3l carretillas, S3m embarcaciones, S3n molinos. Detalle en `PLAN-S3.md` | **S3a0 programada,** falta probarla. Sigue la S3a1 |
 | S4 | La casa: pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles | Pendiente |
 | S5 | Explorar: biomas distintos, lagos, relieve, materiales que solo están lejos y mapa que se va descubriendo | Pendiente |
 | S6 | Clima: lluvia, tormenta y nieve. Heridas por parte del cuerpo, cómo curarlas y panel de salud. Invierno completo | Pendiente |
@@ -306,6 +307,30 @@ No se pudo comprobar: en el iPhone, la fluidez y si las lomas se distinguen con 
 
 Comprobado: 206 pruebas, una nueva para el brazo al trote; toques simulados de comer, la muerte y lo básico. No se pudo comprobar en el iPhone que las manchas no vuelvan.
 
+## Detalle de la etapa S3a0: el inventario (30/12/2026)
+
+### Qué se hizo
+- **Barra de 9:** es lo que lleva en las manos, sin casillas. Cuántas entran por lugar sale de los litros y los kilos: 5 ramas largas, 1 gruesa, 7 piedras, 20 ramitas. En total, hasta 40 kilos.
+- **Pantalón corto con 4 bolsillos** que se ven, en los dos cuerpos. Entra lo chico: ramitas cortas, un atado de fibras, bayas.
+- **Bolsa de fibras** (8 fibras, 8 kilos) y **mochila de varas** (4 varas y 12 fibras, 18 kilos). Se ven puestas, con sus correas; la bolsa se hamaca. Se gastan al andar, avisan, se rompen y se remiendan. Al acostarse quedan al lado.
+- **Medidas reales:** largo, ancho, alto, forma y densidad en `materiales.json`; el peso, los litros y las casillas (5 centímetros cada una) se calculan. Las bayas se aplastan si van con algo duro.
+- **6 tipos de rama** en el suelo y al talar, con su dibujo. Las recetas y las obras piden un grupo (`grupos.json`): "cualquier rama", "de un metro o más", "varas", "un mango". La obra se dibuja con las que se usaron y las devuelve al desarmar. La leña dura según lo que pesa.
+- **La hoja** (`llevo.ts`): se abre con el botón a la izquierda de la barra, con el juego andando. Tocar elige y muestra los datos; arrastrar mueve, cambia, junta o deja en el suelo, y antes de soltar se ve en verde o en rojo dónde cae, girado solo si hace falta. Botones para girar, dividir, ordenar, dejar, comer, ponerse, sacarse y remendar. Con teclado y ratón: 1 a 9, `i`, `r` y la rueda sobre la barra.
+- **Lugar para guardar:** también guarda bolsas, y desde la hoja, lo de los bolsillos.
+- **Partidas guardadas:** se convierten solas (versión 10) sin perder nada; lo que no entra queda en el suelo.
+
+### Lo que se encontró probando y se arregló
+- Cambiar dos pilas que entraban a medias duplicaba cosas.
+- La mano atravesaba la bolsa al caminar: ahora el brazo pasa por afuera (`apartar` en `personaje.ts`). `revisar-movimientos.ts` ahora mide manos y codos contra las bolsas.
+- Las ramas, con su grosor real, no se veían en el bosque: tiradas en el suelo se dibujan más gruesas (`tirada` en `piezas.ts`). En la mano y apiladas van con su medida.
+- Al tejer la bolsa, la mano izquierda quedaba vacía.
+
+Comprobado: 240 pruebas, 34 nuevas del inventario, con miles de movimientos al azar que no pierden ni duplican nada; partidas automáticas: sobreviven 7 de 8, hacha en 0,5 a 0,8 minutos y refugio en 4,3 a 6; 15 partes de toques simulados; 1640 situaciones de movimiento con bolsas puestas; una partida guardada con la versión anterior; capturas en bajo y alto; la hoja en pantallas de 667 a 932 puntos de ancho.
+
+No se pudo comprobar: en el iPhone, la fluidez y si los cuadraditos de los bolsillos son cómodos para el dedo.
+
+Quedó de antes: caminando por arriba del techo del refugio, a veces el cuerpo baja de golpe al pasar la cumbrera. Se probó un arreglo y empeoraba otra cosa.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.
@@ -317,8 +342,8 @@ Comprobado: 206 pruebas, una nueva para el brazo al trote; toques simulados de c
 | Parte | Archivos |
 |---|---|
 | Mundo y personaje, sin gráficos | `src/sim/mundo.ts` (cada zona de 32 metros sale de la semilla y su posición), `src/sim/juego.ts` (moverse, saltar, treparse, choques, órdenes por tick), `relieve.ts` (la forma de arriba de piedras y construcciones), `senderos.ts` (el pasto gastado), `src/sim/partida.ts` (guardado con versión), `src/datos/mundo.json` y `juego.json` (números) |
-| Sobrevivir, sin gráficos | `src/sim/cuerpo.ts` (el metabolismo), `juego.ts` (las manos, dormir y morir), `cosas.ts` (materiales, recetas y mochila), `obras.ts` (construir pieza por pieza), `frio.ts` (grados y sol). Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
-| Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, mochila, botones y paneles), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
+| Sobrevivir, sin gráficos | `src/sim/cuerpo.ts` (el metabolismo), `juego.ts` (las manos, dormir y morir), `cosas.ts` (materiales, medidas, grupos y recetas), `inventario.ts` (barra, bolsillos y bolsas: todo lo que se mueve pasa por ahí), `obras.ts` (construir pieza por pieza), `frio.ts` (grados y sol). Los números están en `src/datos/`: `supervivencia.json`, `materiales.json`, `grupos.json`, `bolsas.json`, `recetas.json`, `construcciones.json` y `fuentes.json` |
+| Sobrevivir, en la pantalla | `src/vista/hud.ts` (medidores, botones y paneles), `llevo.ts` (la barra y la hoja de lo que lleva), `obras.ts` (construcciones, fuego y cosas en el suelo), `cambios.ts` (lo juntado y talado deja de verse) |
 | Preparar y soltar zonas de a poco | `src/vista/zonas.ts`; la altura y los colores del suelo alrededor, en `campo.ts` |
 | Dibujo | `terreno.ts`, `agua.ts`, `plantas.ts`, `pies.ts`, `bayas.ts`, `despeje.ts` (borra lo que tapa al personaje), `pasos.ts` (dónde pisa cada pie), `ambiente.ts`, `pixeles.ts`, `sombras.ts` |
 | El personaje | `personaje.ts` (lo junta todo), `cuerpo.ts` (huesos, y brazos y piernas que llegan a un punto), `posturas.ts` (andar, nadar, acostarse), `gestos.ts` (los trabajos), `descanso.ts` (sentarse y los gestos que salen solos), `gotas.ts` (el agua que se sacude), `saltos.ts` (saltar, treparse y bajar), `agachado.ts` (andar agachado), `escurre.ts` (el agua que le queda encima), `huellas.ts` (lo que marca cada pie), `pasos.ts` (dónde pisa cada pie), `escultura.ts` (saca una sola superficie de formas que se funden), `muneco.ts` (los dos cuerpos, su ropa interior y su pelo), `pelo.ts` (el pelo que se mueve), `piel.ts` (piel, barro, sol), `sombra.ts`, `virutas.ts` (astillas). Medidas en `src/datos/cuerpo.json` |

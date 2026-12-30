@@ -143,7 +143,7 @@ function fabricar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMa
   const teje = !g.lleva.includes('piedra'), palo = g.lleva.find((q) => material(q).familia === 'rama'), otra = g.lleva.find((q) => q !== palo) ?? 'fibras', largo = palo ? material(palo).largo / 100 : 0;
   arrodillar(p, K, s, en); const t = g.k * g.dura, w = (t % 2.4) / 2.4, ata = teje ? 1 : suave(w, 0.5, 0.56) * (1 - suave(w, 0.94, 1)), pega = Math.abs(Math.sin(t * 7.8)) * (1 - ata), vuelta = t * (teje ? 5.2 : 8.5), tira = teje ? suave(w, 0.7, 0.82) * (1 - suave(w, 0.86, 1)) : 0; inclinar(p, K, 0.36 + 0.03 * Math.sin(t * 2)); const c = v3(0.04, 0.5, 0.42);
   empunar(K, p.manos[IZQ], IZQ, c.clone().add(v3(0.1 + 0.03 * tira, 0, 0)), v3(-1, 0.25, 0.1), 0.9).codo.set(1, -0.4, -0.4); const d = c.clone().add(v3(-0.13 - 0.06 * tira + 0.05 * ata * Math.cos(vuelta) * (1 - tira), L(0.05 + 0.13 * pega, 0.07 * Math.sin(vuelta) * (1 - tira) + 0.03 * tira, ata), 0.0 + 0.06 * ata * Math.cos(vuelta) * (1 - tira))); empunar(K, p.manos[DER], DER, d, v3(0.5, 0.2, 0.9), 0.8).codo.set(-1, 0.1, -0.4); K.mirarA(p, c, 0.9);
-  const r: EnMano[] = [palo ? { que: palo, mano: IZQ, k: Math.min(1, 1.15 / largo) } : { que: otra, mano: IZQ, k: 0.8 }]; if (teje) r.push({ que: otra, mano: DER, k: 0.55 }); else if (ata < 0.5) r.push({ que: 'piedra', mano: DER }); return r;
+  const r: EnMano[] = [palo ? { que: palo, mano: IZQ, k: Math.min(1, 1.15 / largo) } : { que: teje ? 'tejiendo' : otra, mano: IZQ, k: teje ? 1 : 0.8 }]; if (teje) r.push({ que: otra, mano: DER, k: 0.55 }); else if (ata < 0.5) r.push({ que: 'piedra', mano: DER }); return r;
 }
 /** Tironea con las dos manos para sacar las piezas. */
 function tirar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {

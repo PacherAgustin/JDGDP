@@ -734,7 +734,7 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 > Las ramas tienen que tener 5 tamaños de grosor y 5 de largos y 6 de grosor y largor, se encuentran en el suelo y cuando los árboles se caen por ser talados; a parte también 5 tamaños de troncos dependiendo siempre del árbol que se tala, si es un árbol pequeño, troncos pequeños, y así con todos.
 
   Eligió 6 tipos que combinan 5 grosores y 5 largos: ramita corta, ramita larga, vara fina, palo corto y grueso, rama larga, y rama gruesa y larga.
-- [ ] Barra de 9, botón de mochila, bolsillos, cuadrícula, bolsas y los 6 tipos de rama (S3a0).
+- [x] Barra de 9, botón de mochila, bolsillos, cuadrícula, bolsas y los 6 tipos de rama (S3a0). Programado el 30/12/2026; falta que lo pruebe.
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 
