@@ -1048,6 +1048,30 @@ El panel ya está, en la pestaña Heridas, entre Personaje y Mochila (`src/vista
 
 **Hay que decidir (al empezar la S6):** cuánta sangre se ve, y si una fractura cura en el tiempo que le toca (más de una hora de juego) o más rápido.
 
+### Infecciones y huesos rotos, con números (pedido el 30/12/2026)
+
+> Si a un corte o arañazo no se limpia, tiene 4% de infectase, si es una mordida de un animal tiene 13% de infectarse si no se limpia, si es una laceración 10% si no se limpia, un hueso roto te deja cojo y da espasmos de dolor cuando camina, por lo que hay que hacer una férula o caminar muy despacio y agacharse hace más daño si es en la pierna, con huesos rotos en los brazos hace todos los trabajos más lentos y no puede talar, picar, usar arcos, etc.
+> Avísame en qué etapa hacemos todo esto, si es en esta etapa lo hacemos y si es en otra guarda todo este prompt
+
+**Cómo entenderlo:** completa el pedido de las heridas de más arriba; donde se crucen, valen estos números.
+
+| Herida sin limpiar | Se infecta |
+|---|---|
+| Arañazo o corte | 4 de cada 100 |
+| Laceración | 10 de cada 100 |
+| Mordida de animal | 13 de cada 100 |
+
+**S6:**
+- [ ] Infección de arañazos, cortes y laceraciones con esos números, en un archivo de datos. Al limpiarla a tiempo, no se infecta.
+- [ ] La laceración, que es un tipo nuevo: hacerle su dibujo (`src/vista/heridas.ts`) y su renglón en la lista (`males` en `src/datos/ficha.json`).
+- [ ] Pierna rota: cojea y le dan espasmos de dolor al caminar. Con férula, o caminando muy despacio, no. Agacharse lastima más.
+- [ ] Brazo roto: todos los trabajos más lentos, y no puede talar ni picar.
+- [ ] La férula, para fabricar y poner.
+
+**S7:** la mordida de animal con su 13 de cada 100, y no poder usar el arco con un brazo roto.
+
+**Hay que decidir (al empezar la S6):** si la chance es una sola vez por herida (recomendada: se sortea una vez, al pasar unas horas sin limpiarla) o se repite cada día sin limpiar, que termina siendo mucho más alta.
+
 ### La luna y la dureza de la noche (pedido el 29/12/2026, mientras se revisaban los movimientos)
 
 > Sistema realista de fases lunares, iluminación nocturna dinámica y dureza de la noche integrado con el pipeline PBR, el ciclo día/noche, el clima y el sistema de sombras ya existente del juego:
@@ -1088,7 +1112,7 @@ El panel ya está, en la pestaña Heridas, entre Personaje y Mochila (`src/vista
 - [ ] Idea, sin aprobar todavía: que agachado y despacio lo oigan y lo vean menos. El botón de agacharse ya está (S2).
 - [ ] Veneno de plantas para las armas (flora, textual en la S3).
 - [ ] Animales más activos de noche según la luna (textual en la S6).
-- [ ] Mordeduras que lastiman y pueden infectarse, en la parte del cuerpo donde fue (textual en la S6; pedido del metabolismo, en la S1b).
+- [ ] Mordeduras que lastiman y pueden infectarse (13 de cada 100 si no se limpian), en la parte del cuerpo donde fue. Con un brazo roto, sin arco (textual en la S6; pedido del metabolismo, en la S1b).
 
 **Hay que decidir:** cómo es la pelea o la forma de evitarla.
 - [ ] Los animales pasan por piedras chicas y arbustos, vadean, nadan y hacen ondas igual que el personaje (`Mundo.maleza`, `src/vista/roce.ts` y `src/vista/estela.ts`; pedido textual en la S1a).
