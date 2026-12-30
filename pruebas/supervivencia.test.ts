@@ -81,11 +81,11 @@ describe('el cuerpo', () => {
   it('nadar empapa y mojado se enfría más rápido', () => { const a = nuevo(), b = nuevo(); b.cuerpo.mojado = 1; expect(b.pierdeCalor(b.persona.este, b.persona.sur)).toBeGreaterThan(a.pierdeCalor(a.persona.este, a.persona.sur) + 10); });
   it('dormir descansa, y despierta solo a la mañana', () => { const j = nuevo(), o = hace(j, 'refugio'); j.tick += 13 * TICKS_HORA; j.cuerpo.energia = 30; Object.assign(j.cuerpo, { comida: 90, agua: 90, calor: 100 }); lleva(j, o.este, o.sur + 1.6); pide(j, { tipo: 'mano' }); libre(j); expect(j.dormido).toBe(true); for (let i = 0; i < TICKS_DIA && j.duerme; i++) j.avanzar(); expect(j.cuerpo.energia).toBeGreaterThan(90); expect(j.hora).toBeLessThan(12); });
   it('comer suma y gasta', () => { const j = nuevo(); j.cuerpo.comida = 20; pon(j, ['bayas', 5]); pide(j, { tipo: 'comer', lugar: 0 }); libre(j); expect(j.cuerpo.comida).toBeGreaterThan(20); expect(cuantos(j.mochila, 'bayas')).toBeLessThan(5); });
-  it('en modo normal, al morir lo de la mochila queda tirado ahí y se despierta en el refugio', () => {
-    const j = nuevo(), o = hace(j, 'refugio'); lleva(j, j.inicio.este, j.inicio.sur); avanza(j, 2); const donde = { ...j.persona }; pon(j, ['piedra', 3], ['bayas', 4]); j.cuerpo.agua = 0; j.cuerpo.salud = 0.01; avanza(j, 30); expect(j.fin).toBeNull(); expect(j.murio?.causa).toBe('agua'); expect(j.mochila.every((x) => !x)).toBe(true);
-    const b = j.bultos.find((x) => x.muerte)!; expect(b.cosas).toEqual({ piedra: 3, bayas: 4 }); expect(Math.hypot(b.este - donde.este, b.sur - donde.sur)).toBeLessThan(1.5); expect(Math.hypot(j.persona.este - o.este, j.persona.sur - o.sur)).toBeLessThan(4); expect(j.cuerpo.salud).toBeGreaterThan(50);
+  it('en modo normal, al morir lo de la mochila queda tirado ahí', () => {
+    const j = nuevo(); lleva(j, j.inicio.este, j.inicio.sur); avanza(j, 2); const donde = { ...j.persona }; pon(j, ['piedra', 3], ['bayas', 4]); j.cuerpo.agua = 0; j.cuerpo.salud = 0.01; avanza(j, 30); expect(j.fin).toBeNull(); expect(j.murio?.causa).toBe('agua'); expect(j.mochila.every((x) => !x)).toBe(true);
+    const b = j.bultos.find((x) => x.muerte)!; expect(b.cosas).toEqual({ piedra: 3, bayas: 4 }); expect(Math.hypot(b.este - donde.este, b.sur - donde.sur)).toBeLessThan(1.5);
   });
-  it('con muerte permanente la partida termina, y sigue terminada al volver a abrirla', () => { const j = nuevo(7, 'permanente'); j.cuerpo.comida = 0; j.cuerpo.salud = 0.01; avanza(j, 30); expect(j.fin?.causa).toBe('comida'); const t = j.tick; avanza(j, 30); expect(j.tick).toBe(t); expect(abrir(guardar(j)).fin?.causa).toBe('comida'); });
+  it('con muerte permanente la partida termina, y sigue terminada al volver a abrirla', () => { const j = nuevo(7, 'permanente'); j.cuerpo.comida = 0; j.cuerpo.salud = 0.01; avanza(j, 150); expect(j.fin?.causa).toBe('comida'); const t = j.tick; avanza(j, 30); expect(j.tick).toBe(t); expect(abrir(guardar(j)).fin?.causa).toBe('comida'); });
 });
 
 const VERANO = 10 * TICKS_DIA + 6 * TICKS_HORA, INVIERNO = 24 * TICKS_DIA;

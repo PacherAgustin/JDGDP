@@ -273,6 +273,19 @@ Comprobado: 186 pruebas, y toques simulados en las 12 partes. No se pudo comprob
 
 Comprobado: pruebas de `bocado.test.ts` y toques simulados (parte 13). Publicado con su aprobación; falta que lo pruebe. No se pudo comprobar en el iPhone: si es cómodo mantenerlo apretado.
 
+### Agregado a la parte 2: piedras sin escalar, medidores, gestos y la muerte (30/12/2026)
+
+Lo que pidió, textual y con lo hecho, está en `PEDIDOS.md`. En la rama, sin publicar.
+- **Piedras** (`trepar` en `juego.json`): chica hasta 0,30 metros (`pisa`), grande desde 0,62, y desde 1,30 (`torso`) se trepa. Las chicas ya no frenan (`pisable` en `bordes.ts`); los pies las pisan en `pasos.ts`. El salto se calcula al despegar para pasar la mediana entera o caer arriba de la grande (`porLaPiedra` en `juego.ts`). Bajar es de un salto.
+- **La muerte** (`morir`, `caer` y `reaparecer` en `juego.ts`): `murio.yace` dice que todavía no reapareció. Mientras cae pasan ticks; después el tiempo se para. `cama` guarda dónde durmió por última vez. La caída está en `caida.ts`; el cartel, en `hud.ts`; el menú, en `menu.ts`. Los segundos, en `supervivencia.json`, `muerte`.
+- La partida sigue en la versión 9: las guardadas se abren igual, y si alguna vez durmió, reaparece en su último refugio.
+
+Comprobado: 204 pruebas; 8 de 8 viven diez días; toques simulados de todas las partes, con una nueva (14) para la muerte, el menú y sentarse en el tronco. De cada diez medianas, nueve se pasan enteras; en la que queda, cae arriba porque desde cuesta abajo es alta.
+
+Lo que queda del revisor: a veces, al caer corriendo después de pasar una piedra, el pie resbala unos centímetros; y al terminar de treparse a una muy alta, el cuerpo se hunde un poco en ella.
+
+No se pudo comprobar: en el iPhone, si el salto sobre las medianas sale cómodo y si la caída se ve bien de lejos.
+
 ## Puertas
 
 **Puerta A:** la persona dueña juega varios días del juego, en momentos distintos, y quiere jugar otra vez. También: que el comienzo no se haga lento y que haya habido un momento de apuro que se resolvió por una buena decisión.

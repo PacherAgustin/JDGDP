@@ -1,4 +1,4 @@
-import { type Puesta, toqueDe } from './bordes';
+import { pisable, type Puesta, toqueDe } from './bordes';
 import datos from '../datos/mundo.json';
 import { azarEn, ruido, ruidoCapas, seno } from './azar';
 
@@ -294,13 +294,13 @@ export class Mundo {
   }
   sobreTronco(e: number, s: number): boolean { let si = false; this.troncos(e, s, 0.2, () => { si = true; }); return si; }
   /** Si hay algo duro a menos de cierta distancia de su borde. */
-  cercaDeAlgo(e: number, s: number, radio: number, angosto = 0): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }, 0, angosto); return hay; }
+  cercaDeAlgo(e: number, s: number, radio: number, angosto = 0, chicas = true): boolean { let hay = false; this.duros(e, s, radio, () => { hay = true; }, 0, angosto, chicas); return hay; }
   /** Recorre lo duro que está a menos de "radio" de un punto, en las zonas que hagan falta. */
-  duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, /** La piedra a la que toca: el círculo es solo el lado más cercano. */ de?: Puesta) => void, /** Desde qué tamaño cuentan las piedras. */ piedras = 0, /** Cuánto más cerca de las piedras bajas se puede pasar: solo hay que cuidar las piernas. */ angosto = 0) {
+  duros(e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, /** La piedra a la que toca: el círculo es solo el lado más cercano. */ de?: Puesta) => void, /** Desde qué tamaño cuentan las piedras. */ piedras = 0, /** Cuánto más cerca de las piedras bajas se puede pasar: solo hay que cuidar las piernas. */ angosto = 0, /** Si cuentan las piedras chicas, que se pasan por arriba. */ chicas = true) {
     const m = radio + 2.2; // lo más grande que hay, de su centro a su borde
     for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) {
       const ver = (l: ArrayLike<number>) => { for (let i = 0; i < l.length; i += 3) { const x = l[i] - e, y = l[i + 1] - s, r = l[i + 2] + radio; if (x * x + y * y < r * r) hacer(l[i], l[i + 1], l[i + 2]); } };
-      const z = this.zona(zx, zy); ver(z.duros); for (const c of z.cantos) if (c.escala >= piedras) toqueDe(c, e, s, radio, hacer, c.escala < datos.piedraPasable ? angosto : 0); if (this.puestos.size) { const p = this.puestos.get(claveDe(zx, zy)); if (p) ver(p); }
+      const z = this.zona(zx, zy); ver(z.duros); for (const c of z.cantos) if (c.escala >= piedras && (chicas || !pisable(c))) toqueDe(c, e, s, radio, hacer, c.escala < datos.piedraPasable ? angosto : 0); if (this.puestos.size) { const p = this.puestos.get(claveDe(zx, zy)); if (p) ver(p); }
     }
   }
 }

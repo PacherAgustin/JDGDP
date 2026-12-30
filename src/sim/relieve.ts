@@ -1,7 +1,8 @@
 import datos from '../datos/juego.json';
 import formas from '../datos/piedras.json';
 import { construccion } from './cosas';
-import type { Mundo, Piedra } from './mundo';
+import { hastaElBorde, pisable } from './bordes';
+import { claveDe, type Mundo, type Piedra, zonaDe } from './mundo';
 import { seno } from './azar';
 import { enElMundo, enLaObra, etapaDe, lugarEnElPiso, type Obra, terminada } from './obras';
 
@@ -31,6 +32,14 @@ export function deLaPiedra(mundo: Mundo, zona: string, c: Piedra): Arriba {
   const apoyo = (e: number, s: number) => { const x = e - c.este + pe * alto, z = s - c.sur + ps * alto, y = deModelo(c.modelo, (x * co - z * si) / k, (x * si + z * co) / k); return y === null ? null : base + y * k + pe * (e - c.este) + ps * (s - c.sur); };
   const [mx, mz] = MEDIOS[c.modelo], me = c.este - pe * alto + (mx * co + mz * si) * k, ms = c.sur - ps * alto + (mz * co - mx * si) * k;
   return { de: 'piedras', zona, id: c.id, este: me, sur: ms, cima: base + alto, apoyo, firme: haciaElMedio(apoyo, me, ms), choca: [], piedra: c };
+}
+/** Lo de arriba de las piedras chicas, que se calcula una vez por piedra. */ const CHICAS = new WeakMap<Piedra, Arriba>();
+/** Recorre las piedras chicas que están a menos de "margen" de un punto: las que se pasan caminando. "borde": cuánto falta para tocarla; negativo, si el punto está encima. */
+export function piedrasBajas(mundo: Mundo, e: number, s: number, margen: number, hacer: (a: Arriba, borde: number) => void) {
+  const m = margen + 1; for (let zy = zonaDe(s - m); zy <= zonaDe(s + m); zy++) for (let zx = zonaDe(e - m); zx <= zonaDe(e + m); zx++) for (const c of mundo.zona(zx, zy).cantos) {
+    const x = e - c.este, y = s - c.sur, tope = margen + 0.65 * c.escala; if (x * x + y * y > tope * tope || !pisable(c)) continue; const borde = Math.sqrt(x * x + y * y) - hastaElBorde(c, e, s); if (borde > margen) continue;
+    let a = CHICAS.get(c); if (!a) CHICAS.set(c, (a = deLaPiedra(mundo, claveDe(zx, zy), c))); hacer(a, borde);
+  }
 }
 const haciaElMedio = (apoyo: Arriba['apoyo'], me: number, ms: number) => (e: number, s: number): [number, number] => { for (let i = 0; i <= 12; i++) { const k = i / 12, x = e + (me - e) * k, y = s + (ms - s) * k; if (apoyo(x, y) !== null) return [x, y]; } return [me, ms]; };
 

@@ -1,5 +1,6 @@
 {
-  "nota": "Los gestos del círculo, en el orden en que salen. 'desde': cómo tiene que estar para que aparezca (parado, sentado o acostado). Para sumar uno: un renglón acá, un dibujo en iconos.ts y qué hace en 'gesticular' (src/sim/juego.ts).",
+  "nota": "Los gestos del círculo, en el orden en que salen. 'desde': cómo tiene que estar para que aparezca (parado, sentado o acostado). Para sumar uno: un renglón acá, un dibujo en iconos.ts y qué hace en 'gesticular' (src/sim/juego.ts). 'asientos': cómo se llama sentarse en cada cosa cuando la tiene al lado; al sumar una silla, su renglón va acá.",
+  "asientos": { "caidos": { "detalle": "en el tronco", "icono": "sentarse" }, "tocones": { "detalle": "en el tocón", "icono": "sentarse" }, "piedras": { "detalle": "en la piedra", "icono": "sentarse" } },
   "gestos": [
     { "clave": "dormir", "nombre": "Dormir", "icono": "dormir", "desde": ["acostado"] },
     { "clave": "sentarse", "nombre": "Sentarse", "detalle": "en el suelo", "icono": "enElSuelo", "desde": ["parado", "acostado"] },

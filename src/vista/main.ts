@@ -30,8 +30,10 @@ import { Virutas } from './virutas';
 import { SombraPropia } from './sombra';
 import { Roce } from './roce';
 import { Fantasma, Obras } from './obras';
+import { sueloDe } from './pasos';
 import { Personaje } from './personaje';
 import { Pixeles } from './pixeles';
+import { Menu } from './menu';
 import { Brotes, detalleDeArboles, Piedras, Plantas } from './plantas';
 import { cargar, traerFinas } from './recursos';
 import { copiar, Registro } from './registro';
@@ -76,7 +78,7 @@ async function empezar() {
   const altura = (e: number, s: number) => (zonas.lista(e, s, e, s) ? campo.en(e, s, 0) : mundo.altura(e, s));
   const obras = new Obras(altura, r), fantasma = new Fantasma(altura);
   const vaho = new Vaho(), virutas = new Virutas(), sombra = new SombraPropia((e, s) => personaje.sombraEn(e, s)), escurre = new Escurre(), huellas = new Huellas(escurre), senderos = new SenderosVista(), polvo = new Polvo(), gotas = new Gotas((e, s) => personaje.sombraEn(e, s));
-  const personaje = new Personaje({ altura, duros: (e, s, radio, hacer) => mundo.duros(e, s, radio, hacer), maleza: (e, s) => mundo.maleza(e, s), troncos: (e, s, margen, hacer) => mundo.troncos(e, s, margen, hacer) }, r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
+  const personaje = new Personaje(sueloDe(() => mundo, altura), r), estela = new Estela(gl), roce = new Roce(), cam = new Camara(altura);
   personaje.grupo.traverse((o) => { if (!o.renderOrder) o.renderOrder = 0.7; });
   escena.add(terreno.grupo, pasto.grupo, plantas.visibles, plantas.sombras, plantas.reflejos, piedras.grupo, agua.grupo, brotes.grupo, obras.grupo, personaje.grupo, personaje.siluetas, estela.gotas, vaho.malla, virutas.malla, sombra.parche, huellas.malla, polvo.malla, gotas.grupo);
   let preparando = false, elegida = false;
@@ -171,7 +173,7 @@ async function empezar() {
     guardado.empezarDeNuevo(); location.reload();
   };
   pedir('registro').onclick = async (e) => { const b = e.currentTarget as HTMLElement; b.textContent = (await copiar(registro.texto())) ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { b.textContent = 'Copiar registro'; }, 2000); };
-  const acomodo = new Acomodo(), controles = new Controles(() => j, cam, grafs, lienzo, acomodo); controles.mirando = () => amb.forzada; const hud = new Hud(() => j, cam, acomodo); hud.avisar = (t) => controles.avisar(t, 2200); hud.otraPartida = () => { guardado.empezarDeNuevo(); location.reload(); }; const toque = new Toque(() => j, cam, altura, (p) => plantas.hastaLasHojas(p)), radial = new Radial(() => j); controles.alTocar = () => { hud.panel(null); radial.cerrar(); }; radial.avisar = (t) => controles.avisar(t, 2600); const apuro = new Apuro(); radial.alAbrir = () => { hud.panel(null); toque.cerrar(); }; toque.alAbrir = (o) => hud.abrirObra(o); controles.alElegir = (x, y) => { if (elegida && !hud.planta && (!j.duerme || j.echado) && !j.fin) toque.tocar(x, y); }; controles.alCambiarGraficos = () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); };
+  const acomodo = new Acomodo(), controles = new Controles(() => j, cam, grafs, lienzo, acomodo); controles.mirando = () => amb.forzada; const hud = new Hud(() => j, cam, acomodo); hud.avisar = (t) => controles.avisar(t, 2200); hud.otraPartida = () => { guardado.empezarDeNuevo(); location.reload(); }; const menu = new Menu(() => j); hud.alMenu = () => { guardarYa(); controles.activo = false; menu.abrir(); }; menu.alSeguir = () => { controles.activo = true; }; menu.alEmpezar = hud.otraPartida; const toque = new Toque(() => j, cam, altura, (p) => plantas.hastaLasHojas(p)), radial = new Radial(() => j); controles.alTocar = () => { hud.panel(null); radial.cerrar(); }; radial.avisar = (t) => controles.avisar(t, 2600); const apuro = new Apuro(); radial.alAbrir = () => { hud.panel(null); toque.cerrar(); }; toque.alAbrir = (o) => hud.abrirObra(o); controles.alElegir = (x, y) => { if (elegida && !hud.planta && (!j.duerme || j.echado) && !j.muerto) toque.tocar(x, y); }; controles.alCambiarGraficos = () => { registro.evento(`gráficos: ${grafs.texto}`); cambiar(); };
   registro.equipo(gl.getContext(), () => `${grafs.texto}, píxel ${grosor.toFixed(2)}, dibujo ${pix.destino.width}x${pix.destino.height}`);
   const guardarYa = () => { if (elegida) guardado.ya(j); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarYa(); }); addEventListener('pagehide', guardarYa);
@@ -202,10 +204,10 @@ async function empezar() {
     medidor.cuadro(ms); if (grafs.mejorado && !preparando && !medidor.fijo && !parametros.has('graficos') && alivio.cuadro(ms)) ajustar();
     // La simulación avanza de a ticks enteros; el dibujo completa el movimiento entre uno y otro.
     let ticks = 0; reloj += dt;
-    if (elegida && !acomodo.abierto) { controles.mandar(); const rapido = j.dormido, tope = rapido ? 40 : 6 * apuro.veces; resto += dt * TICKS * (rapido ? SUENO : apuro.veces); while (resto >= 1 && ticks < tope) { j.avanzar(); resto--; ticks++; } if (rapido && !j.dormido) resto = 0; if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (j.fin && !termino) { termino = true; guardarYa(); /* una sola vida: recargar la página no la devuelve */ } if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
+    if (elegida && !acomodo.abierto && !menu.abierto) { controles.mandar(); const rapido = j.dormido, tope = rapido ? 40 : 6 * apuro.veces; resto += dt * TICKS * (rapido ? SUENO : apuro.veces); while (resto >= 1 && ticks < tope) { j.avanzar(); resto--; ticks++; } if (rapido && !j.dormido) resto = 0; if (resto >= 1) resto = 0.99; guardado.revisar(j, ms); if (!j.muerto) termino = false; else if (!termino) { termino = true; guardarYa(); /* una sola vida: recargar la página no la devuelve */ } if (j.tick - revisado >= 30) { revisado = j.tick; registro.revisar(); } }
     controles.actualizar(ms); apuro.actualizar(ms, elegida ? j : null);
     if (elegida) { personaje.pieza = obras.poniendo(j, personaje.lugar, j.persona.mira, resto); personaje.dibujar(j, resto, dt * apuro.veces, reloj); hud.actualizar(ms); const h = personaje.hachazo, x = h && j.mundo.zona(...(h.zona.split(',').map(Number) as [number, number]))[h.cosa as 'arboles'].find((q) => q.id === h.id); if (h && x) { virutas.saltar(h.este, h.alto, h.sur, h.ve, h.vs, h.cosa === 'arbustos', altura(h.este, h.sur)); plantas.temblar(h.zona, x.este, x.sur, -h.ve, -h.vs); } } else personaje.mostrar(parejas(), cam.giro, reloj, dt);
-    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.fin ? 0 : personaje.nota.nubla, reloj); }
+    if (elegida) { roce.actualizar(dt, personaje.lugar, personaje.enAgua.ve, personaje.enAgua.vs); estela.actualizar(gl, dt, personaje.enAgua, cam.distancia > 50); const lejos = cam.distancia > 50 || j.duerme || j.persona.nada; vaho.actualizar(dt, cam.cam.quaternion, personaje.boca, j.persona.mira, personaje.pulmon, lejos ? 0 : personaje.nota.vaho, personaje.enAgua.ve, personaje.enAgua.vs); pix.nublar(j.duerme || j.muerto ? 0 : personaje.nota.nubla, reloj); }
     if (elegida) {
       const c = personaje.cayo, nieve = U.uNieve.value, carga = j.carga, peso = datosJuego.huellas.peso[j.persona.sexo] * (1 + datosJuego.huellas.carga * carga); const E = personaje.enAgua, pasa = segundosDe(dt, ticks), en = (q: { x: number; z: number }) => Object.assign(j.mundo.suelo(q.x, q.z), { sendero: senderos.gastado(q.x, q.z) });
       if (E.hondo > 0.03 || E.nado > 0.5) escurre.meter(E.hondo, personaje.estatura, E.nado > 0.5, j.persona.sexo); else { if (chorreaba && !j.persona.chorrea && personaje.ademanes.escurrido > 0) escurre.sacudir(); escurre.pasar(pasa, secando()[1], personaje.corre); } chorreaba = !!j.persona.chorrea;
@@ -218,7 +220,7 @@ async function empezar() {
     { const [abierto, aca] = elegida ? secando() : [1, 1], pasa = segundosDe(dt, ticks); huellas.actualizar(pasa, abierto, aca); gotas.actualizar(dt, claridad(), (aca * pasa) / Math.max(dt, 1e-3)); } polvo.actualizar(dt, cam.cam.quaternion); virutas.actualizar(dt); const tiembla = plantas.sacudir(dt), cambioMundo = refrescar(dt); obras.animar(reloj); mostrarPlanta();
     if (elegida && Math.hypot(personaje.lugar.x - cam.centro.x, personaje.lugar.z - cam.centro.z) > 60 && cam.activa) saltarA(j.persona.este, j.persona.sur);
     const luz = amb.actualizar(dt, (j.hora + resto / TICKS_HORA) % 24, 1, mezclaDe(j.tick)), cambia = luz.estacion; if (cambia) brotes.tenir();
-    const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt); if (hud.hayPanel || hud.planta || j.fin) radial.cerrar(); radial.actualizar(ms); if (toque.abierto) { if (hud.hayPanel || hud.planta || (j.duerme && !j.echado) || j.fin) toque.cerrar(); else toque.actualizar(ms); }
+    const xx = cam.centro.x, zz = cam.centro.z, p = j.persona; if (elegida) cam.actualizar(dt, personaje.lugar.x, personaje.lugar.z, (p.este - p.antesEste) * TICKS, (p.sur - p.antesSur) * TICKS); ubicar(); despejar(dt); if (hud.hayPanel || hud.planta || j.muerto) radial.cerrar(); radial.actualizar(ms); if (toque.abierto) { if (hud.hayPanel || hud.planta || (j.duerme && !j.echado) || j.muerto) toque.cerrar(); else toque.actualizar(ms); }
     // Las zonas nuevas se preparan de a poco; el pasto, con el tiempo que sobra.
     const tz = zonas.trabajar(cam.centro.x, cam.centro.z, dt ? (cam.centro.x - xx) / dt : 0, dt ? (cam.centro.z - zz) / dt : 0, alcance(), ms > 24), pastoNuevo = tz.ms < 1 && pasto.trabajar(cam.distancia); if (tz.cambio) sombraVieja = true;
     const clave = `${cam.cam.position.x.toFixed(3)},${cam.cam.position.y.toFixed(3)},${cam.cam.position.z.toFixed(3)},${cam.distancia.toFixed(2)},${cam.giro.toFixed(3)}`, movio = clave !== antes, b = Math.round(cuantasBayas() * 14) * 100 + Math.round(daLaEpoca() * 40); antes = clave;
@@ -271,7 +273,7 @@ async function empezar() {
   else { document.body.classList.add('eligiendo'); pedir('elegir').hidden = false; cam.distancia = 8.5; for (const b of document.querySelectorAll<HTMLElement>('[data-sexo]')) b.onclick = () => arrancar(b.dataset.sexo as Sexo); }
   requestAnimationFrame((t) => { previo = t; dibujar(t); requestAnimationFrame(() => { document.body.classList.add('lista'); registro.arranque(); if (vuelve.aviso) controles.avisar(vuelve.aviso, 8000); }); });
   // Para las pruebas automáticas.
-  Object.assign(window, { prueba: { hud, acomodo, toque, radial, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, escurre, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
+  Object.assign(window, { prueba: { hud, menu, acomodo, toque, radial, obras, despeje, tapado, get juego() { return j; }, get vistas() { return vistas; }, zonas, plantas, agua, pasto, personaje, huellas, escurre, controles, guardado, registro, cam, amb, ponerEstacion, gl, medidor, pix, saltarA, sombras: () => sombras(true) } });
 }
 
 empezar().catch((e) => { console.error(e?.stack ?? e); pedir('carga').textContent = `No se pudo abrir la escena. Sacá una captura de esto: ${e?.message ?? e}`; });

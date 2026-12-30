@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { alToque, toqueDe } from '../sim/bordes';
+import type { Mundo } from '../sim/mundo';
+import { type Arriba, piedrasBajas } from '../sim/relieve';
 import type { Pierna } from './cuerpo';
 
 /**
@@ -10,17 +13,19 @@ const ARRIBA = new THREE.Vector3(0, 1, 0);
 const entre = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x)), suave = THREE.MathUtils.smoothstep, mezcla = THREE.MathUtils.lerp, vuelta = (a: number) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
 
 /** Un lugar para apoyar: el punto del suelo bajo el tobillo, cómo está inclinado y hacia dónde mira el pie. */
-interface Huella { punto: THREE.Vector3; normal: THREE.Vector3; rumbo: number; /** Si hay un tronco caído al lado: arriba (0) o de qué costado (-1 o 1). */ lado: number | null }
+interface Huella { punto: THREE.Vector3; normal: THREE.Vector3; rumbo: number; /** Si hay un tronco caído al lado: arriba (0) o de qué costado (-1 o 1). */ lado: number | null; /** La piedra chica que está pisando. */ roca: Arriba | null }
 export interface Pie {
   readonly lado: -1 | 1; apoyado: boolean; huella: Huella; /** Dónde va a pisar. */ meta: Huella; /** Positivo: talón arriba. Negativo: punta arriba. */ cabeceo: number;
   /** Adónde apunta, antes de esquivar nada, y cuánto lo corrió lo que había en el piso. */ busca: THREE.Vector2; /** Cuánto se abre para no caer encima del otro. */ abre: number; desvio: THREE.Vector2;
   /** De dónde salió, cuánto del vuelo hizo (de 0 a 1) y hace cuánto que apoyó. */ sale: Huella & { tobillo: THREE.Vector3; cabeceo: number }; vuelo: number; /** Cuánto se levanta para no llevarse nada por delante. Nunca de golpe, aunque cambie a mitad de camino dónde va a pisar. */ salva: number; /** De 0 a 1: si es el primer paso, que sale con decisión hacia adelante. */ arranca: number; /** Ya está abajo, esperando que el cuerpo termine de bajar de un tronco. */ cuelga: boolean; hace: number; /** De 0 a 1: cuánto está plantado. Cambia de a poco, para que el cuerpo no salte cuando un pie se levanta a mitad de un trabajo. */ firme: number;
   /** Lo que se dibuja: el tobillo en el mundo y cómo está girado el pie. */ tobillo: THREE.Vector3; giro: THREE.Quaternion;
 }
-export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number; /** Los troncos caídos: ver `Mundo.troncos`. */ troncos?: (e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) => void; /** Arriba de algo, el lugar firme más cercano a ese punto. */ firme?: (e: number, s: number) => [number, number] | null }
+export interface Terreno { altura: (e: number, s: number) => number; /** Lo que no se puede pisar, como círculos. */ duros?: (e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number) => void) => void; /** Cuánta planta hay que apartar ahí, de 0 a 1. */ maleza?: (e: number, s: number) => number; /** Los troncos caídos: ver `Mundo.troncos`. */ troncos?: (e: number, s: number, margen: number, hacer: (cruza: number, ne: number, ns: number, ancho: number, arriba: number, queda: number) => void) => void; /** Las piedras chicas: ver `piedrasBajas`. */ piedras?: (e: number, s: number, margen: number, hacer: (a: Arriba, borde: number) => void) => void; /** Arriba de algo, el lugar firme más cercano a ese punto. */ firme?: (e: number, s: number) => [number, number] | null }
 
-const huella = (): Huella => ({ punto: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), rumbo: 0, lado: null });
-const copiar = (a: Huella, b: Huella) => { a.punto.copy(b.punto); a.normal.copy(b.normal); a.rumbo = b.rumbo; a.lado = b.lado; };
+/** El suelo de verdad de un mundo, con todo lo que tienen que saber los pies: lo que no se pisa, y los troncos y las piedras chicas que se pasan por arriba. */
+export const sueloDe = (mundo: () => Mundo, altura = (e: number, s: number) => mundo().altura(e, s)): Terreno => ({ altura, duros: (e, s, d, f) => mundo().duros(e, s, d, f, 0, 0, false), piedras: (e, s, m, f) => piedrasBajas(mundo(), e, s, m, f), troncos: (e, s, m, f) => mundo().troncos(e, s, m, f), maleza: (e, s) => mundo().maleza(e, s) });
+const huella = (): Huella => ({ punto: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), rumbo: 0, lado: null, roca: null });
+const copiar = (a: Huella, b: Huella) => { a.punto.copy(b.punto); a.normal.copy(b.normal); a.rumbo = b.rumbo; a.lado = b.lado; a.roca = b.roca; };
 const pie = (lado: -1 | 1): Pie => ({ lado, apoyado: true, huella: huella(), meta: huella(), busca: new THREE.Vector2(), abre: 0, desvio: new THREE.Vector2(), cabeceo: 0, sale: { ...huella(), tobillo: new THREE.Vector3(), cabeceo: 0 }, vuelo: 0, salva: 0, arranca: 0, cuelga: false, hace: 9, firme: 1, tobillo: new THREE.Vector3(), giro: new THREE.Quaternion() });
 const Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), DE = new THREE.Vector3();
 const acostado = (h: Huella, q: THREE.Quaternion) => q.setFromUnitVectors(ARRIBA, h.normal).multiply(Q2.setFromAxisAngle(ARRIBA, h.rumbo));
@@ -71,18 +76,25 @@ export class Pasos {
     this.salta = false; this.cae = this.subido = 0; this.piso = this.suelo.altura(e, s); this.alza = Math.max(0, Math.min(...this.pies.map((p) => p.huella.punto.y)) - this.suelo.altura(e, s)); this.cadera.set(e, this.suelo.altura(e, s) + this.alza + (this.pierna + this.m.tobillo) * 0.995, s); this.listo = true;
   }
   /** Busca dónde poner el pie: afuera de troncos y piedras, a la altura del suelo y acostado sobre la pendiente. "lado": de qué costado de un tronco caído ya decidió apoyar. */
-  private pisar(h: Huella, e: number, s: number, rumbo: number, lado: number | null = null): Huella {
+  private pisar(h: Huella, e: number, s: number, rumbo: number, lado: number | null = null, /** La piedra que ya había elegido, y la que está pisando el otro pie. */ roca: Arriba | null = null, otra: Arriba | null = null): Huella {
     const f = this.suelo.firme?.(e, s); if (f) [e, s] = f;
     let arriba = -1e9; this.suelo.duros?.(e, s, 0.09, (x, y, r) => { const dx = e - x, dy = s - y, d = Math.hypot(dx, dy) || 1; if (d < r + 0.09) { e = x + (dx / d) * (r + 0.09); s = y + (dy / d) * (r + 0.09); } });
     // Un tronco caído se pisa bien arriba o se deja atrás: nunca se apoya en el costado, que resbala.
     h.lado = null; this.suelo.troncos?.(e, s, lado === null ? 0.17 : 0.4, (cruza, ne, ns, ancho, alto, queda) => { const l = lado ?? (!this.punta && queda > 0.25 && Math.abs(cruza) < ancho + 0.04 ? 0 : Math.sign(cruza) || 1), lomo = entre(cruza, -0.42 * ancho, 0.42 * ancho), corre = l ? Math.max(0, ancho + 0.17 - cruza * l) * l : lomo - cruza; e += ne * corre; s += ns * corre; h.lado = l; if (!l) arriba = alto - ancho + Math.sqrt(ancho * ancho - lomo * lomo); });
+    // Una piedra chica se pisa arriba: si el pie iba a caer justo antes o justo después, el paso se acorta o se alarga un poco para usarla. El otro pie ya no: cae afuera.
+    h.roca = null; this.suelo.piedras?.(e, s, 0.36, (a, borde) => {
+      let x = e, z = s, sube = a.apoyo(e, s) !== null; if (!sube) { [x, z] = a.firme(e, s); const dx = x - e, dz = z - s, anda = this.anda > 0.4, largo = Math.abs(dx * this.dir.x + dz * this.dir.y), costado = Math.abs(dx * this.dir.y - dz * this.dir.x); sube = anda ? otra !== a && costado < 0.08 && largo < (roca === a ? 0.32 : 0.21) : Math.hypot(dx, dz) < 0.04; }
+      if (sube) { e = x; s = z; arriba = Math.max(arriba, a.apoyo(e, s) ?? a.cima); h.roca = a; } else if (borde < 0.09) toqueDe(a.piedra!, e, s, 0.09, (x, y, r) => { const dx = e - x, dy = s - y, d = Math.hypot(dx, dy) || 1; if (d < r + 0.09) { e = x + (dx / d) * (r + 0.09); s = y + (dy / d) * (r + 0.09); } });
+    });
     const a = this.suelo.altura, d = 0.13; h.normal.set(a(e - d, s) - a(e + d, s), 2 * d, a(e, s - d) - a(e, s + d)).normalize(); const plano = Math.hypot(h.normal.x, h.normal.z), sobra = plano > 0.57 ? Math.min(0.12, (plano / h.normal.y - 0.695) * 0.1) : 0; /* más empinado de lo que dobla el tobillo: apoya solo la punta o el talón */ if (plano > 0.57) h.normal.set((h.normal.x / plano) * 0.57, 0.82, (h.normal.z / plano) * 0.57).normalize();
     h.punto.set(e, Math.max(arriba, a(e, s)) + sobra, s); h.rumbo = rumbo; return h;
   }
   /** Cuánto tiene que subir un pie en el aire para no patear un tronco, si va de un lado al otro. Al que se acomoda de un mismo lado no le hace falta. */
-  private salva(e: number, s: number, de: THREE.Vector3, a: THREE.Vector3): number { let k = 0; this.suelo.troncos?.(e, s, 0.36, (cruza, ne, ns, ancho, arriba, queda) => { const c1 = cruza + (de.x - e) * ne + (de.z - s) * ns, c2 = cruza + (a.x - e) * ne + (a.z - s) * ns; if (c1 * c2 > 0 && Math.min(Math.abs(c1), Math.abs(c2)) > ancho) return; k = Math.max(k, (arriba + 0.03 - this.suelo.altura(e, s)) * (1 - suave(Math.abs(cruza), ancho + 0.14, ancho + 0.36)) * suave(queda, 0, 0.12)); }); return k; }
+  private salva(e: number, s: number, de: THREE.Vector3, a: THREE.Vector3): number { let k = 0; this.suelo.troncos?.(e, s, 0.36, (cruza, ne, ns, ancho, arriba, queda) => { const c1 = cruza + (de.x - e) * ne + (de.z - s) * ns, c2 = cruza + (a.x - e) * ne + (a.z - s) * ns; if (c1 * c2 > 0 && Math.min(Math.abs(c1), Math.abs(c2)) > ancho) return; k = Math.max(k, (arriba + 0.03 - this.suelo.altura(e, s)) * (1 - suave(Math.abs(cruza), ancho + 0.14, ancho + 0.36)) * suave(queda, 0, 0.12)); });
+    this.suelo.piedras?.(e, s, 0.2, (r, borde) => { const x = a.x - de.x, z = a.z - de.z, l = Math.hypot(x, z) || 1; if (alToque(r.piedra!, de.x, de.z, x / l, z / l, l) !== null) k = Math.max(k, (r.cima + 0.03 - this.suelo.altura(e, s)) * (1 - suave(borde, 0.03, 0.2))); }); return k; }
   /** Cuánto sube el cuerpo al pasar por arriba de un tronco: de a poco, desde antes de llegar. */
-  private lomo(e: number, s: number): number { let k = 0; const margen = 0.62 + 0.1 * this.rapidez; this.suelo.troncos?.(e, s, margen, (cruza, _ne, _ns, ancho, arriba, queda) => { k = Math.max(k, (arriba - this.suelo.altura(e, s)) * 0.9 * (1 - suave(Math.abs(cruza), 0.04, ancho + margen)) * suave(queda, 0, 0.3)); }); return k; }
+  private lomo(e: number, s: number): number { let k = 0; const margen = 0.62 + 0.1 * this.rapidez; this.suelo.troncos?.(e, s, margen, (cruza, _ne, _ns, ancho, arriba, queda) => { k = Math.max(k, (arriba - this.suelo.altura(e, s)) * 0.9 * (1 - suave(Math.abs(cruza), 0.04, ancho + margen)) * suave(queda, 0, 0.3)); });
+    this.suelo.piedras?.(e, s, margen, (a, borde) => { const x = a.este - e, z = a.sur - s, costado = Math.abs(x * this.dir.y - z * this.dir.x) - (Math.hypot(x, z) - borde); k = Math.max(k, (a.cima - this.suelo.altura(e, s)) * 0.9 * (1 - suave(borde, 0.04, margen)) * (1 - suave(costado, 0, 0.2) * Math.min(1, this.anda * 2))); }); return k; }
   private prueba = huella();
   /** La velocidad que ya tomó el peso del cuerpo, y cuánto quedó atrás al arrancar. */ private lenta = 0; private demora = new THREE.Vector2();
   /** Si esa pisada está arriba de algo, y no en el suelo. */
@@ -173,8 +185,8 @@ export class Pasos {
     // La meta se corrige en el aire, sin saltos, por si dobla o frena a mitad del paso. De la mitad en adelante ya no cambia de idea sobre qué costado del tronco pisar.
     const para = v < 0.35, kb = para ? 1 : k; p.busca.set(mezcla(p.busca.x, l.x + this.dir.x * va, kb), mezcla(p.busca.y, l.y + this.dir.y * va, kb)); // Nunca apoya encima del otro pie: si va a caer justo al lado o cruzado, se abre hacia su costado.
     let bx = p.busca.x, by = p.busca.y; { const cx = Math.cos(mira), cz = -Math.sin(mira), ox = bx - otro.huella.punto.x, oz = by - otro.huella.punto.z, sep = (ox * cx + oz * cz) * p.lado, largo = Math.abs(ox * Math.sin(mira) + oz * Math.cos(mira)), pide = 0.14 * (1 - suave(largo, 0.12, 0.26)); p.abre += ((otro.apoyado ? Math.max(0, pide - sep) * suave(sep, -0.18, -0.04) : 0) - p.abre) * (1 - Math.exp(-dt * 22)); bx += cx * p.lado * p.abre; by += cz * p.lado * p.abre; }
-    const q = this.pisar(this.prueba, bx, by, m.rumbo + vuelta(mira + p.lado * mezcla(0.1, 0.05, this.anda) - m.rumbo) * k, para ? this.planta : p.vuelo > 0.5 ? m.lado : null), corrige = Math.max(k, suave(p.vuelo, 0.5, 0.95));
-    m.punto.lerp(q.punto, corrige); m.normal.lerp(q.normal, corrige).normalize(); m.rumbo = q.rumbo; m.lado = q.lado; p.desvio.set(q.punto.x - bx, q.punto.z - by);
+    const q = this.pisar(this.prueba, bx, by, m.rumbo + vuelta(mira + p.lado * mezcla(0.1, 0.05, this.anda) - m.rumbo) * k, para ? this.planta : p.vuelo > 0.5 ? m.lado : null, m.roca, otro.huella.roca), corrige = Math.max(k, suave(p.vuelo, 0.5, 0.95));
+    m.punto.lerp(q.punto, corrige); m.normal.lerp(q.normal, corrige).normalize(); m.rumbo = q.rumbo; m.lado = q.lado; m.roca = q.roca; p.desvio.set(q.punto.x - bx, q.punto.z - by);
     const w = p.vuelo, golpe = this.golpe(corre), va2 = mezcla(w * w * (3 - 2 * w), 1 - (1 - w) ** 2.2, p.arranca), aire = Math.sin(Math.PI * Math.pow(w, 0.8)); apoyar(this.m, m, golpe, this.fin.tobillo, this.fin.giro);
     p.cabeceo = mezcla(p.sale.cabeceo, golpe, suave(w, 0.12, 0.88)) + (0.18 * this.anda + 0.55 * corre) * Math.max(0, this.frente) * Math.sin(Math.PI * Math.min(1, w * 1.35)) ** 2;
     const alto = mezcla(0.045, mezcla(0.1, 0.36, suave(v, 2.1, 5.2)) * (1 - 0.45 * Math.abs(this.costado)) * (1 - 0.3 * this.bajo), this.anda) + 0.19 * agua, t = p.tobillo; t.lerpVectors(p.sale.tobillo, this.fin.tobillo, va2); t.y += alto * Math.pow(aire, 1.25);

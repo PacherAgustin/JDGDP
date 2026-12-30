@@ -1,3 +1,4 @@
+import datos from '../datos/juego.json';
 import formas from '../datos/piedras.json';
 import { seno } from './azar';
 
@@ -20,6 +21,11 @@ const VUELTAS = formas.modelos.map((_, m) => {
 /** Lo más lejos que llega una piedra de tamaño 1 desde su medio. */
 export const LEJOS = VUELTAS.map((l) => l.reduce((m, [x, z]) => Math.max(m, Math.sqrt(x * x + z * z)), 0));
 export interface Puesta { este: number; sur: number; giro: number; escala: number; modelo: number }
+const CIMAS = formas.modelos.map((l) => Math.max(...l) / 100);
+/** Cuánto asoma una piedra del suelo, en metros. */
+export const altoDe = (c: Puesta): number => (CIMAS[c.modelo] - formas.hundida) * c.escala;
+/** Es chica: se pasa caminando por arriba, con un pie encima, y no frena. */
+export const pisable = (c: Puesta): boolean => altoDe(c) < datos.trepar.pisa;
 /** El círculo que toca a la piedra justo en el punto de su borde más cercano a ese lugar, si está a menos de "radio". */
 export function toqueDe(c: Puesta, e: number, s: number, radio: number, hacer: (este: number, sur: number, r: number, de: Puesta) => void, /** Cuánto menos lugar hay que dejarle. */ angosto = 0) {
   radio -= angosto; const k = c.escala, a = e - c.este, b = s - c.sur, tope = LEJOS[c.modelo] * k + radio; if (a * a + b * b >= tope * tope) return;

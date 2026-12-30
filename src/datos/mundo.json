@@ -22,7 +22,7 @@
     { "clave": "pino", "variantes": 2, "peso": 3, "escala": [0.82, 1.13], "alto": 15, "tronco": 0.205, "copa": 3.1, "enLomas": true }
   ],
   "arbusto": { "clave": "arbusto", "variantes": 2, "escala": [0.6, 1.25], "alto": 0.92, "tronco": 0.18, "copa": 0.6 },
-  "notaPasables": "Las piedras de menos de esta escala no frenan a nadie; los arbustos se atraviesan, más lento.",
+  "notaPasables": "Las piedras de menos de esta escala no molestan para construir; los arbustos se atraviesan, más lento. Cuáles se pasan caminando está en juego.json, en trepar.",
   "piedraPasable": 0.8,
   "inicio": { "alRio": [9, 20], "claro": 8, "desnivel": 1.6, "matas": 24, "arboles": 30 }
 }

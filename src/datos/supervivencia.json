@@ -18,12 +18,12 @@
   "salud": { "vuelve": 2, "durmiendo": 3, "vuelveDesde": 35, "calor": 50, "acalorado": 40 },
   "notaFreno": "Con la peor de las necesidades (o la salud) por debajo de 'desde' se va frenando hasta 'minimo'. El cansancio frena aparte: empieza en 'cansado' y sin energía queda 'sinEnergia' de la velocidad.",
   "freno": { "desde": 35, "minimo": 0.65, "cansado": 45, "sinEnergia": 0.75 },
-  "notaSentarse": "En metros y segundos. 'seco': el suelo tiene que estar más alto que eso sobre el agua. 'piso', 'tronco' y 'piedra': cuánto detrás de los pies queda el asiento (en la piedra, lo primero que sirva). 'fuego': a cuánto del medio de la fogata pone los pies. 'desnivel': lo más torcido que puede estar el piso. 'bajo' y 'alto': qué alturas sirven de asiento. 'tarda' en sentarse y 'para' en pararse: en el suelo y en algo alto.",
+  "notaSentarse": "En metros y segundos. 'seco': el suelo tiene que estar más alto que eso sobre el agua. 'piso', 'tronco' y 'piedra': cuánto detrás de los pies queda el asiento (en la piedra, lo primero que sirva). 'fuego': a cuánto del medio de la fogata pone los pies. 'desnivel': lo más torcido que puede estar el piso. 'bajo' y 'alto': qué alturas sirven de asiento. 'tarda' en sentarse y 'para' en pararse: en el suelo y en algo alto. 'cerca': el gesto de sentarse usa el asiento que tenga a menos de esos metros, y 'digno', desde qué altura una piedra cuenta para eso.",
   "acostarse": { "cuerpo": [-0.85, -0.45, 0.45, 0.9], "ancho": 0.18, "cuesta": 0.2, "pozo": 0.07, "fuego": 0.5, "corre": 0.42, "tarda": 2.6, "levanta": 2.4 },
   "notaRefugio": "Entrar a dormir y salir, en cuclillas. 'entra': segundos que tarda; 'pasos': de 0 a 1, cuándo ya se agachó, cuándo llegó adentro y empieza a darse vuelta, y cuándo se acuesta. 'sale': cuándo ya se incorporó, cuándo llegó afuera, cuándo se empieza a parar, y los segundos que tarda.",
   "refugio": { "entra": 6.8, "pasos": [0.1, 0.44, 0.6], "sale": [0.46, 0.9, 0.84, 3.8] },
   "notaAcostarse": "'cuerpo': a cuántos metros de la cadera se mira que haya lugar, de la cabeza a los pies. 'cuesta': lo más que puede subir por metro; 'pozo': lo más que se aparta de esa línea. 'corre': cuánto cambia de lugar la cadera entre sentado y acostado. 'tarda': de sentado a acostado; de parado, antes se sienta. 'levanta': de acostado a parado.",
-  "sentarse": { "seco": 0.05, "junto": 0.12, "piso": 0.48, "tronco": 0.44, "piedra": [0.42, 0.48, 0.36], "fuego": 1.1, "desnivel": 0.16, "bajo": 0.17, "alto": 0.6, "tarda": [1.7, 1.15], "para": [1.1, 0.8] },
+  "sentarse": { "seco": 0.05, "junto": 0.12, "piso": 0.48, "tronco": 0.44, "piedra": [0.42, 0.48, 0.36], "fuego": 1.1, "desnivel": 0.16, "bajo": 0.17, "alto": 0.6, "tarda": [1.7, 1.15], "para": [1.1, 0.8], "cerca": 1.1, "digno": 0.26 },
   "notaSacudirse": "Al salir de nadar se escurre el pelo, quieto, caminando o al trote; esprintando, no. 'espera' ese rato antes de empezar y se le pasa a los 'vence' segundos de haber salido. 'dura' es cada cosa, y 'seca' cuánto menos mojado queda con cada una.",
   "sacudirse": { "espera": 0.5, "vence": 25, "dura": 2.3, "seca": 0.1 },
   "peso": { "libre": 16, "pleno": 34, "minimo": 0.6 },
@@ -35,10 +35,12 @@
   "notaAcercarse": "Antes de usar las manos da los pasos que hagan falta, a 'velocidad' y nunca más de 'tarda' segundos. Lo demás son los metros a los que se para: de algo en el suelo, del borde de una piedra o un arbusto, del agua, del fuego y del lugar de una obra. 'agarra': en qué momento del gesto ya lo tiene en la mano, de 0 a 1.",
   "acercarse": { "velocidad": 1.4, "tarda": 7, "suelo": 0.48, "piedra": 0.03, "arbusto": 0.12, "agua": 0.62, "fuego": 0.86, "obra": 0.1 },
   "agarra": 0.45,
+  "muerte": { "cae": 1.9, "cartel": 2.9, "frena": 5 },
+  "notaMuerte": "En segundos: cuánto tarda en caer y cuándo sale el cartel. frena: qué tan rápido se detiene si venía andando",
   "alMorir": { "salud": 60, "comida": 55, "agua": 55, "energia": 60, "calor": 80 },
   "hacha": { "segundos": 1.1, "pega": 0.55, "alcance": 1.15, "abre": 0.9, "sinAire": 1.5, "lejos": 0.78, "acomoda": 1.3 },
   "modos": [
-    { "clave": "normal", "nombre": "Normal", "detalle": "Si morís, despertás en tu refugio. Lo que llevabas queda donde caíste." },
+    { "clave": "normal", "nombre": "Normal", "detalle": "Si morís, reaparecés en el último refugio donde dormiste. Lo que llevabas queda donde caíste." },
     { "clave": "permanente", "nombre": "Muerte permanente", "detalle": "Una sola vida. Al morir, la partida se termina." }
   ]
 }

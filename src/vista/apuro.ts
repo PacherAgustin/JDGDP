@@ -13,7 +13,7 @@ export class Apuro {
   /** Cuántas veces más rápido pasa el tiempo. */ get veces(): number { return this.si ? DATOS.acelerar : 1; }
   private poner(si: boolean) { this.si = si; $('apurar').classList.toggle('si', si); }
   actualizar(ms: number, j: Juego | null) {
-    const a = j?.accion, obra = !!a && !j!.fin && (a.que === 'construir' || a.luego?.que === 'construir' || (a.que === 'trepar' && a.cosa === 'techo')); this.sin = obra ? 0 : this.sin + ms; const ver = this.sin < 700; /* entre una pieza y otra no parpadea */
+    const a = j?.accion, obra = !!a && !j!.muerto && (a.que === 'construir' || a.luego?.que === 'construir' || (a.que === 'trepar' && a.cosa === 'techo')); this.sin = obra ? 0 : this.sin + ms; const ver = this.sin < 700; /* entre una pieza y otra no parpadea */
     if (!ver && this.si) this.poner(false); const b = $('apurar'); if (b.hidden === ver) b.hidden = !ver;
   }
 }

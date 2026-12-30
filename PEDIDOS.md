@@ -564,6 +564,47 @@ Los senderos siguen siendo solo un dibujo: no eligió que sirvan para caminar m�
 - [x] De un arbusto come directo, sin pasar por la mochila.
 - [x] Aparece igual con agua limpia o sucia. **Al sumar plantas venenosas (S3), el botón tiene que aparecer igual, sin delatar que lo son.**
 
+### Piedras sin escalar, medidores, sentarse en X y la muerte (pedido el 30/12/2026, con dos fotos)
+
+> Todas las piedras quiero que no se puedan escalar, a menos que haya una más alto que el torso del personaje, las piedras pequeñas y medianas se pasan por arriba caminando normal, pone un pie encima de la piedra y el siguiente fuera de la piedra si es que es pequeña, si es mediana se pasa saltando, si es grande la puedo saltar pero sin animación de escalado.
+>
+> Todos los iconos están bien, pero cuando uno de ellos está llegando a su punto más bajo (en este caso el agua), la barra de la izquierda de cada icono también parpadea, se hace grande y pequeño avisando que hay algo mal.
+>
+> En la sección de gestos, si estoy cerca de algo donde me puedo sentar, tiene que cambiar de "sentarse en el suelo" a "sentarse en X" x ya sea suelo, tronco, silla, etc.
+>
+> La muerte no tiene que ser instantánea con reaparición, primero muere y cae al suelo con animación, luego sale "moriste por tal motivo" y abajo "reaparecer" y "volver al menú principal", si elige reaparecer, reaparece en la última parte donde durmió en un refugio o cama o lo que sea, menos en el suelo; si es en un refugio, reaparece desde adentro del refugio, saliendo como si fuera que acaba de despertarse; si es en una cama (que no hay todavía, eso es más adelante en otra etapa), se levanta y queda parado.
+
+- [x] Las piedras chicas se pasan caminando, sin frenar: un pie encima y el siguiente afuera. Las medianas se pasan de un salto; caminando, frenan.
+- [x] A las grandes se salta y se cae parado arriba, sin escalar. Solo se trepa la que es más alta que el torso (1,30 metros desde donde se está parado): hoy son muy pocas.
+- [x] En los medidores late el círculo con su dibujo, y la rayita que lo separa queda quieta.
+- [x] El círculo de gestos dice "en el tronco", "en el tocón", "en la piedra" o "en el suelo", según lo que haya al lado, y se sienta ahí. La silla, cuando exista (S4).
+- [x] Al morir, cae al suelo. Después sale de qué murió, con "Reaparecer" y "Volver al menú principal". Reaparece adentro del último refugio donde durmió y sale, como al despertarse. Dormir en el suelo no cuenta; si nunca durmió en un refugio, o ya no está, vuelve a donde empezó.
+- [x] Menú principal: seguir la partida o empezar otra.
+- [ ] **S4:** al reaparecer en una cama, se levanta y queda parado.
+
+Hecho el 30/12/2026, falta que lo pruebe en el iPhone.
+
+### Distinguir montañas, elevaciones, subidas y bajadas (pedido el 30/12/2026)
+
+> Implementa un sistema para distinguir con claridad montañas, elevaciones, subidas y bajadas manteniendo la cámara cenital/inclinada actual, sin modificar el personaje.
+>
+> Antes de editar código, detecta qué motor, arquitectura y sistema de renderizado usa el proyecto, y aplica la solución correspondiente:
+>
+> 1. Si usa un motor 3D (por ejemplo Unity, Unreal o Godot):
+>    - Calcula pendiente e inclinación direccional en el shader/material o script del terreno a partir de la normal (`normal.y` para grado de inclinación; comparación del vector de pendiente contra la dirección de cámara/luz para diferenciar laderas que suben hacia el fondo vs. bajan hacia el frente).
+>    - Mezcla texturas de roca/acantilado en pendientes pronunciadas, añade curvas de nivel o bandas sutiles de elevación y refuerza el ambient occlusion en bases y pliegues.
+>    - Agrega height fog o niebla/neblina suave por altitud y rim light sutil en bordes elevados para separar cimas del fondo.
+>
+> 2. Si usa un render 2D / canvas / WebGL con capas o heightmap:
+>    - Usa un mapa de altura (heightmap o datos por tile/celda) para desplazar en Y los elementos del relieve y proyectar sombras desplazadas según altura y dirección de luz.
+>    - Dibuja líneas de contorno/curvas de nivel, bordes de corte en laderas y degradados de luminosidad por cota (valles vs. cimas).
+>    - Si hay normal maps 2D o iluminación por fragmentos, úsalos para resaltar caras orientadas a la luz y oscurecer las opuestas.
+>
+> 3. Cámara y HUD contextual (independientes del personaje):
+>    - Ajuste sutil de altura/FOV o distancia de cámara al entrar en zonas muy altas o valles para no perder visibilidad detrás de bordes.
+>    - Opcional: un indicador discreto en el HUD o brújula que muestre el cambio de cota/pendiente del terreno bajo el área actual.
+>    - Evita que árboles o props tapen por completo las laderas (fade o recorte de oclusión cerca de la cámara).
+
 ### Revisión de los movimientos (pedido el 29/12/2026)
 
 > Cuando termines de hacer eso, haz cientos de revisiones buscando fallas, errores de movimiento, movimientos no naturales o no realistas, con muchas formas de probarlos, con diferentes ángulos, diferentes velocidades de movimiento, etc, luego arréglalos y vuelve a revisar.
@@ -754,7 +795,9 @@ Por tandas:
 
 ## Etapa S4: la casa
 
-- [ ] **Escaleras:** se suben con el movimiento de subir una piedra mediana: una pierna arriba y hace fuerza (pedido el 29/12/2026, textual en la S2). Es `escalon` en `src/sim/juego.ts` y `trepar` en `src/vista/saltos.ts`.
+- [ ] **Reaparecer en una cama:** se levanta y queda parado (pedido el 30/12/2026, textual en la S2). El lugar es `cama` en `src/sim/juego.ts`, que hoy guarda el último refugio donde durmió.
+- [ ] **Sentarse en la silla:** que el círculo de gestos lo diga igual que con el tronco.
+- [ ] **Escaleras:** se suben con el movimiento de subir una piedra mediana: una pierna arriba y hace fuerza (pedido el 29/12/2026, textual en la S2). El 30/12/2026 las piedras dejaron de subirse así; el movimiento está en el commit `00af478`: `escalon` en `src/sim/juego.ts` y `trepar` en `src/vista/saltos.ts`.
 - [ ] Pisos, paredes, puertas y techos puestos uno por uno donde se quiera, y muebles.
 - [ ] Empezar con un refugio de ramas y mejorarlo hasta tener una casa completa.
 - [ ] Cada pieza se ve poner; nada aparece de golpe.
