@@ -271,7 +271,7 @@ Comprobado: 186 pruebas, y toques simulados en las 12 partes. No se pudo comprob
 - "Recoger todos": la orden `hacer` lleva `todos`, y `irAlSiguiente` (`juego.ts`) busca el más cercano que quede alrededor del primero. La distancia es `juntarTodos` en `supervivencia.json`.
 - Comer y tomar: orden `consumir`, y `bocado` dice qué comería o tomaría y de dónde. El botón es el mismo de la herramienta (`usar`, en `controles.ts`): la herramienta en la mano manda. **Un alimento nuevo aparece solo en el botón** si tiene `alimento` en `materiales.json`. Una bebida que se lleve encima todavía no: hay que sumarla ahí cuando exista.
 
-Comprobado: pruebas de `bocado.test.ts` y toques simulados (parte 13). **Falta su aprobación para publicarlo.** No se pudo comprobar en el iPhone: si es cómodo mantenerlo apretado.
+Comprobado: pruebas de `bocado.test.ts` y toques simulados (parte 13). Publicado con su aprobación; falta que lo pruebe. No se pudo comprobar en el iPhone: si es cómodo mantenerlo apretado.
 
 ## Puertas
 
