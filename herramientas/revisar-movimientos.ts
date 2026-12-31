@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { Azar } from '../src/sim/azar';
-import { construccion, LLEVAR, VIDA } from '../src/sim/cosas';
+import { construccion, LLEVAR, tipoBolsa, VIDA } from '../src/sim/cosas';
 import { montonDe } from '../src/sim/inventario';
 import { Juego, type Orden } from '../src/sim/juego';
 import { pisable } from '../src/sim/bordes';
@@ -29,8 +29,8 @@ const grilla = new Map<string, number>(), G = 0.8, punto = (i: number, k: number
 const altura = (e: number, s: number) => { const x = e / G, y = s / G, i = Math.floor(x), k = Math.floor(y), u = x - i, v = y - k; return (punto(i, k) * (1 - u) + punto(i + 1, k) * u) * (1 - v) + (punto(i, k + 1) * (1 - u) + punto(i + 1, k + 1) * u) * v; };
 const TIPOS = ['camina', 'pisa chicas', 'trota', 'esprinta', 'progresivo', 'costado', 'atras', 'gira la vista', 'zigzag', 'media vuelta', 'arranca y frena', 'salta quieto', 'salta caminando', 'salta trotando', 'salta esprintando', 'salta de costado', 'salta seguido', 'sube y baja', 'sube y camina', 'sube corriendo', 'pasa una mediana', 'salta desde arriba', 'refugio', 'al aire', 'descansa', 'techo', 'hace techo', 'agua', 'junta', 'golpea', 'cargado', 'cansado', 'se sienta en el suelo', 'se sienta en algo', 'se acuesta', 'junto al fuego', 'sale del agua', 'sol de frente', 'agachado', 'agachado quieto', 'agachado salta'] as const;
 /** La segunda tanda, con SEGUNDA=1: lo que se hace con las manos y, sobre todo, mezclas al azar de todo lo que se puede ordenar, en cualquier momento y sin esperar a que termine lo anterior. */
-const SEGUNDA = ['fabrica', 'mezcla', 'toma agua', 'mezcla', 'echa leña', 'mezcla cerca', 'desarma', 'mezcla cerca', 'come', 'mezcla cerca'] as const, LISTA_DE_TIPOS: readonly Tipo[] = process.env.SEGUNDA ? SEGUNDA : TIPOS;
-type Tipo = (typeof TIPOS)[number] | (typeof SEGUNDA)[number];
+const TERCERA = ['quieto', 'quieto', 'camina', 'arranca y frena', 'mezcla cerca'] as const, SEGUNDA = ['fabrica', 'mezcla', 'toma agua', 'mezcla', 'echa leña', 'mezcla cerca', 'desarma', 'mezcla cerca', 'come', 'mezcla cerca'] as const, LISTA_DE_TIPOS: readonly Tipo[] = process.env.ABRE && !process.env.SEGUNDA ? TERCERA : process.env.SEGUNDA ? SEGUNDA : TIPOS;
+type Tipo = (typeof TIPOS)[number] | (typeof SEGUNDA)[number] | (typeof TERCERA)[number];
 interface Falla { que: string; cuanto: number; t: number }
 /** Hasta dónde se acepta cada cosa. En metros, radianes o metros por segundo de un cuadro al otro. */
 const TOPE: Record<string, number> = { 'patina': 0.06, 'se hunde': 0.06, 'flota': 0.1, 'pies recogidos': 0.32, 'pierna corta': 0.06, 'brazo corto': 0.1, 'rodilla para atrás': 0.25, 'tobillos encimados': 0.045, 'rodillas encimadas': 0.05, 'mano en el cuerpo': 0.03, 'mano en la pierna': 0.03, 'tirón de cadera': 1.6, 'tirón de cabeza': 2.5, 'tirón de mano': 4.2, 'tirón de pie': 6, 'tirón de rodilla': 6.5, 'gira de golpe': 0.35, 'cadera lejos': 0.35, 'pie en el aire': 0.7, 'número roto': 0, 'mano en la bolsa': 0.03, 'mano en la mochila': 0.02, 'codo en la mochila': 0.03, 'bolsa en el suelo': 0.03, 'mochila en el suelo': 0.03,
@@ -47,7 +47,8 @@ const mover = (rumbo: number | null, paso: 1 | 2 | 3 = 1, fuerza = 8): Orden => 
 function armar(n: number) {
   const az = new Azar(n * 7919 + 13 + TANDA), tipo: Tipo = solo ? (solo as Tipo) : LISTA_DE_TIPOS[n % LISTA_DE_TIPOS.length], j = new Juego(7, az.sig() < 0.5 ? 'mujer' : 'hombre', mundo, tipo === 'cansado' ? 'normal' : 'paseo'), p = j.persona, l: [number, Orden][] = [], R = az.sig() * 128, en = (t: number, o: Orden) => l.push([t, o]); let dura = 6; vigila = null; rato = null; desdeCuando = 0;
   const pon = (e: number, s: number) => { p.este = p.antesEste = e; p.sur = p.antesSur = s; }; pon(...lugar(az, j, tipo === 'agua')); p.mira = p.antesMira = az.sig() * 6.283; const paso = (az.sig() < 0.4 ? 1 : az.sig() < 0.6 ? 2 : 3) as 1 | 2 | 3, f = az.entero(9);
-  if (tipo === 'camina') { en(0.2, mover(R, 1, f)); en(3, mover(R + az.entero(40) - 20, 1, az.entero(9))); en(5, mover(null)); }
+  if (tipo === 'quieto') { if (az.sig() < 0.4) en(1 + az.sig() * 3, mover(R, paso, f)); }
+  else if (tipo === 'camina') { en(0.2, mover(R, 1, f)); en(3, mover(R + az.entero(40) - 20, 1, az.entero(9))); en(5, mover(null)); }
   else if (tipo === 'trota' || tipo === 'esprinta') { const q = tipo === 'trota' ? 2 : 3; en(0.2, mover(R, q, f)); en(2.5, mover(R + az.entero(50) - 25, q, az.entero(9))); en(4.6, mover(null)); }
   else if (tipo === 'progresivo') for (let i = 0; i < 12; i++) en(0.2 + i * 0.4, mover(R, i < 5 ? 1 : i < 8 ? 2 : 3, (i * 3) % 9));
   else if (tipo === 'costado' || tipo === 'atras') { en(0, { tipo: 'mirar', rumbo: ((Math.round(R + (tipo === 'atras' ? 64 : az.sig() < 0.5 ? 32 : -32) + az.entero(16) - 8) % 128) + 128) % 128 } as Orden); en(0.3, mover(R, paso, f)); en(3, mover(R + az.entero(64) - 32, paso, az.entero(9))); en(5, mover(null)); }
@@ -142,12 +143,14 @@ const renglones: [number, string][] = [];
 function revisar(n: number) {
   for (const [k, v] of Object.entries(DE_CERO)) W[k] = v === undefined ? undefined : JSON.parse(v as string); for (const f of Object.values(W.figuras) as any[]) { f.pasos.soltar(); f.enlace.cortar(); f.pelo.actualizar = () => {}; }
   W.ademanes = new Ademanes(); const adorno = new Azar(n + 5); Math.random = () => adorno.sig(); const cuales = new Set<string>();
-  const { tipo, j, l, dura, fps, paso, f: fuerza } = armar(n), cuelga = new Azar(n + 991); if (process.env.BOLSAS || cuelga.sig() < 0.4) { const k = cuelga.entero(3); if (k !== 1) j.inv.puestas.push({ id: 901, clave: 'bolsa', uso: 0, partes: [[]] }); if (k !== 0) j.inv.puestas.push({ id: 902, clave: 'mochila', uso: 0, partes: [[]] }); }
+  const { tipo, j, l, dura, fps, paso, f: fuerza } = armar(n), cuelga = new Azar(n + 991); if (process.env.BOLSAS || process.env.ABRE || cuelga.sig() < 0.4) { const k = cuelga.entero(3), pone = (id: number, clave: string) => j.inv.puestas.push({ id, clave, uso: 0, partes: tipoBolsa(clave).partes.map((t, i) => (t.ata ? (cuelga.sig() < 0.5 ? [{ id: id * 10 + i, que: ['hacha', 'vara', 'palo'][cuelga.entero(3)], n: 1, x: 0, y: 0 }] : []) : i === 0 && cuelga.sig() < 0.5 ? [{ id: id * 10 + i, que: 'fibras', n: 20, x: 0, y: 0 }] : [])) }); if (k !== 1) pone(901, cuelga.sig() < 0.5 ? 'bolsa' : 'morral'); if (k !== 0) pone(902, cuelga.sig() < 0.5 ? 'mochila' : 'armazon'); }
+  /** Con ABRE=1, además se saca la mochila y se la vuelve a poner, en cualquier momento. */ const abre: [number, boolean][] = []; if (process.env.ABRE) for (let t = 0.3 + cuelga.sig(); t < dura; t += 1.2 + cuelga.sig() * 2) { abre.push([t, true]); t += 0.2 + cuelga.sig() * 1.6; abre.push([t, false]); }
   const p = j.persona, F = W.figuras[p.sexo], K = F.K, N = K.nudos as Record<string, { p: THREE.Vector3; q: THREE.Quaternion }>, dt = 1 / fps, peor = new Map<string, Falla>();
   const suelto = tipo === 'sube corriendo' ? 3 : /pisa chicas|pasa una|sube y|salta|corriendo|descansa|al aire|esprinta|trota|media|zigzag|progresivo|arranca|agua|cargado|cansado|agachado|mezcla|come/.test(tipo) ? 2 : 1.3, tope = (que: string) => TOPE[que] * (que.startsWith('tirón') ? suelto : 1);
   const nota = (que: string, cuanto: number, t: number) => { if (cuanto > tope(que) && cuanto > (peor.get(que)?.cuanto ?? 0)) peor.set(que, { que, cuanto, t, a: j.accion?.que ?? '-', arriba: !!p.sobre } as Falla); if (!(cuanto === cuanto)) peor.set('número roto', { que: 'número roto', cuanto: 1, t }); }, en = (v: THREE.Vector3) => F.en.afuera(v.clone()) as THREE.Vector3;
   const o = j.obras.length ? new Obras(altura, r) : null; let giros: { pelvis: THREE.Quaternion; cabeza: THREE.Quaternion } | null = null, flotando = 0, resto = 0, antes: Record<string, THREE.Vector3> | null = null, vel: Record<string, THREE.Vector3> | null = null, mira = p.mira; const pisa = [0, 1].map(() => ({ ya: false, toca: false, bola: new THREE.Vector3(), talon: new THREE.Vector3(), corrio: 0, cuelga: 0 })), m = K.m.pierna, cola = [...l];
   for (let i = 0; i < dura * fps; i++) {
+    while (abre.length && abre[0][0] <= i / fps) { if (abre.shift()![1]) W.abrirMochila(j); else W.cerrarMochila(); }
     const t = i * dt; while (cola.length && cola[0][0] <= t) { const o = cola.shift()!; if (uno !== null) renglones.push([t, `ORDEN ${o[0].toFixed(2)} ${JSON.stringify(o[1])}`]); j.ordenar(o[1]); } resto += dt * TICKS; W.ademanes.ratos.fuerza = rato && t >= desdeCuando && (tipo !== 'agachado quieto' || p.agachado) && !j.accion && Math.hypot(p.ve, p.vs) < 0.05 && !p.vuela && !p.prepara ? rato : null; while (resto >= 1) { vigila?.(); j.avanzar(); resto--; } if (o) { o.rehacer(j); w.pieza = o.poniendo(j, w.lugar, p.mira, resto); } else w.pieza = null; w.dibujar(j, resto, dt, 5 + t); if (W.ademanes.cual) cuales.add(W.ademanes.cual); if (t < 0.45) { mira = p.antesMira + (p.mira - p.antesMira) * resto; continue; }
     const a = j.accion, trepa = !!a?.hasta && (a.que === 'trepar' || a.que === 'bajar'), enAgua = altura(p.este, p.sur) + p.alto < -0.15, P = F.postura, X: Record<string, THREE.Vector3> = {}; for (const h of ['pelvis', 'cabeza', 'manoD', 'manoI', 'pieD', 'pieI', 'canillaD', 'canillaI']) X[h] = en(N[h].p);
     const suelo = (v: THREE.Vector3) => W.piso.altura(v.x, v.z) as number; let cerca = 9;
@@ -166,7 +169,7 @@ function revisar(n: number) {
       for (const L of LADO) { const codo = N[`antebrazo${L}`].p, muneca = N[`mano${L}`].p; if (!p.nada && !W.tumba) { nota('codo en el cuerpo', 0.12 - hasta(codo, codo, N.pelvis.p, N.pecho.p), t); nota('antebrazo en el pecho', 0.1 - hasta(codo, muneca, N.abdomen.p, N.pecho.p), t); nota('mano en la cabeza', 0.1 - A.set(0, 0.09, 0.02).applyQuaternion(N.cabeza.q).add(N.cabeza.p).distanceTo(muneca), t); } if (!enAgua && !p.nada && !trepa) for (const [v, r] of [[codo, 0.03], [N[`canilla${L}`].p, 0.045]] as const) { const x = en(v); nota('bajo tierra', suelo(x) + r - x.y, t); } }
     }
     // Lo que cuelga: ni las manos ni los codos se meten adentro, ni se entierra. Acostado queda al lado.
-    if (!W.tumba) for (const k of ['bolsa', 'mochila'] as const) if (F.tiene(k)) {
+    if (!W.tumba) for (const k of ['bolsa', 'mochila'] as const) if (F.tiene(k) && F.viaje?.de !== k) {
       const x = F.puestas[k].mallas[3] as THREE.Mesh, c = x.geometry.boundingBox ?? (x.geometry.computeBoundingBox(), x.geometry.boundingBox!), inv = x.matrix.clone().invert(), medio = c.getCenter(new THREE.Vector3()), lado = c.getSize(new THREE.Vector3()).multiplyScalar(0.5);
       const adentro = (v: THREE.Vector3) => { const q = v.clone().applyMatrix4(inv).sub(medio), h = Math.hypot(q.x / lado.x, q.z / lado.z); return Math.abs(q.y) > lado.y ? -1 : Math.min((1 - h) * Math.min(lado.x, lado.z), lado.y - Math.abs(q.y)); };
       if (!p.nada) for (const L of LADO) { const mano = N[`mano${L}`]; nota(`mano en la ${k}`, adentro(new THREE.Vector3(0, -0.07, 0).applyQuaternion(mano.q).add(mano.p)), t); if (k === 'mochila') nota('codo en la mochila', adentro(N[`antebrazo${L}`].p), t); }

@@ -207,7 +207,7 @@ function tejer({ p, K, s, en, g, t, e, fibras }: Obrero): EnMano[] {
   const w = (t % 2.3) / 2.3, tira = rato(w, 0.58, 0.68, 0.74, 0.86), busca = rato(w, 0.86, 0.93, 0.94, 1), a = t * 5.2, sube = rato(g.k, 0.42, 0.48, 0.55, 0.61) + suave(g.k, 0.9, 0.96); sobreTalones(p, K, s, en); inclinar(p, K, 0.34 + 0.02 * Math.sin(t * 1.7) - 0.05 * tira - 0.12 * sube); p.espalda.y = 0.07 * Math.sin(t * 0.8) - 0.06 * tira; p.giro.z = 0.02 * Math.sin(t * 0.8); K.tronco(p);
   const c = v3(0.02, 0.43 + 0.15 * sube, 0.2).multiplyScalar(e); empunar(K, p.manos[IZQ], IZQ, c.clone().add(v3(0.105 + 0.035 * tira, 0.012 * Math.sin(t * 2.6), 0)), v3(-0.9, 0.35, 0.25), 0.85).codo.set(1, -0.35, -0.35);
   const d = c.clone().add(v3(-0.1 + 0.05 * Math.cos(a) - 0.09 * tira, 0.03 + 0.055 * Math.sin(a) * (1 - tira) + 0.05 * tira, 0.02 + 0.045 * Math.cos(a) * (1 - tira))).lerp(c.clone().add(v3(-0.19, -0.1, 0.05)), busca * (1 - sube)); empunar(K, p.manos[DER], DER, d, v3(0.5, 0.3, 0.85), 0.75).codo.set(-1, -0.25, -0.35); K.mirarA(p, c, 0.95);
-  return [{ que: 'tejiendo', mano: IZQ, k: L(0.45, 1.05, suave(g.k, 0, 0.9)) }, ...(sube < 0.5 ? [{ que: fibras, mano: DER, k: 0.45 } as EnMano] : [])];
+  return [{ que: fibras === 'corteza' ? 'tejiendo-morral' : 'tejiendo', mano: IZQ, k: L(0.45, 1.05, suave(g.k, 0, 0.9)) }, ...(sube < 0.5 ? [{ que: fibras, mano: DER, k: 0.45 } as EnMano] : [])];
 }
 /** Lo grande se arma parado en el piso, adelante: primero junta las varas y las ata, después va de nudo en nudo sosteniéndolo de arriba, y al final lo sacude para ver si aguanta. */
 const NUDOS: [number, number][] = [[-0.13, 0.42], [0.02, 0.3], [-0.14, 0.2], [0.05, 0.4], [-0.1, 0.32], [-0.02, 0.16]];
@@ -216,8 +216,22 @@ function armar({ p, K, s, en, g, t, e, palo, fibras, da }: Obrero): EnMano[] {
   arrodillar(p, K, s, en); inclinar(p, K, 0.42 + 0.28 * suave(0.45 - y, 0, 0.3) * arma + 0.02 * Math.sin(t * 1.8) - 0.03 * tira); p.espalda.y = 0.35 * x; K.tronco(p); const z = 0.56 * e;
   const izq = v3(0.1, 0.56, z - 0.04).lerp(v3(0.137 + sacude, 0.475, z - 0.04), arma); empunar(K, p.manos[IZQ], IZQ, izq, v3(-0.25, 1, 0.1).lerp(v3(-1, 0.1, 0), arma), 0.9).codo.set(1, -0.7, -0.3);
   const nudo = v3(x, y, z - 0.13).lerp(v3(0.04, 0.42, z - 0.04), 1 - arma), der = nudo.add(vueltas(t, arma > 0.5 ? v3(0.3, 0.2, 1).normalize() : v3(-0.2, 1, 0).normalize(), 0.045, tira)).add(v3(-0.07 * tira, 0.03 * tira, -0.05 * tira)).lerp(v3(-0.15 + sacude, 0.5, z - 0.04), fin); empunar(K, p.manos[DER], DER, der, v3(0.6, 0.45, 0.6), 0.75).codo.set(-1, -0.15, -0.4); K.mirarA(p, v3(x * 0.6, L(0.42, y, arma), z), 0.9);
-  const l: EnMano[] = [k < 0.29 ? { que: palo ?? da, mano: IZQ, k: 0.6 } : fin > 0 ? { que: da, mano: IZQ, piso: v3(sacude, 0, z + 0.06) } : { que: 'armando', mano: IZQ, piso: v3(0, 0, z + 0.06), hecho: suave(k, 0.27, 0.88) }]; if (k > 0.29) return fin < 0.5 ? [...l, { que: fibras, mano: DER, k: 0.45 }] : l; return [...l, { que: fibras, mano: DER, k: 0.45 }];
+  const l: EnMano[] = [k < 0.29 ? { que: palo ?? da, mano: IZQ, k: 0.6 } : fin > 0 ? { que: da, mano: IZQ, piso: v3(sacude, 0, z + 0.06) } : { que: `armando-${da}`, mano: IZQ, piso: v3(0, 0, z + 0.06), hecho: suave(k, 0.27, 0.88) }]; if (k > 0.29) return fin < 0.5 ? [...l, { que: fibras, mano: DER, k: 0.45 }] : l; return [...l, { que: fibras, mano: DER, k: 0.45 }];
 }
+/** Por dónde va lo colgado cuando se lo saca: de donde estaba, por el costado derecho, hasta el suelo de adelante. "w" de 0 a 1. Devuelve hacia dónde mira. */
+export function caminoBolsa(w: number, de: V3, piso: number, sale: V3): number { const a0 = Math.atan2(de.x, de.z), g0 = a0 > 0 && a0 > 2.6 ? a0 - 2 * Math.PI : a0, g = g0 * (1 - w), r = L(Math.hypot(de.x, de.z), 0.5, suave(w, 0.3, 1)) + 0.2 * Math.sin(Math.PI * Math.min(1, w * 1.1)); sale.set(Math.sin(g) * r, L(de.y, piso, suave(w, 0.25, 1)) + 0.05 * Math.sin(Math.PI * w), Math.cos(g) * r); return g; }
+/** Cuánto del camino hizo la bolsa en ese momento de sacársela. */ export const viajeBolsa = (k: number): number => suave(k, 0.14, 0.72);
+/** Se la saca, la apoya adelante y la abre; para ponérsela, lo mismo al revés. "de": dónde la lleva puesta; "alto": lo que mide. */
+export function sacarBolsa(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, k: number, de: V3, alto: number, espalda: boolean, reloj: number) {
+  B.cadera.copy(p.cadera); B.giro.copy(p.giro); B.espalda.copy(p.espalda); const e = K.alto / 0.96, w = viajeBolsa(k), baja = k > DE_RODILLAS, abre = suave(k, 0.7, 0.96), q = v3(); caminoBolsa(w, de, 0, q);
+  if (baja) { arrodillar(p, K, s, en); inclinar(p, K, 0.3 + 0.12 * abre); p.espalda.y = -0.12 * (1 - abre); } else { p.giro.y -= 0.2 * suave(k, 0, 0.3); p.espalda.x += 0.12 * suave(k, 0, 0.4); p.espalda.y -= 0.2 * suave(k, 0.05, 0.35); } K.tronco(p);
+  caminoBolsa(w, K.en(espalda ? 'pecho' : 'pelvis', de.clone()), 0, q); // la lleva puesta: al agacharse, baja con el cuerpo
+  // Las manos van primero a la correa; la derecha acompaña a la bolsa por el costado y al final las dos abren la boca.
+  const boca = q.clone().setY(q.y + alto * 0.93); LADOS.forEach((l, n) => { const i = n as Lado, toma = suave(k, 0, 0.22), /* cuánto pasó de la correa a la boca, dando la vuelta por afuera del hombro */ va = suave(k, i === DER ? 0.24 : 0.42, i === DER ? 0.5 : 0.72), hombro = K.hombro(espalda || i === DER ? i : DER, v3()).add(v3(l * 0.02, -0.16 * e, 0.23 * e)), a = hombro.lerp(boca.clone().add(v3(l * 0.03, 0, -0.03)), va).add(v3(l * 0.24, -0.1, 0.12).multiplyScalar(Math.sin(Math.PI * va))).lerp(boca.clone().add(v3(l * 0.13, 0.01 - (i === DER ? 0.1 * abre * (0.6 + 0.4 * Math.sin(reloj * 7)) : 0), -0.02)), abre);
+    empunar(K, MANO, i, a, v3(-l * 0.8, 0.3, 0.4), 0.75).codo.set(l * 1.4, -0.35, 0.1 - 0.3 * abre); mezclarMano(p.manos[i], MANO, toma); });
+  K.mirarA(p, boca.setZ(Math.max(0.25, boca.z)), 0.5 + 0.4 * abre);
+}
+/** Desde ahí se arrodilla. */ export const DE_RODILLAS = 0.34;
 /** Tironea con las dos manos para sacar las piezas. */
 function tirar(p: Postura, K: Esqueleto, s: Pasos, en: Lugar, g: Gesto): EnMano[] {
   const w = (g.k * g.dura * 1.1) % 1, tira = suave(w, 0.35, 0.6) * (1 - suave(w, 0.75, 1)); plantar(p, s, en, IZQ, 0.04, 0.2, 0, 0.1); plantar(p, s, en, DER, -0.04, -0.16, 0.2 * (1 - tira), -0.2); doblar(p, K, 0.3 - 0.06 * tira, 0.5, 0.75, 0.7, 0.2 + 0.4 * tira);

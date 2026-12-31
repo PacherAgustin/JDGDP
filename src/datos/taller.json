@@ -1,10 +1,12 @@
 {
-  "nota": "La hoja de hacer cosas. 'clases': los grupos, en orden; cada receta y cada construcción dice en cuál va ('clase'). 'todo' y 'ahora' (lo que alcanza para hacer ya) se arman solos.",
+  "nota": "La hoja de fabricación. 'clases': los grupos, en orden; cada receta y cada construcción dice en cuál va ('clase'). 'todo' y 'ahora' (lo que alcanza para hacer ya) se arman solos. 'falta': lo que se lee en un grupo que todavía no tiene nada.",
   "clases": [
     { "clave": "todo", "nombre": "Todo", "icono": "martillo" },
     { "clave": "ahora", "nombre": "Puedo ahora", "icono": "bien" },
     { "clave": "herramientas", "nombre": "Herramientas", "icono": "hachaLisa" },
-    { "clave": "llevar", "nombre": "Para llevar", "icono": "mochila" },
-    { "clave": "campamento", "nombre": "Campamento", "icono": "vivienda" }
+    { "clave": "llevar", "nombre": "Mochilas", "icono": "mochila" },
+    { "clave": "campamento", "nombre": "Construcción", "icono": "vivienda" },
+    { "clave": "ropa", "nombre": "Ropa", "icono": "remera", "falta": "La ropa y el calzado se van a poder hacer cuando haya hilo, tela y agujas." },
+    { "clave": "remedios", "nombre": "Remedios", "icono": "venda", "falta": "Las vendas y las cataplasmas llegan junto con las heridas." }
   ]
 }

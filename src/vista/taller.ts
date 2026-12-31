@@ -1,8 +1,8 @@
 import datos from '../datos/taller.json';
-import { type Cantidades, construccion, CONSTRUCCIONES, cosaPedida, costoDe, esBolsa, material, RECETAS, tipoBolsa } from '../sim/cosas';
-import { casillas, copiar, cuantos, gastar } from '../sim/inventario';
+import { type Cantidades, CONSTRUCCIONES, cosaPedida, costoDe, esBolsa, material, RECETAS, tipoBolsa } from '../sim/cosas';
+import { copiar, cuantos, gastar } from '../sim/inventario';
 import type { Juego } from '../sim/juego';
-import { ico } from './iconos';
+import { formaChica, ico } from './iconos';
 
 /**
  * La hoja de hacer cosas: a la izquierda los grupos, en el medio todo lo que se puede hacer, siempre en el mismo lugar, y a la derecha lo elegido: para qué sirve, qué lleva, qué falta y dónde se consigue.
@@ -27,10 +27,9 @@ export class Taller {
 
   html(j: Juego): string {
     const l = this.de(j, this.clase); if (l.length && !l.some((q) => q.clave === this.elegido)) this.elegido = l[0].clave;
-    const x = cual(this.elegido)!, cerca = j.obras.filter((o) => j.cerca(o)).slice(0, 2);
-    return `<div class="clases">${datos.clases.map((c) => `<button data-clase="${c.clave}" class="${c.clave === this.clase ? 'si' : ''}">${ico(c.icono, 26)}<small>${c.nombre}</small>${((n) => (n && c.clave !== 'todo' ? `<i>${n}</i>` : ''))(this.de(j, c.clave).filter((q) => this.alcanza(j, q)).length)}</button>`).join('')}</div>
-      <div class="hacibles"><div class="cartas">${l.map((c) => this.carta(j, c)).join('') || '<p class="nada">Con lo que tenés no alcanza para nada todavía. En «Todo» está lo que lleva cada cosa y dónde se consigue.</p>'}</div>
-      <div class="extra"><button data-hacer="dormir" data-que="">${ico('descanso', 20)}Dormir en el suelo</button>${cerca.map((o) => `<button data-hacer="desarmar" data-que="${o.id}">${ico('derribar', 20)}Desarmar: ${construccion(o.clave).nombre.toLowerCase()}</button>`).join('')}</div></div>
+    const x = cual(this.elegido)!;
+    return `<div class="clases">${datos.clases.map((c) => `<button data-clase="${c.clave}" class="${c.clave === this.clase ? 'si' : ''} ${'falta' in c ? 'falta' : ''}">${ico(c.icono, 24)}<small>${c.nombre}</small>${((n) => (n && c.clave !== 'todo' ? `<i>${n}</i>` : ''))(this.de(j, c.clave).filter((q) => this.alcanza(j, q)).length)}</button>`).join('')}</div>
+      <div class="hacibles"><div class="cartas">${l.map((c) => this.carta(j, c)).join('') || `<p class="nada">${(datos.clases.find((c) => c.clave === this.clase) as { falta?: string }).falta ?? 'Con lo que tenés no alcanza para nada todavía. En «Todo» está lo que lleva cada cosa y dónde se consigue.'}</p>`}</div></div>
       <div class="hoja-de">${this.detalle(j, x)}</div>`;
   }
   private carta(j: Juego, x: Hacible): string {
@@ -39,15 +38,15 @@ export class Taller {
   }
   /** Cuánto lugar ocupa en la mochila lo que sale, cuánto pesa y dónde queda. */
   private ocupa(j: Juego, x: Hacible): string {
-    if (x.hacer === 'obra') return ''; const q = Object.keys(RECETAS.find((r) => r.clave === x.clave)!.da)[0], c = casillas(q), m = copiar(j.inv), pago = gastar(m, x.costo), libre = pago ? m.barra.includes(null) : j.inv.barra.includes(null);
-    return `<li><span class="mini forma" style="--w:${c.ancho};--h:${c.alto}"></span><span>Ocupa ${c.ancho} × ${c.alto} casillas y pesa ${String(Math.round(material(q).peso * 10) / 10).replace('.', ',')} kg</span></li>${libre ? '' : `<li class="ojo">${ico('mano', 18)}<span>Tenés las manos llenas: va a quedar en el suelo</span></li>`}`;
+    if (x.hacer === 'obra') return ''; const q = Object.keys(RECETAS.find((r) => r.clave === x.clave)!.da)[0], m = copiar(j.inv), pago = gastar(m, x.costo), libre = pago ? m.barra.includes(null) : j.inv.barra.includes(null);
+    return `<li>${formaChica(q)}<span>Así ocupa en la mochila. Pesa ${String(Math.round(material(q).peso * 10) / 10).replace('.', ',')} kg</span></li>${libre ? '' : `<li class="ojo">${ico('mano', 18)}<span>Tenés las manos llenas: va a quedar en el suelo</span></li>`}`;
   }
   private detalle(j: Juego, x: Hacible): string {
-    const listo = this.alcanza(j, x), algo = Object.keys(x.costo).some((q) => j.tiene(q) > 0), ocupado = !!j.accion && j.accion.que !== 'golpe', puede = !ocupado && (x.hacer === 'receta' ? listo : algo), ya = this.ya(j, x), s = Math.round(x.segundos), si = this.anotado === x.clave, b = x.hacer === 'receta' && esBolsa(x.clave) ? tipoBolsa(x.clave).partes : null;
-    return `<header><span class="medallon">${ico(x.icono, 44)}</span><div><h4>${x.nombre}</h4><p>${x.detalle}</p>${ya ? `<p class="ya">${ya}</p>` : ''}</div>${b ? `<span class="mini" style="--w:${b[0].ancho};--h:${b[0].alto}" aria-label="${b[0].ancho} por ${b[0].alto} casillas"></span>` : ''}</header>
-      <ul class="sirve">${x.sirve.map(([i, t]) => `<li>${ico(i, 18)}<span>${t}</span></li>`).join('')}${this.ocupa(j, x)}</ul>
+    const listo = this.alcanza(j, x), algo = Object.keys(x.costo).some((q) => j.tiene(q) > 0), ocupado = !!j.accion && j.accion.que !== 'golpe', puede = !ocupado && (x.hacer === 'receta' ? listo : algo), ya = this.ya(j, x), s = Math.round(x.segundos), si = this.anotado === x.clave, b = x.hacer === 'receta' && esBolsa(x.clave) ? tipoBolsa(x.clave) : null, entra = b ? b.partes.filter((q) => !q.ata) : [], ata = b ? b.partes.length - entra.length : 0;
+    return `<header><span class="medallon">${ico(x.icono, 44)}</span><div><h4>${x.nombre}</h4><p>${x.detalle}</p>${ya ? `<p class="ya">${ya}</p>` : ''}</div></header>
       <h5>Qué lleva</h5><ul class="lleva">${Object.entries(x.costo).map(([q, n]) => { const m = cosaPedida(q), t = j.tiene(q), al = t - cuantos(j.inv, q), bien = t >= n, nota = bien ? (al > 0 ? `${Math.min(al, n)} de lo guardado acá al lado` : '') : m.donde ?? ''; return `<li class="${bien ? 'hay' : ''}">${ico(m.icono, 26)}<div><b>${m.nombre}</b>${nota ? `<small>${nota}</small>` : ''}</div><strong>${Math.min(t, 99)}<i>/${n}</i></strong></li>`; }).join('')}</ul>
-      <footer><button data-hacer="${x.hacer}" data-que="${x.clave}" class="principal" ${puede ? '' : 'disabled'}>${ocupado ? 'Está ocupado' : puede ? (x.hacer === 'obra' ? 'Elegir lugar' : 'Hacer') : 'Faltan cosas'}<small>${s} segundos</small></button><button data-anota="${x.clave}" class="${si ? 'si' : ''}">${ico('chinche', 20)}${si ? 'Anotado' : 'Anotar'}</button></footer>`;
+      <ul class="sirve">${x.sirve.map(([i, t]) => `<li>${ico(i, 18)}<span>${t}</span></li>`).join('')}${b ? `<li>${ico('guardar', 18)}<span>Lleva ${entra.reduce((n, q) => n + q.ancho * q.alto, 0)} casillas${entra.length > 1 ? ` en ${entra.length} partes` : ''}${ata ? ` y ${ata} amarres` : ''}</span></li>` : ''}${this.ocupa(j, x)}</ul>
+      <footer><button data-hacer="${x.hacer}" data-que="${x.clave}" class="principal" ${puede ? '' : 'disabled'}>${ocupado ? 'Está ocupado' : puede ? (x.hacer === 'obra' ? 'Elegir lugar' : 'Fabricar') : 'Faltan cosas'}<small>${s} segundos</small></button><button data-anota="${x.clave}" class="${si ? 'si' : ''}">${ico('chinche', 20)}${si ? 'Anotado' : 'Anotar'}</button></footer>`;
   }
   /** Lo anotado, para tener a la vista mientras se junta. */
   chip(j: Juego): string { const x = cual(this.anotado); if (!x) return ''; const listo = this.alcanza(j, x); return `${ico(x.icono, 26)}<span>${listo ? '<b>¡Ya está todo!</b>' : Object.entries(x.costo).map(([q, n]) => { const t = j.tiene(q); return `<i class="${t >= n ? 'hay' : ''}">${ico(cosaPedida(q).icono, 18)}${Math.min(t, n)}/${n}</i>`; }).join('')}</span>`; }

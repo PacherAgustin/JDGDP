@@ -48,12 +48,16 @@
     "mordida": { "icono": "mordida", "nombre": "Mordida", "hace": [["vida", "Sangra y se infecta"]], "cura": [["beber", "Lavarla"], ["venda", "Vendarla"]] }
   },
   "habilidades": [
+    { "nombre": "Recolección", "icono": "mano", "detalle": "Juntar más rápido y más de cada planta.", "hecho": [["junta", "Cosas juntadas"]] },
     { "nombre": "Tala", "icono": "hachaLisa", "detalle": "Voltear árboles con menos golpes.", "hecho": [["arboles", "Árboles talados"], ["arbustos", "Arbustos cortados"]] },
+    { "nombre": "Construcción", "icono": "martillo", "detalle": "Terminar antes cada cosa que hacés.", "hecho": [["construye", "Construcciones"], ["fabrica", "Cosas fabricadas"]] },
+    { "nombre": "Escalada", "icono": "trepar", "detalle": "Más agarre: treparse cansa menos.", "hecho": [["trepadas", "Veces que trepó"]] },
+    { "nombre": "Resistencia", "icono": "aire", "detalle": "Correr y saltar gastan menos aire.", "hecho": [["andado", "Metros andados"], ["saltos", "Saltos"]] },
+    { "nombre": "Natación", "icono": "sed", "detalle": "Nadar más lejos sin cansarte.", "falta": "Se va a contar en su etapa" },
     { "nombre": "Picar", "icono": "pico", "detalle": "Sacar piedra más rápido.", "falta": "Llega con el pico" },
-    { "nombre": "Construcción", "icono": "martillo", "detalle": "Terminar antes cada obra.", "hecho": [["construye", "Construcciones"], ["fabrica", "Cosas fabricadas"]] },
+    { "nombre": "Curación", "icono": "venda", "detalle": "Vendarte y curarte más rápido.", "falta": "Llega con las vendas" },
     { "nombre": "Pesca", "icono": "pez", "detalle": "Sacar más peces, y más grandes.", "falta": "Llega con la caña" },
     { "nombre": "Cultivar", "icono": "brote", "detalle": "Mejores cosechas.", "falta": "Llega con la huerta" },
-    { "nombre": "Puntería", "icono": "arco", "detalle": "Cazar de más lejos, con mejor pulso.", "falta": "Llega con el arco" },
-    { "nombre": "Curación", "icono": "venda", "detalle": "Vendarte y ponerte cataplasmas más rápido.", "falta": "Llega con las vendas" }
+    { "nombre": "Puntería", "icono": "arco", "detalle": "Cazar de más lejos, con mejor pulso.", "falta": "Llega con el arco" }
   ]
 }

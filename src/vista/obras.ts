@@ -7,7 +7,7 @@ import { etapaDe, lugarEnElPiso, type Obra, type Orientacion, terminada, zonasDe
 import { formaDelRefugio, repartida, varianteDe } from '../sim/relieve';
 import { recortar } from './despeje';
 import { claseDe, type Pieza } from './gestos';
-import { ATADO, ATADURA, BOLSA, BOLSA_FIBRAS, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HACHA, HOJAS_CUMBRERA, HOJAS_TECHO, MOCHILA, MONTON, PALO, PALO_ARCO, PALO_S, SOGA, TABLA } from './piezas';
+import { ATADO, ATADURA, BOLSA, CANASTO, CANTO, ESTACA, FONDO_REFUGIO, formaDe, HACHA, HOJAS_CUMBRERA, HOJAS_TECHO, MONTON, PALO, PALO_ARCO, PALO_S, SOGA, TABLA } from './piezas';
 import { materialFino, piezasFinas } from './piezas-finas';
 import { soloSombra } from './plantas';
 import type { Recursos } from './recursos';
@@ -70,7 +70,7 @@ class Armador {
    * Crece hacia el fondo antes que hacia arriba. "z" es el medio del rectángulo.
    */
   pila(m: string, n: number, x: number, z: number, ancho: number, fondo: number) {
-    const { forma, unidades, largo, pila: [dx, dz, dy, capas, k] } = formaDe(m), az = new Azar(m.length * 7 + 3), parejo = largo || forma === CANASTO, gira = (forma === CANTO || forma === BOLSA) ? 6 : forma === BOLSA_FIBRAS || forma === MOCHILA ? 0.3 : 0.03;
+    const { forma, unidades, largo, cuelga, pila: [dx, dz, dy, capas, k] } = formaDe(m), az = new Azar(m.length * 7 + 3), parejo = largo || forma === CANASTO, gira = (forma === CANTO || forma === BOLSA) ? 6 : cuelga ? 0.3 : 0.03;
     const cx = Math.max(1, Math.floor((ancho + 0.06) / dx)), tope = Math.max(1, Math.floor((fondo + 0.06) / dz)), enCapa = (cz: number, c: number) => Math.max(0, cx - (parejo ? 0 : c)) * Math.max(0, cz - c);
     const entran = (cz: number) => { let s = 0; for (let c = 0; c < capas; c++) s += enCapa(cz, c); return s; };
     let cz = 1; const pide = Math.ceil(n / unidades); while (cz < tope && entran(cz) < pide) cz++;
@@ -79,7 +79,7 @@ class Armador {
       const fx = parejo ? cx : cx - c, fz = cz - c;
       // De adelante hacia atrás, para que lo poco que haya quede a la vista.
       for (let j = fz - 1; j >= 0; j--) for (let i = 0; i < fx && quedan > 0; i++, quedan--)
-        this.poner(forma, x + (i - (fx - 1) / 2) * dx + az.entre(-0.015, 0.015), (forma === CANASTO || forma === BOLSA_FIBRAS || forma === MOCHILA ? 0 : forma === ATADO ? 0.1 : dy * 0.55) + c * dy, z + (j - (fz - 1) / 2) * dz, forma === HACHA ? [Math.PI / 2, az.entre(-0.3, 0.3), 0] : [0, (forma === CANTO || forma === BOLSA ? 0 : -gira) + az.entre(0, 1) * gira * (forma === CANTO || forma === BOLSA ? 1 : 2), 0], forma === ATADO ? [Math.min(1, ancho / 0.78), 1, 1] : k, true);
+        this.poner(forma, x + (i - (fx - 1) / 2) * dx + az.entre(-0.015, 0.015), (forma === CANASTO || cuelga ? 0 : forma === ATADO ? 0.1 : dy * 0.55) + c * dy, z + (j - (fz - 1) / 2) * dz, forma === HACHA ? [Math.PI / 2, az.entre(-0.3, 0.3), 0] : [0, (forma === CANTO || forma === BOLSA ? 0 : -gira) + az.entre(0, 1) * gira * (forma === CANTO || forma === BOLSA ? 1 : 2), 0], forma === ATADO ? [Math.min(1, ancho / 0.78), 1, 1] : k, true);
     }
   }
   /** Varias pilas en un rectángulo: lo largo va en su propia fila, de lado a lado, y lo chico comparte. */

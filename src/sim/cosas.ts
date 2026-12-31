@@ -10,19 +10,21 @@ import { azarEn } from './azar';
 /** Materiales, recetas y construcciones, como vienen de los datos. Agregar uno no toca la simulación. */
 export type Cantidades = Record<string, number>;
 /** En los datos van las medidas; el peso, lo que ocupa y las horas de fuego se calculan y nunca se escriben. */
+export type Clase = 'salud' | 'comida' | 'herramientas' | 'materiales' | 'llevar';
 interface Medido {
   clave: string; nombre: string; /** Dicho como una sola: "una vara fina". */ una: string; icono: string; detalle: string; /** Dónde se consigue, dicho corto. */ donde?: string; /** Las de un mismo tipo en distintos tamaños. */ familia?: string;
   /** Centímetros. "alto" es lo más fino que queda acostado. */ largo: number; ancho: number; alto: number; forma: 'cilindro' | 'elipsoide' | 'caja'; /** Kilos por litro. */ densidad?: number; /** Lo compuesto pesa lo que pesan sus partes. */ partes?: Cantidades;
+  /** Las casillas que ocupa de verdad, acostado: una letra es una casilla ocupada y un punto, una libre. Sin esto ocupa todo su ancho y su largo. */ silueta?: string[]; /** De qué se trata, para ordenar y para el color. */ clase: Clase;
   /** No se apila. */ solo?: boolean; arde?: boolean;
   /** Cuánta hambre y cuánta sed saca cada una. */ alimento?: number; bebida?: number; /** Qué clase de herramienta es. */ herramienta?: string;
 }
 export interface Material extends Medido { /** Kilos de cada unidad. */ peso: number; /** Litros que ocupa. */ litros: number; /** Horas de fuego que da cada una, con poco gasto. */ lena?: number }
 /** Varios materiales que sirven para lo mismo, elegidos por sus medidas. Las recetas piden un material o un grupo. */
 export interface Grupo { clave: string; nombre: string; icono: string; detalle: string; donde?: string; familia?: string; largo?: [number, number]; grosor?: [number, number] }
-/** Una parte de algo que se lleva puesto: casillas de ancho y de alto. */
-export interface Parte { nombre: string; ancho: number; alto: number }
+/** Una parte de algo que se lleva puesto: casillas de ancho y de alto. "va": en qué lugar de la bolsa se dibuja. Un amarre ("ata") no tiene casillas: en cada uno se ata por afuera una sola cosa larga, mida lo que mida. */
+export interface Parte { nombre: string; ancho: number; alto: number; va?: 'adentro' | 'frente' | 'izquierda' | 'derecha'; ata?: boolean }
 /** Algo que se lleva puesto y guarda cosas. "vida": kilómetros que aguanta cargado con "llena" kilos o más. */
-export interface TipoBolsa { clave: string; nombre: string; lugar: 'piernas' | 'hombro' | 'espalda'; fijo?: boolean; peso?: number; vida?: number; llena?: number; partes: Parte[]; remienda?: { costo: Cantidades; segundos: number; arregla: number } }
+export interface TipoBolsa { clave: string; nombre: string; lugar: 'piernas' | 'hombro' | 'espalda'; fijo?: boolean; peso?: number; vida?: number; llena?: number; /** Litros que chupa mojada del todo, y qué parte del agua no deja pasar, de 0 a 1. */ agua?: number; impermeable?: number; /** Desde qué hondura se moja, en metros. */ moja?: number; partes: Parte[]; remienda?: { costo: Cantidades; segundos: number; arregla: number } }
 /** Lo que se lee al elegir qué hacer: en qué grupo va, y para qué sirve, con su dibujo. */
 interface Muestra { clase: string; sirve: [icono: string, texto: string][] }
 export interface Receta extends Muestra { clave: string; /** Cómo se pone para hacerla: solo se dibuja. */ postura?: 'tallar' | 'tejer' | 'armar'; nombre: string; icono: string; detalle: string; da: Cantidades; costo: Cantidades; segundos: number }

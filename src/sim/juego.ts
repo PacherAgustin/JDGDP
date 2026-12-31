@@ -5,7 +5,7 @@ import datosMundo from '../datos/mundo.json';
 import { seno } from './azar';
 import { alToque, altoDe, hastaElBorde, pisable, type Puesta, toqueDe } from './bordes';
 import { type Cantidades, construccion, costoDe, type Fuente, FUEGO, FUENTES, JUNTABLES, type Juntable, loQueDa, loQueTala, material, punado, receta, sirven, type Talable, TALAR, tipoBolsa, COLOCAR, unidadesDe, VIDA } from './cosas';
-import { type A as Destino, type Bolsa, copiar, cualUsa, cuantos, type De, dividir, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mover, noEntra, ordenar, pesoDe, type Pila, pilaEn, pilas, ponerse, sacar, quitarse, sacarse, soltar, trajinar } from './inventario';
+import { type A as Destino, type Bolsa, copiar, cualUsa, cuantos, type De, dividir, girar, type Inventario, inventarioNuevo, meter, meterBolsa, mojar, mover, noEntra, ordenar, pesoDe, type Pila, pilaEn, pilas, ponerse, sacar, quitarse, sacarse, soltar, trajinar } from './inventario';
 import { CAUSAS, type Causa, type Cuerpo, cuerpoAlMorir, cuerpoNuevo, pierdeCalor, siente, tomarSucia, vivir } from './cuerpo';
 import { entreEstaciones, frioDe } from './frio';
 import { ASIENTO_TOCON, copaDe, claveDe, type Cosa, GENERADOR, Mundo, type Piedra, zonaDe } from './mundo';
@@ -260,6 +260,7 @@ export class Juego {
     const c = this.cuerpo, p = this.persona, d = this.dormido, M = V.mojado, t = p.alto > 0.3 ? undefined : this.techo(p.este, p.sur), fuego = this.alFuego(p.este, p.sur, !!t), quieto = !this.accion && this.pide.rumbo === null && !p.nada, E = V.energia, tick = this.tick;
     if (tick % 15 === 0) c.sombra = entre(0, c.sombra + (this.bajoSombra(p.este, p.sur) ? 0.34 : -0.34), 1);
     if (tick % 15 === 0) {
+      mojar(this.inv, hondo, p.nada, M.nadando * 0.4 * 15 * H, (fuego ? M.secaAlFuego * fuego : M.seca) * 15 * H);
       const a = this.accion, trabaja = !!a && !['comer', 'golpe', 'acostarse', 'levantarse'].includes(a.que); andarSucio(c.piel, anduvo * 15, anduvo > 0 && !p.alto ? this.mundo.barro(p.este, p.sur) : 0, p.alto ? [0, 0] : [this.mundo.blando(p.este, p.sur, 0), this.mundo.blando(p.este, p.sur, 1)], Math.max(0, hondo), p.nada, 15 * DT);
       asolear(c.piel, { tick, mira: p.mira, inclina: p.nada ? POSTURA.nada : this.duerme ? POSTURA.acostado : trabaja ? POSTURA.trabaja : 0, sombra: c.sombra, techo: !!t, hondo: Math.max(0, hondo), mojado: c.mojado, descansa: d || quieto, calor: c.acalorado > QUEMA.calorDesde && siente(c, tick, !!t) > V.calor.agobia }, 15 * H);
     }

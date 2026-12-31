@@ -3,6 +3,8 @@
   "botonDeLaMano": false, "joystickUsa": false,
   "notaAcelerar": "Cuántas veces más rápido pasa el tiempo con el botón que aparece al construir.",
   "acelerar": 4,
+  "notaMochila": "Segundos que tarda en sacarse la mochila, apoyarla y abrirla ('abre'), en ponérsela al cerrar la hoja ('cierra') y en ponérsela si lo apuran ('apuro').",
+  "mochila": { "abre": 1.2, "cierra": 1.1, "apuro": 0.25 },
   "notaTocar": "En puntos de la pantalla: 'dedo', cuánto se le perdona al dedo; 'justo', hasta dónde cuenta como tocado de lleno; 'quieto', cuánto se puede mover un toque. En milisegundos: 'corto', lo más que dura. En metros: 'alrededor', qué más se ofrece junto a lo que se tocó. 'opciones': lo más que entra en el menú.",
   "dedo": 24, "justo": 6, "quieto": 12, "corto": 600, "alrededor": 1.1, "opciones": 6,
   "notaAcomodar": "Los botones que cada quien puede acomodar a gusto, con su nombre y su opacidad de siempre (de 0 a 1). 'tamano' y 'opacidad': de cuánto a cuánto se pueden cambiar. 'opacidadOpciones': lo menos que se ve el de opciones, para poder volver.",

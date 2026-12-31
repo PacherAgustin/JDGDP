@@ -49,8 +49,11 @@ export class Hud {
     if (!p) { j.ordenar({ tipo: 'elegir', lugar: null }); this.chip.hasta = 0; return; } const ya = j.mano === i; j.ordenar({ tipo: 'elegir', lugar: ya ? null : i }); this.chip = { lugar: i, hasta: ya ? 0 : performance.now() + 5000 };
   }
   /** Abre o cierra la hoja de lo que lleva. Desde el depósito, sirve para guardar lo de los bolsillos y las bolsas. */
-  private verLlevo() { const obra = this.abierto; if (this.llevo.abierta) { const o = this.llevo.obra; this.panel(o === null ? null : 'guardado'); this.abierto = o; } else { this.panel('llevo'); this.llevo.obra = obra; } }
-  panel(que: 'fabricar' | 'guardado' | 'llevo' | null) { $('guardado').hidden = que !== 'guardado'; this.llevo.abrir(que === 'llevo' || que === 'fabricar', que === 'fabricar' ? 'hacer' : 'mochila'); if (que !== 'guardado') this.abierto = null; if (que) { this.planta = null; this.chip.hasta = 0; } this.espera = 0; }
+  /** Antes de mostrar la mochila se la saca y la abre: devuelve cuántos segundos hay que esperar. */ alAbrir: () => number = () => 0; /** Se guardó: se la vuelve a poner. */ alGuardar: () => void = () => undefined; private sacando = 0;
+  private verLlevo() {
+    const obra = this.abierto; if (!this.llevo.abierta && obra === null && !this.sacando) { this.sacando = this.alAbrir() * 1000; if (this.sacando > 0) return; } /* tocar otra vez la abre ya mismo */ this.sacando = 0;
+    if (this.llevo.abierta) { const o = this.llevo.obra; this.panel(o === null ? null : 'guardado'); this.abierto = o; } else { this.panel('llevo'); this.llevo.obra = obra; } }
+  panel(que: 'fabricar' | 'guardado' | 'llevo' | null) { this.sacando = 0; if (que !== 'llevo' && que !== 'fabricar') this.alGuardar(); $('guardado').hidden = que !== 'guardado'; this.llevo.abrir(que === 'llevo' || que === 'fabricar', que === 'fabricar' ? 'hacer' : 'mochila'); if (que !== 'guardado') this.abierto = null; if (que) { this.planta = null; this.chip.hasta = 0; } this.espera = 0; }
   get hayPanel(): boolean { return !$('guardado').hidden || this.llevo.abierta; }
   /** Abre lo construido apenas llegue. */ abrirObra(obra: number) { this.porAbrir = obra; } private porAbrir: number | null = null;
   private usarMano(primera: boolean) {
@@ -60,7 +63,7 @@ export class Hud {
   }
   private elegido(hacer: string, que: string) {
     const j = this.juego(); if (hacer === 'receta') { j.ordenar({ tipo: 'fabricar', clave: que }); this.panel(null); if (this.llevo.taller.anotado === que) this.llevo.taller.anotar(null); }
-    else if (hacer === 'obra') { this.panel(null); this.planta = { clave: que, orientacion: 'sur' }; } else if (hacer === 'dormir') { j.ordenar({ tipo: 'dormir' }); this.panel(null); } else if (hacer === 'desarmar') { j.ordenar({ tipo: 'desarmar', obra: Number(que) }); this.panel(null); }
+    else if (hacer === 'obra') { this.panel(null); this.planta = { clave: que, orientacion: 'sur' }; }
     this.espera = 0;
   }
   /** Por qué no entra lo que se está por construir. Lo calcula quien dibuja la muestra, para no hacerlo dos veces. */
@@ -68,6 +71,7 @@ export class Hud {
 
   /** En cada cuadro. Lo que cambia de a poco se mira cuatro veces por segundo. */
   actualizar(ms: number) {
+    if (this.sacando) { const j = this.juego(); /* lo que falta lo dice el personaje: en un teléfono lento, la hoja espera igual */ this.sacando = this.alAbrir() * 1000; if (this.sacando <= 0 || j.pide.rumbo !== null || j.accion || j.muerto) { this.sacando = 0; if (!j.muerto) this.panel('llevo'); } }
     const j = this.juego(); if (this.porAbrir !== null && j.accion?.que !== 'ir') { const o = j.obra(this.porAbrir), id = this.porAbrir; this.porAbrir = null; if (o && terminada(o) && j.cerca(o)) { this.panel('guardado'); this.abierto = id; } }
     if (this.aprieta && !j.accion && !j.duerme) this.usarMano(false);
     if (j.nota && j.nota !== this.nota) { this.nota = j.nota; if (j.tick - j.nota.tick < TICKS) this.avisar(NOTAS[j.nota.que] ?? j.nota.que); }

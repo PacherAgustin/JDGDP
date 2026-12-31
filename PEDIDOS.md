@@ -853,6 +853,76 @@ Textual en `ESPECIFICACION-INVENTARIO.md`. Es la parte S3a0, antes de la madera.
 
 > Al usar el hacha por un árbol, no tiene que ser primero derecha y luego izquierda y luego derecha y así sucesivamente, si empiezo a cortar de un lado, de ese lado se hace.
 
+**Cuarta tanda, pedida el 31/12/2026** (textual):
+
+> En la sección de hacer, está el botón de dormir en el suelo, nada que ver eso ahí.
+>
+> Cuando agarro bayas o piedras en montones, se tiene que podes acelerar el tiempo con el mismo botón de cuando se construye. Se acelera todo, incluyendo vientos, animales, el agua, y el personaje.
+>
+> Sistema avanzado y realista de mochilas artesanales, inventario espacial tipo cuadrícula orgánica (Tetris) e interfaz limpia de gestión, totalmente integrado con el peso corporal/acarreable, la física de suciedad/mojado, la ropa modular y las animaciones biomecánicas del personaje jugable (hombre y mujer):
+>
+> - **Diseño y fabricación de mochilas artesanales con materiales reales:**
+>   - *Recetas realistas y coherentes:* cada mochila requiere una cantidad lógica de materiales según su tamaño y resistencia real en la vida real (por ejemplo: un morral simple de corteza o tela cruda usa pocos retazos y fibra vegetal trenzada; una mochila de cuero de supervivencia exige varias pieles curtidas, correas, tendones/hilo resistente y pasadores de hueso o madera; un macuto de expedición requiere lona encerada, armazón de ramas ligeras, cuero reforzado y hebillas).
+>   - *Propiedades físicas por material:* el material determina la capacidad de carga máxima, el peso propio en vacío, la resistencia al agua (cuero o lona protegen el contenido de la lluvia y al nadar; tela sin tratar se empapa, aumenta de peso y humedece lo de dentro), la durabilidad frente a rasguños/mordidas y el sonido al moverse.
+>   - *Diferenciación visual PBR:* modelado detallado de costuras, nudos, correas, bolsillos exteriores y puntos de desgaste que acumulan barro, polvo, humedad o sangre según el sistema de capas del juego, sin *clipping* sobre el torso base (semidesnudo o con ropa modular).
+>
+> - **Seccionamiento real de la mochila e interfaz limpia y legible:**
+>   - *Compartimentos funcionales:* dividir las mochilas medianas y grandes en secciones lógicas y claramente identificadas (compartimento principal, bolsillos laterales de acceso rápido para botellas/vendas/hierbas, bolsillo frontal pequeño y amarres exteriores para herramientas largas, hachas, cuerdas o mantas enrolladas).
+>   - *UI minimalista y rápida de leer:* interfaz de cuadrícula con alto contraste, jerarquía visual clara, código cromático sutil por categoría (salud, comida, herramientas, materiales), iconos nítidos con silueta real de cada objeto, filtros/ordenación rápida y lectura inmediata de peso total, capacidad restante y humedad interna.
+>
+> - **Sistema de almacenamiento espacial tipo Tetris con siluetas reales (sin espacios vacíos falsos):**
+>   - *Formas compuestas y fieles al objeto:* abandonar los rectángulos genéricos; cada ítem (herramientas, armas, pieles, huesos, carnes, madera, hierbas, frascos) ocupa exactamente las celdas que corresponden a su silueta física real (por ejemplo, un hacha o un pico tienen forma de "L" o "T"; un arco es curvo y alargado; una botella es vertical; una piel doblada o piedra irregular usa celdas asimétricas).
+>   - *Rotación y encaje exacto:* permitir rotar cualquier objeto para aprovechar huecos libres, evitando colisiones fantasma o espacios en blanco inutilizables donde el ítem físicamente no existe.
+>   - *Escala realista:* mantener proporciones lógicas entre el tamaño de un ítem y el tamaño del compartimento (los objetos demasiado grandes, como troncos o tablas largas, no caben en la mochila y deben llevarse en manos/hombros o atados al exterior).
+>
+> - **Animaciones realistas e interacción física en tiempo real:**
+>   - *Acceso diegético:* al abrir la mochila o buscar un objeto, el personaje realiza una animación real (descolgar una correa o quitarse la mochila al suelo/rodilla, abrir la solapa/cuerda con IK de manos, buscar dentro y volver a cerrarla y ajustarla).
+>   - *Física de peso y movimiento:* una mochila llena se ve más abultada, genera inercia sutil en el balanceo de las correas/contenido al correr, saltar o escalar, incrementa el desgaste energético y modifica la postura del torso, las huellas en el suelo y la flotabilidad al nadar, manteniendo total sincronía con el sistema de peso corporal y acarreable del personaje.
+>
+> document:
+> Rehacer y unificar visualmente las interfaces de **"Salud"**, **"Personaje"**, **"Habilidades"**, **"Heridas"** y **"Fabricación"** aplicando estrictamente la identidad visual, paleta de colores y estética de **Anno 1800** (que aún no fue implementada). No dejar estilos genéricos ni UI por defecto: cada panel, pestaña, botón, barra, marco e icono debe seguir este mismo sistema de diseño:
+>
+> - **Estética y paleta de colores (estilo Anno 1800):**
+>   - *Fondos y superficies:* combinar paneles principales en **azul marino pizarra / gris carbón profundo** (`#161E27` / `#1D2733`) y secciones de lectura/tarjetas en **pergamino crema cálido** o gris piedra claro (`#EFE7D6` / `#E3D9C3`) con textura sutil de papel o metal cepillado muy discreto (sin ruido excesivo).
+>   - *Bordes y acentos estructurales:* marcos finos y elegantes en **bronce/latón envejecido y ámbar** (`#B68D40`, `#C9A45C`, `#8A6A2E`), con remates sutiles en esquinas, líneas divisorias finas y sombras suaves de profundidad.
+>   - *Tipografía:* encabezados y títulos de pestañas en fuente **serif clásica** (elegante, legible, estilo siglo XIX), combinada con fuente **sans-serif limpia** para estadísticas, pesos, cantidades y descripciones cortas.
+>   - *Código cromático funcional:*
+>     - Estado óptimo / positivo / curado: **verde esmeralda / oliva sobrio** (`#3F7D58` / `#5CA372`).
+>     - Advertencia / desgaste / en proceso: **ámbar / ocre** (`#C88A2E`).
+>     - Crítico / hemorragia / infección / error: **carmesí / rojo ladrillo** (`#A63A3A` / `#C94A4A`).
+>     - Información neutra / agua / resistencia: **azul acero / pizarra** (`#3D6B8E`).
+>
+> - **Navegación unificada y layout limpio:**
+>   - Barra superior o lateral con pestañas claramente separadas e iconos vectoriales sobrios para cambiar al instante entre: **Personaje**, **Salud**, **Heridas**, **Habilidades** y **Fabricación**, manteniendo la misma altura de ventana, márgenes consistentes, contraste alto y lectura en menos de 2 segundos.
+>
+> - **Rediseño específico de cada apartado:**
+>   1. **Personaje:** silueta/vista limpia del modelo jugable (hombre o mujer) en el centro con ranuras modulares de ropa, calzado y mochila en marcos de latón; a un lado, tarjetas compactas con peso corporal, carga acarreable, temperatura, hidratación, hambre, energía y resistencia.
+>   2. **Salud:** panel general de vitalidad y metabolismo con barras finas y elegantes (estilo medidor industrial/náutico clásico, no barras neón ni arcade), mostrando tendencias en tiempo real (subiendo/bajando), fatiga acumulada, estado de descanso y efectos activos (buffs/nerfs de peso, clima, sol/quemaduras).
+>   3. **Heridas:** silueta anatómica seccionada del personaje (adaptada automáticamente a hombre o mujer) sobre fondo de pergamino/pizarra con código de color exacto por zona; al hacer clic en una parte del cuerpo, desplegar una tarjeta lateral limpia con el tipo de lesión (rasguño, mordida, corte, fractura, quemadura), nivel de sangrado/infección/dolor y botones claros de tratamiento (desinfectar, vendar, coser, entablillar).
+>   4. **Habilidades:** lista o árbol limpio de destrezas (recolección, tala, construcción, escalada, natación, resistencia, curación) con barras de progreso en bronce/esmeralda, nivel actual y una breve línea de impacto real en el personaje (mayor fuerza de agarre, menos gasto de estamina, mejor eficiencia de fabricación).
+>   5. **Fabricación:** cuadrícula ordenada de recetas con filtros claros por categoría (herramientas, mochilas, ropa, construcción, remedios) en la columna izquierda, y ficha detallada en la derecha mostrando el ítem, su silueta espacial (tamaño real), los materiales exactos requeridos (en verde si están disponibles, en carmesí si faltan), peso resultante y un botón principal de **"Fabricar"** destacado en latón/ámbar.
+>
+> - **Regla de implementación obligatoria:**
+>   - Aplicar estos estilos mediante variables/tokens globales de CSS/UI (colores, bordes, tipografías, sombras) para que **todas** las ventanas mencionadas compartan exactamente el mismo tema de Anno 1800 de forma coherente, sin mezclar botones genéricos del navegador, bordes blancos sin estilo ni paletas ajenas al diseño.
+
+Contestó en pantalla: abrir la mochila, "Animación corta y pausa"; las habilidades, "Esperar a la S7".
+
+- [x] "Dormir en el suelo" no está más en Fabricación. Se duerme con el círculo de gestos o en el refugio.
+- [x] Acelerar todo al juntar montones, con el mismo botón que al construir.
+- [x] Morral de corteza y mochila de armazón, además de la bolsa y la mochila de varas. Cada una con su receta, lo que aguanta, cuánta agua deja pasar y lo que pesa mojada.
+- [x] Secciones: adentro, costados, bolsillo de adelante y amarres por afuera. Lo atado se ve puesto.
+- [x] Casillas con la forma real de cada cosa, y giro hacia los cuatro lados.
+- [x] Filtros por clase, ordenar, peso, casillas libres y humedad a la vista.
+- [x] Se la saca, la abre y se la vuelve a poner. Llena se ve más gorda y se hamaca al andar.
+- [x] Personaje, Salud, Heridas, Mochila, Habilidades y Fabricación con un solo estilo, hecho con variables.
+- [ ] Mochilas y bolsas de tela y lona, y remendar con tela (S3d). De cuero, con hebillas y pasadores de hueso (S7b).
+- [ ] Que lo de adentro se moje y pese más, según el material (S3a2). Lluvia (S6).
+- [ ] Suciedad y sangre en la mochila (la suciedad por capas, S3j; la sangre, S6).
+- [ ] Gastarla con rasguños y mordidas (S7). Botellas, vendas y mantas para los bolsillos y amarres: cuando existan.
+- [ ] El sonido al moverse: el juego todavía no tiene sonidos.
+- [ ] Botones para desinfectar, vendar, coser y entablillar, y nivel de sangrado, infección y dolor (S6).
+- [ ] Niveles y barras de progreso en Habilidades (S7). Peso del cuerpo (S3i). Ropa y calzado (S3j). Remedios (S3f y S6).
+
 - [ ] Los 5 tamaños de tronco, según el árbol (S3a1).
 - [ ] Bolsas de tela y sacos (S3d), de cuero (S7b), protección de la lluvia (S6), peso de lo mojado (S3a2), cofres, cajas y vehículos (S3k, S3l).
 

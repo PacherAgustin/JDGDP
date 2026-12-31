@@ -5,7 +5,7 @@
   "arbustos": { "nombre": "bayas", "da": "bayas", "unidades": 3, "desde": 0.6, "porEscala": 4, "segundos": 0.7, "repone": 3, "estaciones": [1, 1.25, 0.8, 0], "queda": true },
   "juncos": { "nombre": "juncos", "da": "fibras", "unidades": 2, "segundos": 0.8, "repone": 4 },
   "talar": {
-    "arboles": { "golpes": 3, "golpesPorEscala": 3, "da": { "ramita-corta": 2, "ramita-larga": 2, "vara": 1, "palo": 0, "ramas": 1, "gruesa": -1 }, "porEscala": { "ramita-corta": 3, "ramita-larga": 2, "vara": 2, "palo": 1.5, "ramas": 3, "gruesa": 2 } },
+    "arboles": { "golpes": 3, "golpesPorEscala": 3, "da": { "ramita-corta": 2, "ramita-larga": 2, "vara": 1, "palo": 0, "ramas": 1, "gruesa": -1, "corteza": 1 }, "porEscala": { "ramita-corta": 3, "ramita-larga": 2, "vara": 2, "palo": 1.5, "ramas": 3, "gruesa": 2, "corteza": 3 } },
     "arbustos": { "golpes": 1, "golpesPorEscala": 1, "da": { "ramita-corta": 2, "ramita-larga": 1, "vara": 0 }, "porEscala": { "ramita-corta": 2, "ramita-larga": 1, "vara": 1 } }
   }
 }

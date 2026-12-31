@@ -4,11 +4,23 @@
   "barra": { "lugares": 9, "litros": 8, "kilos": 8 },
   "notaGasto": "Cada 'metros' que anda se revisa todo: las bolsas se gastan ('vida', en kilómetros con todo el peso; vacía, 'vacia' de eso; 'llena': con cuántos kilos se gasta lo más que puede). Desde 'avisa' se avisa que está gastada; en 1 se rompe y se cae lo que tenía.",
   "gasto": { "metros": 100, "vacia": 0.35, "avisa": 0.7 },
+  "notaAmarre": "Un amarre ('ata') no tiene casillas: ahí se ata por afuera una cosa larga (o su montón), de 'largo' centímetros, desde y hasta, y no más ancha que 'ancho'. 'va': dónde se dibuja cada parte. 'agua': litros que chupa mojada del todo; 'impermeable': qué parte del agua no deja pasar; 'moja': desde qué hondura, en metros, le llega el agua.",
+  "amarre": { "largo": [30, 120], "ancho": 20 },
   "tipos": [
-    { "clave": "pantalon", "nombre": "Pantalón corto", "lugar": "piernas", "fijo": true, "peso": 0.3, "partes": [
+    { "clave": "pantalon", "nombre": "Pantalón corto", "lugar": "piernas", "fijo": true, "peso": 0.3, "agua": 0.4, "moja": 0.6, "partes": [
       { "nombre": "Adelante, izquierdo", "ancho": 3, "alto": 4 }, { "nombre": "Adelante, derecho", "ancho": 3, "alto": 4 },
       { "nombre": "Atrás, izquierdo", "ancho": 3, "alto": 3 }, { "nombre": "Atrás, derecho", "ancho": 3, "alto": 3 } ] },
-    { "clave": "bolsa", "nombre": "Bolsa de fibras", "lugar": "hombro", "vida": 14, "llena": 8, "partes": [ { "nombre": "Bolsa de fibras", "ancho": 6, "alto": 5 } ], "remienda": { "costo": { "fibras": 2 }, "segundos": 4, "arregla": 0.5 } },
-    { "clave": "mochila", "nombre": "Mochila de varas", "lugar": "espalda", "vida": 26, "llena": 18, "partes": [ { "nombre": "Mochila de varas", "ancho": 8, "alto": 9 } ], "remienda": { "costo": { "fibras": 3 }, "segundos": 5, "arregla": 0.5 } }
+    { "clave": "bolsa", "nombre": "Bolsa de fibras", "lugar": "hombro", "vida": 14, "llena": 8, "agua": 1.1, "impermeable": 0, "moja": 0.85, "remienda": { "costo": { "fibras": 2 }, "segundos": 4, "arregla": 0.5 }, "partes": [
+      { "nombre": "Adentro", "ancho": 6, "alto": 5 } ] },
+    { "clave": "morral", "nombre": "Morral de corteza", "lugar": "hombro", "vida": 20, "llena": 10, "agua": 0.8, "impermeable": 0.8, "moja": 0.85, "remienda": { "costo": { "corteza": 1, "fibras": 1 }, "segundos": 5, "arregla": 0.5 }, "partes": [
+      { "nombre": "Adentro", "ancho": 7, "alto": 5 }, { "nombre": "Bolsillo de adelante", "ancho": 5, "alto": 2, "va": "frente" } ] },
+    { "clave": "mochila", "nombre": "Mochila de varas", "lugar": "espalda", "vida": 26, "llena": 18, "agua": 2.4, "impermeable": 0, "moja": 1.05, "remienda": { "costo": { "fibras": 3 }, "segundos": 5, "arregla": 0.5 }, "partes": [
+      { "nombre": "Adentro", "ancho": 8, "alto": 7 }, { "nombre": "Bolsillo de adelante", "ancho": 8, "alto": 2, "va": "frente" },
+      { "nombre": "Costado izquierdo", "ancho": 2, "alto": 6, "va": "izquierda" }, { "nombre": "Costado derecho", "ancho": 2, "alto": 6, "va": "derecha" },
+      { "nombre": "Amarre izquierdo", "ancho": 1, "alto": 1, "va": "izquierda", "ata": true }, { "nombre": "Amarre derecho", "ancho": 1, "alto": 1, "va": "derecha", "ata": true } ] },
+    { "clave": "armazon", "nombre": "Mochila de armazón", "lugar": "espalda", "vida": 45, "llena": 25, "agua": 2.2, "impermeable": 0.8, "moja": 1.05, "remienda": { "costo": { "corteza": 1, "fibras": 2 }, "segundos": 6, "arregla": 0.4 }, "partes": [
+      { "nombre": "Adentro", "ancho": 9, "alto": 8 }, { "nombre": "Bolsillo de adelante", "ancho": 9, "alto": 2, "va": "frente" },
+      { "nombre": "Costado izquierdo", "ancho": 2, "alto": 7, "va": "izquierda" }, { "nombre": "Costado derecho", "ancho": 2, "alto": 5, "va": "derecha" },
+      { "nombre": "Amarre izquierdo", "ancho": 1, "alto": 1, "va": "izquierda", "ata": true }, { "nombre": "Amarre derecho", "ancho": 1, "alto": 1, "va": "derecha", "ata": true }, { "nombre": "Otro amarre", "ancho": 1, "alto": 1, "va": "derecha", "ata": true } ] }
   ]
 }

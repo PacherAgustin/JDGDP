@@ -1,8 +1,12 @@
 [
   { "clave": "hacha", "nombre": "Hacha simple", "icono": "hacha", "da": { "hacha": 1 }, "costo": { "mango": 1, "piedra": 1, "fibras": 3 }, "postura": "tallar", "segundos": 5, "detalle": "Una piedra atada a un palo. Tala árboles.",
     "clase": "herramientas", "sirve": [["arbol1", "Tala árboles y arbustos"], ["mano", "Queda lista en la mano"]] },
-  { "clave": "bolsa", "nombre": "Bolsa de fibras", "icono": "bolsa", "da": { "bolsa": 1 }, "costo": { "fibras": 8 }, "postura": "tejer", "segundos": 7, "detalle": "Colgada del hombro. Lleva hasta 8 kilos.",
-    "clase": "llevar", "sirve": [["remera", "Va en el hombro, junto con la mochila"], ["girar", "Se gasta al andar y se remienda"]] },
-  { "clave": "mochila", "nombre": "Mochila de varas", "icono": "mochila", "da": { "mochila": 1 }, "costo": { "varas": 4, "fibras": 12 }, "postura": "armar", "segundos": 10, "detalle": "En la espalda. Lleva hasta 18 kilos.",
-    "clase": "llevar", "sirve": [["remera", "Va en la espalda: es la que más lleva"], ["girar", "Se gasta al andar y se remienda"]] }
+  { "clave": "bolsa", "nombre": "Bolsa de fibras", "icono": "bolsa", "da": { "bolsa": 1 }, "costo": { "fibras": 8 }, "postura": "tejer", "segundos": 7, "detalle": "Colgada del hombro. Chica y liviana, para empezar.",
+    "clase": "llevar", "sirve": [["remera", "Va en el hombro, junto con la mochila"], ["sed", "No protege del agua: se empapa"]] },
+  { "clave": "morral", "nombre": "Morral de corteza", "icono": "morral", "da": { "morral": 1 }, "costo": { "corteza": 6, "fibras": 4 }, "postura": "tejer", "segundos": 9, "detalle": "Colgado del hombro. Más grande y firme que la bolsa.",
+    "clase": "llevar", "sirve": [["remera", "Va en el hombro, junto con la mochila"], ["sed", "Casi no deja pasar el agua"]] },
+  { "clave": "mochila", "nombre": "Mochila de varas", "icono": "mochila", "da": { "mochila": 1 }, "costo": { "varas": 4, "fibras": 12 }, "postura": "armar", "segundos": 10, "detalle": "En la espalda, con bolsillos a los costados, uno adelante y dos amarres.",
+    "clase": "llevar", "sirve": [["remera", "Va en la espalda, junto con la bolsa"], ["hachaLisa", "El hacha y las varas se atan por afuera"], ["sed", "No protege del agua: se empapa"]] },
+  { "clave": "armazon", "nombre": "Mochila de armazón", "icono": "armazon", "da": { "armazon": 1 }, "costo": { "varas": 6, "corteza": 10, "fibras": 18 }, "postura": "armar", "segundos": 16, "detalle": "En la espalda. La más grande, para viajes largos, con tres amarres.",
+    "clase": "llevar", "sirve": [["remera", "Va en la espalda, junto con la bolsa"], ["hachaLisa", "Tres amarres para lo largo"], ["sed", "Casi no deja pasar el agua"]] }
 ]
