@@ -916,6 +916,7 @@ Contestó en pantalla: abrir la mochila, "Animación corta y pausa"; las habilid
 - [x] Se la saca, la abre y se la vuelve a poner. Llena se ve más gorda y se hamaca al andar.
 - [x] Personaje, Salud, Heridas, Mochila, Habilidades y Fabricación con un solo estilo, hecho con variables.
 - [ ] Mochilas y bolsas de tela y lona, y remendar con tela (S3d). De cuero, con hebillas y pasadores de hueso (S7b).
+- [ ] Que el peso cambie la postura, hunda más las huellas y haga flotar menos (S3i). Hoy el peso ya frena, cansa más y acorta el salto.
 - [ ] Que lo de adentro se moje y pese más, según el material (S3a2). Lluvia (S6).
 - [ ] Suciedad y sangre en la mochila (la suciedad por capas, S3j; la sangre, S6).
 - [ ] Gastarla con rasguños y mordidas (S7). Botellas, vendas y mantas para los bolsillos y amarres: cuando existan.
